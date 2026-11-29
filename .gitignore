@@ -37,3 +37,5 @@ next-env.d.ts
 .local/*.db-shm
 .local/*.db-wal
 skills/*-workspace/
+__pycache__/
+*.pyc
