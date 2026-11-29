@@ -56,15 +56,16 @@ def bracketed(amount: float, brackets: list[dict]) -> tuple[float, list[dict]]:
     return tax, rows
 
 
-def surtax(total_taxable: float, capital_part: float) -> dict:
+def surtax(total_taxable: float, capital_part: float, threshold: float | None = None,
+           additional_capital: bool = True) -> dict:
     """מס יסף (סעיף 121ב): 3% מעל הסף על כל ההכנסה + 2% נוספים על החלק ההוני שמעל הסף.
     החלק ההוני מחושב כ'קומה עליונה' (הנחה מקובלת) — לאמת בכל מקרה גבולי."""
     s = IT["surtax"]
-    thr = s["threshold_annual"]
+    thr = threshold if threshold is not None else s["threshold_annual"]
     above = max(0.0, total_taxable - thr)
     capital_above = min(above, max(0.0, capital_part))
     general = above * s["rate_general"]
-    extra = capital_above * s["rate_additional_capital"]
+    extra = capital_above * s["rate_additional_capital"] if additional_capital else 0.0
     return {"threshold": thr, "above": above, "capital_above": capital_above,
             "general": general, "capital_extra": extra, "total": general + extra}
 
@@ -82,28 +83,43 @@ def footer() -> str:
 
 
 # ── income tax ───────────────────────────────────────────────────────────
-def income_tax_calc(income: float, credit_points: float, capital_income: float = 0.0) -> dict:
-    gross, rows = bracketed(income, IT["brackets_annual"])
-    credits = credit_points * IT["credit_point_annual"]
+def year_params(year: int | None) -> dict:
+    """Brackets / credit point / surtax threshold for a tax year (default: current data year)."""
+    if year is None or year == DATA["_meta"]["tax_year"]:
+        return {"brackets": IT["brackets_annual"], "cp": IT["credit_point_annual"],
+                "surtax": IT["surtax"]["threshold_annual"], "year": DATA["_meta"]["tax_year"]}
+    h = IT.get("history", {}).get(str(year))
+    if not h:
+        raise SystemExit(f"אין נתונים לשנת {year} ב-tax_data.json — יש לאתר את לוח העזר לשנה זו")
+    return {"brackets": h["brackets_annual"], "cp": h["credit_point_annual"],
+            "surtax": h["surtax_threshold"], "year": year}
+
+
+def income_tax_calc(income: float, credit_points: float, capital_income: float = 0.0,
+                    year: int | None = None) -> dict:
+    yp = year_params(year)
+    gross, rows = bracketed(income, yp["brackets"])
+    credits = credit_points * yp["cp"]
     after_credits = max(0.0, gross - credits)
-    st = surtax(income + capital_income, capital_income)
+    st = surtax(income + capital_income, capital_income, yp["surtax"],
+                additional_capital=yp["year"] >= 2025)
     total = after_credits + st["total"]
     marginal = rows[-1]["rate"] if rows else 0.0
     return {"income": income, "gross_tax": gross, "credits": credits, "tax_after_credits": after_credits,
             "surtax": st, "total_tax": total, "effective_rate": total / income if income else 0.0,
-            "marginal_rate": marginal, "brackets": rows}
+            "marginal_rate": marginal, "brackets": rows, "year": yp["year"], "credit_point_annual": yp["cp"]}
 
 
 def cmd_income_tax(a) -> dict:
     income = a.income * (12 if a.monthly else 1)
-    r = income_tax_calc(income, a.credit_points, a.capital_income)
+    r = income_tax_calc(income, a.credit_points, a.capital_income, a.year)
     lines = [f"| {ils(b['from'])} – {ils(b['to'])} | {pct(b['rate'])} | {ils(b['amount'])} | {ils(b['tax'])} |"
              for b in r["brackets"]]
-    md = ["### פירוט מדרגות (שנתי)", "", "| טווח | שיעור | סכום במדרגה | מס |", "|---|---|---|---|", *lines, ""]
+    md = [f"### פירוט מדרגות (שנתי) — שנת מס {r['year']}", "", "| טווח | שיעור | סכום במדרגה | מס |", "|---|---|---|---|", *lines, ""]
     md.append(table([
         ("הכנסה חייבת שנתית (יגיעה אישית)", ils(income)),
         ("מס לפי מדרגות", ils(r["gross_tax"])),
-        (f"זיכוי {a.credit_points} נקודות × {ils(IT['credit_point_annual'])}", f"({ils(r['credits'])})"),
+        (f"זיכוי {a.credit_points} נקודות × {ils(r['credit_point_annual'])}", f"({ils(r['credits'])})"),
         ("מס לאחר זיכויים", ils(r["tax_after_credits"])),
         ("מס יסף 3% (מעל " + ils(r['surtax']['threshold']) + ")", ils(r["surtax"]["general"])),
         ("מס יסף נוסף 2% על הכנסה הונית", ils(r["surtax"]["capital_extra"])),
@@ -183,6 +199,9 @@ def cmd_shevach(a) -> dict:
     if s <= p:
         raise SystemExit("תאריך מכירה חייב להיות אחרי תאריך רכישה")
     nominal = a.sale_price - a.purchase_price - a.deductions
+    if a.cpi_purchase and a.cpi_sale:
+        # סכום אינפלציוני על מחיר הרכישה (ניכויים מתואמים לפי מועד הוצאתם — להוסיף ידנית אם מהותי)
+        a.inflation_amount = a.purchase_price * (a.cpi_sale / a.cpi_purchase - 1)
     real = nominal - a.inflation_amount
     total_days = _days(p, s)
     periods = []
@@ -325,6 +344,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--credit-points", type=float, default=2.25)
     p.add_argument("--capital-income", type=float, default=0.0, help="הכנסה הונית באותה שנה (לחישוב מס יסף)")
     p.add_argument("--monthly", action="store_true", help="ההכנסה שהוזנה היא חודשית")
+    p.add_argument("--year", type=int, default=None, help="שנת מס (ברירת מחדל: שנת הנתונים הנוכחית; קיימות גם 2023-2025)")
     p.set_defaults(fn=cmd_income_tax)
 
     p = sub.add_parser("ni"); p.add_argument("--income", type=float, required=True)
@@ -342,6 +362,8 @@ def main(argv: list[str]) -> None:
     p.add_argument("--purchase-date", required=True); p.add_argument("--sale-date", required=True)
     p.add_argument("--deductions", type=float, default=0.0)
     p.add_argument("--inflation-amount", type=float, default=0.0)
+    p.add_argument("--cpi-purchase", type=float, default=None, help="מדד המחירים לצרכן הידוע ביום הרכישה")
+    p.add_argument("--cpi-sale", type=float, default=None, help="מדד המחירים לצרכן הידוע ביום המכירה (אותו בסיס)")
     p.add_argument("--linear-exempt", action="store_true", help="חישוב לינארי מוטב לדירת מגורים")
     p.add_argument("--pre2001-rate", type=float, default=0.47)
     p.set_defaults(fn=cmd_shevach)
