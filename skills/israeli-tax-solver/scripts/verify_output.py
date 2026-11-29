@@ -120,7 +120,7 @@ REG_HINTS = [
     (r"שלא כדין|קרן שלא אושרה", "unlawful_payments_regs"),
     (r"^\s*(?:מס ערך מוסף|מע\"מ)(?!\s*ומס קני)", "vat_regs"),
 ]
-UNKNOWN_LAW = re.compile(r"^[\s,)]*([לב](?:חוק|תקנות|צו|אמנ|פקודת)[^\s,.;:)]*(?:[\s-]+[^\s,.;:)]+){0,3})")
+UNKNOWN_LAW = re.compile(r"^[\s,)]*([לב](?:חוק|תקנות|צו|אמנ|פקוד)[^\s,.;:)]*(?:[\s-]+[^\s,.;:)]+){0,3})")
 
 SEC_RE = re.compile(r"(?<![א-ת])(?:סעיף|סעיפים|ס')\s*(\d{1,3}[א-ת]{0,3}\d?)((?:\([א-ת0-9]{1,4}\))*)")
 REG_RE = re.compile(r"(?<![א-ת])(?:תקנה|תקנות|תק')\s*(\d{1,3}[א-ת]{0,2}\d?)((?:\([א-ת0-9]{1,4}\))*)")
@@ -335,7 +335,7 @@ def check_citations(text: str) -> list[dict]:
 
 # ───────────────────────────── פסיקה וחוזרים ─────────────────────────────
 CASE_ABBR = r"ע\"א|ע\"מ|עמ\"ה|בר\"מ|בר\"ם|ו\"ע|ת\"א|רע\"א|דנ\"א|ד\"נ|בג\"ץ|עת\"מ|ע\"ש|ע\"ע|ע\"פ|ה\"פ|ת\"צ|עמ\"נ"
-CASE_PREFIX = r"(?<![א-ת\"])([בולשכה]?)(" + CASE_ABBR + ")"
+CASE_PREFIX = r"(?<![א-ת\"])([בולשכה]{0,2})(" + CASE_ABBR + ")"
 CASE_RE = re.compile(CASE_PREFIX + r"\s*(?:\([^)]{1,15}\)\s*)?(\d{1,6}(?:[-/]\d{1,2})?[-/]\d{2,4})")
 CIRC_RE = re.compile(r"(?<![א-ת])(?:[ובלשמכה]{0,2})(חוזר|הוראת ביצוע|החלטת מיסוי)((?:\s+(?:מס הכנסה|מיסוי מקרקעין|מע\"מ|מס ערך מוסף|רשות המסים|מקצועי|מראש|בהסכם|שלא בהסכם|מס'|מספר|מס\.|מ\"ה))*)\s*(\d{1,5}/\d{2,4})")
 
@@ -506,7 +506,7 @@ def doc_year(text: str) -> int:
 def _is_transition(s: str, pos: int) -> bool:
     """הערך הוא 'מ-X' (לפני השינוי) או 'במקום X'."""
     pre = s[max(0, pos - 8):pos]
-    return bool(re.search(r"(?:(?<![א-ת])מ-?\s?|מ־|במקום\s|לעומת\s|\(במקום\s?)$", pre))
+    return bool(re.search(r"(?:(?<![^\s(])מ[-־]?\s?|במקום\s|לעומת\s)$", pre))
 
 
 def _sentences(text: str):
@@ -556,7 +556,7 @@ def check_params(text: str, year: int | None = None) -> tuple[list[dict], int]:
                 add(off, s, m.start(), m.group(0), f"מס חברות בשנת {yl}: {', '.join(_fmt(e) for e in set(exp.values()))} (לא {_fmt(v)})",
                     "פקודה 126(א); tax_data.json corporate_tax_rate")
         # 3. נקודת זיכוי
-        for m in re.finditer(r"נקוד(?:ת|ות) (?:ה)?זיכוי[^\d\n]{0,25}?" + NUM + r"\s*₪", s):
+        for m in re.finditer(r"נקוד(?:ת|ות) (?:ה)?זיכוי(?:[^\d\n]|(?<!\d)20[0-4]\d(?!\d)){0,25}?" + NUM + r"\s*₪", s):
             v = _num(m.group(1))
             if _is_transition(s, m.start(1)):
                 continue
@@ -569,7 +569,7 @@ def check_params(text: str, year: int | None = None) -> tuple[list[dict], int]:
                 add(off, s, m.start(), m.group(0), f"ערך נקודת זיכוי של {'/'.join(map(str, sorted(other)))} — בשנת {yl}: "
                     f"{'/'.join(f'{x:,}' for x in sorted(ok_vals, reverse=True))} ₪", "tax_data.json credit_point_annual (33א)")
         # 4. סף מס יסף
-        for m in re.finditer(r"(?:מס יסף|מס נוסף|121ב)[^\d\n]{0,40}?(\d{3},\d{3})", s):
+        for m in re.finditer(r"(?:מס יסף|מס נוסף|121ב)[^\n]{0,40}?(?<![\d,])(\d{3},\d{3})(?![\d,])", s):
             v = _num(m.group(1))
             if _is_transition(s, m.start(1)):
                 continue
