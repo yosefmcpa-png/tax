@@ -131,7 +131,7 @@ def test_severance_caps():
     r = run("severance", "--grant", "400000", "--years", "12", "--last-salary", "22000")
     assert r["exempt"] == pytest.approx(13750 * 12)
     r = run("severance", "--grant", "100000", "--years", "10", "--last-salary", "6000")
-    assert r["exempt"] == pytest.approx(min(100000, 9000 * 10))   # 1.5 משכורות נמוך מהתקרה
+    assert r["exempt"] == pytest.approx(min(100000, 6000 * 10))   # משכורת חודש לשנה (9(7א)(א)(1)) נמוכה מהתקרה
 
 
 def test_fixation_basket_2026():
@@ -247,3 +247,10 @@ def test_treaty_table():
     d = json.loads((ROOT / "sources" / "treaties_wht.json").read_text(encoding="utf-8"))
     assert len(d["rows"]) >= 60
     assert any(r["recipient"] == "United Kingdom" for r in d["rows"])
+
+
+def test_purchase_tax_additional_after_temp_rule():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "calc.py"), "--json", "purchase-tax", "--price", "2000000",
+                          "--type", "additional", "--date", "2027-02-01"], capture_output=True, text=True, check=True).stdout
+    r = json.loads(out.split("```json", 1)[1].split("```", 1)[0])
+    assert r["tax"] == pytest.approx(1465800 * .05 + (2000000 - 1465800) * .06)   # 9(ג1ג)(1)

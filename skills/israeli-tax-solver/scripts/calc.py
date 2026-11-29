@@ -187,12 +187,17 @@ def cmd_ni(a) -> dict:
 # ── purchase tax ─────────────────────────────────────────────────────────
 def cmd_purchase_tax(a) -> dict:
     key = "purchase_tax_single_apartment" if a.type == "single" else "purchase_tax_additional_apartment"
+    warn = ""
+    if a.type == "additional" and a.date and a.date > RE.get("purchase_tax_additional_apartment_temp_until", "9999") and not a.assume_extended:
+        key = "purchase_tax_additional_apartment_permanent"
+        warn = ("⚠️ רכישה אחרי תום הוראת השעה (31.12.2026) — חושב לפי הסקאלה הקבועה 9(ג1ג)(1). "
+                "אם הוצא צו הארכה — הרץ שוב עם --assume-extended.")
     tax, rows = bracketed(a.price, RE[key])
     lines = [f"| {ils(b['from'])} – {ils(b['to'])} | {pct(b['rate'])} | {ils(b['tax'])} |" for b in rows]
     label = "דירה יחידה" if a.type == "single" else "דירה נוספת"
     md = [f"### מס רכישה — {label}", "", "| טווח שווי | שיעור | מס |", "|---|---|---|", *lines, "",
           f"**סה\"כ מס רכישה: {ils(tax)}** (שיעור אפקטיבי {pct(tax / a.price if a.price else 0)})",
-          "", f"_{RE['purchase_tax_note']}_"]
+          "", f"_{RE['purchase_tax_note']}_"] + ([f"\n**{warn}**"] if warn else [])
     if a.type == "single":
         alt, _ = bracketed(a.price, RE["purchase_tax_additional_apartment"])
         md.append(f"\nלהשוואה — אילו סווגה כדירה נוספת: {ils(alt)} (פער {ils(alt - tax)}).")
@@ -320,18 +325,18 @@ def cmd_salary_vs_dividend(a) -> dict:
 
 # ── severance ────────────────────────────────────────────────────────────
 def cmd_severance(a) -> dict:
-    per_year = min(IT["severance_exemption_per_year"], 1.5 * a.last_salary)
+    per_year = min(IT["severance_exemption_per_year"], a.last_salary)  # 9(7א)(א)(1)-(2): משכורת חודש לכל שנה, עד התקרה
     exempt = min(a.grant, per_year * a.years)
     taxable = a.grant - exempt
     spread_years = min(6, int(a.years // 4)) if a.years >= 6 else 0
     md = table([
         ("מענק פרישה ברוטו", ils(a.grant)),
-        ("תקרת פטור לשנת עבודה (הנמוך מ-13,750 ל-1.5 משכורות)", ils(per_year)),
+        ("פטור לשנת עבודה (הנמוך ממשכורת חודש אחת ל-13,750 — 9(7א)(א))", ils(per_year)),
         (f"פטור × {a.years:g} שנים", ils(exempt)),
         ("**חלק חייב במס**", f"**{ils(taxable)}**"),
         ("שנות פריסה קדימה מקסימליות (שנה לכל 4 שנות עבודה, עד 6)", str(spread_years)),
     ], "פטור ממס על מענק פרישה — סעיף 9(7א)")
-    md += ("\n\n_שיקולים: ניצול הפטור מקטין את 'סל הפטור' לקצבה (נוסחת השוויון בקיבוע זכויות, טופס 161ד); "
+    md += ("\n\n_מעבר לכך — שיקול דעת המנהל לפטור עודף (9(7א)(א)(1)) בהתחשב בוותק, שכר ונסיבות. שיקולים: ניצול הפטור מקטין את 'סל הפטור' לקצבה (נוסחת השוויון בקיבוע זכויות, טופס 161ד); "
            "רצף קצבה/רצף פיצויים (טופס 161א) כחלופה; פריסה אחורה/קדימה בבקשה לפקיד השומה._")
     return {"result": {"exempt": exempt, "taxable": taxable, "spread_years": spread_years}, "markdown": md}
 
@@ -735,6 +740,8 @@ def main(argv: list[str]) -> None:
 
     p = sub.add_parser("purchase-tax"); p.add_argument("--price", type=float, required=True)
     p.add_argument("--type", choices=["single", "additional"], default="single")
+    p.add_argument("--date", default=None, help="תאריך הרכישה YYYY-MM-DD (קובע הוראת שעה מול סקאלה קבועה)")
+    p.add_argument("--assume-extended", action="store_true", help="להניח שהוראת השעה (8%%/10%%) הוארכה")
     p.set_defaults(fn=cmd_purchase_tax)
 
     p = sub.add_parser("shevach")
