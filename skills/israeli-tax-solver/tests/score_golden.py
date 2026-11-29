@@ -31,7 +31,8 @@ def main():
             num_n += 1
             got = ans.get("final_number")
             try:
-                ok = got is not None and abs(float(got) - c["numeric_answer"]) <= max(c["tolerance"], 1e-9)
+                targets = [c["numeric_answer"], *c.get("alt_answers", [])]
+                ok = got is not None and any(abs(float(got) - t) <= max(c["tolerance"], 1e-9) for t in targets)
             except (TypeError, ValueError):
                 ok = False
             num_ok += ok
