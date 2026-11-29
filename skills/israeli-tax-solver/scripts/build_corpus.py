@@ -33,6 +33,10 @@ LAWS = {
     "car_expenses_regs": "תקנות מס הכנסה (ניכוי הוצאות רכב)",
     "car_benefit_regs": "תקנות מס הכנסה (שווי השימוש ברכב)",
     "filing_exemption_regs": "תקנות מס הכנסה (פטור מהגשת דין וחשבון)",
+    "car_benefit_temp_regs": "תקנות מס הכנסה (שווי השימוש ברכב) (הוראת שעה)",
+    "purchase_tax_regs": "תקנות מיסוי מקרקעין (שבח ורכישה) (מס רכישה)",
+    "it_appeal_regs": "תקנות בית משפט (ערעורים בעניני מס הכנסה)",
+    "interest_3i_regs": "תקנות מס הכנסה (קביעת שיעור ריבית לענין סעיף 3(י))",
 }
 UA = "TaxSolverResearch/1.0 (legal research tool)"
 OUT = Path(__file__).resolve().parents[1] / "sources" / "laws"
