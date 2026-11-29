@@ -262,3 +262,44 @@ def test_treaty_notes_aligned():
     d = json.loads((ROOT / "sources" / "treaties_wht.json").read_text(encoding="utf-8"))
     assert "interest" in d["notes"]["87"].lower()      # UK interest note (not a royalties note)
     assert "10%" in d["notes"]["86"]                    # UK dividends: 10% holding
+
+
+# ── תעודת אימות ומנוע הזדמנויות ───────────────────────────────────────
+def _verify(text, tmp_path):
+    f = tmp_path / "d.md"; f.write_text(text, encoding="utf-8")
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "verify_output.py"), str(f)], capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def test_verify_blocks_stale_brackets(tmp_path):
+    code, out = _verify("מדרגת 20% עד 16,150 ₪ לחודש בשנת 2026.", tmp_path)
+    assert code == 1 and "16,150" in out
+
+
+def test_verify_blocks_deleted_section(tmp_path):
+    code, _ = _verify("הפטור לפי סעיף 49ב(1) לחוק מיסוי מקרקעין.", tmp_path)
+    assert code == 1
+
+
+def test_verify_flags_nonexistent_section(tmp_path):
+    code, out = _verify("לפי סעיף 999ט לפקודה.", tmp_path)
+    assert code == 1 and "לא קיים" in out
+
+
+def test_verify_passes_correct_text(tmp_path):
+    code, out = _verify("לפי סעיף 62א(א1) לפקודה ולפי סעיף 49ו לחוק מיסוי מקרקעין; מע\"מ 18%.", tmp_path)
+    assert code == 0, out
+
+
+def test_opportunities_sample():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "opportunities.py"), "--input",
+                          str(ROOT / "tests" / "sample_client.json"), "--today", "2026-11-29"],
+                         capture_output=True, text=True, check=True).stdout
+    assert "54,658" in out          # הוראת שעה מס רכישה
+    assert "45,000" in out          # 81ב
+    assert "14,322" in out          # פיצול מימוש מעל סף מס יסף
+
+
+def test_verify_no_false_positive_on_historic_vat(tmp_path):
+    code, _ = _verify('שיעור המע"מ ב-2023 הוא 17%.', tmp_path)
+    assert code == 0
