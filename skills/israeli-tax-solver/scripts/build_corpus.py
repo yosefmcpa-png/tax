@@ -37,6 +37,8 @@ LAWS = {
     "purchase_tax_regs": "תקנות מיסוי מקרקעין (שבח ורכישה) (מס רכישה)",
     "it_appeal_regs": "תקנות בית משפט (ערעורים בעניני מס הכנסה)",
     "interest_3i_regs": "תקנות מס הכנסה (קביעת שיעור ריבית לענין סעיף 3(י))",
+    "vat_regs": "תקנות מס ערך מוסף",
+    "vat_appeal_regs": "תקנות מס ערך מוסף ומס קניה (סדרי הדין בערעור)",
 }
 UA = "TaxSolverResearch/1.0 (legal research tool)"
 OUT = Path(__file__).resolve().parents[1] / "sources" / "laws"
