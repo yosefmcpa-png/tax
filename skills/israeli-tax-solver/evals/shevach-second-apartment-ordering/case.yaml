@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: shevach-second-apartment-ordering
+expected_outcome: |
+  Computes shevach for the Haifa apartment using the linear-exempt method (gain until 1.1.2014 exempt, rest at 25%) with day-based split and deductions, notes the inflation adjustment, explains how the order of sales affects the single-apartment exemption for Ramat Gan, and lists reporting deadlines.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: assessment-objection-draft
+expected_outcome: |
+  A complete formal objection (השגה) in Hebrew addressed to the assessing officer, stating the 30-day deadline with a concrete date at the top, with a disputed-items table, preliminary arguments on the books-admissibility finding and burden of proof, item-by-item arguments with evidence annexes, an alternative computation, a request for a hearing, and no invented case citations.

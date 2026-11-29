@@ -1,0 +1,121 @@
+{
+  "_meta": {
+    "tax_year": 2026,
+    "verified_as_of": "2026-11-29",
+    "currency": "ILS",
+    "note": "נתונים שנאספו ממקורות משניים (אתרי רו\"ח, כל-זכות, ביזפורטל) ומוצלבים ביניהם. לפני שימוש בחוות דעת יש לאמת מול לוחות העזר של רשות המסים / ביטוח לאומי. ערכים שסומנו verify=true שנויים במחלוקת בין מקורות.",
+    "official_sources": [
+      "https://www.gov.il/he/departments/israel_tax_authority",
+      "https://www.btl.gov.il",
+      "https://www.kolzchut.org.il"
+    ]
+  },
+  "income_tax": {
+    "brackets_annual": [
+      {"up_to": 84120,  "rate": 0.10},
+      {"up_to": 120720, "rate": 0.14},
+      {"up_to": 228000, "rate": 0.20},
+      {"up_to": 301200, "rate": 0.31},
+      {"up_to": 560280, "rate": 0.35},
+      {"up_to": null,   "rate": 0.47}
+    ],
+    "brackets_note": "מדרגות 20% ו-31% רווחו ב-2026 (חוק ההתייעלות, רטרואקטיבי מ-1.1.2026): 20% עד 19,000 ₪/חודש (במקום 16,150), 31% עד 25,100 ₪/חודש (במקום 22,440).",
+    "credit_point_annual": 2904,
+    "credit_point_monthly": 242,
+    "resident_credit_points": {"man": 2.25, "woman": 2.75},
+    "surtax": {
+      "threshold_annual": 721560,
+      "rate_general": 0.03,
+      "rate_additional_capital": 0.02,
+      "note": "סעיף 121ב. מ-2025: 2% נוספים על הכנסה ממקור הוני (דיבידנד, ריבית, רווח הון, שכר דירה, שבח) מעל אותו סף — סה\"כ 5% על הכנסה הונית. קצבה אינה הכנסה הונית."
+    },
+    "passive_income_rates": {
+      "dividend_regular": 0.25,
+      "dividend_significant_shareholder": 0.30,
+      "capital_gain_real_regular": 0.25,
+      "capital_gain_real_significant_shareholder": 0.30,
+      "interest_unlinked_deposits": 0.15,
+      "interest_regular": 0.25,
+      "rent_residential_10pct_track": 0.10,
+      "significant_shareholder_definition": "מחזיק במישרין או בעקיפין, לבד או ביחד עם אחר, ב-10% לפחות מאחד מאמצעי השליטה"
+    },
+    "severance_exemption_per_year": 13750,
+    "severance_note": "סעיף 9(7א): הנמוך מבין 13,750 ₪ לשנת עבודה לבין 1.5 משכורות אחרונות לשנת עבודה. קפוא 2025-2027.",
+    "pension_exempt_share": {"2025": 0.57, "2026": 0.575, "2027": 0.625, "2028_plus": 0.67, "verify": true,
+      "note": "שיעור קצבה מזכה פטורה (סעיף 9א). הנתונים ל-2026 ואילך מבוססים על דיווחי חקיקה — לאמת נוסח סופי."}
+  },
+  "corporate": {
+    "corporate_tax_rate": 0.23,
+    "preferred_enterprise_rate": 0.16,
+    "preferred_enterprise_dev_zone_a": 0.075,
+    "preferred_tech_enterprise_rate": 0.12,
+    "special_preferred_tech_rate": 0.06,
+    "pillar_two_qdmtt": 0.15,
+    "combined_23_30": 0.461,
+    "combined_23_30_with_surtax_5": 0.4995,
+    "retained_profits_tax": {"verify": true,
+      "note": "חוק מס על רווחים כלואים בחברות מעטים (תיקון 2025, סעיף 77א ואילך) — חלוקת דיבידנד רעיוני / מס שנתי על עודפים. התנאים והשיעורים חייבים אימות בכל שימוש."}
+  },
+  "national_insurance": {
+    "reduced_threshold_monthly": 7703,
+    "max_insurable_monthly": 51910,
+    "employee": {"reduced": {"ni": 0.0104, "health": 0.0323}, "full": {"ni": 0.07, "health": 0.0517}},
+    "employer": {"reduced": 0.0451, "full": 0.076},
+    "self_employed": {"reduced": {"ni": 0.0447, "health": 0.0323}, "full": {"ni": 0.1283, "health": 0.0517}},
+    "self_employed_deduction_note": "52% מדמי הביטוח הלאומי (לא דמי בריאות) של עצמאי מותרים בניכוי (סעיף 47א).",
+    "combined_cap_note": "התקרה חלה על סך ההכנסות (שכר + עסק). מקור אחד (israeltax.org) מציג 7,522/49,030 — נתוני שנה קודמת."
+  },
+  "vat": {
+    "rate": 0.18,
+    "rate_effective_from": "2025-01-01",
+    "exempt_dealer_ceiling_annual": 122833,
+    "invoice_allocation_threshold": {"2024": 25000, "2025": 20000, "2026_h1": 10000, "2026_h2": 5000, "verify": true}
+  },
+  "real_estate": {
+    "purchase_tax_single_apartment": [
+      {"up_to": 1978745, "rate": 0.0},
+      {"up_to": 2347040, "rate": 0.035},
+      {"up_to": 6055070, "rate": 0.05},
+      {"up_to": 20183565, "rate": 0.08},
+      {"up_to": null, "rate": 0.10}
+    ],
+    "purchase_tax_additional_apartment": [
+      {"up_to": 6055070, "rate": 0.08},
+      {"up_to": null, "rate": 0.10}
+    ],
+    "purchase_tax_note": "מדרגות מוקפאות עד 15.1.2028 (חוק ההסדרים). שיעורי 8%/10% לדירה נוספת — הוראת שעה; לאמת תוקף. משפר דיור: מכירת הדירה הקודמת בתוך 18/24 חודשים — המקורות חלוקים, לאמת (סעיף 9(ג1א)(2)(ב)).",
+    "purchase_tax_non_residential": 0.06,
+    "shevach_single_apartment_exemption_ceiling": 5008000,
+    "shevach_ceiling_note": "תקרת פטור סעיף 49ב(2) — קפואה; מעליה פטור יחסי. מועד סיום ההקפאה שנוי במחלוקת בין מקורות.",
+    "shevach_rates_individual": {
+      "until_2001_11_07": "שיעור שולי (עד 47%) — לפי מדרגות לחלק זה; ראו סעיף 48א(ב1)",
+      "2001_11_07_to_2011_12_31": 0.20,
+      "from_2012_01_01": 0.25,
+      "significant_shareholder_or_company": "מס חברות 23% לחברה"
+    },
+    "linear_exempt_cutoff": "2014-01-01",
+    "linear_exempt_note": "סעיף 48א(ב2): בדירת מגורים מזכה שאינה פטורה — השבח המיוחס לתקופה עד 1.1.2014 פטור (בכפוף לתנאים: עד 2 דירות שנרכשו לפני 2014, מכירה אחת ב-18 חודשים וכו'), יתרת השבח ב-25%. לאמת תנאים.",
+    "betterment_levy_rate": 0.5,
+    "gift_purchase_tax": "מתנה בין הורים לילדים: שליש ממס הרכישה הרגיל; בין בני זוג: פטור (סעיף 10 לחוק / תקנות). לאמת."
+  },
+  "savings": {
+    "study_fund_self_employed_deductible_rate": 0.045,
+    "study_fund_self_employed_deductible_cap": 13203,
+    "study_fund_self_employed_income_cap": 293397,
+    "study_fund_self_employed_cg_exempt_deposit_cap": 20566,
+    "study_fund_employee_salary_cap_monthly": 15712
+  },
+  "procedures": {
+    "income_tax_objection_days": 30,
+    "income_tax_assessor_decision_on_objection_years": 1,
+    "income_tax_appeal_days": 30,
+    "income_tax_assessment_limitation_years": 3,
+    "income_tax_limitation_extension_years": 1,
+    "real_estate_objection_days": 30,
+    "real_estate_appeal_committee_days": 30,
+    "real_estate_report_days": 30,
+    "vat_objection_days": 30,
+    "vat_assessment_limitation_years": 5,
+    "note": "מועדים עיקריים — כל מועד בחוות דעת חייב אימות מול לשון הסעיף ותאריך המצאת המסמך בפועל."
+  }
+}
