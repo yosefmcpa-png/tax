@@ -291,5 +291,20 @@
     "vat_objection_days": 30,
     "vat_assessment_limitation_years": 5,
     "note": "מועדים עיקריים — כל מועד בחוות דעת חייב אימות מול לשון הסעיף ותאריך המצאת המסמך בפועל."
+  },
+  "retirement": {
+    "qualifying_pension_ceiling_monthly": 9430,
+    "exempt_rate": {
+      "2025": 0.57,
+      "2026": 0.575,
+      "2027": 0.625,
+      "2028": 0.67
+    },
+    "basket_multiplier": 180,
+    "grant_reduction_factor": 1.35,
+    "grant_lookback_years": 32,
+    "min_pension_for_commutation_monthly": 5306,
+    "note": "סל פטור = תקרה × שיעור × 180 (2026: 976,005 ₪). מענקים פטורים ב-32 השנים שלפני יום הזכאות, מוצמדים ×1.35, מקטינים את הסל. טופס 161ח (2026) — 'פטור נוסף' שאינו מושפע ממענקי עבר בתנאים — לאמת.",
+    "verify_161h": true
   }
 }

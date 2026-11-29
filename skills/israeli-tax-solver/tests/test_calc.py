@@ -1,0 +1,176 @@
+"""
+בדיקות דיוק למנוע החישוב. כל ערך צפוי מחושב כאן ידנית (לא דרך calc.py), כדי שהבדיקה תתפוס טעות במנוע.
+הרצה:  python -m pytest skills/israeli-tax-solver/tests -q
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import calc  # noqa: E402
+
+
+def run(*args) -> dict:
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "calc.py"), "--json", *args],
+                         capture_output=True, text=True, check=True).stdout
+    return json.loads(out.split("```json", 1)[1].split("```", 1)[0])
+
+
+# ── מס הכנסה 2026 ─────────────────────────────────────────────────────
+def test_income_tax_300k_2026():
+    gross = 84120 * .10 + (120720 - 84120) * .14 + (228000 - 120720) * .20 + (300000 - 228000) * .31
+    assert gross == pytest.approx(57312)
+    r = calc.income_tax_calc(300000, 2.25)
+    assert r["gross_tax"] == pytest.approx(gross)
+    assert r["tax_after_credits"] == pytest.approx(gross - 2.25 * 2904)
+
+
+def test_income_tax_top_bracket_and_surtax():
+    inc = 1_000_000
+    gross = (84120 * .10 + 36600 * .14 + 107280 * .20 + 73200 * .31 + 259080 * .35 + (inc - 560280) * .47)
+    r = calc.income_tax_calc(inc, 2.25)
+    assert r["gross_tax"] == pytest.approx(gross)
+    assert r["surtax"]["general"] == pytest.approx((inc - 721560) * .03)
+    assert r["surtax"]["capital_extra"] == 0
+
+
+def test_surtax_capital_extra_2pct():
+    st = calc.surtax(900_000, 300_000)
+    assert st["general"] == pytest.approx((900000 - 721560) * .03)
+    assert st["capital_extra"] == pytest.approx((900000 - 721560) * .02)  # כל החלק שמעל הסף הוני
+
+
+def test_year_2023_brackets():
+    r = calc.income_tax_calc(312000, 2.25, year=2023)
+    gross = 81480 * .10 + (116760 - 81480) * .14 + (187440 - 116760) * .20 + (260520 - 187440) * .31 + (312000 - 260520) * .35
+    assert r["gross_tax"] == pytest.approx(gross)
+    assert r["tax_after_credits"] == pytest.approx(gross - 2.25 * 2820)
+
+
+def test_year_2024_differs_from_2026():
+    a = calc.income_tax_calc(250000, 2.25, year=2024)["gross_tax"]
+    b = calc.income_tax_calc(250000, 2.25, year=2026)["gross_tax"]
+    assert a > b  # ריווח מדרגות 2026 מוזיל
+
+
+def test_zero_income():
+    assert calc.income_tax_calc(0, 2.25)["total_tax"] == 0
+
+
+# ── ביטוח לאומי ───────────────────────────────────────────────────────
+def test_ni_employee_below_threshold():
+    r = calc.ni_calc(6000, "employee")
+    assert r["total"] == pytest.approx(6000 * (0.0104 + 0.0323))
+
+
+def test_ni_self_employed_mid():
+    r = calc.ni_calc(25000, "self-employed")
+    exp_ni = 7703 * .0447 + (25000 - 7703) * .1283
+    assert r["ni"] == pytest.approx(exp_ni)
+    assert r["deductible_52pct_of_ni"] == pytest.approx(exp_ni * .52)
+
+
+def test_ni_capped():
+    assert calc.ni_calc(80000, "employee")["total"] == pytest.approx(calc.ni_calc(51910, "employee")["total"])
+
+
+# ── מס רכישה ──────────────────────────────────────────────────────────
+@pytest.mark.parametrize("price,expected", [
+    (1_900_000, 0),
+    (2_500_000, (2347040 - 1978745) * .035 + (2500000 - 2347040) * .05),
+    (7_000_000, (2347040 - 1978745) * .035 + (6055070 - 2347040) * .05 + (7000000 - 6055070) * .08),
+])
+def test_purchase_tax_single(price, expected):
+    tax, _ = calc.bracketed(price, calc.RE["purchase_tax_single_apartment"])
+    assert tax == pytest.approx(expected)
+
+
+def test_purchase_tax_additional():
+    tax, _ = calc.bracketed(2_000_000, calc.RE["purchase_tax_additional_apartment"])
+    assert tax == pytest.approx(160_000)
+
+
+# ── מדד ושבח ──────────────────────────────────────────────────────────
+def test_known_cpi_rule():
+    from datetime import date
+    assert calc.known_cpi(date(2026, 6, 1))[0] == "2026-04"   # לפני ה-15 → חודשיים אחורה
+    assert calc.known_cpi(date(2026, 6, 15))[0] == "2026-05"  # מה-15 → חודש קודם
+
+
+def test_cpi_matches_cbs_official_calculator():
+    # מחשבון ההצמדה של הלמ"ס: 850,000 מ-1.2.2009 ל-1.5.2026 = 1,131,737.47 (שינוי 33.1%)
+    r = run("cpi", "--amount", "850000", "--from-date", "2009-02-01", "--to-date", "2026-05-01")
+    assert r["linked"] == pytest.approx(1_131_737.47, rel=2e-4)
+
+
+def test_shevach_linear_exempt_split():
+    r = run("shevach", "--sale-price", "2400000", "--purchase-price", "850000", "--deductions", "60000",
+            "--purchase-date", "2009-03-01", "--sale-date", "2026-06-01", "--linear-exempt", "--no-auto-cpi")
+    total_days = 6301; taxed_days = 6301 - 1767
+    assert r["tax"] == pytest.approx(1_490_000 * taxed_days / total_days * .25, rel=1e-6)
+
+
+def test_shevach_regular_three_periods():
+    r = run("shevach", "--sale-price", "2000000", "--purchase-price", "1000000",
+            "--purchase-date", "2000-01-01", "--sale-date", "2020-01-01", "--no-auto-cpi")
+    from datetime import date
+    T = (date(2020, 1, 1) - date(2000, 1, 1)).days
+    d1 = (date(2001, 11, 7) - date(2000, 1, 1)).days
+    d2 = (date(2012, 1, 1) - date(2001, 11, 7)).days
+    d3 = T - d1 - d2
+    exp = 1_000_000 * (d1 * .47 + d2 * .20 + d3 * .25) / T
+    assert r["tax"] == pytest.approx(exp, rel=1e-6)
+
+
+# ── פרישה ─────────────────────────────────────────────────────────────
+def test_severance_caps():
+    r = run("severance", "--grant", "400000", "--years", "12", "--last-salary", "22000")
+    assert r["exempt"] == pytest.approx(13750 * 12)
+    r = run("severance", "--grant", "100000", "--years", "10", "--last-salary", "6000")
+    assert r["exempt"] == pytest.approx(min(100000, 9000 * 10))   # 1.5 משכורות נמוך מהתקרה
+
+
+def test_fixation_basket_2026():
+    r = run("fixation", "--fixation-date", "2026-12-01")
+    assert r["basket"] == pytest.approx(9430 * .575 * 180)   # 976,005
+    assert r["monthly_exempt"] == pytest.approx(9430 * .575)
+
+
+def test_fixation_grant_older_than_32_years_ignored():
+    r = run("fixation", "--fixation-date", "2026-12-01", "--eligibility-date", "2026-10-01", "--grant", "1990-01-15:200000")
+    assert r["reduction"] == 0
+
+
+# ── בעל שליטה ─────────────────────────────────────────────────────────
+def test_dividend_path():
+    r = run("salary-vs-dividend", "--profit", "600000")
+    d = r["dividend"]
+    assert d["corp_tax"] == pytest.approx(138000)
+    assert d["div_tax"] == pytest.approx(462000 * .30)
+
+
+def test_optimizer_not_worse_than_extremes():
+    best = run("optimize", "--profit", "900000")["best_total_net"]
+    allsal = run("salary-vs-dividend", "--profit", "900000")
+    assert best >= allsal["salary"]["net"] - 1
+    assert best >= allsal["dividend"]["net"] - 1
+
+
+# ── מועדים ────────────────────────────────────────────────────────────
+def test_deadlines_runs():
+    out = subprocess.run([sys.executable, str(ROOT / "scripts" / "calc.py"), "deadlines", "--type", "income-assessment",
+                          "--served", "2026-11-29", "--document-date", "2026-11-10"], capture_output=True, text=True).stdout
+    assert "29.12.2026" in out and "10.12.2026" in out
+
+
+# ── נתונים ────────────────────────────────────────────────────────────
+def test_data_sanity():
+    b = calc.IT["brackets_annual"]
+    assert [x["rate"] for x in b] == sorted(x["rate"] for x in b)
+    assert all(b[i]["up_to"] < b[i + 1]["up_to"] for i in range(len(b) - 2))
+    assert calc.DATA["vat"]["rate"] == 0.18
+    assert len(calc.CPI) > 400

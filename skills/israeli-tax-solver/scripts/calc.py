@@ -28,6 +28,21 @@ from pathlib import Path
 
 DATA = json.loads((Path(__file__).parent / "tax_data.json").read_text(encoding="utf-8"))
 IT = DATA["income_tax"]
+_CPI_PATH = Path(__file__).parent / "cpi_series.json"
+CPI = json.loads(_CPI_PATH.read_text(encoding="utf-8"))["monthly"] if _CPI_PATH.exists() else {}
+
+
+def known_cpi(d: date) -> tuple[str, float]:
+    """המדד הידוע ביום d: המדד מתפרסם ב-15 לחודש עבור החודש הקודם.
+    d >= 15 → מדד החודש הקודם; אחרת → מדד של חודשיים קודם."""
+    back = 1 if d.day >= 15 else 2
+    y, m = d.year, d.month - back
+    while m <= 0:
+        m += 12; y -= 1
+    key = f"{y}-{m:02d}"
+    if key not in CPI:
+        raise SystemExit(f"אין מדד לחודש {key} ב-cpi_series.json (טווח: {min(CPI)}..{max(CPI)}) — עדכן את הסדרה")
+    return key, CPI[key]
 NI = DATA["national_insurance"]
 RE = DATA["real_estate"]
 
@@ -199,9 +214,14 @@ def cmd_shevach(a) -> dict:
     if s <= p:
         raise SystemExit("תאריך מכירה חייב להיות אחרי תאריך רכישה")
     nominal = a.sale_price - a.purchase_price - a.deductions
+    cpi_note = ""
     if a.cpi_purchase and a.cpi_sale:
-        # סכום אינפלציוני על מחיר הרכישה (ניכויים מתואמים לפי מועד הוצאתם — להוסיף ידנית אם מהותי)
         a.inflation_amount = a.purchase_price * (a.cpi_sale / a.cpi_purchase - 1)
+        cpi_note = f"מדד ידני: {a.cpi_purchase} → {a.cpi_sale}"
+    elif not a.no_auto_cpi and not a.inflation_amount and CPI:
+        kp, ip = known_cpi(p); ks, is_ = known_cpi(s)
+        a.inflation_amount = a.purchase_price * (is_ / ip - 1)
+        cpi_note = f"מדד ידוע ביום הרכישה ({kp}) {ip:.2f} → ביום המכירה ({ks}) {is_:.2f}; שיעור עליית מדד {pct(is_ / ip - 1)} (סדרת הלמ\"ס המשורשרת)"
     real = nominal - a.inflation_amount
     total_days = _days(p, s)
     periods = []
@@ -230,11 +250,12 @@ def cmd_shevach(a) -> dict:
           "| פריט | סכום |", "|---|---|",
           f"| שווי מכירה | {ils(a.sale_price)} |", f"| שווי רכישה | {ils(a.purchase_price)} |",
           f"| ניכויים והוצאות (סעיף 39) | {ils(a.deductions)} |", f"| שבח נומינלי | {ils(nominal)} |",
-          f"| סכום אינפלציוני | {ils(a.inflation_amount)} |", f"| **שבח ריאלי** | **{ils(real)}** |", "",
+          f"| סכום אינפלציוני (על מחיר הרכישה) | {ils(a.inflation_amount)} |", f"| **שבח ריאלי** | **{ils(real)}** |", "",
+          *([f"_{cpi_note}_", ""] if cpi_note else []),
           "| תקופה | ימים | שבח מיוחס | שיעור | מס |", "|---|---|---|---|---|"]
     md += [f"| {r['period']} | {r['days']:,} | {ils(r['gain'])} | {pct(r['rate'])} | {ils(r['tax'])} |" for r in rows]
     md += ["", f"**מס שבח משוער: {ils(tax)}**"]
-    notes = ["הסכום האינפלציוני מחושב לפי מדד המחירים לצרכן (סעיף 47) — אם לא סופק, השבח הריאלי מוערך ביתר.",
+    notes = ["הסכום האינפלציוני חושב על מחיר הרכישה בלבד; ניכויים (סעיף 39) מתואמים בנפרד לפי מועד הוצאתם — בחישוב סופי יש להצמיד כל הוצאה מיום הוצאתה (ראו פקודת cpi).",
              "סכום אינפלציוני שנצבר עד 31.12.1993 חייב ב-10% — לא כלול בחישוב.",
              "מס יסף: שבח מעל הסף השנתי חייב ב-3%+2% (הכנסה הונית) — לבדוק לפי סך הכנסות השנה."]
     if not a.linear_exempt:
@@ -334,6 +355,191 @@ def cmd_capital_gain(a) -> dict:
     return {"result": {"tax": base, "surtax": st, "total": total}, "markdown": md}
 
 
+# ── CPI linkage ─────────────────────────────────────────────────────────
+def cmd_cpi(a) -> dict:
+    f, t = date.fromisoformat(a.from_date), date.fromisoformat(a.to_date)
+    kf, i_f = known_cpi(f); kt, i_t = known_cpi(t)
+    ratio = i_t / i_f
+    md = table([
+        ("סכום מקורי", ils(a.amount)),
+        (f"מדד ידוע ב-{f.strftime('%d.%m.%Y')} (מדד {kf})", f"{i_f:.4f}"),
+        (f"מדד ידוע ב-{t.strftime('%d.%m.%Y')} (מדד {kt})", f"{i_t:.4f}"),
+        ("שיעור עליית המדד", pct(ratio - 1)),
+        ("**סכום מוצמד**", f"**{ils(a.amount * ratio)}**"),
+        ("הפרשי הצמדה", ils(a.amount * (ratio - 1))),
+    ], "הצמדה למדד המחירים לצרכן")
+    return {"result": {"from_index": kf, "to_index": kt, "ratio": ratio, "linked": a.amount * ratio}, "markdown": md}
+
+
+
+# ── קיבוע זכויות (161ד) ─────────────────────────────────────────────────
+def cmd_fixation(a) -> dict:
+    R = DATA["retirement"]
+    y = str(a.year)
+    rate = R["exempt_rate"].get(y) or R["exempt_rate"][max(R["exempt_rate"])]
+    ceiling = R["qualifying_pension_ceiling_monthly"]
+    basket = ceiling * rate * R["basket_multiplier"]
+    fix_date = date.fromisoformat(a.fixation_date)
+    elig = date.fromisoformat(a.eligibility_date) if a.eligibility_date else fix_date
+    lookback = date(elig.year - R["grant_lookback_years"], elig.month, min(elig.day, 28))
+    rows, reduction = [], 0.0
+    for g in a.grant or []:
+        gd, amt = g.split(":")
+        gd = date.fromisoformat(gd); amt = float(amt)
+        if gd < lookback:
+            rows.append((gd, amt, 1.0, 0.0, "מחוץ ל-32 שנה — לא מקטין"))
+            continue
+        ratio = known_cpi(fix_date)[1] / known_cpi(gd)[1] if CPI else 1.0
+        red = amt * ratio * R["grant_reduction_factor"]
+        reduction += red
+        rows.append((gd, amt, ratio, red, "מקטין"))
+    commuted = a.prior_commutation or 0.0
+    remaining = max(0.0, basket - reduction - commuted)
+    cap_req = min(a.capital_exemption or 0.0, remaining)
+    left_for_pension = remaining - cap_req
+    monthly_exempt = min(left_for_pension / R["basket_multiplier"], ceiling * rate)
+    pension = a.monthly_pension or 0.0
+    monthly_exempt_used = min(monthly_exempt, pension) if pension else monthly_exempt
+    md = ["### קיבוע זכויות — טופס 161ד", "", "| פריט | סכום |", "|---|---|",
+          f"| תקרת קצבה מזכה חודשית | {ils(ceiling)} |",
+          f"| שיעור פטור לשנת {y} | {pct(rate)} |",
+          f"| **סל פטור מלא** (תקרה × שיעור × 180) | **{ils(basket)}** |"]
+    if rows:
+        md += ["", "| תאריך מענק | סכום | מקדם הצמדה | הפחתה (×1.35) | הערה |", "|---|---|---|---|---|"]
+        md += [f"| {r[0].strftime('%d.%m.%Y')} | {ils(r[1])} | {r[2]:.4f} | {ils(r[3])} | {r[4]} |" for r in rows]
+    md += ["", "| פריט | סכום |", "|---|---|",
+           f"| הפחתה בגין מענקים פטורים | ({ils(reduction)}) |",
+           f"| הפחתה בגין היוונים פטורים קודמים | ({ils(commuted)}) |",
+           f"| **יתרת סל פטור** | **{ils(remaining)}** |",
+           f"| מבוקש לפטור הוני (היוון / מענק עתידי) | {ils(cap_req)} |",
+           f"| נותר לפטור על קצבה | {ils(left_for_pension)} |",
+           f"| **פטור חודשי על הקצבה** (÷180, עד {ils(ceiling * rate)}) | **{ils(monthly_exempt)}** |"]
+    if pension:
+        md.append(f"| קצבה חודשית ברוטו | {ils(pension)} |")
+        md.append(f"| חלק חייב מהקצבה | {ils(max(0.0, pension - monthly_exempt_used))} |")
+    md += ["", "**הערות:**",
+           f"- {R['note']}",
+           "- ניצול פטור הוני מקטין את הפטור החודשי לכל החיים — בדוק נקודת איזון לפי תוחלת חיים ושיעור המס השולי הצפוי.",
+           "- 'השבת מענקים' (החזרת מענק פטור לחיוב במס) עשויה להגדיל את הסל — כדאית כשהמענק היה קטן ושיעור המס בפרישה נמוך.",
+           "- היוון מותנה בקצבה מזערית — בדוק מול תקנות קופות הגמל."]
+    return {"result": {"basket": basket, "reduction": reduction, "remaining": remaining,
+                       "capital": cap_req, "monthly_exempt": monthly_exempt}, "markdown": "\n".join(md)}
+
+
+# ── אופטימיזציה: משכורת מיטבית לבעל שליטה ──────────────────────────────
+def cmd_optimize(a) -> dict:
+    P = a.profit
+    corp_rate = DATA["corporate"]["corporate_tax_rate"]
+    div_rate = IT["passive_income_rates"]["dividend_significant_shareholder"]
+    best, rows = None, []
+    step = a.step
+    m = 0.0
+    while True:
+        cost_m = m
+        # cost to company for monthly gross m (incl. employer NI)
+        emp = ni_calc(m, "employee")["employer"]
+        annual_cost = (m + emp) * 12
+        if annual_cost > P:
+            break
+        g = m * 12
+        it = income_tax_calc(g + a.other_income, a.credit_points)["total_tax"] - (
+            income_tax_calc(a.other_income, a.credit_points)["total_tax"] if a.other_income else 0.0)
+        ni_e = ni_calc(m, "employee")["total"] * 12
+        sal_net = g - it - ni_e
+        profit_left = P - annual_cost
+        corp = profit_left * corp_rate
+        div = profit_left - corp
+        st = surtax(a.other_income + g + div, div)
+        st_sal_only = surtax(a.other_income + g, 0.0)["total"]
+        div_net = div - div * div_rate - (st["total"] - st_sal_only)
+        total = sal_net + div_net
+        rows.append((m, sal_net, div_net, total))
+        if best is None or total > best[3]:
+            best = (m, sal_net, div_net, total)
+        m += step
+    sample = [r for r in rows if r[0] % (step * max(1, int(5000 / step))) == 0] or rows
+    md = [f"### משכורת חודשית מיטבית לבעל שליטה — רווח לפני משכורת {ils(P)}", "",
+          "| משכורת חודשית | נטו משכורת (שנתי) | נטו דיבידנד (שנתי) | **סה\"כ נטו** | נטל מס |", "|---|---|---|---|---|"]
+    md += [f"| {ils(r[0])} | {ils(r[1])} | {ils(r[2])} | {ils(r[3])} | {pct(1 - r[3] / P)} |" for r in sample]
+    md += ["", f"**נקודה מיטבית: משכורת {ils(best[0])} לחודש → נטו כולל {ils(best[3])} (נטל {pct(1 - best[3] / P)})**",
+           "", "_ההנחות: כל היתרה מחולקת כדיבידנד באותה שנה; ללא הפקדות פנסיוניות (שמשפרות את חלופת המשכורת), "
+           "ללא ייחוס לפי 62א/62א(א1) וללא מס על רווחים שלא חולקו — יש לבחון בנפרד._"]
+    return {"result": {"best_monthly_salary": best[0], "best_total_net": best[3]}, "markdown": "\n".join(md)}
+
+
+# ── מועדים ──────────────────────────────────────────────────────────────
+DEADLINE_RULES = {
+    "income-assessment": [("השגה לפקיד השומה (סעיף 150)", 30)],
+    "income-order":      [("ערעור לבית המשפט המחוזי (סעיף 153)", 30)],
+    "realestate-assessment": [("השגה למנהל מיסוי מקרקעין (סעיף 87)", 30)],
+    "realestate-objection-decision": [("ערר לוועדת ערר (סעיף 88)", 30)],
+    "vat-assessment":    [("השגה למנהל מע\"מ (סעיף 82)", 30)],
+    "vat-objection-decision": [("ערעור לבית המשפט המחוזי (סעיף 83)", 30)],
+    "realestate-sale":   [("הצהרה למיסוי מקרקעין (סעיפים 73-74)", 30), ("תשלום מס (ככלל — לאמת לסוג העסקה)", 60)],
+}
+HEB_DAYS = ["שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון"]
+
+
+def cmd_deadlines(a) -> dict:
+    from datetime import timedelta
+    served = date.fromisoformat(a.served)
+    dated = date.fromisoformat(a.document_date) if a.document_date else None
+    md = [f"### מועדים — {a.type}", "", "| פעולה | ממועד ההמצאה בפועל | שמרני (ממועד המסמך) |", "|---|---|---|"]
+    for label, days in DEADLINE_RULES[a.type]:
+        d1 = served + timedelta(days=days)
+        d2 = dated + timedelta(days=days) if dated else None
+        f = lambda d: f"{d.strftime('%d.%m.%Y')} (יום {HEB_DAYS[d.weekday()]})" if d else "—"
+        md.append(f"| {label} | {f(d1)} | {f(d2)} |")
+    md += ["", "**המלצה:** הגש עד המועד השמרני. שמור מעטפה, אישור מסירה ותדפיס מעקב דואר רשום — "
+           "חזקת המסירה בדואר רשום עלולה להקדים את יום ההמצאה. מועד שחל בשבת/חג — לבדוק את כללי הארכה לפי חוק הפרשנות; "
+           "אל תסתמך על כך בלי צורך."]
+    return {"result": {}, "markdown": "\n".join(md)}
+
+
+# ── דוח שנתי (חישוב מס כולל ליחיד) ─────────────────────────────────────
+def cmd_annual(a) -> dict:
+    j = json.loads(Path(a.input).read_text(encoding="utf-8"))
+    year = j.get("year")
+    labor = j.get("salary", 0) + j.get("business_income", 0)
+    labor -= j.get("deductions", 0)  # ניכויים (קרן השתלמות עצמאי, 52% ב"ל, אובדן כושר...)
+    rent_regular = j.get("rent_regular", 0)
+    other_nonlabor = j.get("other_non_labor", 0) + rent_regular
+    cp = j.get("credit_points", 2.25)
+    yp = year_params(year)
+    # personal-effort income first, then non-labor stacked from at least 31%
+    labor_tax, _ = bracketed(labor, yp["brackets"])
+    stacked, _ = bracketed(labor + other_nonlabor, yp["brackets"])
+    nonlabor_tax = max(stacked - labor_tax, other_nonlabor * 0.31)
+    credits = cp * yp["cp"] + 0.35 * j.get("donations", 0) + j.get("other_credits", 0)
+    ordinary = max(0.0, labor_tax + nonlabor_tax - credits)
+    passive = {
+        "דיבידנד (מהותי)": (j.get("dividend_significant", 0), 0.30),
+        "דיבידנד": (j.get("dividend", 0), 0.25),
+        "רווח הון ריאלי": (j.get("capital_gain", 0), 0.25),
+        "רווח הון — בעל מהותי": (j.get("capital_gain_significant", 0), 0.30),
+        "ריבית": (j.get("interest", 0), j.get("interest_rate", 0.15)),
+        "שכירות — מסלול 10%": (j.get("rent_10pct", 0), 0.10),
+    }
+    passive_tax = sum(v * r for v, r in passive.values())
+    capital_total = sum(v for k, (v, r) in passive.items()) + rent_regular
+    total_income = labor + other_nonlabor + sum(v for v, r in passive.values())
+    st = surtax(total_income, capital_total, yp["surtax"], additional_capital=yp["year"] >= 2025)
+    total_tax = ordinary + passive_tax + st["total"]
+    paid = j.get("withheld", 0) + j.get("advances", 0)
+    balance = total_tax - paid
+    rows = [("הכנסה מיגיעה אישית (אחרי ניכויים)", ils(labor)), ("הכנסה שאינה מיגיעה אישית", ils(other_nonlabor)),
+            ("מס לפי מדרגות", ils(labor_tax + nonlabor_tax)), ("זיכויים (נקודות + תרומות + אחרים)", f"({ils(credits)})"),
+            ("מס על הכנסה רגילה", ils(ordinary))]
+    rows += [(f"{k} — {pct(r)}", ils(v * r)) for k, (v, r) in passive.items() if v]
+    rows += [("מס יסף", ils(st["total"])), ("**סה\"כ חבות מס**", f"**{ils(total_tax)}**"),
+             ("ניכוי במקור + מקדמות", f"({ils(paid)})"),
+             ("**יתרה לתשלום**" if balance > 0 else "**החזר צפוי**", f"**{ils(abs(balance))}**")]
+    md = table(rows, f"חישוב מס שנתי — שנת {yp['year']}")
+    md += ("\n\n_מודל מפושט של דוח 1301: אינו כולל קיזוז הפסדים, זיכוי מס זר, פריסות, הכנסת בן/בת זוג "
+           "וחישוב נפרד/מאוחד, ותקרות לזיכויים (תרומות, ביטוח). התאם לפי הצורך._")
+    return {"result": {"total_tax": total_tax, "balance": balance}, "markdown": md}
+
+
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
@@ -364,6 +570,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--inflation-amount", type=float, default=0.0)
     p.add_argument("--cpi-purchase", type=float, default=None, help="מדד המחירים לצרכן הידוע ביום הרכישה")
     p.add_argument("--cpi-sale", type=float, default=None, help="מדד המחירים לצרכן הידוע ביום המכירה (אותו בסיס)")
+    p.add_argument("--no-auto-cpi", action="store_true", help="אל תחשב סכום אינפלציוני אוטומטית מהסדרה")
     p.add_argument("--linear-exempt", action="store_true", help="חישוב לינארי מוטב לדירת מגורים")
     p.add_argument("--pre2001-rate", type=float, default=0.47)
     p.set_defaults(fn=cmd_shevach)
@@ -381,6 +588,34 @@ def main(argv: list[str]) -> None:
     p.add_argument("--significant", action="store_true")
     p.add_argument("--other-income", type=float, default=0.0)
     p.set_defaults(fn=cmd_capital_gain)
+
+    p = sub.add_parser("cpi"); p.add_argument("--amount", type=float, required=True)
+    p.add_argument("--from-date", required=True); p.add_argument("--to-date", required=True)
+    p.set_defaults(fn=cmd_cpi)
+
+    p = sub.add_parser("fixation", help="קיבוע זכויות 161ד")
+    p.add_argument("--year", type=int, default=2026); p.add_argument("--fixation-date", required=True)
+    p.add_argument("--eligibility-date", default=None, help="יום הזכאות (גיל פרישה) — לספירת 32 שנה")
+    p.add_argument("--grant", action="append", help="מענק פטור שהתקבל: YYYY-MM-DD:סכום (אפשר כמה)")
+    p.add_argument("--prior-commutation", type=float, default=0.0)
+    p.add_argument("--capital-exemption", type=float, default=0.0, help="סכום פטור מבוקש לשימוש הוני")
+    p.add_argument("--monthly-pension", type=float, default=0.0)
+    p.set_defaults(fn=cmd_fixation)
+
+    p = sub.add_parser("optimize", help="משכורת חודשית מיטבית לבעל שליטה")
+    p.add_argument("--profit", type=float, required=True); p.add_argument("--credit-points", type=float, default=2.25)
+    p.add_argument("--other-income", type=float, default=0.0); p.add_argument("--step", type=float, default=500)
+    p.set_defaults(fn=cmd_optimize)
+
+    p = sub.add_parser("deadlines", help="חישוב מועדים להשגה/ערעור/דיווח")
+    p.add_argument("--type", choices=list(DEADLINE_RULES), required=True)
+    p.add_argument("--served", required=True, help="תאריך המצאה בפועל YYYY-MM-DD")
+    p.add_argument("--document-date", default=None, help="התאריך שעל המסמך (לחישוב שמרני)")
+    p.set_defaults(fn=cmd_deadlines)
+
+    p = sub.add_parser("annual", help="חישוב מס שנתי מלא מקובץ JSON")
+    p.add_argument("--input", required=True)
+    p.set_defaults(fn=cmd_annual)
 
     a = ap.parse_args(argv)
     out = a.fn(a)
