@@ -18,9 +18,9 @@ HERE = Path(__file__).parent
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("answers"); ap.add_argument("--keypoints-grades"); ap.add_argument("--out")
+    ap.add_argument("answers"); ap.add_argument("--keypoints-grades"); ap.add_argument("--out"); ap.add_argument("--cases", default="golden_cases.json")
     a = ap.parse_args()
-    cases = {c["id"]: c for c in json.loads((HERE / "golden_cases.json").read_text(encoding="utf-8"))}
+    cases = {c["id"]: c for c in json.loads((HERE / a.cases).read_text(encoding="utf-8"))}
     answers = {x["id"]: x for x in json.loads(Path(a.answers).read_text(encoding="utf-8"))}
     grades = json.loads(Path(a.keypoints_grades).read_text(encoding="utf-8")) if a.keypoints_grades else {}
 

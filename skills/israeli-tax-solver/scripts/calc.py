@@ -73,12 +73,14 @@ def bracketed(amount: float, brackets: list[dict]) -> tuple[float, list[dict]]:
 
 def surtax(total_taxable: float, capital_part: float, threshold: float | None = None,
            additional_capital: bool = True) -> dict:
-    """מס יסף (סעיף 121ב): 3% מעל הסף על כל ההכנסה + 2% נוספים על החלק ההוני שמעל הסף.
-    החלק ההוני מחושב כ'קומה עליונה' (הנחה מקובלת) — לאמת בכל מקרה גבולי."""
+    """מס יסף (סעיף 121ב):
+    (א)  3% על חלק ההכנסה החייבת הכוללת העולה על הסף.
+    (א1) 2% נוספים על חלק ההכנסה החייבת **ממקורות הוניים** העולה על אותו סף — כלומר רק כשההכנסה ההונית
+         לבדה עולה על הסף (לא 'קומה עליונה' של ההכנסה הכוללת). מאומת מנוסח הסעיף."""
     s = IT["surtax"]
     thr = threshold if threshold is not None else s["threshold_annual"]
     above = max(0.0, total_taxable - thr)
-    capital_above = min(above, max(0.0, capital_part))
+    capital_above = max(0.0, capital_part - thr)
     general = above * s["rate_general"]
     extra = capital_above * s["rate_additional_capital"] if additional_capital else 0.0
     return {"threshold": thr, "above": above, "capital_above": capital_above,

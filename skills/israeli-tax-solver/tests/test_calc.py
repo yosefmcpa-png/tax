@@ -41,7 +41,9 @@ def test_income_tax_top_bracket_and_surtax():
 def test_surtax_capital_extra_2pct():
     st = calc.surtax(900_000, 300_000)
     assert st["general"] == pytest.approx((900000 - 721560) * .03)
-    assert st["capital_extra"] == pytest.approx((900000 - 721560) * .02)  # כל החלק שמעל הסף הוני
+    assert st["capital_extra"] == 0          # 121ב(א1): ההכנסה ההונית לבדה (300K) אינה עולה על הסף
+    st = calc.surtax(1_000_000, 900_000)
+    assert st["capital_extra"] == pytest.approx((900000 - 721560) * .02)
 
 
 def test_year_2023_brackets():
@@ -193,7 +195,7 @@ def test_rent_no_exemption_above_double():
 
 
 def test_car_benefit():
-    assert run("car", "--price", "250000", "--type", "electric")["monthly_value"] == pytest.approx(6200 - 1350)
+    assert run("car", "--price", "250000", "--type", "electric")["monthly_value"] == pytest.approx(6200 - 1380)
     assert run("car", "--price", "900000")["monthly_value"] == pytest.approx(round(596860 * .0248 / 10) * 10)
 
 
@@ -254,3 +256,9 @@ def test_purchase_tax_additional_after_temp_rule():
                           "--type", "additional", "--date", "2027-02-01"], capture_output=True, text=True, check=True).stdout
     r = json.loads(out.split("```json", 1)[1].split("```", 1)[0])
     assert r["tax"] == pytest.approx(1465800 * .05 + (2000000 - 1465800) * .06)   # 9(ג1ג)(1)
+
+
+def test_treaty_notes_aligned():
+    d = json.loads((ROOT / "sources" / "treaties_wht.json").read_text(encoding="utf-8"))
+    assert "interest" in d["notes"]["87"].lower()      # UK interest note (not a royalties note)
+    assert "10%" in d["notes"]["86"]                    # UK dividends: 10% holding

@@ -96,7 +96,7 @@ def refresh_treaties() -> list[str]:
     rows = [r for r in t.iloc[2:].values.tolist() if isinstance(r[1], str)]
     notes = []
     for ol in BeautifulSoup(html, "html.parser").find_all("ol"):
-        items = [li.get_text(" ", strip=True) for li in ol.find_all("li")]
+        items = [li.get_text(" ", strip=True) for li in ol.find_all("li", recursive=False)]  # תתי-פריטים שייכים להערת האב
         if len(items) > 50:
             notes = items; break
     import re
