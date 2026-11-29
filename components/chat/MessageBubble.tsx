@@ -63,7 +63,11 @@ export default function MessageBubble({ message }: Props) {
       }`}>
         {/* Timestamp */}
         <div className="text-xs text-slate-500 mb-3 pb-2 border-b border-slate-700/50">
-          {isUser ? 'שאילתה' : 'Tax Solver Agent'} · {timestamp.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
+          {isUser
+            ? <>שאילתה · {timestamp.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</>
+            : error
+            ? <>Tax Solver Agent · {timestamp.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</>
+            : <>Tax Solver Agent · המידע נאסף בתאריך {timestamp.toLocaleDateString('he-IL')}, {timestamp.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}</>}
         </div>
 
         {/* Content */}
@@ -71,7 +75,7 @@ export default function MessageBubble({ message }: Props) {
           className="prose prose-invert max-w-none"
           dangerouslySetInnerHTML={{
             __html: isUser
-              ? isomorphicDompurify.sanitize(content.replace(/\n/g, '<br>'))
+              ? isomorphicDompurify.sanitize(marked.parse(content) as string)
               : processMarkdown(content, sources),
           }}
         />

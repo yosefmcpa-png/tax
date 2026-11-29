@@ -97,6 +97,14 @@ export interface AgentRequest {
   caseId?: string
   history?: ConversationMessage[]
   isGrounded?: boolean
+  sourcePreferences?: SourcePreferences
+}
+
+// העדפות מקורות מתיבות הסימון שמתחת לשורת הקלט
+export interface SourcePreferences {
+  gov:    boolean
+  news:   boolean
+  forums: boolean
 }
 
 export interface AgentResponse {

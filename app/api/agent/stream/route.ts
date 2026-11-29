@@ -5,7 +5,7 @@ import { ACTION_PROMPTS } from '@/lib/claude/prompts'
 import { processDocument } from '@/lib/claude/chunker'
 import { logAgentAction } from '@/lib/agent/logger'
 import { agentRatelimit } from '@/lib/agent/ratelimit'
-import { ALLOWED_ACTIONS, type AgentRequest, type Source } from '@/types'
+import { ALLOWED_ACTIONS, type AgentRequest, type Source, type SourcePreferences } from '@/types'
 
 // ============================================================
 // POST /api/agent/stream — Streaming SSE endpoint
@@ -16,6 +16,34 @@ const enc = new TextEncoder()
 
 function sseEvent(data: object): Uint8Array {
   return enc.encode(`data: ${JSON.stringify(data)}\n\n`)
+}
+
+// הנחיות מקורות לפי תיבות הסימון בממשק (ממשלתי / חדשות / פורומים)
+function buildSourceGuidance(prefs?: SourcePreferences): string {
+  if (!prefs) return ''
+  const lines: string[] = []
+  if (prefs.gov)    lines.push('- תן עדיפות עליונה למקורות ממשלתיים (gov.il, רשות המסים, נבו, הכנסת).')
+  if (prefs.news)   lines.push('- ניתן לכלול אתרי חדשות כלכליים (גלובס, כלכליסט, TheMarker).')
+  if (prefs.forums) lines.push('- ניתן לכלול פורומים מקצועיים — סמן אותם כמקור משני שדורש אימות.')
+  else              lines.push('- אל תסתמך על פורומים או תוכן גולשים.')
+  return `\n\n## הנחיות מקורות (מהמשתמש)\n${lines.join('\n')}`
+}
+
+// Claude מחייב תורות מתחלפות שמתחילות ב-user ומסתיימות ב-assistant
+// (ההודעה החדשה של המשתמש מתווספת אחריהן)
+function normalizeHistory(history: AgentRequest['history'] = []) {
+  const out: Array<{ role: 'user' | 'assistant'; content: string }> = []
+  for (const msg of history.slice(-20)) {
+    const content = typeof msg?.content === 'string' ? msg.content.substring(0, 20000) : ''
+    if (!content.trim()) continue
+    const role = msg.role === 'model' ? 'assistant' as const : 'user' as const
+    const last = out[out.length - 1]
+    if (last && last.role === role) last.content += `\n\n${content}`
+    else out.push({ role, content })
+  }
+  while (out.length && out[0].role !== 'user') out.shift()
+  while (out.length && out[out.length - 1].role !== 'assistant') out.pop()
+  return out
 }
 
 export async function POST(req: NextRequest) {
@@ -42,7 +70,7 @@ export async function POST(req: NextRequest) {
 
         // ── 3. Validate Input ──────────────────────────────
         const body: AgentRequest = await req.json()
-        const { query, actionType, caseId: reqCaseId, history = [] } = body
+        const { query, actionType, caseId: reqCaseId, history = [], sourcePreferences } = body
 
         if (!query || typeof query !== 'string' || query.length > 60000) {
           send({ error: 'שאילתה לא תקינה', done: true }); controller.close(); return
@@ -85,12 +113,13 @@ export async function POST(req: NextRequest) {
 
         // ── 6. Build Prompt ────────────────────────────────
         const promptConfig = ACTION_PROMPTS[actionType]
-        const userMessage  = promptConfig.buildUserMessage(processedQuery, query)
+        // סימולציה עם היסטוריה = תגובת המשתמש לפקיד השומה (המשך דיון)
+        const isSimulationTurn = actionType === 'simulation' && history.length > 0
+        const userMessage = isSimulationTurn
+          ? processedQuery
+          : promptConfig.buildUserMessage(processedQuery, query)
 
-        const claudeHistory = history.map(msg => ({
-          role:    msg.role === 'model' ? 'assistant' as const : 'user' as const,
-          content: msg.content,
-        }))
+        const claudeHistory = normalizeHistory(history)
 
         // ── 7. Stream from Claude Agent ────────────────────
         let fullText     = ''
@@ -100,10 +129,14 @@ export async function POST(req: NextRequest) {
 
         send({ status: 'מקבל תגובה...' })
 
+        const systemInstruction = actionType === 'research' || actionType === 'followup'
+          ? promptConfig.system + buildSourceGuidance(sourcePreferences)
+          : promptConfig.system
+
         for await (const chunk of runClaudeAgentStream({
-          systemInstruction: promptConfig.system,
+          systemInstruction,
           userMessage,
-          history:     actionType === 'followup' ? claudeHistory : [],
+          history:     actionType === 'followup' || isSimulationTurn ? claudeHistory : [],
           useThinking: promptConfig.useThinking,
         })) {
           if (chunk.text) {
