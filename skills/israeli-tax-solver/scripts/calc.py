@@ -345,8 +345,11 @@ def cmd_severance(a) -> dict:
 
 # ── capital gain (securities) ────────────────────────────────────────────
 def cmd_capital_gain(a) -> dict:
-    rate = IT["passive_income_rates"]["capital_gain_real_significant_shareholder" if a.significant
-                                      else "capital_gain_real_regular"]
+    if a.unlinked_bond:   # 91(ב)(3)(א): אג"ח/מילווה/הלוואה לא צמודים — 15% (20% בעל מניות מהותי), כל הרווח ריאלי
+        rate = 0.20 if a.significant else 0.15
+    else:
+        rate = IT["passive_income_rates"]["capital_gain_real_significant_shareholder" if a.significant
+                                          else "capital_gain_real_regular"]
     base = a.gain * rate
     st = surtax(a.other_income + a.gain, a.gain)
     total = base + st["total"]
@@ -357,7 +360,7 @@ def cmd_capital_gain(a) -> dict:
         ("מס יסף נוסף 2% (הכנסה הונית)", ils(st["capital_extra"])),
         ("**סה\"כ מס**", f"**{ils(total)}**"),
         ("שיעור אפקטיבי", pct(total / a.gain if a.gain else 0)),
-    ], "מס רווח הון — ניירות ערך / נכס הוני")
+    ], "מס רווח הון — ניירות ערך / נכס הוני" + (" (אג\"ח לא צמודה — 91(ב)(3), כל הרווח נומינלי = ריאלי)" if a.unlinked_bond else ""))
     md += "\n\n_קיזוז הפסדים (סעיף 92): הפסד הון מקוזז כנגד רווח הון; הפסד מני\"ע גם כנגד דיבידנד/ריבית מאותם ני\"ע (בשיעור שאינו עולה על שיעור המס החל)._"
     return {"result": {"tax": base, "surtax": st, "total": total}, "markdown": md}
 
@@ -753,7 +756,7 @@ def main(argv: list[str]) -> None:
 
     p = sub.add_parser("income-tax"); p.add_argument("--income", type=float, required=True)
     p.add_argument("--credit-points", type=float, default=2.25)
-    p.add_argument("--capital-income", type=float, default=0.0, help="הכנסה הונית באותה שנה (לחישוב מס יסף)")
+    p.add_argument("--capital-income", type=float, default=0.0, help="הכנסה הונית באותה שנה — נוספת מעל --income (שאינו כולל אותה); משמשת רק לחישוב מס יסף 121ב. המס על ההכנסה ההונית עצמה אינו כלול — השתמש ב-capital-gain")
     p.add_argument("--monthly", action="store_true", help="ההכנסה שהוזנה היא חודשית")
     p.add_argument("--year", type=int, default=None, help="שנת מס (ברירת מחדל: שנת הנתונים הנוכחית; קיימות גם 2023-2025)")
     p.set_defaults(fn=cmd_income_tax)
@@ -793,7 +796,8 @@ def main(argv: list[str]) -> None:
 
     p = sub.add_parser("capital-gain"); p.add_argument("--gain", type=float, required=True)
     p.add_argument("--significant", action="store_true")
-    p.add_argument("--other-income", type=float, default=0.0)
+    p.add_argument("--other-income", type=float, default=0.0, help="הכנסה חייבת אחרת באותה שנה (למס יסף)")
+    p.add_argument("--unlinked-bond", action="store_true", help="אג\"ח/נע\"מ/מילווה/הלוואה לא צמודים — 91(ב)(3): 15%%/20%%")
     p.set_defaults(fn=cmd_capital_gain)
 
     p = sub.add_parser("cpi"); p.add_argument("--amount", type=float, required=True)
@@ -841,7 +845,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--credit-points", type=float, default=2.25)
     p.set_defaults(fn=cmd_pension)
 
-    p = sub.add_parser("retained", help="תוספת 2% על רווחים שלא חולקו (81ב)")
+    p = sub.add_parser("retained", help="תוספת 2%% על רווחים שלא חולקו (81ב)")
     p.add_argument("--accumulated", type=float, required=True, help="רווחים נצברים חייבים בתום השנה הקודמת")
     p.add_argument("--expenses", type=float, default=0.0); p.add_argument("--avg-expenses", type=float, default=0.0)
     p.add_argument("--net-assets", type=float, default=0.0, help="עלות נכסים בניכוי נכסים מיוחדים, הון עצמי והלוואות צד קשור")

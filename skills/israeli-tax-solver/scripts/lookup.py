@@ -51,9 +51,53 @@ def section_word(key: str) -> str:
     return "תקנה" if key.endswith("_regs") else "סעיף"
 
 
+HEB = "אבגדהוזחטיכלמנסעפצקרשת"
+
+
+def _next_marker(m: str) -> str | None:
+    """(ב)→(ג), (3)→(4), (א1)→(ב); None כשאין הגדרה."""
+    if m.isdigit():
+        return str(int(m) + 1)
+    if m and m[0] in HEB and HEB.index(m[0]) + 1 < len(HEB):
+        return HEB[HEB.index(m[0]) + 1]
+    return None
+
+
+def subsection(text: str, path: list[str]) -> str:
+    """חילוץ תת-סעיף לפי מסלול סימונים, למשל ['ב','3']. מחפש כל סימון בתחילת שורה (או אחרי סימון קודם באותה שורה)."""
+    start, end = 0, len(text)
+    for depth, m in enumerate(path):
+        pat = re.compile(r"(?m)^[ \t]*(?:\([^()]+\))*\(" + re.escape(m) + r"\)")
+        hit = pat.search(text, start, end)
+        if not hit:
+            return ""
+        start = hit.start()
+        if depth == 0:   # תתי-סעיפים ראשיים מתחילים בעמודה 0 — עוצרים בסימון הבא בעמודה 0
+            stop = re.compile(r"(?m)^\((?!" + re.escape(m) + r"\))").search(text, hit.end(), end)
+            if stop:
+                end = stop.start()
+            continue
+        nxt = _next_marker(m)
+        if nxt:
+            stop = re.compile(r"(?m)^[ \t]*\(" + re.escape(nxt) + r"\)").search(text, hit.end(), end)
+            if stop:
+                end = stop.start()
+    return text[start:end].strip()
+
+
 def show(key: str, num: str, maxlen: int) -> None:
     d = load(key); secs = d["sections"]
     hits = [k for k in secs if k == num or k.startswith(num + "(") or k.split("#")[0] == num]
+    if not hits and "(" in num:   # תת-סעיף, למשל 91(ב)(3) — מציגים את הקטע מתוך הסעיף הראשי
+        base, path = num.split("(", 1)
+        if base in secs:
+            excerpt = subsection(secs[base]["text"], re.findall(r"\(([^()]+)\)", "(" + path))
+            if excerpt:
+                print(f"## {section_word(key)} {num} {CITE.get(key, key)} — {secs[base]['title']} (קטע מתוך סעיף {base})")
+                print(excerpt[:maxlen] + (f"\n…[נחתך — הגדל --max]" if len(excerpt) > maxlen else ""))
+                m = d["_meta"]
+                print(f"\n_מקור: {m['source']} ({m.get('source_revision') or 'תאריך נוסח לא ידוע'}); {m['disclaimer']}_")
+                return
     if not hits:
         near = [k for k in secs if k.startswith(num)][:10]
         sys.exit(f"סעיף {num} לא נמצא ב-{key}. אולי: {near}")

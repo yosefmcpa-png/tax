@@ -323,3 +323,51 @@ def test_retained_waivers_and_exempt_profits():
 def test_retained_loss_exemption():
     r = calc.retained_calc(5_000_000, 600_000, 0, 900_000, losses=600_000)
     assert r["tax"] == 0 and r["exempt"]
+
+
+# ── v6: gaps found by the independent exam ───────────────────────────────
+def _run(*args):
+    return subprocess.run([sys.executable, str(ROOT / "scripts" / args[0]), *args[1:]],
+                          capture_output=True, text=True)
+
+
+def test_top_level_help_does_not_crash():
+    r = _run("calc.py", "-h")
+    assert r.returncode == 0 and "capital-gain" in r.stdout
+
+
+def test_unlinked_bond_15_percent_91b3():
+    # 91(ב)(3)(א): 15% (20% מהותי), כל הרווח ריאלי
+    for sig, rate in ((False, 0.15), (True, 0.20)):
+        a = type("A", (), {"gain": 40000.0, "significant": sig, "other_income": 0.0, "unlinked_bond": True})
+        assert calc.cmd_capital_gain(a)["result"]["tax"] == pytest.approx(40000 * rate)
+
+
+def test_regular_capital_gain_unchanged():
+    a = type("A", (), {"gain": 40000.0, "significant": False, "other_income": 0.0, "unlinked_bond": False})
+    assert calc.cmd_capital_gain(a)["result"]["tax"] == pytest.approx(10000)
+
+
+@pytest.mark.parametrize("law,sec,needle", [
+    ("ordinance", "91(ב)(3)", "15%"),
+    ("ni", "348(א1)", "25%"),
+    ("realestate", "9(ג1ג)(2)", "24 החודשים"),
+    ("ordinance", "62א(א)(5)", "ארבעה מועסקים"),
+])
+def test_lookup_subsections(law, sec, needle):
+    r = _run("lookup.py", law, sec, "--max", "4000")
+    assert r.returncode == 0 and needle in r.stdout
+
+
+def test_lookup_subsection_does_not_bleed_into_next():
+    r = _run("lookup.py", "realestate", "9(ג1ג)(2)", "--max", "20000")
+    assert "(ג1ו)" not in r.stdout.split("_מקור")[0]
+
+
+def test_independent_exam_keys_well_formed():
+    cases = json.loads((ROOT / "tests" / "golden_independent.json").read_text())
+    assert len(cases) == 40
+    for c in cases:
+        assert c["sections"] and c["quote"] and c["expected"]
+        if c["check"] == "numeric":
+            assert isinstance(c["numeric_answer"], (int, float)) and c["tolerance"] is not None
