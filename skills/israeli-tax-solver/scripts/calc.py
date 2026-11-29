@@ -634,34 +634,57 @@ def cmd_pension(a) -> dict:
 
 
 # ── תוספת מס על רווחים שלא חולקו (81ב–81ג) ──────────────────────────────
-def cmd_retained(a) -> dict:
+def retained_calc(accumulated, expenses=0.0, avg_expenses=0.0, net_assets=0.0, companies=1, waivers=0,
+                  dividends=0.0, taxed_dividends=None, losses=0.0, exempt_profits=0.0, prev_excess=None):
+    """81א–81ג: תוספת 2% על רווחים עודפים.
+    accumulated = רווחים נצברים (77(א), בניכוי סכומים שיוחסו לבעל מניות) בתום השנה הקודמת;
+    exempt_profits = רווחים נצברים פטורים (81א) — מופחתים לחישוב 'רווחים נצברים חייבים'.
+    prev_excess = הרווחים העודפים בתום השנה הקודמת (לפטור 81ב(ב)(2)); ברירת מחדל — העודפים המחושבים."""
     rp = DATA["corporate"]["retained_profits_tax"]
-    exp_base = max(a.expenses, a.avg_expenses or 0.0)
-    floor = max(rp["base_threshold"] / max(1, a.companies), exp_base, a.net_assets)
-    excess = max(0.0, a.accumulated - floor)
-    after_div = max(0.0, excess - a.dividends)
-    exempt_reasons = []
-    if a.losses > 0.10 * a.accumulated:
-        exempt_reasons.append("הפסדי השנה > 10% מהרווחים הנצברים (81ב(ב)(1))")
-    if a.taxed_dividends > 0.5 * excess and excess > 0:
-        exempt_reasons.append("דיבידנד ששולם עליו מס > 50% מהרווחים העודפים (81ב(ב)(2))")
-    if a.taxed_dividends >= 0.06 * a.accumulated and a.accumulated > 0:
-        exempt_reasons.append("דיבידנד ששולם עליו מס ≥ 6% מהרווחים הנצברים (81ב(ב)(3))")
-    tax = 0.0 if exempt_reasons else after_div * rp["rate"]
-    min_div_6 = 0.06 * a.accumulated
-    md = table([
-        ("רווחים נצברים חייבים (תום השנה הקודמת)", ils(a.accumulated)),
-        (f"סף: הגבוה מ-750K/{a.companies} חברות, הוצאות ({ils(exp_base)}), עלות נכסים נטו ({ils(a.net_assets)})", ils(floor)),
-        ("רווחים עודפים", ils(excess)),
-        ("בניכוי דיבידנד שחולק השנה", ils(a.dividends)),
-        ("**תוספת מס 2%**", f"**{ils(tax)}**" + (" — פטור" if exempt_reasons else "")),
-        ("דיבידנד מינימלי לפטור (6% מהנצברים)", ils(min_div_6)),
-    ], "תוספת מס על רווחי חברת מעטים שלא חולקו — סעיפים 81א–81ו")
-    if exempt_reasons:
-        md += "\n\n**פטור:** " + "; ".join(exempt_reasons)
-    md += ("\n\n_הגדרות 'רווחים נצברים', 'עלות נכסים' (בניכוי נכסים מיוחדים, הון עצמי והלוואות מצד קשור) ו'דיבידנד ששולם עליו מס' — "
-           "לפי לשון 81א–81ג (`lookup.py ordinance 81ג`). השווה: עלות חלוקת 6% (מס דיבידנד 30%) מול 2% שנתיים._")
-    return {"result": {"excess": excess, "tax": tax, "exempt": exempt_reasons, "min_div_6pct": min_div_6}, "markdown": md}
+    taxed_dividends = dividends if taxed_dividends is None else taxed_dividends
+    taxable_acc = max(0.0, accumulated - exempt_profits)
+    share = rp["base_threshold"] / max(1, companies - waivers)
+    floors = {"750K (חלק החברה)": share, "הוצאות (השנה/ממוצע 3 שנים)": max(expenses, avg_expenses),
+              "עלות נכסים נטו (81ג(א)(3))": net_assets}
+    floor_name, floor = max(floors.items(), key=lambda kv: kv[1])
+    excess = max(0.0, taxable_acc - floor)
+    pe = excess if prev_excess is None else prev_excess
+    reasons = []
+    if losses > 0.10 * accumulated and accumulated > 0:
+        reasons.append("81ב(ב)(1): הפסדי השנה > 10% מהרווחים הנצברים")
+    if pe > 0 and taxed_dividends > 0.5 * pe:
+        reasons.append("81ב(ב)(2): דיבידנד ששולם עליו מס > 50% מהרווחים העודפים")
+    if accumulated > 0 and taxed_dividends >= 0.06 * accumulated:
+        reasons.append("81ב(ב)(3): דיבידנד ששולם עליו מס ≥ 6% מהרווחים הנצברים")
+    tax = 0.0 if reasons else max(0.0, excess - dividends) * rp["rate"]
+    # הדיבידנד המינימלי שמאפס את התוספת: הנמוך מ-6% מהנצברים, מעט מעל 50% מהעודפים, או העודפים עצמם
+    options = {"6% מהרווחים הנצברים (81ב(ב)(3))": 0.06 * accumulated,
+               "מעל 50% מהרווחים העודפים (81ב(ב)(2))": 0.5 * pe + 1 if pe > 0 else float("inf"),
+               "ניכוי מלא של העודפים מבסיס התוספת": excess}
+    min_name, min_div = min(options.items(), key=lambda kv: kv[1])
+    if excess == 0:
+        min_name, min_div = "אין רווחים עודפים", 0.0
+    return {"taxable_accumulated": taxable_acc, "floors": floors, "floor": floor, "floor_name": floor_name,
+            "excess": excess, "tax": tax, "exempt": reasons, "min_dividend": min_div, "min_dividend_rule": min_name}
+
+
+def cmd_retained(a) -> dict:
+    r = retained_calc(a.accumulated, a.expenses, a.avg_expenses or 0.0, a.net_assets, a.companies, a.waivers,
+                      a.dividends, a.taxed_dividends, a.losses, a.exempt_profits, a.prev_excess)
+    rows = [("רווחים נצברים (תום השנה הקודמת)", ils(a.accumulated)),
+            ("בניכוי רווחים נצברים פטורים (81א)", f"({ils(a.exempt_profits)})"),
+            ("**רווחים נצברים חייבים**", f"**{ils(r['taxable_accumulated'])}**")]
+    rows += [(f"רצפה — {k}" + (" ⬅ הגבוהה" if k == r["floor_name"] else ""), ils(v)) for k, v in r["floors"].items()]
+    rows += [("**רווחים עודפים**", f"**{ils(r['excess'])}**"),
+             ("דיבידנד שחולק בשנה", ils(a.dividends)),
+             ("**תוספת מס 2%**", f"**{ils(r['tax'])}**" + (" — פטור" if r["exempt"] else "")),
+             ("**הדיבידנד המינימלי שמאפס את התוספת**", f"**{ils(r['min_dividend'])}** ({r['min_dividend_rule']})")]
+    md = table(rows, "תוספת מס על רווחי חברת מעטים שלא חולקו — 81א–81ו")
+    if r["exempt"]:
+        md += "\n\n**פטור:** " + "; ".join(r["exempt"])
+    md += ("\n\n_רצפת הנכסים והוצאות נמדדות **בתום שנת המס הנוכחית**; הרווחים הנצברים — **בתום השנה הקודמת** (81ג(א)). "
+           "הגדרות: `lookup.py ordinance 81א` / `81ג`. התוספת אינה מותרת בניכוי (81ד) ואין עליה מקדמות (81ו(ב))._")
+    return {"result": r, "markdown": md}
 
 
 # ── מס יציאה (100א) ─────────────────────────────────────────────────────
@@ -825,6 +848,9 @@ def main(argv: list[str]) -> None:
     p.add_argument("--dividends", type=float, default=0.0, help="דיבידנד שחולק בשנת המס")
     p.add_argument("--taxed-dividends", type=float, default=None, help="דיבידנד ששולם עליו מס (ברירת מחדל = dividends)")
     p.add_argument("--losses", type=float, default=0.0); p.add_argument("--companies", type=int, default=1)
+    p.add_argument("--waivers", type=int, default=0, help="חברות אחיות שוויתרו על חלקן ב-750K (81ג(א)(1))")
+    p.add_argument("--exempt-profits", type=float, default=0.0, help="רווחים נצברים פטורים (81א) — מפעל מועדף/טכנולוגי/תעשייתי וכו'")
+    p.add_argument("--prev-excess", type=float, default=None, help="רווחים עודפים בתום השנה הקודמת (לפטור 81ב(ב)(2))")
     p.set_defaults(fn=cmd_retained)
 
     p = sub.add_parser("exit-tax", help="מס יציאה 100א — חלוקה לינארית")

@@ -134,10 +134,15 @@ def scan(p: dict, today: date) -> list[dict]:
             floor = max(750000, exp, cs.get("net_assets", 0))
             excess = max(0, cs["accumulated_profits"] - floor)
             surcharge = 0.02 * max(0, excess - cs.get("dividends_this_year", 0))
-            if surcharge > 0 and cs.get("dividends_this_year", 0) < 0.06 * cs["accumulated_profits"]:
-                add("תוספת 2% על רווחים שלא חולקו — חשיפה שנתית", surcharge,
-                    f"חלוקת דיבידנד של 6% מהנצברים ({ils(0.06 * cs['accumulated_profits'])}) פוטרת; להשוות לעלות מס הדיבידנד ולדחייה",
-                    "פקודה 81ב, 81ג", "31.12 של שנת המס", "גבוהה (חישוב בסיסי — לבדוק הגדרות 81א)")
+            r81 = calc.retained_calc(cs["accumulated_profits"], cs.get("expenses", 0), cs.get("avg_expenses", 0),
+                                     cs.get("net_assets", 0), cs.get("companies_controlled", 1), cs.get("waivers", 0),
+                                     cs.get("dividends_this_year", 0), None, cs.get("losses_this_year", 0),
+                                     cs.get("exempt_profits", 0))
+            if r81["tax"] > 0:
+                add("תוספת 2% על רווחים שלא חולקו (81ב) — ניתנת לאיפוס", r81["tax"],
+                    f"דיבידנד מינימלי {ils(r81['min_dividend'])} ({r81['min_dividend_rule']}); או השקעה בנכסים תפעוליים / בחברה פעילה 10%+ "
+                    f"עד 31.12; בדיקת ויתור חברות אחיות על ה-750K ורווחים נצברים פטורים",
+                    "פקודה 81א–81ג", "31.12 של שנת המס", "גבוהה")
         if cs.get("main_client_share", 0) >= 0.7 and cs.get("employees", 0) < 4:
             add("חשיפת 62א — חברת שירותים אישיים (סיכון, לא חיסכון)", 0,
                 "בדיקת 22 חודשים מתוך 36, מספר מועסקים, ו-62א(א1); שקילת דיווח/שינוי מבנה אמיתי", "פקודה 62א(א)(3),(5), 62א(א1)", "לפני הגשת הדוח", "סיכון")

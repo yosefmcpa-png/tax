@@ -296,10 +296,30 @@ def test_opportunities_sample():
                           str(ROOT / "tests" / "sample_client.json"), "--today", "2026-11-29"],
                          capture_output=True, text=True, check=True).stdout
     assert "54,658" in out          # הוראת שעה מס רכישה
-    assert "45,000" in out          # 81ב
+    assert "45,000" in out          # 81ב (תוספת לאיפוס)
     assert "14,322" in out          # פיצול מימוש מעל סף מס יסף
 
 
 def test_verify_no_false_positive_on_historic_vat(tmp_path):
     code, _ = _verify('שיעור המע"מ ב-2023 הוא 17%.', tmp_path)
     assert code == 0
+
+
+def test_retained_min_dividend_rules():
+    low = calc.retained_calc(5_000_000, 600_000, 0, 900_000)
+    assert low["min_dividend"] == pytest.approx(300_000)            # 6% < 50% of excess
+    high = calc.retained_calc(10_000_000, 600_000, 0, 9_000_000)
+    assert high["min_dividend"] == pytest.approx(500_001)           # 50%+ of excess < 6%
+
+
+def test_retained_waivers_and_exempt_profits():
+    a = calc.retained_calc(1_500_000, 300_000, 0, 200_000, companies=3)
+    b = calc.retained_calc(1_500_000, 300_000, 0, 200_000, companies=3, waivers=2)
+    assert a["tax"] == pytest.approx(24_000) and b["tax"] == pytest.approx(15_000)
+    c = calc.retained_calc(5_000_000, 600_000, 0, 0, exempt_profits=2_000_000)
+    assert c["tax"] == pytest.approx(45_000)
+
+
+def test_retained_loss_exemption():
+    r = calc.retained_calc(5_000_000, 600_000, 0, 900_000, losses=600_000)
+    assert r["tax"] == 0 and r["exempt"]
