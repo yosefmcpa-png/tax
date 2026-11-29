@@ -39,6 +39,9 @@ LAWS = {
     "interest_3i_regs": "תקנות מס הכנסה (קביעת שיעור ריבית לענין סעיף 3(י))",
     "vat_regs": "תקנות מס ערך מוסף",
     "vat_appeal_regs": "תקנות מס ערך מוסף ומס קניה (סדרי הדין בערעור)",
+    "angels_law": "חוק לעידוד תעשייה עתירת ידע (הוראת שעה)",
+    "provident_rules_regs": "תקנות מס הכנסה (כללים לאישור ולניהול קופות גמל)",
+    "unlawful_payments_regs": "תקנות מס הכנסה (כללים בדבר חיוב במס על תשלומים לקרן שלא אושרה ותשלומים שלא כדין)",
 }
 UA = "TaxSolverResearch/1.0 (legal research tool)"
 OUT = Path(__file__).resolve().parents[1] / "sources" / "laws"
