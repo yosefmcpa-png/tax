@@ -52,6 +52,7 @@ def section_word(key: str) -> str:
 
 
 HEB = "אבגדהוזחטיכלמנסעפצקרשת"
+AMBIG: list[str] = []   # סימונים שהופיעו יותר מפעם אחת בטווח (רמות מקוננות שטוחות בטקסט)
 
 
 def _next_marker(m: str) -> str | None:
@@ -65,12 +66,16 @@ def _next_marker(m: str) -> str | None:
 
 def subsection(text: str, path: list[str]) -> str:
     """חילוץ תת-סעיף לפי מסלול סימונים, למשל ['ב','3']. מחפש כל סימון בתחילת שורה (או אחרי סימון קודם באותה שורה)."""
+    AMBIG.clear()
     start, end = 0, len(text)
     for depth, m in enumerate(path):
-        pat = re.compile(r"(?m)^[ \t]*(?:\([^()]+\))*\(" + re.escape(m) + r"\)")
+        lead = "" if depth == 0 else r"[ \t]*(?:\([^()]+\))*"   # רמה עליונה — רק בעמודה 0
+        pat = re.compile(r"(?m)^" + lead + r"\(" + re.escape(m) + r"\)")
         hit = pat.search(text, start, end)
         if not hit:
             return ""
+        if depth > 0 and len(pat.findall(text, start, end)) > 1:
+            AMBIG.append(m)
         start = hit.start()
         if depth == 0:   # תתי-סעיפים ראשיים מתחילים בעמודה 0 — עוצרים בסימון הבא בעמודה 0
             stop = re.compile(r"(?m)^\((?!" + re.escape(m) + r"\))").search(text, hit.end(), end)
@@ -88,12 +93,26 @@ def subsection(text: str, path: list[str]) -> str:
 def show(key: str, num: str, maxlen: int) -> None:
     d = load(key); secs = d["sections"]
     hits = [k for k in secs if k == num or k.startswith(num + "(") or k.split("#")[0] == num]
-    if not hits and "(" in num:   # תת-סעיף, למשל 91(ב)(3) — מציגים את הקטע מתוך הסעיף הראשי
-        base, path = num.split("(", 1)
-        if base in secs:
-            excerpt = subsection(secs[base]["text"], re.findall(r"\(([^()]+)\)", "(" + path))
+    if not hits and "(" in num:   # תת-סעיף, למשל 91(ב)(3) — מציגים את הקטע מתוך הסעיף/המפתח הארוך ביותר הקיים
+        parts = re.findall(r"\(([^()]+)\)", num)
+        head = num.split("(", 1)[0]
+        base, path = None, []
+        for i in range(len(parts), -1, -1):
+            cand = head + "".join(f"({x})" for x in parts[:i])
+            if cand in secs and i < len(parts):
+                base, path = cand, parts[i:]
+                break
+        if base:
+            excerpt = subsection(secs[base]["text"], path)
+            if not excerpt and base != head:   # מפתח-משנה (למשל "9(7א)") — הטקסט פותח בסימון שלו
+                excerpt = subsection(secs[base]["text"], [parts[len(parts) - len(path) - 1]] + path)
+            if not excerpt and base != head and head in secs:
+                excerpt = subsection(secs[head]["text"], parts)
             if excerpt:
                 print(f"## {section_word(key)} {num} {CITE.get(key, key)} — {secs[base]['title']} (קטע מתוך סעיף {base})")
+                if AMBIG:
+                    print(f"⚠️ הסימון {', '.join('(' + x + ')' for x in AMBIG)} מופיע יותר מפעם אחת בטווח (גם כפרט מקונן) — מוצג המופע הראשון. "
+                          f"לוודא בהקשר: python scripts/lookup.py {key} {base} --max 30000")
                 print(excerpt[:maxlen] + (f"\n…[נחתך — הגדל --max]" if len(excerpt) > maxlen else ""))
                 m = d["_meta"]
                 print(f"\n_מקור: {m['source']} ({m.get('source_revision') or 'תאריך נוסח לא ידוע'}); {m['disclaimer']}_")
