@@ -260,7 +260,7 @@
         "rate": 0.1
       }
     ],
-    "purchase_tax_note": "מדרגות מוקפאות עד 15.1.2028 (חוק ההסדרים). שיעורי 8%/10% לדירה נוספת — הוראת שעה; לאמת תוקף. משפר דיור: מכירת הדירה הקודמת בתוך 18/24 חודשים — המקורות חלוקים, לאמת (סעיף 9(ג1א)(2)(ב)).",
+    "purchase_tax_note": "מדרגות מוקפאות עד 15.1.2028 (חוק ההסדרים). שיעורי 8%/10% לדירה נוספת — הוראת שעה; לאמת תוקף. משפר דיור (9(ג1א)(2)(ב), מאומת מהחוק): מכירת הדירה הקודמת בתוך 24 חודשים מהרכישה; מקבלן — 12 חודשים ממסירת החזקה.",
     "purchase_tax_non_residential": 0.06,
     "shevach_single_apartment_exemption_ceiling": 5008000,
     "shevach_ceiling_note": "תקרת פטור סעיף 49ב(2) — קפואה; מעליה פטור יחסי. מועד סיום ההקפאה שנוי במחלוקת בין מקורות.",
@@ -292,14 +292,13 @@
     "income_tax_objection_days": 30,
     "income_tax_assessor_decision_on_objection_years": 1,
     "income_tax_appeal_days": 30,
-    "income_tax_assessment_limitation_years": 3,
-    "income_tax_limitation_extension_years": 1,
+    "income_tax_assessment_limitation_years": 4,
     "real_estate_objection_days": 30,
     "real_estate_appeal_committee_days": 30,
     "real_estate_report_days": 30,
     "vat_objection_days": 30,
     "vat_assessment_limitation_years": 5,
-    "note": "מועדים עיקריים — כל מועד בחוות דעת חייב אימות מול לשון הסעיף ותאריך המצאת המסמך בפועל."
+    "note": "מועדים עיקריים — כל מועד בחוות דעת חייב אימות מול לשון הסעיף ותאריך המצאת המסמך בפועל. | 145(א)(2): 4 שנים מתום שנת המס שבה נמסר הדוח (מאומת מנוסח הפקודה)."
   },
   "retirement": {
     "qualifying_pension_ceiling_monthly": 9430,
