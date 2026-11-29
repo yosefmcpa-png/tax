@@ -174,3 +174,76 @@ def test_data_sanity():
     assert all(b[i]["up_to"] < b[i + 1]["up_to"] for i in range(len(b) - 2))
     assert calc.DATA["vat"]["rate"] == 0.18
     assert len(calc.CPI) > 400
+
+
+# ── מחשבונים נוספים (גרסה 3) ───────────────────────────────────────────
+def test_rent_adjusted_ceiling():
+    r = run("rent", "--monthly-rent", "7000")
+    # 5,654 - (7,000 - 5,654) = 4,308 פטור; מסלול 10% = 8,400
+    assert r["ten"] == pytest.approx(8400)
+
+
+def test_rent_fully_exempt_below_ceiling():
+    assert run("rent", "--monthly-rent", "5000")["exempt"] == 0
+
+
+def test_rent_no_exemption_above_double():
+    r = run("rent", "--monthly-rent", "12000", "--other-income", "0")
+    assert r["exempt"] == pytest.approx(max(12000 * 12 * 0.31, calc.income_tax_calc(144000, 0)["gross_tax"]))
+
+
+def test_car_benefit():
+    assert run("car", "--price", "250000", "--type", "electric")["monthly_value"] == pytest.approx(6200 - 1350)
+    assert run("car", "--price", "900000")["monthly_value"] == pytest.approx(round(596860 * .0248 / 10) * 10)
+
+
+def test_retained_profits_2pct():
+    r = run("retained", "--accumulated", "3000000", "--expenses", "400000", "--net-assets", "500000")
+    assert r["excess"] == pytest.approx(2_250_000) and r["tax"] == pytest.approx(45_000)
+
+
+def test_retained_profits_exempt_by_6pct_dividend():
+    r = run("retained", "--accumulated", "3000000", "--dividends", "180000")
+    assert r["tax"] == 0 and r["exempt"]
+
+
+def test_exit_tax_linear():
+    from datetime import date
+    r = run("exit-tax", "--cost", "100000", "--sale-price", "1100000", "--purchase-date", "2016-01-01",
+            "--departure-date", "2022-01-01", "--sale-date", "2026-01-01")
+    share = (date(2022, 1, 1) - date(2016, 1, 1)).days / (date(2026, 1, 1) - date(2016, 1, 1)).days
+    assert r["israeli_gain"] == pytest.approx(1_000_000 * share)
+
+
+def test_ftc_caps_at_israeli_tax():
+    r = run("ftc", "--foreign-income", "100000", "--foreign-tax", "30000", "--israeli-rate", "0.25")
+    assert r["credit"] == 25000 and r["net_il_tax"] == 0
+
+
+def test_options102_split():
+    r = run("options102", "--shares", "1000", "--sale-price", "200", "--exercise-price", "10",
+            "--avg-30d-before-grant", "50", "--public")
+    assert r["work"] == 40000 and r["capital"] == 150000
+    assert r["tax"] == pytest.approx(40000 * .47 + 150000 * .25)
+
+
+def test_pension_self_employed_optimal():
+    r = run("pension", "--income", "300000", "--deposit", "38412")
+    assert r["optimal_deposit"] == pytest.approx(232800 * .165)
+    assert r["saving"] > 0
+
+
+# ── ספריית מקורות ──────────────────────────────────────────────────────
+def test_corpus_key_sections_present():
+    o = json.loads((ROOT / "sources" / "laws" / "ordinance.json").read_text(encoding="utf-8"))["sections"]
+    assert "62א" in o and "81ב" in o and "121ב" in o
+    assert "22 חודשים" in o["62א"]["text"]           # תיקון 277
+    assert "2%" in o["81ב"]["text"] and "750" in o["81ג"]["text"]
+    re_ = json.loads((ROOT / "sources" / "laws" / "realestate.json").read_text(encoding="utf-8"))["sections"]
+    assert "במתנה" in re_["49ו"]["title"]            # צינון מתנה = 49ו
+
+
+def test_treaty_table():
+    d = json.loads((ROOT / "sources" / "treaties_wht.json").read_text(encoding="utf-8"))
+    assert len(d["rows"]) >= 60
+    assert any(r["recipient"] == "United Kingdom" for r in d["rows"])

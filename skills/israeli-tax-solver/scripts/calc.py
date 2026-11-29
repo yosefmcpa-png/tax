@@ -540,6 +540,181 @@ def cmd_annual(a) -> dict:
     return {"result": {"total_tax": total_tax, "balance": balance}, "markdown": md}
 
 
+
+# ── שכירות למגורים — שלושה מסלולים ──────────────────────────────────────
+def cmd_rent(a) -> dict:
+    ceil = DATA["real_estate"]["rent_residential_exemption_ceiling_monthly"]["value"]
+    m = a.monthly_rent
+    if m <= ceil:
+        exempt_m = m
+    elif m <= 2 * ceil:
+        exempt_m = ceil - (m - ceil)          # התקרה המתואמת (סעיף 2(ג))
+    else:
+        exempt_m = 0.0
+    annual = m * 12
+    taxable_exempt_track = (m - exempt_m) * 12
+    # מסלול הפטור: החלק החייב — לפי מדרגות כהכנסה שאינה מיגיעה אישית (31% לפחות, אלא אם 60+)
+    def nonlabor_tax(x):
+        if x <= 0:
+            return 0.0
+        base = income_tax_calc(a.other_income, a.credit_points)["gross_tax"]
+        stacked = income_tax_calc(a.other_income + x, a.credit_points)["gross_tax"]
+        t = stacked - base
+        return t if a.age60 else max(t, x * 0.31)
+    t_exempt = nonlabor_tax(taxable_exempt_track)
+    t_10 = annual * 0.10
+    net_regular = max(0.0, annual - a.expenses - a.depreciation)
+    t_regular = nonlabor_tax(net_regular)
+    best = min((t_exempt, "פטור"), (t_10, "10% (סעיף 122)"), (t_regular, "רגיל (מדרגות)"))
+    md = table([
+        ("שכר דירה חודשי (כולל בן/בת זוג וילדים עד 18)", ils(m)),
+        ("תקרת פטור חודשית (2024–2027)", ils(ceil)),
+        ("פטור חודשי בפועל (תקרה מתואמת)", ils(exempt_m)),
+        ("**מס — מסלול פטור**", f"**{ils(t_exempt)}**"),
+        ("**מס — מסלול 10%** (ללא הוצאות ופחת; תשלום עד 30 יום מתום השנה)", f"**{ils(t_10)}**"),
+        (f"**מס — מסלול רגיל** (הכנסה נטו {ils(net_regular)})", f"**{ils(t_regular)}**"),
+        ("המסלול הזול", f"**{best[1]}** — {ils(best[0])}"),
+    ], "שכירות למגורים — השוואת מסלולים (שנתי)")
+    md += ("\n\n_מסלול 10%: אין ניכוי הוצאות, פחת או נקודות זיכוי; בהפסד/מכירה — הפחת שלא נדרש נוכה בשבח כאילו נדרש. "
+           "מסלול רגיל: הכנסה שאינה מיגיעה אישית — 31% לפחות (אלא אם מלאו 60). מס יסף — בכל המסלולים מעל הסף._")
+    return {"result": {"exempt": t_exempt, "ten": t_10, "regular": t_regular, "best": best[1]}, "markdown": md}
+
+
+# ── שווי שימוש ברכב ─────────────────────────────────────────────────────
+def cmd_car(a) -> dict:
+    cb = DATA["car_benefit"]
+    price = min(a.price, cb["price_cap_2026"])
+    red = cb["monthly_reduction_2026"].get(a.type, 0)
+    monthly = max(0.0, round(price * cb["rate"] / 10) * 10 - red)
+    tax_m = monthly * a.marginal_rate
+    md = table([
+        ("מחיר מחירון (מתואם)", ils(a.price)),
+        ("מחיר לחישוב (עד תקרה)", ils(price)),
+        (f"שיעור שווי שימוש", pct(cb["rate"])),
+        (f"הפחתה לרכב {a.type}", ils(red)),
+        ("**שווי שימוש חודשי**", f"**{ils(monthly)}**"),
+        (f"מס חודשי (שולי {pct(a.marginal_rate)})", ils(tax_m)),
+        ("שווי שנתי / מס שנתי", f"{ils(monthly * 12)} / {ils(tax_m * 12)}"),
+    ], "שווי שימוש ברכב צמוד")
+    md += "\n\n_" + cb["note"] + " בנוסף — ב\"ל ובריאות על השווי (עד התקרה)._"
+    return {"result": {"monthly_value": monthly, "monthly_tax": tax_m}, "markdown": md}
+
+
+# ── פנסיה לעצמאי — ניכוי וזיכוי ─────────────────────────────────────────
+def cmd_pension(a) -> dict:
+    P = DATA["pension"]
+    base = min(a.income, P["self_employed_qualifying_income_cap_annual"])
+    ded = min(a.deposit, base * P["self_deduction_rate"])
+    rest = a.deposit - ded
+    credit_base = min(rest, base * P["self_credit_rate"])
+    credit = credit_base * P["credit_pct"]
+    t_before = income_tax_calc(a.income, a.credit_points)["tax_after_credits"]
+    t_after = max(0.0, income_tax_calc(a.income - ded, a.credit_points)["tax_after_credits"] - credit)
+    optimal = base * (P["self_deduction_rate"] + P["self_credit_rate"])
+    md = table([
+        ("הכנסה חייבת (לפני ניכוי)", ils(a.income)),
+        ("הכנסה מזכה (עד תקרה)", ils(base)),
+        ("הפקדה שנתית", ils(a.deposit)),
+        ("ניכוי לפי סעיף 47 (עד 11%)", ils(ded)),
+        ("זיכוי לפי 45א (35% על עד 5.5%)", ils(credit)),
+        ("מס לפני ההפקדה", ils(t_before)),
+        ("מס אחרי", ils(t_after)),
+        ("**חיסכון מס**", f"**{ils(t_before - t_after)}**"),
+        ("הפקדה המנצלת את מלוא ההטבה (16.5% מההכנסה המזכה)", ils(optimal)),
+    ], "הפקדה לפנסיה — עצמאי")
+    md += "\n\n_" + P["note"] + "_"
+    return {"result": {"saving": t_before - t_after, "optimal_deposit": optimal}, "markdown": md}
+
+
+# ── תוספת מס על רווחים שלא חולקו (81ב–81ג) ──────────────────────────────
+def cmd_retained(a) -> dict:
+    rp = DATA["corporate"]["retained_profits_tax"]
+    exp_base = max(a.expenses, a.avg_expenses or 0.0)
+    floor = max(rp["base_threshold"] / max(1, a.companies), exp_base, a.net_assets)
+    excess = max(0.0, a.accumulated - floor)
+    after_div = max(0.0, excess - a.dividends)
+    exempt_reasons = []
+    if a.losses > 0.10 * a.accumulated:
+        exempt_reasons.append("הפסדי השנה > 10% מהרווחים הנצברים (81ב(ב)(1))")
+    if a.taxed_dividends > 0.5 * excess and excess > 0:
+        exempt_reasons.append("דיבידנד ששולם עליו מס > 50% מהרווחים העודפים (81ב(ב)(2))")
+    if a.taxed_dividends >= 0.06 * a.accumulated and a.accumulated > 0:
+        exempt_reasons.append("דיבידנד ששולם עליו מס ≥ 6% מהרווחים הנצברים (81ב(ב)(3))")
+    tax = 0.0 if exempt_reasons else after_div * rp["rate"]
+    min_div_6 = 0.06 * a.accumulated
+    md = table([
+        ("רווחים נצברים חייבים (תום השנה הקודמת)", ils(a.accumulated)),
+        (f"סף: הגבוה מ-750K/{a.companies} חברות, הוצאות ({ils(exp_base)}), עלות נכסים נטו ({ils(a.net_assets)})", ils(floor)),
+        ("רווחים עודפים", ils(excess)),
+        ("בניכוי דיבידנד שחולק השנה", ils(a.dividends)),
+        ("**תוספת מס 2%**", f"**{ils(tax)}**" + (" — פטור" if exempt_reasons else "")),
+        ("דיבידנד מינימלי לפטור (6% מהנצברים)", ils(min_div_6)),
+    ], "תוספת מס על רווחי חברת מעטים שלא חולקו — סעיפים 81א–81ו")
+    if exempt_reasons:
+        md += "\n\n**פטור:** " + "; ".join(exempt_reasons)
+    md += ("\n\n_הגדרות 'רווחים נצברים', 'עלות נכסים' (בניכוי נכסים מיוחדים, הון עצמי והלוואות מצד קשור) ו'דיבידנד ששולם עליו מס' — "
+           "לפי לשון 81א–81ג (`lookup.py ordinance 81ג`). השווה: עלות חלוקת 6% (מס דיבידנד 30%) מול 2% שנתיים._")
+    return {"result": {"excess": excess, "tax": tax, "exempt": exempt_reasons, "min_div_6pct": min_div_6}, "markdown": md}
+
+
+# ── מס יציאה (100א) ─────────────────────────────────────────────────────
+def cmd_exit(a) -> dict:
+    acq, dep, sale = (date.fromisoformat(x) for x in (a.purchase_date, a.departure_date, a.sale_date))
+    gain = a.sale_price - a.cost
+    share_il = _days(acq, dep) / max(1, _days(acq, sale))
+    israeli_gain = gain * share_il
+    rate = 0.30 if a.significant else 0.25
+    md = table([
+        ("רווח הון כולל במימוש", ils(gain)),
+        ("חלק התקופה עד הניתוק (לינארי)", pct(share_il)),
+        ("**רווח המיוחס לישראל**", f"**{ils(israeli_gain)}**"),
+        (f"מס ({pct(rate)})", ils(israeli_gain * rate)),
+    ], "מס יציאה — סעיף 100א (בחירה לדחות למועד המימוש)")
+    md += ("\n\n_חלופה: תשלום במועד הניתוק על שווי הנכס באותו יום. בדוק אמנה מול מדינת התושבות החדשה (זיכוי בצד הזר), "
+           "סכום אינפלציוני, ואופציות 102 (ייחוס לפי vesting). `lookup.py ordinance 100א`._")
+    return {"result": {"israeli_gain": israeli_gain, "tax": israeli_gain * rate}, "markdown": md}
+
+
+# ── זיכוי ממס זר (סל אחד) ───────────────────────────────────────────────
+def cmd_ftc(a) -> dict:
+    il_tax = a.foreign_income * a.israeli_rate
+    credit = min(a.foreign_tax, il_tax)
+    md = table([
+        ("הכנסה מחו\"ל (ברוטו, בש\"ח)", ils(a.foreign_income)),
+        ("מס זר ששולם", ils(a.foreign_tax)),
+        (f"מס ישראלי על ההכנסה ({pct(a.israeli_rate)})", ils(il_tax)),
+        ("**זיכוי מותר**", f"**{ils(credit)}**"),
+        ("**מס לתשלום בישראל**", f"**{ils(il_tax - credit)}**"),
+        ("עודף מס זר (להעברה, לפי סוג ההכנסה)", ils(max(0.0, a.foreign_tax - il_tax))),
+    ], "זיכוי ממס זר — סעיפים 199–210")
+    md += ("\n\n_הזיכוי מחושב לפי 'סלים' (מקור/סוג הכנסה); מס זר שנוכה בניגוד לאמנה — לא יזוכה (יש לדרוש החזר במדינה הזרה). "
+           "בדיבידנד מחברה זרה מוחזקת ≥25% — אפשרות זיכוי עקיף בבחירה._")
+    return {"result": {"credit": credit, "net_il_tax": il_tax - credit}, "markdown": md}
+
+
+# ── אופציות 102 — מסלול הוני עם נאמן ───────────────────────────────────
+def cmd_options102(a) -> dict:
+    n = a.shares
+    proceeds = a.sale_price * n
+    cost = a.exercise_price * n
+    gain = proceeds - cost
+    work = max(0.0, (a.avg_30d_before_grant - a.exercise_price) * n) if a.public else 0.0
+    capital = gain - work
+    marginal = a.marginal_rate
+    tax = work * marginal + capital * 0.25
+    md = table([
+        ("תמורה", ils(proceeds)), ("מחיר מימוש", ils(cost)), ("רווח כולל", ils(gain)),
+        ("רכיב עבודה (ממוצע 30 יום לפני הקצאה − מחיר מימוש)" if a.public else "רכיב עבודה (חברה פרטית — אין)", ils(work)),
+        ("רכיב הוני (25%)", ils(capital)),
+        (f"מס על רכיב העבודה (שולי {pct(marginal)})", ils(work * marginal)),
+        ("מס על הרכיב ההוני", ils(capital * 0.25)),
+        ("**סה\"כ מס**", f"**{ils(tax)}**"),
+    ], "אופציות/RSU — סעיף 102, מסלול רווח הון עם נאמן")
+    md += ("\n\n_בתנאי 24 חודשים מההקצאה בנאמן; מכירה מוקדמת — כל הרווח הכנסת עבודה. רכיב העבודה — גם ב\"ל ובריאות; "
+           "מס יסף 3% על הכל ו-2% על הרכיב ההוני מעל הסף. עובד שעבר לחו\"ל — ייחוס לפי תקופות._")
+    return {"result": {"work": work, "capital": capital, "tax": tax}, "markdown": md}
+
+
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
@@ -617,7 +792,54 @@ def main(argv: list[str]) -> None:
     p.add_argument("--input", required=True)
     p.set_defaults(fn=cmd_annual)
 
+    p = sub.add_parser("rent", help="שכירות למגורים — השוואת 3 מסלולים")
+    p.add_argument("--monthly-rent", type=float, required=True); p.add_argument("--other-income", type=float, default=0.0)
+    p.add_argument("--expenses", type=float, default=0.0); p.add_argument("--depreciation", type=float, default=0.0)
+    p.add_argument("--credit-points", type=float, default=0.0); p.add_argument("--age60", action="store_true")
+    p.set_defaults(fn=cmd_rent)
+
+    p = sub.add_parser("car", help="שווי שימוש ברכב")
+    p.add_argument("--price", type=float, required=True)
+    p.add_argument("--type", choices=["regular", "electric", "plugin", "hybrid"], default="regular")
+    p.add_argument("--marginal-rate", type=float, default=0.35)
+    p.set_defaults(fn=cmd_car)
+
+    p = sub.add_parser("pension", help="הפקדה לפנסיה — עצמאי")
+    p.add_argument("--income", type=float, required=True); p.add_argument("--deposit", type=float, required=True)
+    p.add_argument("--credit-points", type=float, default=2.25)
+    p.set_defaults(fn=cmd_pension)
+
+    p = sub.add_parser("retained", help="תוספת 2% על רווחים שלא חולקו (81ב)")
+    p.add_argument("--accumulated", type=float, required=True, help="רווחים נצברים חייבים בתום השנה הקודמת")
+    p.add_argument("--expenses", type=float, default=0.0); p.add_argument("--avg-expenses", type=float, default=0.0)
+    p.add_argument("--net-assets", type=float, default=0.0, help="עלות נכסים בניכוי נכסים מיוחדים, הון עצמי והלוואות צד קשור")
+    p.add_argument("--dividends", type=float, default=0.0, help="דיבידנד שחולק בשנת המס")
+    p.add_argument("--taxed-dividends", type=float, default=None, help="דיבידנד ששולם עליו מס (ברירת מחדל = dividends)")
+    p.add_argument("--losses", type=float, default=0.0); p.add_argument("--companies", type=int, default=1)
+    p.set_defaults(fn=cmd_retained)
+
+    p = sub.add_parser("exit-tax", help="מס יציאה 100א — חלוקה לינארית")
+    for f in ("cost", "sale-price"):
+        p.add_argument(f"--{f}", type=float, required=True)
+    for f in ("purchase-date", "departure-date", "sale-date"):
+        p.add_argument(f"--{f}", required=True)
+    p.add_argument("--significant", action="store_true")
+    p.set_defaults(fn=cmd_exit)
+
+    p = sub.add_parser("ftc", help="זיכוי ממס זר")
+    p.add_argument("--foreign-income", type=float, required=True); p.add_argument("--foreign-tax", type=float, required=True)
+    p.add_argument("--israeli-rate", type=float, required=True)
+    p.set_defaults(fn=cmd_ftc)
+
+    p = sub.add_parser("options102", help="אופציות/RSU 102 הוני")
+    p.add_argument("--shares", type=float, required=True); p.add_argument("--exercise-price", type=float, default=0.0)
+    p.add_argument("--sale-price", type=float, required=True); p.add_argument("--avg-30d-before-grant", type=float, default=0.0)
+    p.add_argument("--public", action="store_true"); p.add_argument("--marginal-rate", type=float, default=0.47)
+    p.set_defaults(fn=cmd_options102)
+
     a = ap.parse_args(argv)
+    if getattr(a, "taxed_dividends", 0) is None:
+        a.taxed_dividends = a.dividends
     out = a.fn(a)
     print(out["markdown"])
     print(footer())
