@@ -230,13 +230,14 @@ def ni_calc(monthly: float, kind: str) -> dict:
     base = min(monthly, cap)
     reduced = min(base, low)
     full = max(0.0, base - low)
-    key = "employee" if kind == "employee" else "self_employed"
-    r = NI[key]
+    key = {"employee": "employee", "controlling": "controlling_shareholder"}.get(kind, "self_employed")
+    r = NI[key]["employee"] if kind == "controlling" else NI[key]
     ni = reduced * r["reduced"]["ni"] + full * r["full"]["ni"]
     health = reduced * r["reduced"]["health"] + full * r["full"]["health"]
     out = {"monthly_income": monthly, "insurable": base, "ni": ni, "health": health, "total": ni + health}
-    if kind == "employee":
-        out["employer"] = reduced * NI["employer"]["reduced"] + full * NI["employer"]["full"]
+    if kind in ("employee", "controlling"):
+        er = NI["controlling_shareholder"]["employer"] if kind == "controlling" else NI["employer"]
+        out["employer"] = reduced * er["reduced"] + full * er["full"]
     else:
         out["deductible_52pct_of_ni"] = ni * 0.52
     return out
@@ -253,11 +254,11 @@ def cmd_ni(a) -> dict:
         ("**סה\"כ חודשי**", f"**{ils(r['total'])}**"),
         ("סה\"כ שנתי", ils(r["total"] * 12)),
     ]
-    if a.type == "employee":
+    if a.type in ("employee", "controlling"):
         rows.append(("חלק מעסיק (חודשי)", ils(r["employer"])))
     else:
         rows.append(("ניכוי מותר לפי סעיף 47א (52% מב\"ל, חודשי)", ils(r["deductible_52pct_of_ni"])))
-    label = "שכיר" if a.type == "employee" else "עצמאי"
+    label = {"employee": "שכיר", "controlling": "בעל שליטה בחברת מעטים"}.get(a.type, "עצמאי")
     md = table(rows, f"ביטוח לאומי ובריאות — {label}")
     w = only_data_year_warning(getattr(a, "year", None), "שיעורי ותקרות ביטוח לאומי")
     if w:
@@ -420,14 +421,14 @@ def salary_net_from_cost(cost: float, credit_points: float, other_income: float,
     lo, hi = 0.0, cost
     for _ in range(80):
         g = (lo + hi) / 2
-        emp = ni_calc(g / 12, "employee")["employer"] * 12
+        emp = ni_calc(g / 12, "controlling")["employer"] * 12
         if g + emp > cost:
             hi = g
         else:
             lo = g
     g = lo
-    emp = ni_calc(g / 12, "employee")["employer"] * 12
-    ni_emp = ni_calc(g / 12, "employee")["total"] * 12
+    emp = ni_calc(g / 12, "controlling")["employer"] * 12
+    ni_emp = ni_calc(g / 12, "controlling")["total"] * 12
     it_total = income_tax_calc(g + other_income, credit_points, year=year)["total_tax"]
     it_other = income_tax_calc(other_income, credit_points, year=year)["total_tax"] if other_income else 0.0
     it = it_total - it_other
@@ -641,14 +642,14 @@ def optimize_point(P: float, m: float, credit_points: float, other_income: float
     corp_rate = DATA["corporate"]["corporate_tax_rate"]
     div_rate = IT["passive_income_rates"]["dividend_significant_shareholder"]
     yp = year_params(year)
-    emp = ni_calc(m, "employee")["employer"]
+    emp = ni_calc(m, "controlling")["employer"]   # בעל שליטה — שיעורי טור 2 (ב"ל)
     annual_cost = (m + emp) * 12
     if annual_cost > P:
         return None
     g = m * 12
     it = income_tax_calc(g + other_income, credit_points, year=year)["total_tax"] - (
         income_tax_calc(other_income, credit_points, year=year)["total_tax"] if other_income else 0.0)
-    ni_e = ni_calc(m, "employee")["total"] * 12
+    ni_e = ni_calc(m, "controlling")["total"] * 12
     sal_net = g - it - ni_e
     profit_left = P - annual_cost
     div = profit_left * (1 - corp_rate)
@@ -1041,7 +1042,8 @@ def main(argv: list[str]) -> None:
     p.set_defaults(fn=cmd_income_tax)
 
     p = sub.add_parser("ni"); p.add_argument("--income", type=NONNEG, required=True)
-    p.add_argument("--type", choices=["employee", "self-employed"], default="employee")
+    p.add_argument("--type", choices=["employee", "controlling", "self-employed"], default="employee",
+                   help="controlling = בעל שליטה בחברת מעטים (שיעורי טור 2 בלוח ב\"ל)")
     p.add_argument("--annual", action="store_true", help="ההכנסה שהוזנה היא שנתית")
     year_arg(p, "נתוני 2026 בלבד — שנה אחרת מדפיסה אזהרה")
     p.set_defaults(fn=cmd_ni)

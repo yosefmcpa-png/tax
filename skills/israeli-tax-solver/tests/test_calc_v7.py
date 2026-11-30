@@ -275,7 +275,8 @@ def test_h10_total_is_consistent_set_and_62a_suspends(tmp_path):
 def test_h10_62a_exposure_quantified():
     p = json.loads((ROOT / "tests" / "sample_client.json").read_text(encoding="utf-8"))
     ex = [o for o in opportunities.scan(p, date(2026, 11, 29)) if o["key"] == "62a"][0]
-    emp = (7703 * .0451 + (15000 - 7703) * .076) * 12
+    # בעל שליטה — שיעורי מעסיק לפי טור 2 בלוח הרשמי של ב"ל (4.46% / 7.38%), לא שיעורי שכיר רגיל
+    emp = (7703 * .0446 + (15000 - 7703) * .0738) * 12
     residual = 900_000 - 180_000 - emp
 
     def tax(x):   # 2026, 2.25 נקודות, כולל מס יסף 3%
@@ -287,7 +288,7 @@ def test_h10_62a_exposure_quantified():
             prev = top
         return max(0.0, t - 2.25 * 2904) + max(0.0, x - 721_560) * .03
     attributed = tax(180_000 + residual) - tax(180_000)
-    assert ex["value"] == round(attributed - residual * .23)            # ≈119,469
+    assert ex["value"] == round(attributed - residual * .23)            # ≈119,534 (שיעורי בעל שליטה)
     assert not ex["counted"] and ex["risk"]
 
 

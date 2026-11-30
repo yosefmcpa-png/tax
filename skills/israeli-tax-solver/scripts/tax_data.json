@@ -254,7 +254,25 @@
       }
     },
     "self_employed_deduction_note": "52% מדמי הביטוח הלאומי (לא דמי בריאות) של עצמאי מותרים בניכוי (סעיף 47א).",
-    "combined_cap_note": "התקרה חלה על סך ההכנסות (שכר + עסק). מקור אחד (israeltax.org) מציג 7,522/49,030 — נתוני שנה קודמת."
+    "combined_cap_note": "התקרה חלה על סך ההכנסות (שכר + עסק). מקור אחד (israeltax.org) מציג 7,522/49,030 — נתוני שנה קודמת.",
+    "controlling_shareholder": {
+      "employee": {
+        "reduced": {
+          "ni": 0.0102,
+          "health": 0.0323
+        },
+        "full": {
+          "ni": 0.0679,
+          "health": 0.0517
+        }
+      },
+      "employer": {
+        "reduced": 0.0446,
+        "full": 0.0738
+      },
+      "source": "המוסד לביטוח לאומי — עובדים שכירים: שיעורי דמי ביטוח, טור 2 (בעל שליטה בחברת מעטים, 10%+): עובד 4.25%/11.96% (כולל בריאות 3.23%/5.17%), מעסיק 4.46%/7.38%. נשלף מהאתר הרשמי 2026-11-30 (sources/official_tables/btl_employees.json)."
+    },
+    "official_source": "btl.gov.il — לוח 'עובדים שכירים: שיעורי דמי ביטוח' (נבדק אוטומטית ב-param_check.py מול sources/official_tables/btl_employees.json)"
   },
   "vat": {
     "rate": 0.18,

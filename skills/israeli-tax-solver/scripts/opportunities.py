@@ -62,7 +62,7 @@ def exposure_62a(cs: dict, credit_points: float, other_income: float, year=None)
     פחות המס המיידי במבנה הנוכחי (מס חברות 23% על היתרה + מס דיבידנד על הדיבידנד שחולק בפועל). לא כולל ב"ל על ההכנסה המיוחסת."""
     P = cs["profit_before_salary"]
     m = cs.get("monthly_salary", 0)
-    emp = calc.ni_calc(m, "employee")["employer"] * 12
+    emp = calc.ni_calc(m, "controlling")["employer"] * 12
     g = m * 12
     residual = max(0.0, P - g - emp)
     base = other_income + g

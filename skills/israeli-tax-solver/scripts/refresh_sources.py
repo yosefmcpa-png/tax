@@ -137,6 +137,18 @@ def refresh_official() -> list[str]:
     return msgs
 
 
+def refresh_tables() -> list[str]:
+    """לוחות רשמיים מאתרי הרשויות (ביטוח לאומי). כשל — הלוח הקודם נשמר ומדווח."""
+    sys.path.insert(0, str(SCRIPTS))
+    import official_tables as ot  # noqa
+    old = json.loads((ot.OUT / "btl_employees.json").read_text())["data"] if (ot.OUT / "btl_employees.json").exists() else None
+    rec = ot.refresh()
+    msg = ["", "## לוחות רשמיים", "", f"ביטוח לאומי — שיעורי דמי ביטוח לשכירים: נשלף {rec['fetched_at'][:10]}"]
+    if old and old != rec["data"]:
+        msg.append("⚠️ **הלוח הרשמי השתנה מאז השליפה הקודמת** — param_check יסמן ערכים שיש לעדכן ב-tax_data.json.")
+    return msg
+
+
 def refresh_params() -> list[str]:
     sys.path.insert(0, str(SCRIPTS))
     import param_check as pc  # noqa
@@ -154,13 +166,13 @@ def refresh_params() -> list[str]:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", nargs="*", choices=["cpi", "laws", "treaties", "official", "params"])
+    ap.add_argument("--only", nargs="*", choices=["cpi", "laws", "treaties", "official", "tables", "params"])
     ap.add_argument("--report")
     a = ap.parse_args()
-    todo = a.only or ["cpi", "laws", "official", "params", "treaties"]
+    todo = a.only or ["cpi", "laws", "official", "tables", "params", "treaties"]
     lines = [f"# דוח רענון מקורות — {date.today().isoformat()}", ""]
     for name, fn in (("cpi", refresh_cpi), ("laws", refresh_laws), ("official", refresh_official),
-                     ("params", refresh_params), ("treaties", refresh_treaties)):
+                     ("tables", refresh_tables), ("params", refresh_params), ("treaties", refresh_treaties)):
         if name in todo:
             try:
                 lines += fn()

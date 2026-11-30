@@ -8,6 +8,7 @@
 סוגי מקור:
   statute  — הערך מופיע בנוסח הסעיף (נבדק אוטומטית)
   derived  — נגזר מערכים בחוק לפי נוסחה שבסעיף (נבדקים רכיבי הנוסחה)
+  official — לוח רשמי שנשלף מאתר הרשות (ביטוח לאומי) — נבדק אוטומטית מול הערך שנשמר עם תאריך השליפה
   external — מקור רשמי שאינו בספרייה (חוק/צו/לוח אחר) — מסומן לאימות ידני, עם הפניה
 
   python param_check.py              # דוח + sources/param_provenance.json; קוד יציאה 1 אם ערך לא נמצא בסעיפו
@@ -30,6 +31,11 @@ def law(key: str) -> dict:
     if key not in _cache:
         _cache[key] = json.loads((LAWS / f"{key}.json").read_text())["sections"]
     return _cache[key]
+
+
+def official_table(name: str) -> dict | None:
+    f = ROOT / "sources" / "official_tables" / {"btl": "btl_employees.json"}[name]
+    return json.loads(f.read_text()) if f.exists() else None
 
 
 def get(path: str):
@@ -78,12 +84,20 @@ CHECKS = [
     ("real_estate.purchase_tax_additional_apartment[0].up_to", "מס רכישה — דירה נוספת 8%", "statute", "realestate", "9", amount),
     ("real_estate.purchase_tax_additional_apartment_permanent[0].up_to", "מס רכישה — סקאלה קבועה 5%", "statute", "realestate", "9", amount),
     ("real_estate.rent_residential_exemption_ceiling_monthly.value", "תקרת פטור שכירות", "statute", "rent_exemption", "2", amount),
-    ("national_insurance.employee.full.health", "דמי ביטוח בריאות", "external", None,
-     "חוק ביטוח בריאות ממלכתי, סעיף 14 — אינו בספרייה", None),
-    ("national_insurance.max_insurable_monthly", "תקרת ההכנסה המבוטחת", "external", None,
-     "חוק הביטוח הלאומי, לוח י״א — פי 5 מהשכר הממוצע; השכר הממוצע מתפרסם בהודעת המוסד", None),
-    ("car_benefit.price_cap_2026", "תקרת מחיר לשווי רכב", "external", None,
-     "תקנות שווי השימוש ברכב — סכום מתואם שמתפרסם בהודעה שנתית של רשות המסים", None),
+    # ── לוח רשמי של המוסד לביטוח לאומי (official_tables.py → sources/official_tables/btl_employees.json)
+    ("national_insurance.max_insurable_monthly", "תקרת ההכנסה המבוטחת", "official", "btl", "max_insurable_monthly", None),
+    ("national_insurance.reduced_threshold_monthly", "סף השיעור המופחת (ב\"ל)", "official", "btl", "reduced_threshold_monthly", None),
+    ("national_insurance.employee.reduced.health", "בריאות — שיעור מופחת", "official", "btl", "health.reduced.employee", None),
+    ("national_insurance.employee.full.health", "בריאות — שיעור מלא", "official", "btl", "health.full.employee", None),
+    ("national_insurance.employee.full.ni", "שכיר — שיעור מלא", "official", "btl", "ni.full.employee", None),
+    ("national_insurance.employer.reduced", "מעסיק — שיעור מופחת", "official", "btl", "ni.reduced.employer", None),
+    ("national_insurance.employer.full", "מעסיק — שיעור מלא", "official", "btl", "ni.full.employer", None),
+    ("national_insurance.controlling_shareholder.employer.full", "בעל שליטה — מעסיק מלא", "official", "btl", "columns.controlling_shareholder.full_employer", None),
+    ("national_insurance.controlling_shareholder.employer.reduced", "בעל שליטה — מעסיק מופחת", "official", "btl", "columns.controlling_shareholder.reduced_employer", None),
+    ("car_benefit.price_cap_2026", "תקרת מחיר לשווי רכב", "statute", "car_benefit_regs", "1", amount),
+    ("car_benefit.monthly_reduction_2026.electric", "הפחתת שווי — רכב חשמלי", "statute", "car_benefit_temp_regs", "1", amount),
+    ("car_benefit.monthly_reduction_2026.plugin", "הפחתת שווי — פלאג-אין", "statute", "car_benefit_temp_regs", "1", amount),
+    ("car_benefit.monthly_reduction_2026.hybrid", "הפחתת שווי — היברידי", "statute", "car_benefit_temp_regs", "1", amount),
 ]
 
 
@@ -92,7 +106,20 @@ def run() -> dict:
     for path, label, kind, key, section, fmt in CHECKS:
         v = get(path)
         rec = {"path": path, "label": label, "value": v, "kind": kind, "law": key, "section": section}
-        if kind == "external":
+        if kind == "official":
+            tbl = official_table(key)
+            if tbl is None:
+                rec.update(found=None, status="🟡 הלוח הרשמי לא נשלף (הרץ official_tables.py)")
+            else:
+                ov = tbl["data"]
+                for part in section.split("."):
+                    ov = ov.get(part) if isinstance(ov, dict) else None
+                ok = ov is not None and abs(float(ov) - float(v)) < 1e-6
+                rec.update(found=ok, official_value=ov, fetched_at=tbl["fetched_at"], source_url=tbl["url"],
+                           section_display="לוח רשמי — ביטוח לאומי",
+                           status=(f"✅ תואם ללוח הרשמי של ביטוח לאומי (נשלף {tbl['fetched_at'][:10]})" if ok
+                                   else f"🔴 בלוח הרשמי: {ov} — לעדכן את tax_data.json"))
+        elif kind == "external":
             rec.update(found=None, status="🟡 מקור רשמי מחוץ לספרייה — לאמת ידנית")
         else:
             secs = law(key)
@@ -124,7 +151,7 @@ def report(r: dict) -> str:
              f"נבדק {r['checked_at']}: {ok} ערכים נמצאו בנוסח הסעיף, {len(bad)} לא נמצאו, {len(ext)} ממקור רשמי מחוץ לספרייה.", "",
              "| פרמטר | ערך | מקור | מצב |", "|---|---|---|---|"]
     for p in r["params"]:
-        src = f"{p['law']} {p['section']}" if p["law"] else p["section"]
+        src = ("ביטוח לאומי — לוח רשמי" if p["kind"] == "official" else f"{p['law']} {p['section']}") if p["law"] else p["section"]
         lines.append(f"| {p['label']} | {p['value']} | {src} | {p['status']} |")
     return "\n".join(lines)
 
