@@ -1270,8 +1270,9 @@
  "D22-F01": {
   "wave": 1,
   "card": "roles/D22-F01-procedures-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-11-30T19:33:01Z"
+  "state": "done",
+  "running_at": "2026-11-30T19:33:01Z",
+  "done_at": "2026-11-30T19:38:07Z"
  },
  "D22-F02": {
   "wave": 3,
@@ -1331,8 +1332,9 @@
  "D23-F01": {
   "wave": 1,
   "card": "roles/D23-F01-penalties-refunds-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-11-30T19:33:01Z"
+  "state": "done",
+  "running_at": "2026-11-30T19:33:01Z",
+  "done_at": "2026-11-30T19:38:07Z"
  },
  "D23-F02": {
   "wave": 3,
