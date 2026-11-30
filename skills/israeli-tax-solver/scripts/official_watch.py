@@ -65,10 +65,18 @@ def q(s: str) -> str:
 
 
 # ── שלב 1: איתור החוק במאגר הרשמי ─────────────────────────────────────────
+# כתיב שונה בין ויקיטקסט (כתיב חסר) למאגר הכנסת (כתיב מלא)
+KNESSET_TITLES = {
+    "חוק אזור סחר חפשי באילת (פטורים והנחות ממסים)": "חוק אזור סחר חופשי באילת (פטורים והנחות ממסים)",
+    "חוק התכנון והבניה": "חוק התכנון והבנייה",
+}
+
+
 def find_law(title: str) -> dict | None:
     """רשומת KNS_IsraelLaw שתואמת את כותרת החוק (ללא שנת החקיקה). מעדיף את הגרסה בעלת הפרסום העדכני."""
-    if title.startswith("תקנות"):
+    if title.startswith("תקנות") or title.startswith("הוראות"):
         return None  # חקיקת משנה — לא במאגר הכנסת
+    title = KNESSET_TITLES.get(title, title)
     base = title.replace("'", "''")
     rows = odata(f"KNS_IsraelLaw?$filter={q(f'startswith(Name,{chr(39)}{base}{chr(39)})')}"
                  "&$select=IsraelLawID,Name,PublicationDate,LatestPublicationDate&$top=20")
