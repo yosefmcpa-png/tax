@@ -424,7 +424,8 @@
  "D08-F01": {
   "wave": 1,
   "card": "roles/D08-F01-controlling-shareholders-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-11-30T19:41:30Z"
  },
  "D08-F02": {
   "wave": 3,
@@ -484,7 +485,8 @@
  "D09-F01": {
   "wave": 1,
   "card": "roles/D09-F01-retained-profits-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-11-30T19:41:30Z"
  },
  "D09-F02": {
   "wave": 3,
@@ -1090,7 +1092,8 @@
  "D19-F01": {
   "wave": 1,
   "card": "roles/D19-F01-real-estate-tax-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-11-30T19:41:30Z"
  },
  "D19-F02": {
   "wave": 3,
@@ -1150,7 +1153,8 @@
  "D20-F01": {
   "wave": 1,
   "card": "roles/D20-F01-real-estate-exemptions-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-11-30T19:41:30Z"
  },
  "D20-F02": {
   "wave": 3,
