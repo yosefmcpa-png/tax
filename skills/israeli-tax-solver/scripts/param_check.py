@@ -78,6 +78,8 @@ CHECKS = [
     ("national_insurance.self_employed.reduced.ni", "עצמאי — שיעור מופחת", "statute", "ni", "?#8", pct),
     ("national_insurance.employee.reduced.ni", "שכיר — שיעור מופחת", "statute", "ni", "?#8", pct),
     ("vat.rate", "שיעור מע\"מ", "statute", "vat", "2", pct),
+    ("national_insurance.history.2027.employee.reduced.ni", "2027 — ניכוי עובד מופחת (נוסח קבוע)", "statute", "ni", "?#8", pct),
+    ("national_insurance.history.2027.self_employed.reduced.ni", "2027 — עצמאי מופחת (נוסח קבוע)", "statute", "ni", "?#8", pct),
     ("vat.exempt_dealer_ceiling_annual", "תקרת עוסק פטור", "statute", "vat", "1", amount),
     ("real_estate.shevach_single_apartment_exemption_ceiling", "תקרת פטור דירה יחידה", "statute", "realestate", "49א", amount),
     ("real_estate.purchase_tax_single_apartment[0].up_to", "מס רכישה — דירה יחידה 0%", "statute", "realestate", "9", amount),

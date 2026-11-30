@@ -1209,8 +1209,9 @@
  "D21-F01": {
   "wave": 1,
   "card": "roles/D21-F01-national-insurance-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-11-30T19:33:01Z"
+  "state": "done",
+  "running_at": "2026-11-30T19:33:01Z",
+  "done_at": "2026-11-30T19:40:39Z"
  },
  "D21-F02": {
   "wave": 3,

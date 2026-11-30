@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-11-30T13:41:40Z",
+ "checked_at": "2026-11-30T19:40:20Z",
  "tax_year": 2026,
  "params": [
   {
@@ -229,6 +229,30 @@
    "found": true,
    "needle": "18%",
    "status": "✅ מופיע בסעיף 2"
+  },
+  {
+   "path": "national_insurance.history.2027.employee.reduced.ni",
+   "label": "2027 — ניכוי עובד מופחת (נוסח קבוע)",
+   "value": 0.004,
+   "kind": "statute",
+   "law": "ni",
+   "section": "?#8",
+   "section_display": "טבלת השיעורים שבחוק (לוח)",
+   "found": true,
+   "needle": "0.4",
+   "status": "✅ מופיע בטבלת השיעורים שבחוק (לוח)"
+  },
+  {
+   "path": "national_insurance.history.2027.self_employed.reduced.ni",
+   "label": "2027 — עצמאי מופחת (נוסח קבוע)",
+   "value": 0.0287,
+   "kind": "statute",
+   "law": "ni",
+   "section": "?#8",
+   "section_display": "טבלת השיעורים שבחוק (לוח)",
+   "found": true,
+   "needle": "2.87",
+   "status": "✅ מופיע בטבלת השיעורים שבחוק (לוח)"
   },
   {
    "path": "vat.exempt_dealer_ceiling_annual",
@@ -479,172 +503,172 @@
  ],
  "laws_official_status": {
   "ordinance": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-06-08)",
    "official_latest_publication": "2026-06-08"
   },
   "realestate": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-04-05) · 1 תיקונים ישנים יותר אינם מנויים (לידיעה)",
    "official_latest_publication": "2026-04-05"
   },
   "vat": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-03-31) · 2 תיקונים ישנים יותר אינם מנויים (לידיעה)",
    "official_latest_publication": "2026-03-31"
   },
   "ni": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-06-15)",
    "official_latest_publication": "2026-06-15"
   },
   "encouragement": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2023-11-19) · 1 תיקונים ישנים יותר אינם מנויים (לידיעה)",
    "official_latest_publication": "2023-11-19"
   },
   "inflation_adjustments": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2008-03-06)",
    "official_latest_publication": "2008-03-06"
   },
   "rent_exemption": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2007-01-11)",
    "official_latest_publication": "2007-01-11"
   },
   "depreciation_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "expenses_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "car_expenses_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "car_benefit_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "filing_exemption_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "car_benefit_temp_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "purchase_tax_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "it_appeal_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "interest_3i_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "vat_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "vat_appeal_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "angels_law": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-03-31)",
    "official_latest_publication": "2026-03-31"
   },
   "provident_rules_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "unlawful_payments_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "health_insurance": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-05-24)",
    "official_latest_publication": "2026-05-24"
   },
   "provident_funds_law": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-07-22)",
    "official_latest_publication": "2026-07-22"
   },
   "payroll_wht_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "services_wht_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "interest_dividend_wht_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "foreign_resident_wht_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "securities_wht_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "bookkeeping_regs": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
    "official_latest_publication": null
   },
   "eilat_law": {
-   "checked_at": "2026-11-30T13:37:33Z",
-   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
-   "official_latest_publication": null
+   "checked_at": "2026-11-30T13:43:27Z",
+   "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2016-03-10)",
+   "official_latest_publication": "2016-03-10"
   },
   "companies_law": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2024-09-15) · 1 תיקונים ישנים יותר אינם מנויים (לידיעה)",
    "official_latest_publication": "2024-09-15"
   },
   "planning_law": {
-   "checked_at": "2026-11-30T13:37:33Z",
-   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
-   "official_latest_publication": null
+   "checked_at": "2026-11-30T13:43:27Z",
+   "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-07-29)",
+   "official_latest_publication": "2026-07-29"
   },
   "interpretation_law": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 1994-08-23)",
    "official_latest_publication": "1994-08-23"
   },
   "limitation_law": {
-   "checked_at": "2026-11-30T13:37:33Z",
+   "checked_at": "2026-11-30T13:43:27Z",
    "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-07-20) · 2 תיקונים ישנים יותר אינם מנויים (לידיעה)",
    "official_latest_publication": "2026-07-20"
   }

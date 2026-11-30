@@ -231,7 +231,21 @@ def cmd_income_tax(a) -> dict:
 
 
 # ── national insurance ───────────────────────────────────────────────────
-def ni_calc(monthly: float, kind: str) -> dict:
+def ni_rates(year: int | None) -> dict:
+    """שיעורי ב"ל לשנה: 2026 (הוראת השעה בלוח י') כברירת מחדל; 2027 — הנוסח הקבוע של לוח י' (tax_data history)."""
+    h = NI.get("history", {}).get(str(year)) if year else None
+    if not h:
+        return NI
+    merged = json.loads(json.dumps(NI))
+    for kind in ("employee", "self_employed"):
+        for band in ("reduced", "full"):
+            merged[kind][band]["ni"] = h[kind][band]["ni"]
+    merged["employer"] = h["employer"]
+    return merged
+
+
+def ni_calc(monthly: float, kind: str, year: int | None = None) -> dict:
+    NI = ni_rates(year)
     low, cap = NI["reduced_threshold_monthly"], NI["max_insurable_monthly"]
     base = min(monthly, cap)
     reduced = min(base, low)
@@ -251,7 +265,7 @@ def ni_calc(monthly: float, kind: str) -> dict:
 
 def cmd_ni(a) -> dict:
     monthly = a.income / 12 if a.annual else a.income
-    r = ni_calc(monthly, a.type)
+    r = ni_calc(monthly, a.type, getattr(a, "year", None))
     rows = [
         ("הכנסה חודשית", ils(monthly)),
         ("הכנסה מבוטחת (עד התקרה " + ils(NI["max_insurable_monthly"]) + ")", ils(r["insurable"])),
@@ -266,7 +280,11 @@ def cmd_ni(a) -> dict:
         rows.append(("ניכוי מותר לפי סעיף 47א (52% מב\"ל, חודשי)", ils(r["deductible_52pct_of_ni"])))
     label = {"employee": "שכיר", "controlling": "בעל שליטה בחברת מעטים"}.get(a.type, "עצמאי")
     md = table(rows, f"ביטוח לאומי ובריאות — {label}")
-    w = only_data_year_warning(getattr(a, "year", None), "שיעורי ותקרות ביטוח לאומי")
+    yr = getattr(a, "year", None)
+    w = None if yr and str(yr) in NI.get("history", {}) else only_data_year_warning(yr, "שיעורי ותקרות ביטוח לאומי")
+    if yr and str(yr) in NI.get("history", {}):
+        w = (f"שנת {yr}: שיעורי ב\"ל לפי {NI['history'][str(yr)]['basis']} סף מופחת ותקרה — ערכי 2026 (מתואמים ב-1 בינואר; לעדכן). "
+             + ("שיעורי בעל שליטה (טור 2) — ערכי 2026." if a.type == "controlling" else ""))
     if w:
         md += "\n\n**" + w + "**"
     return {"result": r, "markdown": md}
