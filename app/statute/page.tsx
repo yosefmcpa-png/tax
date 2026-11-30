@@ -9,7 +9,7 @@ import Link from 'next/link'
 // ============================================================
 
 interface Law { key: string; title: string; sections: number; revision: string | null }
-interface Hit { official?: string; law: string; lawTitle: string; section: string; title: string; text: string; excerptOf?: string; ambiguous?: string[]; revision: string | null; disclaimer: string }
+interface Hit { amendments?: { name: string; published: string; issue: number | null; page: number | null; url: string; reflected: boolean }[]; official?: string; law: string; lawTitle: string; section: string; title: string; text: string; excerptOf?: string; ambiguous?: string[]; revision: string | null; disclaimer: string }
 interface Amendment { name: string; published: string; series: string; issue: number | null; page: number | null; in_corpus?: boolean }
 interface LawStatus { title: string; tracked: boolean; status: string; stale?: boolean; official_latest_publication?: string | null; corpus_revision?: string | null; amendments?: Amendment[] }
 interface Param { label: string; value: number; kind: string; law: string | null; section: string; found: boolean | null; status: string }
@@ -203,6 +203,13 @@ export default function StatutePage() {
             ) : null}
             <div className="text-sm text-slate-200 leading-7 whitespace-pre-wrap">{h.text}</div>
             <p className="text-xs text-slate-500 mt-4 pt-3 border-t border-slate-800">מקור: ספר החוקים הפתוח ({h.revision ?? 'תאריך נוסח לא ידוע'}) — {h.disclaimer}</p>
+            {h.amendments?.map(a => (
+              <p key={a.url} className="text-xs mt-1 text-slate-300">
+                {a.reflected ? '✓' : '⚠️'} תוקן ב{a.name} (ס&quot;ח {a.issue ?? '?'}, עמ&apos; {a.page ?? '?'}, {a.published}) —{' '}
+                <a href={a.url} target="_blank" rel="noopener noreferrer" className="text-teal-300 underline">המסמך הרשמי ברשומות</a>
+                {a.reflected ? ' · משולב בנוסח' : ' · לא מסומן בנוסח — לבדוק'}
+              </p>
+            ))}
             {h.official && <p className="text-xs text-slate-400 mt-1">{h.official.replace(/^_|_$/g, '')}</p>}
           </article>
         ))}

@@ -62,3 +62,30 @@ def test_every_statute_parameter_found_in_its_section():
     bad = [p for p in r["params"] if p["found"] is False]
     assert not bad, bad
     assert sum(1 for p in r["params"] if p["found"]) >= 20
+
+
+# ── amendment_check: אימות ברמת הסעיף ────────────────────────────────────
+import amendment_check as ac  # noqa: E402
+
+SECS = {"64א2": {}, "64א3": {}, "64א7א": {}, "121": {}, "9ג": {}, "9ד": {}, "283": {}, "283#2": {}}
+
+
+def test_hebrew_year_tag():
+    assert ac.hebrew_year('חוק לתיקון פקודת מס הכנסה (מס\' 285), התשפ"ו-2026') == "תשפ״ו"
+    assert ac.hebrew_year("חוק הביטוח הלאומי (תיקון מס' 258), התשפ״ה–2025") == "תשפ״ה"
+
+
+def test_direct_amendment_detection():
+    assert ac.is_direct("חוק לתיקון פקודת מס הכנסה (מס' 285), התשפ\"ו-2026", "ordinance")
+    assert ac.is_direct("חוק הביטוח הלאומי (תיקון מס' 265), התשפ\"ו-2026", "ni")
+    assert not ac.is_direct("חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנת התקציב 2026)", "ordinance")
+
+
+def test_marginal_notes_extraction_and_resolution():
+    text = "תיקון סעיף 64א2\n.1\nתיקון סעיף 64א3\nהוספת סעיפים 9ג ו־9ד\nתיקון סעיף 121לפקודה"
+    assert ac.sections_for(text, SECS) == ["121", "64א2", "64א3", "9ג", "9ד"]
+
+
+def test_resolve_split_section():
+    assert ac.resolve("283", SECS) == "283"
+    assert ac.resolve("999", SECS) is None

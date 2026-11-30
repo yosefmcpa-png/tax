@@ -137,6 +137,20 @@ def refresh_official() -> list[str]:
     return msgs
 
 
+def refresh_sections() -> list[str]:
+    """אימות ברמת הסעיף: תיקונים ישירים מהשנתיים האחרונות מול "חוק - פרסום ברשומות" (PDF רשמי)."""
+    sys.path.insert(0, str(SCRIPTS))
+    import amendment_check as ac  # noqa
+    r = ac.run()
+    msgs = ["", "## אימות ברמת הסעיף מול רשומות", ""]
+    for k, v in r["laws"].items():
+        msgs.append(f"- {v['title']}: {v['status']}")
+        for a in v["amendments"]:
+            if a.get("not_reflected"):
+                msgs.append(f"  - ⚠️ {a['name']} — סעיפים {', '.join(a['not_reflected'])} לא מסומנים בנוסח; מסמך רשמי: {a['url']}")
+    return msgs
+
+
 def refresh_tables() -> list[str]:
     """לוחות רשמיים מאתרי הרשויות (ביטוח לאומי). כשל — הלוח הקודם נשמר ומדווח."""
     sys.path.insert(0, str(SCRIPTS))
@@ -166,13 +180,13 @@ def refresh_params() -> list[str]:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", nargs="*", choices=["cpi", "laws", "treaties", "official", "tables", "params"])
+    ap.add_argument("--only", nargs="*", choices=["cpi", "laws", "treaties", "official", "sections", "tables", "params"])
     ap.add_argument("--report")
     a = ap.parse_args()
-    todo = a.only or ["cpi", "laws", "official", "tables", "params", "treaties"]
+    todo = a.only or ["cpi", "laws", "official", "sections", "tables", "params", "treaties"]
     lines = [f"# דוח רענון מקורות — {date.today().isoformat()}", ""]
     for name, fn in (("cpi", refresh_cpi), ("laws", refresh_laws), ("official", refresh_official),
-                     ("tables", refresh_tables), ("params", refresh_params), ("treaties", refresh_treaties)):
+                     ("sections", refresh_sections), ("tables", refresh_tables), ("params", refresh_params), ("treaties", refresh_treaties)):
         if name in todo:
             try:
                 lines += fn()

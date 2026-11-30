@@ -99,6 +99,7 @@ def amendments(israel_law_id: int) -> list[dict]:
                 continue
             lid = r["BillID"]
             seen[lid] = {
+                "bill_id": lid,
                 "name": r["Name"],
                 "published": r["PublicationDate"][:10],
                 "series": r.get("PublicationSeriesDesc") or "ספר החוקים",

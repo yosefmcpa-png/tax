@@ -23,6 +23,24 @@ LAWS_DIR = Path(__file__).resolve().parents[1] / "sources" / "laws"
 STATUS_FILE = LAWS_DIR.parent / "official_status.json"
 
 
+AMEND_FILE = LAWS_DIR.parent / "amendment_check.json"
+
+
+def section_amendments(key: str, section: str) -> str:
+    """תיקונים רשמיים אחרונים שנגעו בסעיף (amendment_check.py ← "חוק - פרסום ברשומות" באתר הכנסת)."""
+    try:
+        data = json.loads(AMEND_FILE.read_text())["laws"].get(key, {})
+    except Exception:
+        return ""
+    base = section.split("(")[0].split("#")[0]
+    out = []
+    for a in data.get("amendments", []):
+        if base in a.get("sections", []):
+            ok = "✓ משולב בנוסח" if base in a.get("reflected", []) else "⚠️ לא מסומן בנוסח — לבדוק מול המסמך הרשמי"
+            out.append(f"_תוקן ב{a['name']} (ס\"ח {a.get('issue') or '?'}, עמ' {a.get('page') or '?'}, {a['published']}) — {ok}; מסמך רשמי: {a['url']}_")
+    return "\n".join(out)
+
+
 def official_line(key: str) -> str:
     """שורת עדכניות מול המקור הרשמי (official_watch.py ← מאגר החקיקה הלאומי של הכנסת)."""
     try:
@@ -130,6 +148,9 @@ def show(key: str, num: str, maxlen: int) -> None:
                 m = d["_meta"]
                 print(f"\n_מקור: {m['source']} ({m.get('source_revision') or 'תאריך נוסח לא ידוע'}); {m['disclaimer']}_")
                 print(official_line(key))
+                sa = section_amendments(key, num)
+                if sa:
+                    print(sa)
                 return
     if not hits:
         near = [k for k in secs if k.startswith(num)][:10]
@@ -146,6 +167,13 @@ def show(key: str, num: str, maxlen: int) -> None:
         print()
     m = d["_meta"]
     print(f"_מקור: {m['source']} ({m.get('source_revision') or 'תאריך נוסח לא ידוע'}); {m['disclaimer']}_")
+    shown: list[str] = []
+    for k in hits:  # סעיף שמחולק לכמה חלקים (283, 283#2) — כל תיקון מוצג פעם אחת
+        for line in section_amendments(key, k).split("\n"):
+            if line and line not in shown:
+                shown.append(line)
+    if shown:
+        print("\n".join(shown))
     print(official_line(key))
 
 
