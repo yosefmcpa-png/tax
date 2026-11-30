@@ -1,0 +1,1502 @@
+{
+ "D01-F01": {
+  "wave": 1,
+  "card": "roles/D01-F01-individuals-statute-mapper.md",
+  "state": "pending"
+ },
+ "D01-F02": {
+  "wave": 3,
+  "card": "roles/D01-F02-individuals-knowledge-author.md",
+  "state": "pending"
+ },
+ "D01-F03": {
+  "wave": 2,
+  "card": "roles/D01-F03-individuals-fact-checker.md",
+  "state": "pending"
+ },
+ "D01-F04": {
+  "wave": 2,
+  "card": "roles/D01-F04-individuals-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D01-F05": {
+  "wave": 4,
+  "card": "roles/D01-F05-individuals-calculator-builder.md",
+  "state": "pending"
+ },
+ "D01-F06": {
+  "wave": 4,
+  "card": "roles/D01-F06-individuals-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D01-F07": {
+  "wave": 5,
+  "card": "roles/D01-F07-individuals-exam-writer.md",
+  "state": "pending"
+ },
+ "D01-F08": {
+  "wave": 6,
+  "card": "roles/D01-F08-individuals-skill-solver.md",
+  "state": "pending"
+ },
+ "D01-F09": {
+  "wave": 7,
+  "card": "roles/D01-F09-individuals-red-team.md",
+  "state": "pending"
+ },
+ "D01-F10": {
+  "wave": 2,
+  "card": "roles/D01-F10-individuals-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D01-F11": {
+  "wave": 8,
+  "card": "roles/D01-F11-individuals-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D01-F12": {
+  "wave": 8,
+  "card": "roles/D01-F12-individuals-issue-spotter.md",
+  "state": "pending"
+ },
+ "D02-F01": {
+  "wave": 1,
+  "card": "roles/D02-F01-employment-statute-mapper.md",
+  "state": "pending"
+ },
+ "D02-F02": {
+  "wave": 3,
+  "card": "roles/D02-F02-employment-knowledge-author.md",
+  "state": "pending"
+ },
+ "D02-F03": {
+  "wave": 2,
+  "card": "roles/D02-F03-employment-fact-checker.md",
+  "state": "pending"
+ },
+ "D02-F04": {
+  "wave": 2,
+  "card": "roles/D02-F04-employment-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D02-F05": {
+  "wave": 4,
+  "card": "roles/D02-F05-employment-calculator-builder.md",
+  "state": "pending"
+ },
+ "D02-F06": {
+  "wave": 4,
+  "card": "roles/D02-F06-employment-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D02-F07": {
+  "wave": 5,
+  "card": "roles/D02-F07-employment-exam-writer.md",
+  "state": "pending"
+ },
+ "D02-F08": {
+  "wave": 6,
+  "card": "roles/D02-F08-employment-skill-solver.md",
+  "state": "pending"
+ },
+ "D02-F09": {
+  "wave": 7,
+  "card": "roles/D02-F09-employment-red-team.md",
+  "state": "pending"
+ },
+ "D02-F10": {
+  "wave": 2,
+  "card": "roles/D02-F10-employment-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D02-F11": {
+  "wave": 8,
+  "card": "roles/D02-F11-employment-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D02-F12": {
+  "wave": 8,
+  "card": "roles/D02-F12-employment-issue-spotter.md",
+  "state": "pending"
+ },
+ "D03-F01": {
+  "wave": 1,
+  "card": "roles/D03-F01-self-employed-statute-mapper.md",
+  "state": "pending"
+ },
+ "D03-F02": {
+  "wave": 3,
+  "card": "roles/D03-F02-self-employed-knowledge-author.md",
+  "state": "pending"
+ },
+ "D03-F03": {
+  "wave": 2,
+  "card": "roles/D03-F03-self-employed-fact-checker.md",
+  "state": "pending"
+ },
+ "D03-F04": {
+  "wave": 2,
+  "card": "roles/D03-F04-self-employed-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D03-F05": {
+  "wave": 4,
+  "card": "roles/D03-F05-self-employed-calculator-builder.md",
+  "state": "pending"
+ },
+ "D03-F06": {
+  "wave": 4,
+  "card": "roles/D03-F06-self-employed-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D03-F07": {
+  "wave": 5,
+  "card": "roles/D03-F07-self-employed-exam-writer.md",
+  "state": "pending"
+ },
+ "D03-F08": {
+  "wave": 6,
+  "card": "roles/D03-F08-self-employed-skill-solver.md",
+  "state": "pending"
+ },
+ "D03-F09": {
+  "wave": 7,
+  "card": "roles/D03-F09-self-employed-red-team.md",
+  "state": "pending"
+ },
+ "D03-F10": {
+  "wave": 2,
+  "card": "roles/D03-F10-self-employed-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D03-F11": {
+  "wave": 8,
+  "card": "roles/D03-F11-self-employed-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D03-F12": {
+  "wave": 8,
+  "card": "roles/D03-F12-self-employed-issue-spotter.md",
+  "state": "pending"
+ },
+ "D04-F01": {
+  "wave": 1,
+  "card": "roles/D04-F01-pension-statute-mapper.md",
+  "state": "pending"
+ },
+ "D04-F02": {
+  "wave": 3,
+  "card": "roles/D04-F02-pension-knowledge-author.md",
+  "state": "pending"
+ },
+ "D04-F03": {
+  "wave": 2,
+  "card": "roles/D04-F03-pension-fact-checker.md",
+  "state": "pending"
+ },
+ "D04-F04": {
+  "wave": 2,
+  "card": "roles/D04-F04-pension-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D04-F05": {
+  "wave": 4,
+  "card": "roles/D04-F05-pension-calculator-builder.md",
+  "state": "pending"
+ },
+ "D04-F06": {
+  "wave": 4,
+  "card": "roles/D04-F06-pension-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D04-F07": {
+  "wave": 5,
+  "card": "roles/D04-F07-pension-exam-writer.md",
+  "state": "pending"
+ },
+ "D04-F08": {
+  "wave": 6,
+  "card": "roles/D04-F08-pension-skill-solver.md",
+  "state": "pending"
+ },
+ "D04-F09": {
+  "wave": 7,
+  "card": "roles/D04-F09-pension-red-team.md",
+  "state": "pending"
+ },
+ "D04-F10": {
+  "wave": 2,
+  "card": "roles/D04-F10-pension-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D04-F11": {
+  "wave": 8,
+  "card": "roles/D04-F11-pension-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D04-F12": {
+  "wave": 8,
+  "card": "roles/D04-F12-pension-issue-spotter.md",
+  "state": "pending"
+ },
+ "D05-F01": {
+  "wave": 1,
+  "card": "roles/D05-F01-retirement-statute-mapper.md",
+  "state": "pending"
+ },
+ "D05-F02": {
+  "wave": 3,
+  "card": "roles/D05-F02-retirement-knowledge-author.md",
+  "state": "pending"
+ },
+ "D05-F03": {
+  "wave": 2,
+  "card": "roles/D05-F03-retirement-fact-checker.md",
+  "state": "pending"
+ },
+ "D05-F04": {
+  "wave": 2,
+  "card": "roles/D05-F04-retirement-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D05-F05": {
+  "wave": 4,
+  "card": "roles/D05-F05-retirement-calculator-builder.md",
+  "state": "pending"
+ },
+ "D05-F06": {
+  "wave": 4,
+  "card": "roles/D05-F06-retirement-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D05-F07": {
+  "wave": 5,
+  "card": "roles/D05-F07-retirement-exam-writer.md",
+  "state": "pending"
+ },
+ "D05-F08": {
+  "wave": 6,
+  "card": "roles/D05-F08-retirement-skill-solver.md",
+  "state": "pending"
+ },
+ "D05-F09": {
+  "wave": 7,
+  "card": "roles/D05-F09-retirement-red-team.md",
+  "state": "pending"
+ },
+ "D05-F10": {
+  "wave": 2,
+  "card": "roles/D05-F10-retirement-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D05-F11": {
+  "wave": 8,
+  "card": "roles/D05-F11-retirement-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D05-F12": {
+  "wave": 8,
+  "card": "roles/D05-F12-retirement-issue-spotter.md",
+  "state": "pending"
+ },
+ "D06-F01": {
+  "wave": 1,
+  "card": "roles/D06-F01-capital-markets-statute-mapper.md",
+  "state": "pending"
+ },
+ "D06-F02": {
+  "wave": 3,
+  "card": "roles/D06-F02-capital-markets-knowledge-author.md",
+  "state": "pending"
+ },
+ "D06-F03": {
+  "wave": 2,
+  "card": "roles/D06-F03-capital-markets-fact-checker.md",
+  "state": "pending"
+ },
+ "D06-F04": {
+  "wave": 2,
+  "card": "roles/D06-F04-capital-markets-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D06-F05": {
+  "wave": 4,
+  "card": "roles/D06-F05-capital-markets-calculator-builder.md",
+  "state": "pending"
+ },
+ "D06-F06": {
+  "wave": 4,
+  "card": "roles/D06-F06-capital-markets-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D06-F07": {
+  "wave": 5,
+  "card": "roles/D06-F07-capital-markets-exam-writer.md",
+  "state": "pending"
+ },
+ "D06-F08": {
+  "wave": 6,
+  "card": "roles/D06-F08-capital-markets-skill-solver.md",
+  "state": "pending"
+ },
+ "D06-F09": {
+  "wave": 7,
+  "card": "roles/D06-F09-capital-markets-red-team.md",
+  "state": "pending"
+ },
+ "D06-F10": {
+  "wave": 2,
+  "card": "roles/D06-F10-capital-markets-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D06-F11": {
+  "wave": 8,
+  "card": "roles/D06-F11-capital-markets-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D06-F12": {
+  "wave": 8,
+  "card": "roles/D06-F12-capital-markets-issue-spotter.md",
+  "state": "pending"
+ },
+ "D07-F01": {
+  "wave": 1,
+  "card": "roles/D07-F01-digital-assets-statute-mapper.md",
+  "state": "pending"
+ },
+ "D07-F02": {
+  "wave": 3,
+  "card": "roles/D07-F02-digital-assets-knowledge-author.md",
+  "state": "pending"
+ },
+ "D07-F03": {
+  "wave": 2,
+  "card": "roles/D07-F03-digital-assets-fact-checker.md",
+  "state": "pending"
+ },
+ "D07-F04": {
+  "wave": 2,
+  "card": "roles/D07-F04-digital-assets-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D07-F05": {
+  "wave": 4,
+  "card": "roles/D07-F05-digital-assets-calculator-builder.md",
+  "state": "pending"
+ },
+ "D07-F06": {
+  "wave": 4,
+  "card": "roles/D07-F06-digital-assets-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D07-F07": {
+  "wave": 5,
+  "card": "roles/D07-F07-digital-assets-exam-writer.md",
+  "state": "pending"
+ },
+ "D07-F08": {
+  "wave": 6,
+  "card": "roles/D07-F08-digital-assets-skill-solver.md",
+  "state": "pending"
+ },
+ "D07-F09": {
+  "wave": 7,
+  "card": "roles/D07-F09-digital-assets-red-team.md",
+  "state": "pending"
+ },
+ "D07-F10": {
+  "wave": 2,
+  "card": "roles/D07-F10-digital-assets-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D07-F11": {
+  "wave": 8,
+  "card": "roles/D07-F11-digital-assets-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D07-F12": {
+  "wave": 8,
+  "card": "roles/D07-F12-digital-assets-issue-spotter.md",
+  "state": "pending"
+ },
+ "D08-F01": {
+  "wave": 1,
+  "card": "roles/D08-F01-controlling-shareholders-statute-mapper.md",
+  "state": "pending"
+ },
+ "D08-F02": {
+  "wave": 3,
+  "card": "roles/D08-F02-controlling-shareholders-knowledge-author.md",
+  "state": "pending"
+ },
+ "D08-F03": {
+  "wave": 2,
+  "card": "roles/D08-F03-controlling-shareholders-fact-checker.md",
+  "state": "pending"
+ },
+ "D08-F04": {
+  "wave": 2,
+  "card": "roles/D08-F04-controlling-shareholders-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D08-F05": {
+  "wave": 4,
+  "card": "roles/D08-F05-controlling-shareholders-calculator-builder.md",
+  "state": "pending"
+ },
+ "D08-F06": {
+  "wave": 4,
+  "card": "roles/D08-F06-controlling-shareholders-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D08-F07": {
+  "wave": 5,
+  "card": "roles/D08-F07-controlling-shareholders-exam-writer.md",
+  "state": "pending"
+ },
+ "D08-F08": {
+  "wave": 6,
+  "card": "roles/D08-F08-controlling-shareholders-skill-solver.md",
+  "state": "pending"
+ },
+ "D08-F09": {
+  "wave": 7,
+  "card": "roles/D08-F09-controlling-shareholders-red-team.md",
+  "state": "pending"
+ },
+ "D08-F10": {
+  "wave": 2,
+  "card": "roles/D08-F10-controlling-shareholders-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D08-F11": {
+  "wave": 8,
+  "card": "roles/D08-F11-controlling-shareholders-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D08-F12": {
+  "wave": 8,
+  "card": "roles/D08-F12-controlling-shareholders-issue-spotter.md",
+  "state": "pending"
+ },
+ "D09-F01": {
+  "wave": 1,
+  "card": "roles/D09-F01-retained-profits-statute-mapper.md",
+  "state": "pending"
+ },
+ "D09-F02": {
+  "wave": 3,
+  "card": "roles/D09-F02-retained-profits-knowledge-author.md",
+  "state": "pending"
+ },
+ "D09-F03": {
+  "wave": 2,
+  "card": "roles/D09-F03-retained-profits-fact-checker.md",
+  "state": "pending"
+ },
+ "D09-F04": {
+  "wave": 2,
+  "card": "roles/D09-F04-retained-profits-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D09-F05": {
+  "wave": 4,
+  "card": "roles/D09-F05-retained-profits-calculator-builder.md",
+  "state": "pending"
+ },
+ "D09-F06": {
+  "wave": 4,
+  "card": "roles/D09-F06-retained-profits-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D09-F07": {
+  "wave": 5,
+  "card": "roles/D09-F07-retained-profits-exam-writer.md",
+  "state": "pending"
+ },
+ "D09-F08": {
+  "wave": 6,
+  "card": "roles/D09-F08-retained-profits-skill-solver.md",
+  "state": "pending"
+ },
+ "D09-F09": {
+  "wave": 7,
+  "card": "roles/D09-F09-retained-profits-red-team.md",
+  "state": "pending"
+ },
+ "D09-F10": {
+  "wave": 2,
+  "card": "roles/D09-F10-retained-profits-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D09-F11": {
+  "wave": 8,
+  "card": "roles/D09-F11-retained-profits-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D09-F12": {
+  "wave": 8,
+  "card": "roles/D09-F12-retained-profits-issue-spotter.md",
+  "state": "pending"
+ },
+ "D10-F01": {
+  "wave": 1,
+  "card": "roles/D10-F01-companies-statute-mapper.md",
+  "state": "pending"
+ },
+ "D10-F02": {
+  "wave": 3,
+  "card": "roles/D10-F02-companies-knowledge-author.md",
+  "state": "pending"
+ },
+ "D10-F03": {
+  "wave": 2,
+  "card": "roles/D10-F03-companies-fact-checker.md",
+  "state": "pending"
+ },
+ "D10-F04": {
+  "wave": 2,
+  "card": "roles/D10-F04-companies-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D10-F05": {
+  "wave": 4,
+  "card": "roles/D10-F05-companies-calculator-builder.md",
+  "state": "pending"
+ },
+ "D10-F06": {
+  "wave": 4,
+  "card": "roles/D10-F06-companies-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D10-F07": {
+  "wave": 5,
+  "card": "roles/D10-F07-companies-exam-writer.md",
+  "state": "pending"
+ },
+ "D10-F08": {
+  "wave": 6,
+  "card": "roles/D10-F08-companies-skill-solver.md",
+  "state": "pending"
+ },
+ "D10-F09": {
+  "wave": 7,
+  "card": "roles/D10-F09-companies-red-team.md",
+  "state": "pending"
+ },
+ "D10-F10": {
+  "wave": 2,
+  "card": "roles/D10-F10-companies-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D10-F11": {
+  "wave": 8,
+  "card": "roles/D10-F11-companies-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D10-F12": {
+  "wave": 8,
+  "card": "roles/D10-F12-companies-issue-spotter.md",
+  "state": "pending"
+ },
+ "D11-F01": {
+  "wave": 1,
+  "card": "roles/D11-F01-transparent-entities-statute-mapper.md",
+  "state": "pending"
+ },
+ "D11-F02": {
+  "wave": 3,
+  "card": "roles/D11-F02-transparent-entities-knowledge-author.md",
+  "state": "pending"
+ },
+ "D11-F03": {
+  "wave": 2,
+  "card": "roles/D11-F03-transparent-entities-fact-checker.md",
+  "state": "pending"
+ },
+ "D11-F04": {
+  "wave": 2,
+  "card": "roles/D11-F04-transparent-entities-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D11-F05": {
+  "wave": 4,
+  "card": "roles/D11-F05-transparent-entities-calculator-builder.md",
+  "state": "pending"
+ },
+ "D11-F06": {
+  "wave": 4,
+  "card": "roles/D11-F06-transparent-entities-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D11-F07": {
+  "wave": 5,
+  "card": "roles/D11-F07-transparent-entities-exam-writer.md",
+  "state": "pending"
+ },
+ "D11-F08": {
+  "wave": 6,
+  "card": "roles/D11-F08-transparent-entities-skill-solver.md",
+  "state": "pending"
+ },
+ "D11-F09": {
+  "wave": 7,
+  "card": "roles/D11-F09-transparent-entities-red-team.md",
+  "state": "pending"
+ },
+ "D11-F10": {
+  "wave": 2,
+  "card": "roles/D11-F10-transparent-entities-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D11-F11": {
+  "wave": 8,
+  "card": "roles/D11-F11-transparent-entities-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D11-F12": {
+  "wave": 8,
+  "card": "roles/D11-F12-transparent-entities-issue-spotter.md",
+  "state": "pending"
+ },
+ "D12-F01": {
+  "wave": 1,
+  "card": "roles/D12-F01-trusts-statute-mapper.md",
+  "state": "pending"
+ },
+ "D12-F02": {
+  "wave": 3,
+  "card": "roles/D12-F02-trusts-knowledge-author.md",
+  "state": "pending"
+ },
+ "D12-F03": {
+  "wave": 2,
+  "card": "roles/D12-F03-trusts-fact-checker.md",
+  "state": "pending"
+ },
+ "D12-F04": {
+  "wave": 2,
+  "card": "roles/D12-F04-trusts-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D12-F05": {
+  "wave": 4,
+  "card": "roles/D12-F05-trusts-calculator-builder.md",
+  "state": "pending"
+ },
+ "D12-F06": {
+  "wave": 4,
+  "card": "roles/D12-F06-trusts-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D12-F07": {
+  "wave": 5,
+  "card": "roles/D12-F07-trusts-exam-writer.md",
+  "state": "pending"
+ },
+ "D12-F08": {
+  "wave": 6,
+  "card": "roles/D12-F08-trusts-skill-solver.md",
+  "state": "pending"
+ },
+ "D12-F09": {
+  "wave": 7,
+  "card": "roles/D12-F09-trusts-red-team.md",
+  "state": "pending"
+ },
+ "D12-F10": {
+  "wave": 2,
+  "card": "roles/D12-F10-trusts-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D12-F11": {
+  "wave": 8,
+  "card": "roles/D12-F11-trusts-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D12-F12": {
+  "wave": 8,
+  "card": "roles/D12-F12-trusts-issue-spotter.md",
+  "state": "pending"
+ },
+ "D13-F01": {
+  "wave": 1,
+  "card": "roles/D13-F01-residency-olim-statute-mapper.md",
+  "state": "pending"
+ },
+ "D13-F02": {
+  "wave": 3,
+  "card": "roles/D13-F02-residency-olim-knowledge-author.md",
+  "state": "pending"
+ },
+ "D13-F03": {
+  "wave": 2,
+  "card": "roles/D13-F03-residency-olim-fact-checker.md",
+  "state": "pending"
+ },
+ "D13-F04": {
+  "wave": 2,
+  "card": "roles/D13-F04-residency-olim-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D13-F05": {
+  "wave": 4,
+  "card": "roles/D13-F05-residency-olim-calculator-builder.md",
+  "state": "pending"
+ },
+ "D13-F06": {
+  "wave": 4,
+  "card": "roles/D13-F06-residency-olim-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D13-F07": {
+  "wave": 5,
+  "card": "roles/D13-F07-residency-olim-exam-writer.md",
+  "state": "pending"
+ },
+ "D13-F08": {
+  "wave": 6,
+  "card": "roles/D13-F08-residency-olim-skill-solver.md",
+  "state": "pending"
+ },
+ "D13-F09": {
+  "wave": 7,
+  "card": "roles/D13-F09-residency-olim-red-team.md",
+  "state": "pending"
+ },
+ "D13-F10": {
+  "wave": 2,
+  "card": "roles/D13-F10-residency-olim-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D13-F11": {
+  "wave": 8,
+  "card": "roles/D13-F11-residency-olim-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D13-F12": {
+  "wave": 8,
+  "card": "roles/D13-F12-residency-olim-issue-spotter.md",
+  "state": "pending"
+ },
+ "D14-F01": {
+  "wave": 1,
+  "card": "roles/D14-F01-foreign-entities-statute-mapper.md",
+  "state": "pending"
+ },
+ "D14-F02": {
+  "wave": 3,
+  "card": "roles/D14-F02-foreign-entities-knowledge-author.md",
+  "state": "pending"
+ },
+ "D14-F03": {
+  "wave": 2,
+  "card": "roles/D14-F03-foreign-entities-fact-checker.md",
+  "state": "pending"
+ },
+ "D14-F04": {
+  "wave": 2,
+  "card": "roles/D14-F04-foreign-entities-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D14-F05": {
+  "wave": 4,
+  "card": "roles/D14-F05-foreign-entities-calculator-builder.md",
+  "state": "pending"
+ },
+ "D14-F06": {
+  "wave": 4,
+  "card": "roles/D14-F06-foreign-entities-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D14-F07": {
+  "wave": 5,
+  "card": "roles/D14-F07-foreign-entities-exam-writer.md",
+  "state": "pending"
+ },
+ "D14-F08": {
+  "wave": 6,
+  "card": "roles/D14-F08-foreign-entities-skill-solver.md",
+  "state": "pending"
+ },
+ "D14-F09": {
+  "wave": 7,
+  "card": "roles/D14-F09-foreign-entities-red-team.md",
+  "state": "pending"
+ },
+ "D14-F10": {
+  "wave": 2,
+  "card": "roles/D14-F10-foreign-entities-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D14-F11": {
+  "wave": 8,
+  "card": "roles/D14-F11-foreign-entities-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D14-F12": {
+  "wave": 8,
+  "card": "roles/D14-F12-foreign-entities-issue-spotter.md",
+  "state": "pending"
+ },
+ "D15-F01": {
+  "wave": 1,
+  "card": "roles/D15-F01-treaties-ftc-statute-mapper.md",
+  "state": "pending"
+ },
+ "D15-F02": {
+  "wave": 3,
+  "card": "roles/D15-F02-treaties-ftc-knowledge-author.md",
+  "state": "pending"
+ },
+ "D15-F03": {
+  "wave": 2,
+  "card": "roles/D15-F03-treaties-ftc-fact-checker.md",
+  "state": "pending"
+ },
+ "D15-F04": {
+  "wave": 2,
+  "card": "roles/D15-F04-treaties-ftc-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D15-F05": {
+  "wave": 4,
+  "card": "roles/D15-F05-treaties-ftc-calculator-builder.md",
+  "state": "pending"
+ },
+ "D15-F06": {
+  "wave": 4,
+  "card": "roles/D15-F06-treaties-ftc-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D15-F07": {
+  "wave": 5,
+  "card": "roles/D15-F07-treaties-ftc-exam-writer.md",
+  "state": "pending"
+ },
+ "D15-F08": {
+  "wave": 6,
+  "card": "roles/D15-F08-treaties-ftc-skill-solver.md",
+  "state": "pending"
+ },
+ "D15-F09": {
+  "wave": 7,
+  "card": "roles/D15-F09-treaties-ftc-red-team.md",
+  "state": "pending"
+ },
+ "D15-F10": {
+  "wave": 2,
+  "card": "roles/D15-F10-treaties-ftc-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D15-F11": {
+  "wave": 8,
+  "card": "roles/D15-F11-treaties-ftc-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D15-F12": {
+  "wave": 8,
+  "card": "roles/D15-F12-treaties-ftc-issue-spotter.md",
+  "state": "pending"
+ },
+ "D16-F01": {
+  "wave": 1,
+  "card": "roles/D16-F01-withholding-statute-mapper.md",
+  "state": "pending"
+ },
+ "D16-F02": {
+  "wave": 3,
+  "card": "roles/D16-F02-withholding-knowledge-author.md",
+  "state": "pending"
+ },
+ "D16-F03": {
+  "wave": 2,
+  "card": "roles/D16-F03-withholding-fact-checker.md",
+  "state": "pending"
+ },
+ "D16-F04": {
+  "wave": 2,
+  "card": "roles/D16-F04-withholding-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D16-F05": {
+  "wave": 4,
+  "card": "roles/D16-F05-withholding-calculator-builder.md",
+  "state": "pending"
+ },
+ "D16-F06": {
+  "wave": 4,
+  "card": "roles/D16-F06-withholding-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D16-F07": {
+  "wave": 5,
+  "card": "roles/D16-F07-withholding-exam-writer.md",
+  "state": "pending"
+ },
+ "D16-F08": {
+  "wave": 6,
+  "card": "roles/D16-F08-withholding-skill-solver.md",
+  "state": "pending"
+ },
+ "D16-F09": {
+  "wave": 7,
+  "card": "roles/D16-F09-withholding-red-team.md",
+  "state": "pending"
+ },
+ "D16-F10": {
+  "wave": 2,
+  "card": "roles/D16-F10-withholding-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D16-F11": {
+  "wave": 8,
+  "card": "roles/D16-F11-withholding-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D16-F12": {
+  "wave": 8,
+  "card": "roles/D16-F12-withholding-issue-spotter.md",
+  "state": "pending"
+ },
+ "D17-F01": {
+  "wave": 1,
+  "card": "roles/D17-F01-vat-core-statute-mapper.md",
+  "state": "pending"
+ },
+ "D17-F02": {
+  "wave": 3,
+  "card": "roles/D17-F02-vat-core-knowledge-author.md",
+  "state": "pending"
+ },
+ "D17-F03": {
+  "wave": 2,
+  "card": "roles/D17-F03-vat-core-fact-checker.md",
+  "state": "pending"
+ },
+ "D17-F04": {
+  "wave": 2,
+  "card": "roles/D17-F04-vat-core-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D17-F05": {
+  "wave": 4,
+  "card": "roles/D17-F05-vat-core-calculator-builder.md",
+  "state": "pending"
+ },
+ "D17-F06": {
+  "wave": 4,
+  "card": "roles/D17-F06-vat-core-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D17-F07": {
+  "wave": 5,
+  "card": "roles/D17-F07-vat-core-exam-writer.md",
+  "state": "pending"
+ },
+ "D17-F08": {
+  "wave": 6,
+  "card": "roles/D17-F08-vat-core-skill-solver.md",
+  "state": "pending"
+ },
+ "D17-F09": {
+  "wave": 7,
+  "card": "roles/D17-F09-vat-core-red-team.md",
+  "state": "pending"
+ },
+ "D17-F10": {
+  "wave": 2,
+  "card": "roles/D17-F10-vat-core-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D17-F11": {
+  "wave": 8,
+  "card": "roles/D17-F11-vat-core-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D17-F12": {
+  "wave": 8,
+  "card": "roles/D17-F12-vat-core-issue-spotter.md",
+  "state": "pending"
+ },
+ "D18-F01": {
+  "wave": 1,
+  "card": "roles/D18-F01-vat-special-statute-mapper.md",
+  "state": "pending"
+ },
+ "D18-F02": {
+  "wave": 3,
+  "card": "roles/D18-F02-vat-special-knowledge-author.md",
+  "state": "pending"
+ },
+ "D18-F03": {
+  "wave": 2,
+  "card": "roles/D18-F03-vat-special-fact-checker.md",
+  "state": "pending"
+ },
+ "D18-F04": {
+  "wave": 2,
+  "card": "roles/D18-F04-vat-special-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D18-F05": {
+  "wave": 4,
+  "card": "roles/D18-F05-vat-special-calculator-builder.md",
+  "state": "pending"
+ },
+ "D18-F06": {
+  "wave": 4,
+  "card": "roles/D18-F06-vat-special-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D18-F07": {
+  "wave": 5,
+  "card": "roles/D18-F07-vat-special-exam-writer.md",
+  "state": "pending"
+ },
+ "D18-F08": {
+  "wave": 6,
+  "card": "roles/D18-F08-vat-special-skill-solver.md",
+  "state": "pending"
+ },
+ "D18-F09": {
+  "wave": 7,
+  "card": "roles/D18-F09-vat-special-red-team.md",
+  "state": "pending"
+ },
+ "D18-F10": {
+  "wave": 2,
+  "card": "roles/D18-F10-vat-special-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D18-F11": {
+  "wave": 8,
+  "card": "roles/D18-F11-vat-special-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D18-F12": {
+  "wave": 8,
+  "card": "roles/D18-F12-vat-special-issue-spotter.md",
+  "state": "pending"
+ },
+ "D19-F01": {
+  "wave": 1,
+  "card": "roles/D19-F01-real-estate-tax-statute-mapper.md",
+  "state": "pending"
+ },
+ "D19-F02": {
+  "wave": 3,
+  "card": "roles/D19-F02-real-estate-tax-knowledge-author.md",
+  "state": "pending"
+ },
+ "D19-F03": {
+  "wave": 2,
+  "card": "roles/D19-F03-real-estate-tax-fact-checker.md",
+  "state": "pending"
+ },
+ "D19-F04": {
+  "wave": 2,
+  "card": "roles/D19-F04-real-estate-tax-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D19-F05": {
+  "wave": 4,
+  "card": "roles/D19-F05-real-estate-tax-calculator-builder.md",
+  "state": "pending"
+ },
+ "D19-F06": {
+  "wave": 4,
+  "card": "roles/D19-F06-real-estate-tax-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D19-F07": {
+  "wave": 5,
+  "card": "roles/D19-F07-real-estate-tax-exam-writer.md",
+  "state": "pending"
+ },
+ "D19-F08": {
+  "wave": 6,
+  "card": "roles/D19-F08-real-estate-tax-skill-solver.md",
+  "state": "pending"
+ },
+ "D19-F09": {
+  "wave": 7,
+  "card": "roles/D19-F09-real-estate-tax-red-team.md",
+  "state": "pending"
+ },
+ "D19-F10": {
+  "wave": 2,
+  "card": "roles/D19-F10-real-estate-tax-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D19-F11": {
+  "wave": 8,
+  "card": "roles/D19-F11-real-estate-tax-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D19-F12": {
+  "wave": 8,
+  "card": "roles/D19-F12-real-estate-tax-issue-spotter.md",
+  "state": "pending"
+ },
+ "D20-F01": {
+  "wave": 1,
+  "card": "roles/D20-F01-real-estate-exemptions-statute-mapper.md",
+  "state": "pending"
+ },
+ "D20-F02": {
+  "wave": 3,
+  "card": "roles/D20-F02-real-estate-exemptions-knowledge-author.md",
+  "state": "pending"
+ },
+ "D20-F03": {
+  "wave": 2,
+  "card": "roles/D20-F03-real-estate-exemptions-fact-checker.md",
+  "state": "pending"
+ },
+ "D20-F04": {
+  "wave": 2,
+  "card": "roles/D20-F04-real-estate-exemptions-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D20-F05": {
+  "wave": 4,
+  "card": "roles/D20-F05-real-estate-exemptions-calculator-builder.md",
+  "state": "pending"
+ },
+ "D20-F06": {
+  "wave": 4,
+  "card": "roles/D20-F06-real-estate-exemptions-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D20-F07": {
+  "wave": 5,
+  "card": "roles/D20-F07-real-estate-exemptions-exam-writer.md",
+  "state": "pending"
+ },
+ "D20-F08": {
+  "wave": 6,
+  "card": "roles/D20-F08-real-estate-exemptions-skill-solver.md",
+  "state": "pending"
+ },
+ "D20-F09": {
+  "wave": 7,
+  "card": "roles/D20-F09-real-estate-exemptions-red-team.md",
+  "state": "pending"
+ },
+ "D20-F10": {
+  "wave": 2,
+  "card": "roles/D20-F10-real-estate-exemptions-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D20-F11": {
+  "wave": 8,
+  "card": "roles/D20-F11-real-estate-exemptions-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D20-F12": {
+  "wave": 8,
+  "card": "roles/D20-F12-real-estate-exemptions-issue-spotter.md",
+  "state": "pending"
+ },
+ "D21-F01": {
+  "wave": 1,
+  "card": "roles/D21-F01-national-insurance-statute-mapper.md",
+  "state": "pending"
+ },
+ "D21-F02": {
+  "wave": 3,
+  "card": "roles/D21-F02-national-insurance-knowledge-author.md",
+  "state": "pending"
+ },
+ "D21-F03": {
+  "wave": 2,
+  "card": "roles/D21-F03-national-insurance-fact-checker.md",
+  "state": "pending"
+ },
+ "D21-F04": {
+  "wave": 2,
+  "card": "roles/D21-F04-national-insurance-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D21-F05": {
+  "wave": 4,
+  "card": "roles/D21-F05-national-insurance-calculator-builder.md",
+  "state": "pending"
+ },
+ "D21-F06": {
+  "wave": 4,
+  "card": "roles/D21-F06-national-insurance-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D21-F07": {
+  "wave": 5,
+  "card": "roles/D21-F07-national-insurance-exam-writer.md",
+  "state": "pending"
+ },
+ "D21-F08": {
+  "wave": 6,
+  "card": "roles/D21-F08-national-insurance-skill-solver.md",
+  "state": "pending"
+ },
+ "D21-F09": {
+  "wave": 7,
+  "card": "roles/D21-F09-national-insurance-red-team.md",
+  "state": "pending"
+ },
+ "D21-F10": {
+  "wave": 2,
+  "card": "roles/D21-F10-national-insurance-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D21-F11": {
+  "wave": 8,
+  "card": "roles/D21-F11-national-insurance-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D21-F12": {
+  "wave": 8,
+  "card": "roles/D21-F12-national-insurance-issue-spotter.md",
+  "state": "pending"
+ },
+ "D22-F01": {
+  "wave": 1,
+  "card": "roles/D22-F01-procedures-statute-mapper.md",
+  "state": "pending"
+ },
+ "D22-F02": {
+  "wave": 3,
+  "card": "roles/D22-F02-procedures-knowledge-author.md",
+  "state": "pending"
+ },
+ "D22-F03": {
+  "wave": 2,
+  "card": "roles/D22-F03-procedures-fact-checker.md",
+  "state": "pending"
+ },
+ "D22-F04": {
+  "wave": 2,
+  "card": "roles/D22-F04-procedures-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D22-F05": {
+  "wave": 4,
+  "card": "roles/D22-F05-procedures-calculator-builder.md",
+  "state": "pending"
+ },
+ "D22-F06": {
+  "wave": 4,
+  "card": "roles/D22-F06-procedures-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D22-F07": {
+  "wave": 5,
+  "card": "roles/D22-F07-procedures-exam-writer.md",
+  "state": "pending"
+ },
+ "D22-F08": {
+  "wave": 6,
+  "card": "roles/D22-F08-procedures-skill-solver.md",
+  "state": "pending"
+ },
+ "D22-F09": {
+  "wave": 7,
+  "card": "roles/D22-F09-procedures-red-team.md",
+  "state": "pending"
+ },
+ "D22-F10": {
+  "wave": 2,
+  "card": "roles/D22-F10-procedures-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D22-F11": {
+  "wave": 8,
+  "card": "roles/D22-F11-procedures-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D22-F12": {
+  "wave": 8,
+  "card": "roles/D22-F12-procedures-issue-spotter.md",
+  "state": "pending"
+ },
+ "D23-F01": {
+  "wave": 1,
+  "card": "roles/D23-F01-penalties-refunds-statute-mapper.md",
+  "state": "pending"
+ },
+ "D23-F02": {
+  "wave": 3,
+  "card": "roles/D23-F02-penalties-refunds-knowledge-author.md",
+  "state": "pending"
+ },
+ "D23-F03": {
+  "wave": 2,
+  "card": "roles/D23-F03-penalties-refunds-fact-checker.md",
+  "state": "pending"
+ },
+ "D23-F04": {
+  "wave": 2,
+  "card": "roles/D23-F04-penalties-refunds-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D23-F05": {
+  "wave": 4,
+  "card": "roles/D23-F05-penalties-refunds-calculator-builder.md",
+  "state": "pending"
+ },
+ "D23-F06": {
+  "wave": 4,
+  "card": "roles/D23-F06-penalties-refunds-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D23-F07": {
+  "wave": 5,
+  "card": "roles/D23-F07-penalties-refunds-exam-writer.md",
+  "state": "pending"
+ },
+ "D23-F08": {
+  "wave": 6,
+  "card": "roles/D23-F08-penalties-refunds-skill-solver.md",
+  "state": "pending"
+ },
+ "D23-F09": {
+  "wave": 7,
+  "card": "roles/D23-F09-penalties-refunds-red-team.md",
+  "state": "pending"
+ },
+ "D23-F10": {
+  "wave": 2,
+  "card": "roles/D23-F10-penalties-refunds-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D23-F11": {
+  "wave": 8,
+  "card": "roles/D23-F11-penalties-refunds-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D23-F12": {
+  "wave": 8,
+  "card": "roles/D23-F12-penalties-refunds-issue-spotter.md",
+  "state": "pending"
+ },
+ "D24-F01": {
+  "wave": 1,
+  "card": "roles/D24-F01-incentives-statute-mapper.md",
+  "state": "pending"
+ },
+ "D24-F02": {
+  "wave": 3,
+  "card": "roles/D24-F02-incentives-knowledge-author.md",
+  "state": "pending"
+ },
+ "D24-F03": {
+  "wave": 2,
+  "card": "roles/D24-F03-incentives-fact-checker.md",
+  "state": "pending"
+ },
+ "D24-F04": {
+  "wave": 2,
+  "card": "roles/D24-F04-incentives-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D24-F05": {
+  "wave": 4,
+  "card": "roles/D24-F05-incentives-calculator-builder.md",
+  "state": "pending"
+ },
+ "D24-F06": {
+  "wave": 4,
+  "card": "roles/D24-F06-incentives-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D24-F07": {
+  "wave": 5,
+  "card": "roles/D24-F07-incentives-exam-writer.md",
+  "state": "pending"
+ },
+ "D24-F08": {
+  "wave": 6,
+  "card": "roles/D24-F08-incentives-skill-solver.md",
+  "state": "pending"
+ },
+ "D24-F09": {
+  "wave": 7,
+  "card": "roles/D24-F09-incentives-red-team.md",
+  "state": "pending"
+ },
+ "D24-F10": {
+  "wave": 2,
+  "card": "roles/D24-F10-incentives-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D24-F11": {
+  "wave": 8,
+  "card": "roles/D24-F11-incentives-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D24-F12": {
+  "wave": 8,
+  "card": "roles/D24-F12-incentives-issue-spotter.md",
+  "state": "pending"
+ },
+ "D25-F01": {
+  "wave": 1,
+  "card": "roles/D25-F01-family-wealth-statute-mapper.md",
+  "state": "pending"
+ },
+ "D25-F02": {
+  "wave": 3,
+  "card": "roles/D25-F02-family-wealth-knowledge-author.md",
+  "state": "pending"
+ },
+ "D25-F03": {
+  "wave": 2,
+  "card": "roles/D25-F03-family-wealth-fact-checker.md",
+  "state": "pending"
+ },
+ "D25-F04": {
+  "wave": 2,
+  "card": "roles/D25-F04-family-wealth-parameter-auditor.md",
+  "state": "pending"
+ },
+ "D25-F05": {
+  "wave": 4,
+  "card": "roles/D25-F05-family-wealth-calculator-builder.md",
+  "state": "pending"
+ },
+ "D25-F06": {
+  "wave": 4,
+  "card": "roles/D25-F06-family-wealth-calculator-auditor.md",
+  "state": "pending"
+ },
+ "D25-F07": {
+  "wave": 5,
+  "card": "roles/D25-F07-family-wealth-exam-writer.md",
+  "state": "pending"
+ },
+ "D25-F08": {
+  "wave": 6,
+  "card": "roles/D25-F08-family-wealth-skill-solver.md",
+  "state": "pending"
+ },
+ "D25-F09": {
+  "wave": 7,
+  "card": "roles/D25-F09-family-wealth-red-team.md",
+  "state": "pending"
+ },
+ "D25-F10": {
+  "wave": 2,
+  "card": "roles/D25-F10-family-wealth-amendment-tracker.md",
+  "state": "pending"
+ },
+ "D25-F11": {
+  "wave": 8,
+  "card": "roles/D25-F11-family-wealth-practitioner-editor.md",
+  "state": "pending"
+ },
+ "D25-F12": {
+  "wave": 8,
+  "card": "roles/D25-F12-family-wealth-issue-spotter.md",
+  "state": "pending"
+ }
+}
