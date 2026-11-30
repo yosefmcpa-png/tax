@@ -252,8 +252,10 @@ def _reg_law_back(text: str, start: int) -> str | None:
     return None
 
 
-def check_citations(text: str) -> list[dict]:
-    out, seen, spans = [], set(), []
+def check_citations(text: str, occ: list | None = None) -> list[dict]:
+    """occ — אם ניתנה רשימה, נוסף אליה כל מופע (כולל כפילויות) של ציטוט שנמצא תקין: pos/end/laws/num/path/cite
+    (משמש את בדיקת הטענות המספריות)."""
+    out, seen, spans = [], {}, []
     dlaw = _doc_law(text)
     matches = [(m, "sec") for m in SEC_RE.finditer(text)] + [(m, "reg") for m in REG_RE.finditer(text)]
     for m, _ in matches:
@@ -293,8 +295,10 @@ def check_citations(text: str) -> list[dict]:
         cite = f"{'תקנה ' if kind == 'reg' else ''}{num}{subs}"
         key = (cite, law, unknown)
         if key in seen:
+            if occ is not None and seen[key] is not None:
+                occ.append({**seen[key], "pos": m.start(), "end": m.end()})
             continue
-        seen.add(key)
+        seen[key] = None
         line = line_of(text, m.start())
         if unknown or (kind == "reg" and not law):
             out.append({"cite": cite, "law": unknown or "תקנות לא מזוהות", "line": line, "red": False, "checked": False,
@@ -311,6 +315,9 @@ def check_citations(text: str) -> list[dict]:
         if ok:
             note = f" (ללא ציון חוק — קיים ב-{', '.join(ok)}; ציין חוק)" if not law and len(ok) > 1 else ""
             out.append({"cite": cite, "law": ok[0], "line": line, "red": False, "checked": True, "status": "✅" + note})
+            seen[key] = {"laws": ok, "num": num, "path": path, "cite": cite}
+            if occ is not None:
+                occ.append({**seen[key], "pos": m.start(), "end": m.end()})
             continue
         existing = [(c, r) for c, r in res if r != "missing"]
         if kind == "bare" and not explicit and not existing:
@@ -702,10 +709,340 @@ def check_lint(text: str) -> list[dict]:
     return hits
 
 
+# ───────────────────────────── טענות מספריות מול נוסח הסעיף ─────────────────────────────
+# לכל יחידה (משפט / פריט רשימה / שורת טבלה) שמצטטת סעיף תקין ומכילה אחוז, סכום ב-₪, או מספר ימים/חודשים/שנים —
+# בודקים אם המספר מופיע בנוסח הסעיף שצוטט (קודם סעיף-המשנה הצר ביותר, אחר כך הסעיף כולו כולל מפתחות-משנה כמו 9(7א);
+# הערות עריכה ((מתואם …; בשנת 2026, 5,654 ש"ח)) הן חלק מהנוסח ונספרות).
+#   ✅ נמצא · 🟡 לא נמצא (לעולם לא אדום לבדו — ערך מחושב/מתואם לגיטימי) ·
+#   🔴 רק כשהסעיף המצוטט קובע מספר אחר מאותו סוג באותה תבנית לשון, והערך הנכון מאושר ב-tax_data/lint_rules
+#      ("claim_facts" + "deadlines"; כל עובדה נבדקת מול הנוסח בטעינה ומושבתת אם אינה מופיעה בו).
+# מספרים שמדולגים (עובדות הלקוח / חישובים) — היוריסטיקות:
+#   1. פסוקית חישוב: פסוקית (בין , ; | ( ) —) שיש בה "=", "×", "÷", "→" או "x"/"*" עם ספרה משני צדדי האופרטור
+#      → כל המספרים בפסוקית מדולגים ("15% × 300,000 = 45,000").
+#   2. סכום ₪ שבפסוקית שלפניו (עד 30 תווים) מילת עובדה: הכנסה/מחיר/שווי/רווח/תמורה/לקוח/מכר/רכש/שכר/מחזור/עלות/
+#      יתרה/הפקדה/הלוואה/דיבידנד/בסך/חיסכון/נצברים … — אלא אם צמודה למספר מילת סף (תקרה/סף/עד/מעל/העולה על/פטור/
+#      קנס/לכל) שהופכת אותו לטענה על החוק; או שהמשפט פותח דוגמה ("לדוגמה", "דוגמה", "נניח", "למשל", "בהנחה").
+#   3. מספר מקורב: "כ-", "כ־", "~", "בערך", "כמעט" מיד לפניו (קירוב אינו ציטוט של הוראה).
+#   4. תאריכים/שנים אינם מסוג נבדק; "X שנה" כש-X הוא שנה קלנדרית (19xx/20xx) מדולג.
+#   5. ערך אפס ("0 ₪", "0%") — תוצאה/פטור, לא ציטוט מספר מהנוסח.
+#   6. שינוי "מ-X ל-Y" — Y מדולג (ערך מחושב אחרי פעולה).
+#   7. השוואת חלופות "45,000 ₪ במקום 82,000 ₪" — שני הסכומים מדולגים (תוצאות חישוב).
+#   8. שורת טבלה עם סכומים (≥1,000) בשני תאים או יותר שאין בהם ציטוט — עמודות תוצאה/חיסכון; הסכומים בתאים אלה מדולגים.
+_HN_UNITS = {"אחד": 1, "אחת": 1, "שניים": 2, "שנים": 2, "שתיים": 2, "שתים": 2, "שני": 2, "שתי": 2, "שלוש": 3, "שלושה": 3,
+             "שלש": 3, "שלשה": 3, "ארבע": 4, "ארבעה": 4, "חמש": 5, "חמישה": 5, "חמשה": 5, "שש": 6, "שישה": 6, "ששה": 6,
+             "שבע": 7, "שבעה": 7, "שמונה": 8, "תשע": 9, "תשעה": 9, "עשר": 10, "עשרה": 10}
+_HN_TENS = {"עשרים": 20, "שלושים": 30, "שלשים": 30, "ארבעים": 40, "חמישים": 50, "שישים": 60, "ששים": 60, "שבעים": 70,
+            "שמונים": 80, "תשעים": 90, "מאה": 100, "מאתיים": 200}
+_HN_ALL = sorted(list(_HN_UNITS) + list(_HN_TENS) + ["מאות", "אלף", "אלפים", "אלפיים"], key=len, reverse=True)
+_HN_TOK = "(?:" + "|".join(_HN_ALL) + ")"
+_CL_UNITS = r"(?:ה?(?:יום|ימים|ימי|חודש|חודשים|חדשים|חדש|שנה|שנים|שנות)|אחוז|אחוזים|שקל|שקלים|ש\"ח|₪)"
+_HN_SEQ = re.compile(r"(?<![א-ת])(?<!\d )(?<!\d)([מלבוכשה]{0,2}?)(" + _HN_TOK + r"(?:\s+ו?" + _HN_TOK + r")*)(?=\s+" + _CL_UNITS + r"(?![א-ת]))")
+
+
+def _parse_heb_num(seq: str) -> int | None:
+    total, cur, prev = 0, 0, None
+    for tok in seq.split():
+        if tok not in _HN_UNITS and tok not in _HN_TENS and tok not in ("מאות", "אלף", "אלפים", "אלפיים") and tok.startswith("ו"):
+            tok = tok[1:]
+        if tok in ("עשר", "עשרה") and prev is not None and 0 < cur < 10:
+            cur += 10
+        elif tok in _HN_UNITS or tok in _HN_TENS:
+            cur += _HN_UNITS.get(tok) or _HN_TENS[tok]
+        elif tok == "מאות":
+            cur = (cur or 1) * 100
+        elif tok in ("אלף", "אלפים"):
+            total += (cur or 1) * 1000; cur = 0
+        elif tok == "אלפיים":
+            total += 2000; cur = 0
+        else:
+            return None
+        prev = tok
+    v = total + cur
+    return v or None
+
+
+def heb_numbers(s: str) -> str:
+    """'שלושים יום'→'30 יום', 'משבעה ימים'→'מ-7 ימים', 'שנתיים'→'2 שנים', 'חצי שנה'→'6 חודשים', '15 אחוז'→'15%'."""
+    def rep(m):
+        v = _parse_heb_num(m.group(2))
+        return m.group(0) if v is None else (m.group(1) + ("-" if m.group(1) else "") + str(v))
+    t = _HN_SEQ.sub(rep, s)
+    t = re.sub(r"(?<![א-ת])([מלבוכש]{0,2})שנתיים(?![א-ת])", lambda m: m.group(1) + ("-" if m.group(1) else "") + "2 שנים", t)
+    t = re.sub(r"(?<![א-ת])([מלבוכש]{0,2})חודשיים(?![א-ת])", lambda m: m.group(1) + ("-" if m.group(1) else "") + "2 חודשים", t)
+    t = re.sub(r"(?<![א-ת])([מלבוכש]{0,2})יומיים(?![א-ת])", lambda m: m.group(1) + ("-" if m.group(1) else "") + "2 ימים", t)
+    t = re.sub(r"(?<![א-ת])([מלבוכש]{0,2})חצי שנה(?![א-ת])", lambda m: m.group(1) + ("-" if m.group(1) else "") + "6 חודשים", t)
+    t = re.sub(r"(?<![א-ת])(שנה|חודש|יום) (?:אחת|אחד)(?![א-ת])", r"1 \1", t)
+    t = re.sub(r"(?<![א-ת])((?:ב)?תוך|[בומ]?תום|לפחות|עד|כעבור|לאחר|אחרי) (שנה|חודש)(?![א-ת])", r"\1 1 \2", t)
+    t = re.sub(r"(?<=\d)\s*אחוז(?:ים)?(?![א-ת])", "%", t)
+    return t
+
+
+_CL_NUM = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+_CL_PCT = re.compile(r"(?<![\d.,])" + r"(\d{1,3}(?:\.\d+)?)\s*%")
+_CL_DUR = re.compile(r"(?<![\d.,/])(\d{1,4})\s*-?\s*ה?(יום|ימים|ימי|חודש|חודשים|חדשים|חדש|שנה|שנים|שנות)(?![א-ת])")
+_CL_CUR = r"(?:₪|ש\"ח|ש'ח|שקלים(?:\s+חדשים)?|שקל(?![א-ת])|NIS|ש\.ח)"
+_CL_MULT = r"(?:\s*(מיליון|מליון|מיליארד|אלף|K))?"
+_CL_MONEY = re.compile(r"(?<![\d.,])" + _CL_NUM + _CL_MULT + r"\s*" + _CL_CUR)
+_CL_MONEY2 = re.compile(r"(?:₪|NIS)\s*" + _CL_NUM + _CL_MULT + r"(?![\d.,])")
+_MULT = {"מיליון": 1e6, "מליון": 1e6, "מיליארד": 1e9, "אלף": 1e3, "K": 1e3}
+
+
+def extract_numbers(s: str) -> list[dict]:
+    """[{kind, value, raw, pos}] — kind: pct | money | d (ימים) | m (חודשים; שנים×12)."""
+    out, taken = [], []
+    for rx in (_CL_MONEY, _CL_MONEY2):
+        for m in rx.finditer(s):
+            v = _num(m.group(1)) * _MULT.get(m.group(2) or "", 1)
+            out.append({"kind": "money", "value": v, "raw": m.group(0).strip(), "pos": m.start(1)})
+            taken.append((m.start(), m.end()))
+    for m in _CL_PCT.finditer(s):
+        out.append({"kind": "pct", "value": float(m.group(1)), "raw": m.group(0), "pos": m.start(1)})
+    for m in _CL_DUR.finditer(s):
+        n, u = int(m.group(1)), m.group(2)
+        if u.startswith("שנ") and 1900 <= n <= 2100:
+            continue
+        kind, v = ("d", n) if u.startswith("י") else ("m", n) if u.startswith("ח") else ("m", n * 12)
+        out.append({"kind": kind, "value": float(v), "raw": m.group(0), "pos": m.start(1)})
+    return [o for o in out if o["kind"] == "money" or not any(a <= o["pos"] < b for a, b in taken)]
+
+
+_STAT_CACHE: dict[int, tuple[set, set]] = {}
+
+
+def statute_index(txt: str) -> tuple[set, set]:
+    """(מספרים מסווגים {(kind, value)}, כל המספרים הגולמיים בטקסט) — אחרי נרמול והמרת מילות מספר."""
+    key = hash(txt)
+    if key not in _STAT_CACHE:
+        t = heb_numbers(normalize(txt))
+        typed = {(n["kind"], n["value"]) for n in extract_numbers(t)}
+        plain = {_num(x) for x in re.findall(r"(?<![\d.])(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d])", t)}
+        _STAT_CACHE[key] = (typed, plain)
+    return _STAT_CACHE[key]
+
+
+def _found(n: dict, txt: str) -> bool:
+    typed, plain = statute_index(txt)
+    if (n["kind"], n["value"]) in typed:
+        return True
+    if n["kind"] == "money":  # סכום בטבלה/בהערה בלי סימן מטבע
+        return n["value"] in plain
+    if n["kind"] == "pct":  # "בשיעור של 15" / טבלת שיעורים
+        return False
+    return False
+
+
+def cited_texts(law: str, num: str, path: tuple) -> list[tuple[str, str]]:
+    """[(תווית, טקסט)] מהצר לרחב: המסלול המלא, קידומות קצרות יותר, ולבסוף הסעיף כולו (כל המפתחות, למשל 9 ו-9(7א))."""
+    secs = LAWS.get(law, {})
+    keys = [k for k in secs if base(k) == num]
+    out, seen_t = [], set()
+    for depth in range(len(path), 0, -1):
+        pp = list(path[:depth])
+        parts = []
+        for k in keys:
+            kp = re.findall(r"\(([^()]+)\)", k.split("#")[0])
+            if kp[:len(pp)] == pp and len(kp) >= len(pp):
+                parts.append(secs[k]["text"])
+                continue
+            if kp != pp[:len(kp)]:
+                continue
+            rem = pp[len(kp):]
+            p2 = ([kp[-1]] if kp else []) + rem
+            sub = subsection(secs[k]["text"], p2) or _subsection_any(secs[k]["text"], p2)
+            if sub:
+                parts.append(sub)
+        t = "\n".join(parts)
+        if t and t not in seen_t:
+            seen_t.add(t)
+            out.append((num + "".join(f"({x})" for x in pp), t))
+    whole = "\n".join(secs[k]["text"] for k in keys)
+    if whole not in seen_t:
+        out.append((num, whole))
+    return out
+
+
+def _fact_list() -> list[dict]:
+    facts = []
+    kw = {"השגה": r"השגה|להשיג", "ערעור": r"ערעור|לערער", "ערר": r"ערר|לערור"}
+    for d in DEADLINES:
+        facts.append({"law": d["law"], "section": d["section"], "path": d["path"], "kind": "d", "value": float(d["days"]),
+                      "context": kw[d["kind"]], "also_ok_if": d.get("also_ok_if"), "also_ok": [float(x) for x in d.get("also_ok_days", [])],
+                      "source": d["source"], "unit": "יום"})
+    for f in _LINT.get("claim_facts", []):
+        try:
+            v = float(_get(f["data_path"])) if "data_path" in f else float(f["value"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        v = v * f.get("scale", 1)
+        sec = LAWS.get(f["law"], {}).get(f["section"])
+        if not sec:
+            continue
+        txt = subsection(sec["text"], f["path"]) if f["path"] else sec["text"]
+        if not txt or (f["kind"], v) not in statute_index(txt)[0]:
+            print(f"[verify_output] אזהרה: claim_fact {f['source']} ({v:g}) לא אומת מול הנוסח — הושבת", file=sys.stderr)
+            continue
+        facts.append({**f, "value": v, "also_ok": [float(x) for x in f.get("also_ok", [])]})
+    return facts
+
+
+CLAIM_FACTS = _fact_list()
+
+_CALC_OP = re.compile(r"=|×|÷|→|−|(?<=\d)\s[+-]\s(?=\d)|(?<=[\d%])\s*[x*]\s*(?=\d)")
+_CLAUSE_DELIM = re.compile(r"[;,|()]|—|–|\.\s|:\s")
+_FACT_MONEY = re.compile(r"(?<![א-ת])[ובלהמש]{0,2}(?:הכנס|מחיר|שווי|רווח|תמור|לקוח|מכר|נמכר|רכש|נרכש|קנה|השקיע|השקעה|שכר|משכורת|מחזור|עלות|"
+                         r"יתר|הפקד|הפקיד|הלווא|דיבידנד|חוב|קיבל|שילם|משלם|בסך|סך|עסקה|חיסכון|חוסך|נטו|ברוטו|תשלום|הוצא|פדיון|"
+                         r"נכס|דירה|הפסד|מקדמ|חבות|שווה|נצבר|עודפ|משיכ|תוספת|חשבוני|גירעון|קנס של)")
+# מילת סף/תקרה צמודה למספר — טענה על הוראת החוק גם כשיש מילת עובדה בסביבה ("הכנסה ... עד תקרה 13,203 ₪")
+_THRESH = re.compile(r"(?<![א-ת])[ובלהמש]{0,2}(?:תקר|סף|עד|מעל|העולה על|עלה על|עולה על|יעלה על|פטור|קנס|בגובה|מוגבל|לכל)(?![א-ת]{3})")
+_EXAMPLE = re.compile(r"(?<![א-ת])(?:לדוגמה|לדוגמא|דוגמה|דוגמא|נניח|למשל|בהנחה|תרחיש|לצורך המחשה)(?![א-ת])")
+_APPROX = re.compile(r"(?:(?<![א-ת])כ\s*-?\s*|~\s*|בערך\s+|כמעט\s+|עד כ-?\s*)$")
+UNIT_NAME = {"pct": "%", "money": "₪", "d": "יום", "m": "חודשים"}
+
+
+def _fmt_claim(n: dict) -> str:
+    return n["raw"]
+
+
+def _units(text: str):
+    """(start, end, line, cells) — שורת טבלה = יחידה אחת (התאים נבדקים לחישוב בנפרד); אחרת — משפטים."""
+    pos = 0
+    for ln_no, line in enumerate(text.split("\n"), 1):
+        if line.lstrip().startswith("|"):
+            yield pos, pos + len(line), ln_no
+        else:
+            st = 0
+            for m in re.finditer(r"(?<!\d)\.(?!\d)|;", line):
+                if m.end() - st > 1:
+                    yield pos + st, pos + m.end(), ln_no
+                st = m.end()
+            if st < len(line):
+                yield pos + st, pos + len(line), ln_no
+        pos += len(line) + 1
+
+
+def _fact_for(n: dict, cites: list[dict], u: str) -> dict | None:
+    if len({(c["laws"][0], c["num"]) for c in cites}) != 1 or len(cites[0]["laws"]) != 1:
+        return None
+    c = cites[0]
+    for f in CLAIM_FACTS:
+        if f["law"] != c["laws"][0] or f["section"] != c["num"] or f["kind"] != n["kind"]:
+            continue
+        cp, fp = list(c["path"]), list(f["path"])
+        if cp[:len(fp)] != fp and fp[:len(cp)] != cp:
+            continue
+        before = u[max(0, n["pos"] - 60): n["pos"]]
+        after = u[n["pos"]: n["pos"] + 40]
+        if not (re.search(f["context"], before) or re.search(f["context"], after)):
+            continue
+        return f
+    return None
+
+
+def check_claims(text: str, occ: list[dict]) -> list[dict]:
+    out = []
+    for us, ue, ln in _units(text):
+        # ציטוט שלפניו "אמנה/באמנה/אמנת" — סעיף באמנת מס, לא בחוק שבספרייה
+        # …וגם "ראו … (סעיף 4)" בלי סעיף-משנה — הפניה פנימית במסמך
+        cites = [c for c in occ if us <= c["pos"] < ue and not re.search(r"אמנ[הת]?[^|\n]{0,20}$", text[max(us, c["pos"] - 30):c["pos"]])
+                 and not (not c["path"] and re.search(r"(?<![א-ת])(?:ראו|ראה|להלן|לעיל)(?![א-ת])", text[max(us, c["pos"] - 30):c["pos"]]))]
+        if not cites:
+            continue
+        # מספר סעיף חשוף בסוגריים — "(81ג)" — באותו חוק כמו ציטוט אחר ביחידה, אם קיים בו
+        law0 = cites[0]["laws"][0]
+        for m in re.finditer(r"(?<!פסקה )(?<!פסקת )(?<!פרט )(?<!קטן )(?<![\d)א-ת])\((\d{2,3}[א-ת]{0,2}|\d[א-ת]{1,2})\)", text[us:ue]):
+            num = m.group(1)
+            if num in LAWS.get(law0, {}) and not any(c["num"] == num for c in cites):
+                cites.append({"laws": [law0], "num": num, "path": [], "cite": num, "pos": us + m.start(), "end": us + m.end()})
+        raw_u = re.sub(r"\]\([^)\s]*\)|https?://\S+|www\.\S+", " ", text[us:ue])  # קישורים (‎%D7…) אינם מספרים
+        u = heb_numbers(raw_u)
+        # תאים (לשורת טבלה) — לבדיקת חישוב
+        # קטעי חישוב: פסוקית (בין , ; | ( ) — ) שיש בה אופרטור (= × ÷ →) עם ספרה משני צדדיו (עד 12 תווים)
+        calc_spans = []
+        for m in _CALC_OP.finditer(u):
+            if re.search(r"\d", u[max(0, m.start() - 12):m.start()]) and re.search(r"\d", u[m.end():m.end() + 12]):
+                a = max([d.end() for d in _CLAUSE_DELIM.finditer(u, 0, m.start())] or [0])
+                d2 = _CLAUSE_DELIM.search(u, m.end())
+                calc_spans.append((a, d2.start() if d2 else len(u)))
+        cells, p = [], 0
+        for cell in u.split("|"):
+            cells.append((p, p + len(cell), False))
+            p += len(cell) + 1
+        example = bool(_EXAMPLE.search(u))
+        result_cells = set()
+        if u.lstrip().startswith("|"):
+            amt = [i for i, cell in enumerate(u.split("|"))
+                   if re.search(r"\d{1,3}(?:,\d{3})+|\d\s*(?:₪|ש\"ח)", cell) and not re.search(r"\d\(|סעיף", cell)]
+            if len(amt) >= 2:
+                result_cells = set(amt)
+        cite_spans = [(m.start(), m.end()) for m in re.finditer(r"(?:סעיף|סעיפים|ס'|תקנה|תקנות)?\s*\d{1,3}[א-ת]{0,3}\d?(?:\([א-ת0-9]{1,4}\))+", u)]
+        for n in extract_numbers(u):
+            if any(a <= n["pos"] < b for a, b in cite_spans):
+                continue
+            pre = u[max(0, n["pos"] - 40): n["pos"]]
+            item = {"line": ln, "claim": _fmt_claim(n), "kind": n["kind"], "value": n["value"],
+                    "cites": [c["cite"] for c in cites], "red": False}
+            skip = None
+            cell_i = next((i for i, (a, b, _) in enumerate(cells) if a <= n["pos"] <= b), -1)
+            pre_c = re.sub(r"[(\s*]+$", "", pre)  # "החשבונית (7,000 ₪)" — הסוגר הפותח צמוד למספר אינו גבול פסוקית
+            clause = pre_c[max([d.end() for d in _CLAUSE_DELIM.finditer(pre_c)] or [0]):][-30:]
+            if any(a <= n["pos"] < b for a, b in calc_spans):
+                skip = "שורת חישוב"
+            elif n["value"] == 0:
+                skip = "ערך אפס"
+            elif re.search(r"(?<![א-ת])מ-?\s*[\d,.]+\s*(?:₪|ש\"ח|%)?\s*ל-?\s*\**$", pre):
+                skip = "שינוי מ-X ל-Y"
+            elif n["kind"] == "money" and (re.search(r"במקום\s*$", pre) or re.match(r"[\d,.]*\s*(?:₪|ש\"ח)?\s*במקום(?![א-ת])", u[n["pos"]:])):
+                skip = "השוואת חלופות (X במקום Y)"
+            elif n["kind"] == "money" and cell_i in result_cells:
+                skip = "עמודת תוצאות בטבלה"
+            elif _APPROX.search(pre):
+                skip = "ערך מקורב"
+            elif n["kind"] == "money" and (example or (_FACT_MONEY.search(clause) and not _THRESH.search(clause[-14:]))):
+                skip = "נתון עובדתי/דוגמה"
+            if skip:
+                out.append({**item, "status": "skip", "note": skip})
+                continue
+            where = None
+            for c in cites:
+                for law in c["laws"]:
+                    texts = cited_texts(law, c["num"], tuple(c["path"]))
+                    for i, (label, t) in enumerate(texts):
+                        if _found(n, t):
+                            where = (c["cite"], label, i == 0)
+                            break
+                    if where:
+                        break
+                if where:
+                    break
+            if where:
+                note = f"נמצא ב-{where[1]}" + ("" if where[2] else " (מחוץ לסעיף-המשנה שצוטט)")
+                out.append({**item, "status": "ok", "note": note})
+                continue
+            f = _fact_for(n, cites, u)
+            red_note = None
+            if f and n["value"] != f["value"]:
+                ctx = u[max(0, n["pos"] - 60): n["pos"] + 40]
+                also = f["also_ok"] if f.get("also_ok_if") and re.search(f["also_ok_if"], u) else []
+                ys = sentence_years(u)
+                too_old = f.get("valid_from") and ys and min(ys) < f["valid_from"]
+                if (n["value"] not in also and not _is_transition(u, n["pos"]) and not too_old
+                        and not re.search(r"הארכ|ארכה|יאריך|מקוצר|חריג", ctx)
+                        and not (f.get("unless") and re.search(f["unless"], u))):
+                    red_note = (f"בנוסח {f['source']}: {f['value']:g} {f.get('unit') or UNIT_NAME[f['kind']]} — "
+                                f"לא {n['value']:g} (נבדק מול הנוסח ו-tax_data/lint_rules)")
+            if red_note:
+                out.append({**item, "status": "red", "red": True, "note": red_note})
+            else:
+                out.append({**item, "status": "unmatched",
+                            "note": f"המספר {n['raw']} לא מופיע בסעיף שצוטט — ייתכן ייחוס שגוי או ערך מחושב/מתואם"})
+    return out
+
+
 # ───────────────────────────── הרכבה ─────────────────────────────
 def verify(raw: str, year: int | None = None) -> dict:
     text = normalize(raw)
-    cites = check_citations(text)
+    occ: list[dict] = []
+    cites = check_citations(text, occ)
     lint = check_lint(text)
     params, n_params = check_params(text, year)
     # dedupe: lint + params באותה שורה ובאותו מספר
@@ -713,9 +1050,18 @@ def verify(raw: str, year: int | None = None) -> dict:
     lint = [l for l in lint if not (l["red"] and any((l["line"], n) in pkeys for n in re.findall(r"\d[\d,]*", l["match"])))]
     auth = check_authorities(text)
     marks = len(re.findall(r"לאמת", text))
-    red = [c for c in cites if c["red"]] + [l for l in lint if l["red"]] + params
+    claims = check_claims(text, occ)
+    # 🔴 טענה שכבר סומנה ע"י בדיקת הפרמטרים (אותה שורה ואותו מספר) — לא נספרת פעמיים ברשימת האדומים
+    pnums = {(p["line"], float(n.replace(",", ""))) for p in params for n in re.findall(r"\d[\d,]*(?:\.\d+)?", p["match"])}
+    claim_red = [{"line": c["line"], "match": c["claim"], "message": c["note"], "source": "טענה מול נוסח " + ", ".join(c["cites"]), "red": True}
+                 for c in claims if c["red"] and (c["line"], c["value"]) not in pnums]
+    red = [c for c in cites if c["red"]] + [l for l in lint if l["red"]] + params + claim_red
+    checked_claims = [c for c in claims if c["status"] != "skip"]
     return {"text": text, "year": year or doc_year(text), "cites": cites, "lint": lint, "params": params, "n_params": n_params,
-            "authorities": auth, "verify_marks": marks, "red": red}
+            "authorities": auth, "verify_marks": marks, "red": red,
+            "claims": len(checked_claims), "claims_ok": sum(c["status"] == "ok" for c in claims),
+            "claims_unmatched": sum(c["status"] == "unmatched" for c in claims), "claims_red": sum(c["red"] for c in claims),
+            "claims_skipped": sum(c["status"] == "skip" for c in claims), "claim_list": claims}
 
 
 def report(r: dict, name: str) -> str:
@@ -727,7 +1073,9 @@ def report(r: dict, name: str) -> str:
               f"- פרמטרים שנבדקו לפי שנה: {r['n_params']} · שגויים/מיושנים: **{len(params)}**",
               f"- טענות שגויות/מיושנות ידועות: **{sum(l['red'] for l in lint)}** · אזהרות לבדיקה: {sum(not l['red'] for l in lint)}",
               f"- פסיקה/חוזרים/החלטות מיסוי (לא ניתנים לאימות אוטומטי): {len(auth)}",
-              f"- סימוני \"לאמת\" גלויים בטקסט: {r['verify_marks']}", ""]
+              f"- סימוני \"לאמת\" גלויים בטקסט: {r['verify_marks']}",
+              f"- טענות מספריות לצד סעיף: **{r['claims']}** · נמצאו בנוסח: {r['claims_ok']} · לא נמצאו (🟡): {r['claims_unmatched']} · "
+              f"סותרות את הנוסח (🔴): {r['claims_red']} · דולגו (עובדות/חישובים): {r['claims_skipped']}", ""]
     issues = params + lint
     if issues:
         lines += ["## טענות ופרמטרים לתיקון", "| שורה | נמצא | בעיה | מקור |", "|---|---|---|---|"]
@@ -743,7 +1091,16 @@ def report(r: dict, name: str) -> str:
         lines += ["## פסיקה וחוזרים — לא אומתו", "| שורה | מקור | סטטוס |", "|---|---|---|"]
         lines += [f"| {a['line']} | {a['name']} | {a['status']} |" for a in auth]
         lines.append("")
-    verdict = "🔴 לא לשלוח — יש דגלים אדומים" if r["red"] else ("🟢 עבר את הבדיקות האוטומטיות" + (" (יש פריטים 🟡 לאימות ידני)" if auth or bad else ""))
+    if r["claims"]:
+        lines += ["## טענות מספריות מול נוסח הסעיף",
+                  f"{r['claims_ok']} מתוך {r['claims']} מספרים שצוטטו לצד סעיף נמצאו בנוסח הסעיף שצוטט "
+                  "(הבדיקה מאתרת את המספר בנוסח — לא שהוא מתייחס לאותו עניין).", ""]
+        flagged = [c for c in r["claim_list"] if c["status"] in ("unmatched", "red")]
+        if flagged:
+            lines += ["| שורה | מספר | סעיף שצוטט | סטטוס |", "|---|---|---|---|"]
+            lines += [f"| {c['line']} | {c['claim']} | {', '.join(c['cites'])} | {'🔴 ' if c['red'] else '🟡 '}{c['note']} |" for c in flagged]
+        lines.append("")
+    verdict = "🔴 לא לשלוח — יש דגלים אדומים" if r["red"] else ("🟢 עבר את הבדיקות האוטומטיות" + (" (יש פריטים 🟡 לאימות ידני)" if auth or bad or r["claims_unmatched"] else ""))
     lines.append(f"**תוצאה: {verdict}**")
     return "\n".join(lines)
 
@@ -757,7 +1114,7 @@ def certificate(r: dict) -> str:
             f"בדיקה אוטומטית (verify_output.py) ביום {date.today().strftime('%d.%m.%Y')}. הבדיקה מכסה רק את הפריטים שלהלן; "
             "היא אינה מאמתת חישובים, עובדות, פרשנות או מסקנות.", "",
             f"- **חקיקה:** {len(ok)} הפניות נמצאו קיימות (סעיף, מסלול סעיפי-המשנה ואי-ביטול) בנוסח המשולב הבלתי רשמי "
-            f"(ספר החוקים הפתוח{'; עדכני ל-' + ', '.join(revs) if revs else ''}). נבדק קיום ההוראה — לא התאמת תוכנה לטענה."]
+            f"(ספר החוקים הפתוח{'; עדכני ל-' + ', '.join(revs) if revs else ''}). נבדק קיום ההוראה; התאמת מספרים לנוסח — בשורה נפרדת להלן."]
     laws_cited = sorted({c["law"] for c in ok if c["law"]})
     try:
         st = json.loads((Path(__file__).resolve().parents[1] / "sources" / "official_status.json").read_text())
@@ -775,6 +1132,9 @@ def certificate(r: dict) -> str:
                     + "; ".join(f"{a['name']} — {'מופיע במאגר המקורות של הסקיל' if a['known'] else 'לא ניתן לאמת'}" for a in r["authorities"]))
     cert += [f"- **פרמטרים:** {r['n_params']} ערכים (מע\"מ, מס חברות, נקודת זיכוי, סף מס יסף, גבולות מדרגות, תקרות פטור, מועדי השגה/ערעור) "
              f"נבדקו מול tax_data.json ({DATA['_meta']['verified_as_of']}) והנוסח בספרייה, לפי שנת המס בהקשר ({r['year']}). סכומים ואחוזים אחרים בטקסט לא נבדקו.",
+             f"- **טענות מספריות מול נוסח הסעיף:** {r['claims_ok']} מתוך {r['claims']} מספרים שצוטטו לצד סעיף נמצאו בנוסח הסעיף; "
+             f"{r['claims_unmatched']} לא נמצאו — לבדיקה. (נבדק שהמספר מופיע בנוסח, לא שהוא מתייחס לאותו עניין; "
+             f"{r['claims_skipped']} מספרים שזוהו כנתוני הלקוח/חישובים לא נבדקו.)",
              f"- **טענות מיושנות ידועות:** לא נמצאה התאמה ל-{len(RULES)} כללי lint_rules.json (רשימה סגורה — אינה ממצה).",
              f"- **סימוני \"לאמת\":** {r['verify_marks']} — דורשים בדיקה של בעל רישיון לפני מסירה.", ""]
     return "\n".join(cert)

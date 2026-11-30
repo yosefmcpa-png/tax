@@ -9,7 +9,8 @@
    "התאמה שמיד לפניה 'מ-' / 'במקום' (תיאור שינוי: 'עודכן מ-X ל-Y') אינה נחשבת טענה.",
    "שיעור מע\"מ, מס חברות, נקודת זיכוי, סף מס יסף, גבולות מדרגות ומועדי השגה/ערעור — נבדקים לפי השנה בהקשר (verify_output.check_params) מתוך tax_data.json, הנוסח בספרייה, ו-params/deadlines שלהלן; לכן הכלל הישן 'מע\"מ 17%' הוסר מכאן.",
    "year_ok — הכלל לא חל אם המשפט שבו מופיעה ההתאמה מזכיר אחת מהשנים האלה (גם כטווח 2024–2027)."
-  ]
+  ],
+  "claim_facts_doc": "claim_facts: עובדות מאושרות (law/section/path/kind/value|data_path×scale/context) לבדיקת טענה-מול-נוסח ב-verify_output.check_claims — 🔴 רק כשהטיוטה מייחסת לסעיף מספר אחר מאותו סוג, בהקשר context, והמספר אינו מופיע בנוסח. מועדי deadlines משמשים גם הם."
  },
  "patterns": [
   {
@@ -270,6 +271,64 @@
    "also_ok_days": [
     30
    ]
+  }
+ ],
+ "claim_facts": [
+  {
+   "law": "ordinance",
+   "section": "126",
+   "path": [
+    "א"
+   ],
+   "kind": "pct",
+   "data_path": "corporate.corporate_tax_rate",
+   "scale": 100,
+   "context": "מס (?:ה)?חברות",
+   "valid_from": 2018,
+   "unless": "מופחת|מועדף|מוטב|טכנולוגי|אזור|אפקטיבי|משולב",
+   "source": "פקודה 126(א)"
+  },
+  {
+   "law": "ordinance",
+   "section": "121ב",
+   "path": [
+    "א"
+   ],
+   "kind": "pct",
+   "value": 3,
+   "context": "מס (?:יסף|נוסף)",
+   "unless": "הוני|רווח הון|ריבית|דיבידנד",
+   "valid_from": 2025,
+   "also_ok": [
+    2,
+    5
+   ],
+   "source": "פקודה 121ב(א)"
+  },
+  {
+   "law": "vat",
+   "section": "2",
+   "path": [],
+   "kind": "pct",
+   "data_path": "vat.rate",
+   "scale": 100,
+   "context": "מע\"מ|מס ערך מוסף|שיעור",
+   "valid_from": 2025,
+   "source": "חוק מע\"מ 2 (צו השיעור)"
+  },
+  {
+   "law": "ordinance",
+   "section": "145",
+   "path": [
+    "א",
+    "2"
+   ],
+   "kind": "m",
+   "data_path": "procedures.income_tax_assessment_limitation_years",
+   "scale": 12,
+   "context": "התיישנ|שומ|לשום|לתקן",
+   "unit": "חודשים",
+   "source": "פקודה 145(א)(2)"
   }
  ]
 }
