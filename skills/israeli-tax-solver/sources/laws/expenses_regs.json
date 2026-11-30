@@ -3,9 +3,387 @@
 "key": "expenses_regs",
 "title": "תקנות מס הכנסה (ניכוי הוצאות מסויימות)",
 "source": "he.wikisource.org — ספר החוקים הפתוח",
+"amendment_boxes": [
+{
+"ref": "ק״ת תשל״ב, 1337",
+"pages": [
+1337
+],
+"name": "תקנות מס הכנסה (ניכוי הוצאות מסויימות)",
+"url": "https://olaw.org.il/takanot/takanot-2865.pdf"
+},
+{
+"ref": "תשל״ה, 1001",
+"pages": [
+1001
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-3298.pdf"
+},
+{
+"ref": "1280",
+"pages": [
+1280
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-3316.pdf"
+},
+{
+"ref": "2406",
+"pages": [
+2406
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-3377.pdf"
+},
+{
+"ref": "תשל״ו, 1622",
+"pages": [
+1622
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-3526.pdf"
+},
+{
+"ref": "תשל״ז, 858",
+"pages": [
+858
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-3661.pdf"
+},
+{
+"ref": "תשל״ח, 298",
+"pages": [
+298
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-3783.pdf"
+},
+{
+"ref": "731",
+"pages": [
+731
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-3816.pdf"
+},
+{
+"ref": "786",
+"pages": [
+786
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-3821.pdf"
+},
+{
+"ref": "922",
+"pages": [
+922
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-3828.pdf"
+},
+{
+"ref": "תשל״ט, 436",
+"pages": [
+436
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-3929.pdf"
+},
+{
+"ref": "848",
+"pages": [
+848
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-3956.pdf"
+},
+{
+"ref": "848",
+"pages": [
+848
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-3956.pdf"
+},
+{
+"ref": "1037",
+"pages": [
+1037
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-3974.pdf"
+},
+{
+"ref": "1760",
+"pages": [
+1760
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-4019.pdf"
+},
+{
+"ref": "תש״ם, 557",
+"pages": [
+557
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4064.pdf"
+},
+{
+"ref": "776",
+"pages": [
+776
+],
+"name": "תיקון [צ״ל: מס׳ 2]",
+"url": "https://olaw.org.il/takanot/takanot-4078.pdf"
+},
+{
+"ref": "1085",
+"pages": [
+1085
+],
+"name": "תיקון מס׳ 2 [צ״ל: מס׳ 3]",
+"url": "https://olaw.org.il/takanot/takanot-4096.pdf"
+},
+{
+"ref": "2067",
+"pages": [
+2067
+],
+"name": "תיקון מס׳ 3 [צ״ל: מס׳ 4]",
+"url": "https://olaw.org.il/takanot/takanot-4144.pdf"
+},
+{
+"ref": "תשמ״א, 74",
+"pages": [
+74
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4172.pdf"
+},
+{
+"ref": "180",
+"pages": [
+180
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-4182.pdf"
+},
+{
+"ref": "362",
+"pages": [
+362
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-4195.pdf"
+},
+{
+"ref": "363",
+"pages": [
+363
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-4195.pdf"
+},
+{
+"ref": "630",
+"pages": [
+630
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-4211.pdf"
+},
+{
+"ref": "652",
+"pages": [
+652
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/takanot/takanot-4212.pdf"
+},
+{
+"ref": "1233",
+"pages": [
+1233
+],
+"name": "תיקון מס׳ 6",
+"url": "https://olaw.org.il/takanot/takanot-4254.pdf"
+},
+{
+"ref": "1324",
+"pages": [
+1324
+],
+"name": "תיקון מס׳ 7",
+"url": "https://olaw.org.il/takanot/takanot-4262.pdf"
+},
+{
+"ref": "תשמ״ב, 569",
+"pages": [
+569
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4313.pdf"
+},
+{
+"ref": "998",
+"pages": [
+998
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-4351.pdf"
+},
+{
+"ref": "1208",
+"pages": [
+1208
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-4367.pdf"
+},
+{
+"ref": "1306",
+"pages": [
+1306
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-4380.pdf"
+},
+{
+"ref": "תשמ״ג, 498",
+"pages": [
+498
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4442.pdf"
+},
+{
+"ref": "1763",
+"pages": [
+1763
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-4515.pdf"
+},
+{
+"ref": "תשמ״ד, 739",
+"pages": [
+739
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4577.pdf"
+},
+{
+"ref": "2378",
+"pages": [
+2378
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-4690.pdf"
+},
+{
+"ref": "תשמ״ו, 503",
+"pages": [
+503
+],
+"name": "תקנות מס הכנסה (תיקון תקנות שונות – עיגול סכומים)",
+"url": "https://olaw.org.il/takanot/takanot-4900.pdf"
+},
+{
+"ref": "תשמ״ז, 965",
+"pages": [
+965
+],
+"name": "תקנות מס הכנסה (תיקון תקנות שונות – ניכויים והנחות)",
+"url": "https://olaw.org.il/takanot/takanot-5034.pdf"
+},
+{
+"ref": "תש״ן, 714",
+"pages": [
+714
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5273.pdf"
+},
+{
+"ref": "תשנ״ג, 810",
+"pages": [
+810
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5522.pdf"
+},
+{
+"ref": "תשנ״ז, 878",
+"pages": [
+878
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5836.pdf"
+},
+{
+"ref": "תש״ס, 624",
+"pages": [
+624
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6038.pdf"
+},
+{
+"ref": "תשס״א, 850",
+"pages": [
+850
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6109.pdf"
+},
+{
+"ref": "תשס״ב, 784",
+"pages": [
+784
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6172.pdf"
+},
+{
+"ref": "תשע״א, 281",
+"pages": [
+281
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6953.pdf"
+},
+{
+"ref": "תשע״ב, 656",
+"pages": [
+656
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-7079.pdf"
+},
+{
+"ref": "1659",
+"pages": [
+1659
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-7160.pdf"
+},
+{
+"ref": "תשע״ח, 2762",
+"pages": [
+2762
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-8067.pdf"
+}
+],
 "source_url": "https://he.wikisource.org/wiki/%D7%AA%D7%A7%D7%A0%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%28%D7%A0%D7%99%D7%9B%D7%95%D7%99_%D7%94%D7%95%D7%A6%D7%90%D7%95%D7%AA_%D7%9E%D7%A1%D7%95%D7%99%D7%99%D7%9E%D7%95%D7%AA%29",
-"source_revision": null,
-"built": "2026-11-29",
+"source_revision": "2026-02-16T09:00:14Z",
+"built": "2026-11-30",
 "sections": 20,
 "disclaimer": "נוסח משולב בלתי רשמי. לציטוט בכתב טענות — לאמת מול נבו/רשומות."
 },

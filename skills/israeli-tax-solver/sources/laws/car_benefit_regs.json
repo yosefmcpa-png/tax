@@ -3,9 +3,107 @@
 "key": "car_benefit_regs",
 "title": "תקנות מס הכנסה (שווי השימוש ברכב)",
 "source": "he.wikisource.org — ספר החוקים הפתוח",
+"amendment_boxes": [
+{
+"ref": "ק״ת תשמ״ז, 336",
+"pages": [
+336
+],
+"name": "תקנות מס הכנסה (שווי השימוש ברכב)",
+"url": "https://olaw.org.il/takanot/takanot-4999.pdf"
+},
+{
+"ref": "תשנ״ד, 885",
+"pages": [
+885
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5600.pdf"
+},
+{
+"ref": "תשנ״ה, 588",
+"pages": [
+588
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5654.pdf"
+},
+{
+"ref": "תשנ״ו, 717",
+"pages": [
+717
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-5743.pdf"
+},
+{
+"ref": "תשנ״ז, 408",
+"pages": [
+408
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5812.pdf"
+},
+{
+"ref": "859",
+"pages": [
+859
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5835.pdf"
+},
+{
+"ref": "תשנ״ט, 111",
+"pages": [
+111
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5939.pdf"
+},
+{
+"ref": "תשס״ד, 171",
+"pages": [
+171
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6287.pdf"
+},
+{
+"ref": "תשס״ה, 568",
+"pages": [
+568
+],
+"name": "תיקון [תשס״ד] (תיקון)",
+"url": "https://olaw.org.il/takanot/takanot-6377.pdf"
+},
+{
+"ref": "568",
+"pages": [
+568
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6377.pdf"
+},
+{
+"ref": "תשס״ח, 283",
+"pages": [
+283
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6634.pdf"
+},
+{
+"ref": "תש״ע, 389",
+"pages": [
+389
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6845.pdf"
+}
+],
 "source_url": "https://he.wikisource.org/wiki/%D7%AA%D7%A7%D7%A0%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%28%D7%A9%D7%95%D7%95%D7%99_%D7%94%D7%A9%D7%99%D7%9E%D7%95%D7%A9_%D7%91%D7%A8%D7%9B%D7%91%29",
-"source_revision": null,
-"built": "2026-11-29",
+"source_revision": "2026-01-26T05:30:13Z",
+"built": "2026-11-30",
 "sections": 5,
 "disclaimer": "נוסח משולב בלתי רשמי. לציטוט בכתב טענות — לאמת מול נבו/רשומות."
 },

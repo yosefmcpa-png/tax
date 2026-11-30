@@ -19,6 +19,7 @@ interface LawFile {
 
 export interface LawInfo { key: string; title: string; sections: number; revision: string | null }
 export interface SectionHit {
+  official?: string
   law: string
   lawTitle: string
   section: string
@@ -31,6 +32,34 @@ export interface SectionHit {
 }
 
 const cache = new Map<string, LawFile>()
+
+// ── עדכניות מול המקור הרשמי (official_watch.py ← מאגר החקיקה הלאומי של הכנסת) ──
+export interface OfficialAmendment { name: string; published: string; series: string; issue: number | null; page: number | null; kind: string; in_corpus?: boolean; corpus_ref?: string | null }
+export interface OfficialLawStatus {
+  title: string; tracked: boolean; status: string; stale?: boolean
+  knesset_id?: number; official_latest_publication?: string | null
+  corpus_revision?: string | null; amendments?: OfficialAmendment[]; possibly_missing?: OfficialAmendment[]
+}
+export interface OfficialStatus { checked_at: string; official_source: string; laws: Record<string, OfficialLawStatus> }
+
+export function officialStatus(): OfficialStatus | null {
+  const f = path.join(SKILL_DIR, 'sources', 'official_status.json')
+  if (!fs.existsSync(f)) return null
+  try { return JSON.parse(fs.readFileSync(f, 'utf8')) as OfficialStatus } catch { return null }
+}
+
+export function paramProvenance(): unknown | null {
+  const f = path.join(SKILL_DIR, 'sources', 'param_provenance.json')
+  if (!fs.existsSync(f)) return null
+  try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return null }
+}
+
+function officialLine(law: string): string {
+  const st = officialStatus()
+  const r = st?.laws[law]
+  if (!st || !r) return '_עדכניות מול המקור הרשמי: לא נבדקה._'
+  return `_עדכניות מול מאגר החקיקה הלאומי (נבדק ${st.checked_at.slice(0, 10)}): ${r.status}_`
+}
 
 function load(key: string): LawFile | null {
   if (!/^[a-z0-9_]+$/.test(key)) return null
@@ -108,7 +137,7 @@ export function lookupSection(law: string, num: string): SectionHit[] {
   const d = load(law)
   if (!d) return []
   const secs = d.sections
-  const meta = { law, lawTitle: d._meta.title, revision: d._meta.source_revision ?? null, disclaimer: d._meta.disclaimer }
+  const meta = { law, lawTitle: d._meta.title, revision: d._meta.source_revision ?? null, disclaimer: d._meta.disclaimer, official: officialLine(law) }
   const clean = num.replace(/\s+/g, '').replace(/[׳']/g, '')
 
   const hits = Object.keys(secs).filter(k => k === clean || k.startsWith(clean + '(') || k.split('#')[0] === clean)
@@ -186,5 +215,5 @@ export function formatSection(h: SectionHit, maxLen = 6000): string {
   const amb = h.ambiguous?.length
     ? `\n⚠️ הסימון ${h.ambiguous.map(a => `(${a})`).join(', ')} מופיע יותר מפעם אחת בטווח — ייתכן שזה פרט מקונן; לוודא מול הסעיף המלא ${h.excerptOf}.`
     : ''
-  return `## סעיף ${h.section} — ${h.lawTitle} — ${h.title}${h.excerptOf ? ` (קטע מתוך סעיף ${h.excerptOf})` : ''}${amb}\n${body}\n\n_מקור: ספר החוקים הפתוח (${h.revision ?? 'תאריך נוסח לא ידוע'}); ${h.disclaimer}_`
+  return `## סעיף ${h.section} — ${h.lawTitle} — ${h.title}${h.excerptOf ? ` (קטע מתוך סעיף ${h.excerptOf})` : ''}${amb}\n${body}\n\n_מקור: ספר החוקים הפתוח (${h.revision ?? 'תאריך נוסח לא ידוע'}); ${h.disclaimer}_\n${h.official ?? ''}`
 }

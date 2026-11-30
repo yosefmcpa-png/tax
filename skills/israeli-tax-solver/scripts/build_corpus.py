@@ -57,12 +57,28 @@ def fetch(title: str) -> tuple[str, str | None]:
     api = ("https://he.wikisource.org/w/api.php?action=query&prop=revisions&rvprop=timestamp&format=json&titles="
            + urllib.parse.quote(title))
     ts = None
-    try:
-        r = json.loads(subprocess.run(["curl", "-sS", "-m", "30", "-A", UA, api], capture_output=True, text=True).stdout)
-        ts = list(r["query"]["pages"].values())[0]["revisions"][0]["timestamp"]
-    except Exception:
-        pass
+    for a in range(5):  # ויקיטקסט מגביל קצב (429) — ניסיונות חוזרים, כדי שתאריך הנוסח לא יאבד
+        try:
+            r = json.loads(subprocess.run(["curl", "-sS", "-m", "30", "-A", UA, api], capture_output=True, text=True).stdout)
+            ts = list(r["query"]["pages"].values())[0]["revisions"][0]["timestamp"]
+            break
+        except Exception:
+            time.sleep(5 * (a + 1))
     return out, ts
+
+
+# ── רשימת החוקים המתקנים בכותרת הדף ({{ח:תיבה|עמודים|שם|קישור לרשומות}}) ──────────
+BOX = re.compile(r"\{\{ח:תיבה\|([^|{}]*)\|([^|{}]*)\|([^|{}]*)\}\}")
+
+
+def amendment_boxes(wiki: str) -> list[dict]:
+    """החוקים המתקנים שמנויים בראש הדף, עם מספרי העמודים ברשומות וקישור למסמך הרשמי (fs.knesset.gov.il)."""
+    head = wiki[: wiki.find("{{ח:פתיח-סוף}}")] if "{{ח:פתיח-סוף}}" in wiki else wiki[:120_000]
+    out = []
+    for pages, name, url in BOX.findall(head):
+        nums = [int(n) for n in re.findall(r"\d+", pages.split(",")[-1] if "״" in pages else pages)]
+        out.append({"ref": pages.strip(), "pages": sorted(set(nums)), "name": name.strip(), "url": url.strip()})
+    return out
 
 
 # ── wikitext → plain text ────────────────────────────────────────────────
@@ -159,6 +175,7 @@ def parse(wiki: str) -> dict:
 def build(key: str, title: str, wiki: str, ts: str | None) -> Path:
     secs = parse(wiki)
     out = {"_meta": {"key": key, "title": title, "source": "he.wikisource.org — ספר החוקים הפתוח",
+                     "amendment_boxes": amendment_boxes(wiki),
                      "source_url": f"https://he.wikisource.org/wiki/{urllib.parse.quote(title.replace(' ', '_'))}",
                      "source_revision": ts, "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                      "sections": len(secs),

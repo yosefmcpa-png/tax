@@ -3,9 +3,291 @@
 "key": "depreciation_regs",
 "title": "תקנות מס הכנסה (פחת)",
 "source": "he.wikisource.org — ספר החוקים הפתוח",
+"amendment_boxes": [
+{
+"ref": "ק״ת תשט״ז, 892",
+"pages": [
+892
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-0613.pdf"
+},
+{
+"ref": "תשי״ח, 744",
+"pages": [
+744
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-0771.pdf"
+},
+{
+"ref": "1148",
+"pages": [
+1148
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-0791.pdf"
+},
+{
+"ref": "1887",
+"pages": [
+1887
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-0823.pdf"
+},
+{
+"ref": "תשי״ט, 1448",
+"pages": [
+1448
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-0911.pdf"
+},
+{
+"ref": "תשכ״א, 1798",
+"pages": [
+1798
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/takanot/takanot-1149.pdf"
+},
+{
+"ref": "תשכ״ד, 144",
+"pages": [
+144
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-1504.pdf"
+},
+{
+"ref": "תשכ״ה, 2290",
+"pages": [
+2290
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-1740.pdf"
+},
+{
+"ref": "תשכ״ז, 2517",
+"pages": [
+2517
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-2050.pdf"
+},
+{
+"ref": "3300",
+"pages": [
+3300
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/takanot/takanot-2106.pdf"
+},
+{
+"ref": "תשל״ח, 1722",
+"pages": [
+1722
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-3869.pdf"
+},
+{
+"ref": "תשל״ט, 243",
+"pages": [
+243
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-3918.pdf"
+},
+{
+"ref": "849",
+"pages": [
+849
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-3956.pdf"
+},
+{
+"ref": "תש״ם, 1412",
+"pages": [
+1412
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4114.pdf"
+},
+{
+"ref": "תשמ״א, 1091",
+"pages": [
+1091
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4242.pdf"
+},
+{
+"ref": "תשמ״ב, 1208",
+"pages": [
+1208
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4367.pdf"
+},
+{
+"ref": "תשמ״ג, 1793",
+"pages": [
+1793
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4518.pdf"
+},
+{
+"ref": "תשמ״ז, 216",
+"pages": [
+216
+],
+"name": "תקנות מס הכנסה (תיאומים שונים לגבי שנת המס 1986 ותיקונים שונים)",
+"url": "https://olaw.org.il/takanot/takanot-4990.pdf"
+},
+{
+"ref": "912",
+"pages": [
+912
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5029.pdf"
+},
+{
+"ref": "תשמ״ח, 434",
+"pages": [
+434
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5082.pdf"
+},
+{
+"ref": "923",
+"pages": [
+923
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-5115.pdf"
+},
+{
+"ref": "תשמ״ט, 999",
+"pages": [
+999
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-5194.pdf"
+},
+{
+"ref": "1338",
+"pages": [
+1338
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5215.pdf"
+},
+{
+"ref": "תשנ״א, 23",
+"pages": [
+23
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5298.pdf"
+},
+{
+"ref": "תשנ״ב, 916",
+"pages": [
+916
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5431.pdf"
+},
+{
+"ref": "1210",
+"pages": [
+1210
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5454.pdf"
+},
+{
+"ref": "תשנ״ו, 716",
+"pages": [
+716
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5743.pdf"
+},
+{
+"ref": "תשנ״ט, 349",
+"pages": [
+349
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5951.pdf"
+},
+{
+"ref": "תשס״ח, 284",
+"pages": [
+284
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6634.pdf"
+},
+{
+"ref": "תש״ע, 1122",
+"pages": [
+1122
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6892.pdf"
+},
+{
+"ref": "תשע״ג, 1554",
+"pages": [
+1554
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-7272.pdf"
+},
+{
+"ref": "תשע״ה, 1389",
+"pages": [
+1389
+],
+"name": "תיקון [צ״ל: תיקון [תש״ע] (תיקון)]",
+"url": "https://olaw.org.il/takanot/takanot-7535.pdf"
+},
+{
+"ref": "תשע״ז, 250",
+"pages": [
+250
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-7739.pdf"
+},
+{
+"ref": "תשע״ח, 1026",
+"pages": [
+1026
+],
+"name": "תיקון [תש״ע] (תיקון)",
+"url": "https://olaw.org.il/takanot/takanot-7955.pdf"
+},
+{
+"ref": "2766",
+"pages": [
+2766
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-8068.pdf"
+}
+],
 "source_url": "https://he.wikisource.org/wiki/%D7%AA%D7%A7%D7%A0%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%28%D7%A4%D7%97%D7%AA%29",
 "source_revision": "2026-09-28T12:00:17Z",
-"built": "2026-11-29",
+"built": "2026-11-30",
 "sections": 31,
 "disclaimer": "נוסח משולב בלתי רשמי. לציטוט בכתב טענות — לאמת מול נבו/רשומות."
 },

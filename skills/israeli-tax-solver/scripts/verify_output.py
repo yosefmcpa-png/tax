@@ -758,6 +758,16 @@ def certificate(r: dict) -> str:
             "היא אינה מאמתת חישובים, עובדות, פרשנות או מסקנות.", "",
             f"- **חקיקה:** {len(ok)} הפניות נמצאו קיימות (סעיף, מסלול סעיפי-המשנה ואי-ביטול) בנוסח המשולב הבלתי רשמי "
             f"(ספר החוקים הפתוח{'; עדכני ל-' + ', '.join(revs) if revs else ''}). נבדק קיום ההוראה — לא התאמת תוכנה לטענה."]
+    laws_cited = sorted({c["law"] for c in ok if c["law"]})
+    try:
+        st = json.loads((Path(__file__).resolve().parents[1] / "sources" / "official_status.json").read_text())
+        fresh = [f"{st['laws'][k]['title']}: {st['laws'][k]['status']}" for k in laws_cited if k in st["laws"]]
+        if fresh:
+            age = (date.today() - date.fromisoformat(st["checked_at"][:10])).days
+            stale_note = f" ⚠️ הבדיקה הרשמית האחרונה לפני {age} ימים — להריץ official_watch.py לפני מסירה." if age > 7 else ""
+            cert.append(f"- **עדכניות מול המקור הרשמי** (מאגר החקיקה הלאומי של הכנסת, נבדק {st['checked_at'][:10]}): " + "; ".join(fresh) + stale_note)
+    except Exception:
+        cert.append("- **עדכניות מול המקור הרשמי:** לא נבדקה (official_status.json חסר — הרץ official_watch.py).")
     if unchecked or warn:
         cert.append(f"- **הפניות שלא נבדקו / לבדיקה ידנית:** " + "; ".join(f"{c['cite']} ({c['law']})" for c in unchecked + warn))
     if r["authorities"]:

@@ -3,9 +3,1455 @@
 "key": "vat",
 "title": "חוק מס ערך מוסף",
 "source": "he.wikisource.org — ספר החוקים הפתוח",
+"amendment_boxes": [
+{
+"ref": "ס״ח תשל״ו, 52",
+"pages": [
+52
+],
+"name": "חוק מס ערך מוסף",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_208901.pdf"
+},
+{
+"ref": "ק״ת תשל״ח, 179",
+"pages": [
+179
+],
+"name": "תקנות־שעת־חירום (ביטול מס נסיעות חוץ ומס יבוא שירותים ושינוי מס ערך מוסף)",
+"url": "https://olaw.org.il/takanot/takanot-3775.pdf"
+},
+{
+"ref": "ס״ח תשל״ח, 36, 37",
+"pages": [
+37
+],
+"name": "חוק הסדרים בעקבות ניוד המטבע",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208939.pdf"
+},
+{
+"ref": "46",
+"pages": [
+46
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_ec_317795.pdf"
+},
+{
+"ref": "תשל״ט, 32",
+"pages": [
+32
+],
+"name": "תיקון מס׳ 10 לחוק הפיקוח על מצרכים ושירותים",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_209316.pdf"
+},
+{
+"ref": "52",
+"pages": [
+52
+],
+"name": "תיקון מס׳ 3",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208902.pdf"
+},
+{
+"ref": "92",
+"pages": [
+92
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_ec_317804.pdf"
+},
+{
+"ref": "תשמ״ד, 60",
+"pages": [
+60
+],
+"name": "תיקון מס׳ 59 לפקודת מס הכנסה",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_210165.pdf"
+},
+{
+"ref": "תשמ״ו, 37",
+"pages": [
+37
+],
+"name": "חוק העבירות המינהליות",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210460.pdf"
+},
+{
+"ref": "264",
+"pages": [
+264
+],
+"name": "תיקון מס׳ 6",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210510.pdf"
+},
+{
+"ref": "280",
+"pages": [
+280
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_ec_317456.pdf"
+},
+{
+"ref": "תשמ״ז, 28",
+"pages": [
+28
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_ec_317457.pdf"
+},
+{
+"ref": "93, 93",
+"pages": [
+93
+],
+"name": "תיקון מס׳ 72 לפקודת מס הכנסה",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210568.pdf"
+},
+{
+"ref": "159",
+"pages": [
+159
+],
+"name": "תיקון לפקודת מס הכנסה (מס׳ 75 – השכרת דירה למגורים)",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210611.pdf"
+},
+{
+"ref": "ק״ת תשמ״ז, 216",
+"pages": [
+216
+],
+"name": "תקנות מס הכנסה (תיאומים לגבי שנת המס 1986 ותיקונים שונים)",
+"url": "https://olaw.org.il/takanot/takanot-4990.pdf"
+},
+{
+"ref": "638",
+"pages": [
+638
+],
+"name": "תקנות מס ערך מוסף (תיאומים לגבי שנת המס 1986)",
+"url": "https://olaw.org.il/takanot/takanot-5015.pdf"
+},
+{
+"ref": "ס״ח תשנ״א, 28",
+"pages": [
+28
+],
+"name": "תיקון מס׳ 8",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210821.pdf"
+},
+{
+"ref": "תשנ״ב, 106",
+"pages": [
+106
+],
+"name": "חוק מס הכנסה (תיקוני חקיקה והוראות שונות)",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210921.pdf"
+},
+{
+"ref": "תשנ״ג, 212",
+"pages": [
+212
+],
+"name": "תיקון מס׳ 94 לפקודת מס הכנסה",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211746.pdf"
+},
+{
+"ref": "תשנ״ד, 34",
+"pages": [
+34
+],
+"name": "תיקון מס׳ 11",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_210949.pdf"
+},
+{
+"ref": "130",
+"pages": [
+130
+],
+"name": "חוק קרן גרמניה–ישראל למחקר ופיתוח מדעי",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211007.pdf"
+},
+{
+"ref": "תשנ״ה, 69",
+"pages": [
+69
+],
+"name": "חוק יישום ההסכם בדבר רצועת עזה ואזור יריחו (הסדרים כלכליים והוראות שונות) (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211073.pdf"
+},
+{
+"ref": "324",
+"pages": [
+324
+],
+"name": "חוק יישום ההסכם בדבר העברה מכינה של סמכויות לרשות הפלסטינית (תיקוני חקיקה והוראות שונות)",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211177.pdf"
+},
+{
+"ref": "תשנ״ו, 256",
+"pages": [
+256
+],
+"name": "תיקון מס׳ 15",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211279.pdf"
+},
+{
+"ref": "תשנ״ח, 32",
+"pages": [
+32
+],
+"name": "תיקון מס׳ 15 לפקודת המכס",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211455.pdf"
+},
+{
+"ref": "135",
+"pages": [
+135
+],
+"name": "חוק דחיית מועד הגשת דין וחשבון (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211474.pdf"
+},
+{
+"ref": "185",
+"pages": [
+185
+],
+"name": "חוק שמירת סודיות (חריגים בחוקי מס) (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211502.pdf"
+},
+{
+"ref": "268",
+"pages": [
+268
+],
+"name": "תיקון מס׳ 19",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211552.pdf"
+},
+{
+"ref": "327",
+"pages": [
+327
+],
+"name": "תיקון מס׳ 20",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211553.pdf"
+},
+{
+"ref": "תשנ״ט, 24",
+"pages": [
+24
+],
+"name": "תיקון מס׳ 3 לחוק הפיקוח על המטבע",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211578.pdf"
+},
+{
+"ref": "תשס״ב, 143",
+"pages": [
+143
+],
+"name": "תיקון מס׳ 4 לחוק שירותי תיירות",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300463.pdf"
+},
+{
+"ref": "241",
+"pages": [
+241
+],
+"name": "תיקון מס׳ 50 והוראת שעה לחוק מיסוי מקרקעין (שבח, מכירה ורכישה)",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300623.pdf"
+},
+{
+"ref": "460",
+"pages": [
+460
+],
+"name": "תיקון מס׳ 23",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300511.pdf"
+},
+{
+"ref": "578",
+"pages": [
+578
+],
+"name": "תיקון מס׳ 132 לפקודת מס הכנסה",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300605.pdf"
+},
+{
+"ref": "תשס״ג, 430",
+"pages": [
+430
+],
+"name": "חוק התכנית להבראת כלכלת ישראל (תיקוני חקיקה להשגת יעדי התקציב והמדיניות הכלכלית לשנת הכספים 2003 ו־2004)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299931.pdf"
+},
+{
+"ref": "תשס״ד, 465",
+"pages": [
+465
+],
+"name": "חוק רשות הספנות והנמלים",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299597.pdf"
+},
+{
+"ref": "תשס״ה, 2",
+"pages": [
+2
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/laws/law-1960.pdf"
+},
+{
+"ref": "124",
+"pages": [
+124
+],
+"name": "חוק הסדרת העיסוק בייצוג על־ידי יועצי מס",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299750.pdf"
+},
+{
+"ref": "366",
+"pages": [
+366
+],
+"name": "חוק המדיניות הכלכלית לשנת הכספים 2005 (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_301004.pdf"
+},
+{
+"ref": "814",
+"pages": [
+814
+],
+"name": "תיקון מס׳ 147 לפקודת מס הכנסה",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299994.pdf"
+},
+{
+"ref": "תשס״ז, 66",
+"pages": [
+66
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה להשגת יעדי התקציב והמדיניות הכלכלית לשנת הכספים 2007)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300638.pdf"
+},
+{
+"ref": "תשס״ח, 2",
+"pages": [
+2
+],
+"name": "תיקון מס׳ 32",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300762.pdf"
+},
+{
+"ref": "222",
+"pages": [
+222
+],
+"name": "תיקון מס׳ 62 – הוראת שעה לחוק מיסוי מקרקעין (שבח ורכישה)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300788.pdf"
+},
+{
+"ref": "231",
+"pages": [
+231
+],
+"name": "תיקון מס׳ 20 לחוק מס הכנסה (תיאומים בשל אינפלציה)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300850.pdf"
+},
+{
+"ref": "266",
+"pages": [
+266
+],
+"name": "תיקון מס׳ 36",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300823.pdf"
+},
+{
+"ref": "תשס״ט, 4",
+"pages": [
+4
+],
+"name": "חוק לעידוד הפקת סרטים בישראל (הוראת שעה ותיקון חקיקה)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300922.pdf"
+},
+{
+"ref": "273",
+"pages": [
+273
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה ליישום התכנית הכלכלית לשנים 2009 ו־2010)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301061.pdf"
+},
+{
+"ref": "תש״ע, 409",
+"pages": [
+409
+],
+"name": "תיקון מס׳ 175 לפקודת מס הכנסה",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_300717.pdf"
+},
+{
+"ref": "תשע״א, 122",
+"pages": [
+122
+],
+"name": "תיקון מס׳ 39",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301281.pdf"
+},
+{
+"ref": "162",
+"pages": [
+162
+],
+"name": "חוק המדיניות הכלכלית לשנים 2011 ו־2012 (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301268.pdf"
+},
+{
+"ref": "937",
+"pages": [
+937
+],
+"name": "תיקון מס׳ 41",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301944.pdf"
+},
+{
+"ref": "תשע״ב, 148",
+"pages": [
+148
+],
+"name": "תיקון מס׳ 10 לחוק ההתייעלות הכלכלית (תיקוני חקיקה ליישום התכנית הכלכלית לשנים 2009 ו־2010)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301413.pdf"
+},
+{
+"ref": "317, 319",
+"pages": [
+317,
+319
+],
+"name": "תיקון מס׳ 42 והוראת שעה",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301437.pdf"
+},
+{
+"ref": "תשע״ג, 162",
+"pages": [
+162
+],
+"name": "חוק לשינוי סדרי עדיפויות לאומיים (תיקוני חקיקה להשגת יעדי התקציב לשנים 2013 ו־2014)",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_301574.pdf"
+},
+{
+"ref": "תשע״ד, 290",
+"pages": [
+290
+],
+"name": "תיקון מס׳ 44",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_301632.pdf"
+},
+{
+"ref": "591",
+"pages": [
+591
+],
+"name": "חוק להעמקת גביית המסים והגברת האכיפה (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_303815.pdf"
+},
+{
+"ref": "736",
+"pages": [
+736
+],
+"name": "תיקון מס׳ 2 לחוק להעמקת גביית המסים והגברת האכיפה (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_303848.pdf"
+},
+{
+"ref": "תשע״ה, 33",
+"pages": [
+33
+],
+"name": "תיקון מס׳ 47",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_306583.pdf"
+},
+{
+"ref": "28",
+"pages": [
+28
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/19/law/19_ls_fr_369859.pdf"
+},
+{
+"ref": "41",
+"pages": [
+41
+],
+"name": "תיקון מס׳ 48",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_306590.pdf"
+},
+{
+"ref": "80",
+"pages": [
+80
+],
+"name": "תיקון מס׳ 49",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_306606.pdf"
+},
+{
+"ref": "81",
+"pages": [
+81
+],
+"name": "תיקון מס׳ 50",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_306607.pdf"
+},
+{
+"ref": "201",
+"pages": [
+201
+],
+"name": "תיקון מס׳ 51 והוראת שעה",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_313583.pdf"
+},
+{
+"ref": "תשע״ו, 241",
+"pages": [
+241
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2015 ו־2016)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_316719.pdf"
+},
+{
+"ref": "278",
+"pages": [
+278
+],
+"name": "חוק הטבות במס וייעוץ במס (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_318394.pdf"
+},
+{
+"ref": "736",
+"pages": [
+736
+],
+"name": "תיקון מס׳ 222 לפקודת מס הכנסה",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_338810.pdf"
+},
+{
+"ref": "1249",
+"pages": [
+1249
+],
+"name": "חוק הרשות הממשלתית להתחדשות עירונית",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_348685.pdf"
+},
+{
+"ref": "תשע״ז, 390",
+"pages": [
+390
+],
+"name": "תיקון מס׳ 55",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_368986.pdf"
+},
+{
+"ref": "תשע״ח, 81",
+"pages": [
+81
+],
+"name": "תיקון מס׳ 56",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_456427.pdf"
+},
+{
+"ref": "277",
+"pages": [
+277
+],
+"name": "תיקון מס׳ 28 לפקודת המכס",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_491910.pdf"
+},
+{
+"ref": "956",
+"pages": [
+956
+],
+"name": "תיקון מס׳ 6 לחוק פינוי ובינוי (פיצויים)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_504284.pdf"
+},
+{
+"ref": "תשפ״ב, 247",
+"pages": [
+247
+],
+"name": "חוק התכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנות התקציב 2021 ו־2022)",
+"url": "https://fs.knesset.gov.il/24/law/24_lsr_611801.pdf"
+},
+{
+"ref": "תשפ״ג, 134",
+"pages": [
+134
+],
+"name": "תיקון מס׳ 99 לחוק מיסוי מקרקעין (שבח ורכישה)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_2515317.pdf"
+},
+{
+"ref": "159, 159, 164, 173, 174",
+"pages": [
+159,
+164,
+173,
+174
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2023 ו־2024)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_2572039.pdf"
+},
+{
+"ref": "תשפ״ה, 393, 393, 394, 395",
+"pages": [
+395
+],
+"name": "חוק להשגת יעדי התקציב וליישום המדיניות הכלכלית לשנת התקציב 2025 (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_6133485.pdf"
+},
+{
+"ref": "תשפ״ו, 405",
+"pages": [
+405
+],
+"name": "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2026)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_12224370.pdf"
+},
+{
+"ref": "ק״ת תשל״ו, 1793",
+"pages": [
+1793
+],
+"name": "תחילתו של החוק",
+"url": "https://olaw.org.il/takanot/takanot-3539.pdf"
+},
+{
+"ref": "1951",
+"pages": [
+1951
+],
+"name": "תחילתו של החוק לגבי מוסד כספי",
+"url": "https://olaw.org.il/takanot/takanot-3550.pdf"
+},
+{
+"ref": "י״פ תשמ״ו, 308",
+"pages": [
+308
+],
+"name": "הודעה על תחילתו של סעיף 24",
+"url": "https://olaw.org.il/yalkut/yalkut-3407.pdf"
+},
+{
+"ref": "תשפ״ג, 2386",
+"pages": [
+2386
+],
+"name": "הגדלת סכומי קנסות",
+"url": "https://olaw.org.il/takanot/takanot-10752.pdf"
+},
+{
+"ref": "תשפ״ד, 2772",
+"pages": [
+2772
+],
+"name": "הגדלת סכומי קנסות",
+"url": "https://olaw.org.il/takanot/takanot-11333.pdf"
+},
+{
+"ref": "י״פ תשל״ז, 1466",
+"pages": [
+1466
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2325.pdf"
+},
+{
+"ref": "2259",
+"pages": [
+2259
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2362.pdf"
+},
+{
+"ref": "2348",
+"pages": [
+2348
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2365.pdf"
+},
+{
+"ref": "תשל״ח, 1940",
+"pages": [
+1940
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2443.pdf"
+},
+{
+"ref": "2121",
+"pages": [
+2121
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2449.pdf"
+},
+{
+"ref": "תשל״ט, 1585",
+"pages": [
+1585
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2541.pdf"
+},
+{
+"ref": "1586",
+"pages": [
+1586
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2541.pdf"
+},
+{
+"ref": "תש״ם, 2192",
+"pages": [
+2192
+],
+"name": "הודעה בדבר התאמת סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2649.pdf"
+},
+{
+"ref": "תשמ״א, 1740",
+"pages": [
+1740
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2710.pdf"
+},
+{
+"ref": "תשמ״ב, 1657",
+"pages": [
+1657
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2811.pdf"
+},
+{
+"ref": "תשמ״ג, 1457",
+"pages": [
+1457
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-2909.pdf"
+},
+{
+"ref": "י״פ תשמ״ד, 1998",
+"pages": [
+1998
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-3045.pdf"
+},
+{
+"ref": "1198",
+"pages": [
+1198
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-3045.pdf"
+},
+{
+"ref": "2164",
+"pages": [
+2164
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/yalkut/yalkut-3053.pdf"
+},
+{
+"ref": "תשמ״ה, 2103",
+"pages": [
+2103
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-3190.pdf"
+},
+{
+"ref": "תשמ״ח, 1122",
+"pages": [
+1122
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-3534.pdf"
+},
+{
+"ref": "1123",
+"pages": [
+1123
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-3534.pdf"
+},
+{
+"ref": "תש״ן, 1614",
+"pages": [
+1614
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-3736.pdf"
+},
+{
+"ref": "תשנ״א, 1049",
+"pages": [
+1049
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-3833.pdf"
+},
+{
+"ref": "1049",
+"pages": [
+1049
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-3833.pdf"
+},
+{
+"ref": "תשנ״ב, 1416",
+"pages": [
+1416
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-3963.pdf"
+},
+{
+"ref": "1438",
+"pages": [
+1438
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-3964.pdf"
+},
+{
+"ref": "4021",
+"pages": [
+4021
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4026.pdf"
+},
+{
+"ref": "תשנ״ג, 1906",
+"pages": [
+1906
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4090.pdf"
+},
+{
+"ref": "1938",
+"pages": [
+1938
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4091.pdf"
+},
+{
+"ref": "תשנ״ד, 1995",
+"pages": [
+1995
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4189.pdf"
+},
+{
+"ref": "תשנ״ה, 1598",
+"pages": [
+1598
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4277.pdf"
+},
+{
+"ref": "1598",
+"pages": [
+1598
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4277.pdf"
+},
+{
+"ref": "4154",
+"pages": [
+4154
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4322.pdf"
+},
+{
+"ref": "2042",
+"pages": [
+2042
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4387.pdf"
+},
+{
+"ref": "2042",
+"pages": [
+2042
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4387.pdf"
+},
+{
+"ref": "4090",
+"pages": [
+4090
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4427.pdf"
+},
+{
+"ref": "תשנ״ז, 1163",
+"pages": [
+1163
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4475.pdf"
+},
+{
+"ref": "1163",
+"pages": [
+1163
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4475.pdf"
+},
+{
+"ref": "4672",
+"pages": [
+4672
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4548.pdf"
+},
+{
+"ref": "תשנ״ח, 2114",
+"pages": [
+2114
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4613.pdf"
+},
+{
+"ref": "2114",
+"pages": [
+2114
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4613.pdf"
+},
+{
+"ref": "4657",
+"pages": [
+4657
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4668.pdf"
+},
+{
+"ref": "תשנ״ט, 1730",
+"pages": [
+1730
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4725.pdf"
+},
+{
+"ref": "1730",
+"pages": [
+1730
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4725.pdf"
+},
+{
+"ref": "תש״ס, 2455",
+"pages": [
+2455
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4848.pdf"
+},
+{
+"ref": "4327",
+"pages": [
+4327
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4905.pdf"
+},
+{
+"ref": "תשס״א, 1443",
+"pages": [
+1443
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-4956.pdf"
+},
+{
+"ref": "4056",
+"pages": [
+4056
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5019.pdf"
+},
+{
+"ref": "3677",
+"pages": [
+3677
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5104.pdf"
+},
+{
+"ref": "תשס״ג, 1060",
+"pages": [
+1060
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5145.pdf"
+},
+{
+"ref": "1140",
+"pages": [
+1140
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5147.pdf"
+},
+{
+"ref": "תשס״ו, 1238",
+"pages": [
+1238
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5481.pdf"
+},
+{
+"ref": "1238",
+"pages": [
+1238
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5481.pdf"
+},
+{
+"ref": "תשס״ז, 3700",
+"pages": [
+3700
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5696.pdf"
+},
+{
+"ref": "תשס״ח, 1542",
+"pages": [
+1542
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5766.pdf"
+},
+{
+"ref": "1542",
+"pages": [
+1542
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5766.pdf"
+},
+{
+"ref": "3930",
+"pages": [
+3930
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5832.pdf"
+},
+{
+"ref": "י״פ תשס״ט, 1780",
+"pages": [
+1780
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5900.pdf"
+},
+{
+"ref": "1780",
+"pages": [
+1780
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5900.pdf"
+},
+{
+"ref": "5167",
+"pages": [
+5167
+],
+"name": "הודעה (מס׳ 2) בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-5984.pdf"
+},
+{
+"ref": "תש״ע, 1374",
+"pages": [
+1374
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6046.pdf"
+},
+{
+"ref": "1374",
+"pages": [
+1374
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6046.pdf"
+},
+{
+"ref": "4339",
+"pages": [
+4339
+],
+"name": "הודעה (מס׳ 2) בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6121.pdf"
+},
+{
+"ref": "תשע״א, 1855",
+"pages": [
+1855
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6181.pdf"
+},
+{
+"ref": "1855",
+"pages": [
+1855
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6181.pdf"
+},
+{
+"ref": "5734",
+"pages": [
+5734
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6272.pdf"
+},
+{
+"ref": "תשע״ב, 2478",
+"pages": [
+2478
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6374.pdf"
+},
+{
+"ref": "2478",
+"pages": [
+2478
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6374.pdf"
+},
+{
+"ref": "5827",
+"pages": [
+5827
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6460.pdf"
+},
+{
+"ref": "תשע״ג, 3197",
+"pages": [
+3197
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6559.pdf"
+},
+{
+"ref": "3876",
+"pages": [
+3876
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6569.pdf"
+},
+{
+"ref": "7204",
+"pages": [
+7204
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6637.pdf"
+},
+{
+"ref": "תשע״ד, 4178",
+"pages": [
+4178
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6766.pdf"
+},
+{
+"ref": "4178",
+"pages": [
+4178
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-6766.pdf"
+},
+{
+"ref": "תשע״ו, 755",
+"pages": [
+755
+],
+"name": "הודעה בדבר תיאום הסכום שבסעיף 67(א2)(1)",
+"url": "https://olaw.org.il/yalkut/yalkut-7135.pdf"
+},
+{
+"ref": "4237",
+"pages": [
+4237
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-7224.pdf"
+},
+{
+"ref": "4237",
+"pages": [
+4237
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-7224.pdf"
+},
+{
+"ref": "9585",
+"pages": [
+9585
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-7337.pdf"
+},
+{
+"ref": "תשע״ז, 512",
+"pages": [
+512
+],
+"name": "הודעה בדבר תיאום הסכום שבסעיף 67(א2)(1)",
+"url": "https://olaw.org.il/yalkut/yalkut-7373.pdf"
+},
+{
+"ref": "4430",
+"pages": [
+4430
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-7469.pdf"
+},
+{
+"ref": "8172",
+"pages": [
+8172
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-7559.pdf"
+},
+{
+"ref": "תשע״ח, 86",
+"pages": [
+86
+],
+"name": "הודעה בדבר תיאום הסכום שבסעיף 67(א2)(1)",
+"url": "https://olaw.org.il/yalkut/yalkut-7593.pdf"
+},
+{
+"ref": "7562",
+"pages": [
+7562
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-7791.pdf"
+},
+{
+"ref": "8254",
+"pages": [
+8254
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-7819.pdf"
+},
+{
+"ref": "9414",
+"pages": [
+9414
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-7863.pdf"
+},
+{
+"ref": "תשע״ט, 847",
+"pages": [
+847
+],
+"name": "הודעה בדבר תיאום הסכום שבסעיף 67(א2)(1)",
+"url": "https://olaw.org.il/yalkut/yalkut-7964.pdf"
+},
+{
+"ref": "8986",
+"pages": [
+8986
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-8167.pdf"
+},
+{
+"ref": "9207",
+"pages": [
+9207
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-8173.pdf"
+},
+{
+"ref": "14034",
+"pages": [
+14034
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-8399.pdf"
+},
+{
+"ref": "תש״ף, 295",
+"pages": [
+295
+],
+"name": "הודעה בדבר תיאום הסכום שבסעיף 67(א2)(1)",
+"url": "https://olaw.org.il/yalkut/yalkut-8471.pdf"
+},
+{
+"ref": "3712",
+"pages": [
+3712
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-8685.pdf"
+},
+{
+"ref": "3712",
+"pages": [
+3712
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-8685.pdf"
+},
+{
+"ref": "7960",
+"pages": [
+7960
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-9034.pdf"
+},
+{
+"ref": "תשפ״ג, 8624",
+"pages": [
+8624
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-11557.pdf"
+},
+{
+"ref": "תשפ״ד, 138",
+"pages": [
+138
+],
+"name": "הודעה בדבר תיאום הסכום שבסעיף 67(א2)(1)",
+"url": "https://olaw.org.il/yalkut/yalkut-11652.pdf"
+},
+{
+"ref": "3779",
+"pages": [
+3779
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-12084.pdf"
+},
+{
+"ref": "9906",
+"pages": [
+9906
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-12509.pdf"
+},
+{
+"ref": "תשפ״ה, 2817",
+"pages": [
+2817
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-13098.pdf"
+},
+{
+"ref": "9714",
+"pages": [
+9714
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-13813.pdf"
+},
+{
+"ref": "תשפ״ו, 7979",
+"pages": [
+7979
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-14723.pdf"
+},
+{
+"ref": "8090",
+"pages": [
+8090
+],
+"name": "הודעה בדבר תיאום הסכום שבסעיף 67(א2)(1)",
+"url": "https://olaw.org.il/yalkut/yalkut-14736.pdf"
+},
+{
+"ref": "8090",
+"pages": [
+8090
+],
+"name": "הודעה בדבר תיאום סכומים",
+"url": "https://olaw.org.il/yalkut/yalkut-14736.pdf"
+},
+{
+"ref": "ק״ת תשפ״ה, 808",
+"pages": [
+808
+],
+"name": "צו ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2023 ו־2024) (החלת סעיף 38(א) ו־(ב) לחוק)",
+"url": "https://olaw.org.il/takanot/takanot-11668.pdf"
+}
+],
 "source_url": "https://he.wikisource.org/wiki/%D7%97%D7%95%D7%A7_%D7%9E%D7%A1_%D7%A2%D7%A8%D7%9A_%D7%9E%D7%95%D7%A1%D7%A3",
-"source_revision": null,
-"built": "2026-11-29",
+"source_revision": "2026-07-09T21:06:22Z",
+"built": "2026-11-30",
 "sections": 195,
 "disclaimer": "נוסח משולב בלתי רשמי. לציטוט בכתב טענות — לאמת מול נבו/רשומות."
 },

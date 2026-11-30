@@ -9,7 +9,11 @@ import Link from 'next/link'
 // ============================================================
 
 interface Law { key: string; title: string; sections: number; revision: string | null }
-interface Hit { law: string; lawTitle: string; section: string; title: string; text: string; excerptOf?: string; ambiguous?: string[]; revision: string | null; disclaimer: string }
+interface Hit { official?: string; law: string; lawTitle: string; section: string; title: string; text: string; excerptOf?: string; ambiguous?: string[]; revision: string | null; disclaimer: string }
+interface Amendment { name: string; published: string; series: string; issue: number | null; page: number | null; in_corpus?: boolean }
+interface LawStatus { title: string; tracked: boolean; status: string; stale?: boolean; official_latest_publication?: string | null; corpus_revision?: string | null; amendments?: Amendment[] }
+interface Param { label: string; value: number; kind: string; law: string | null; section: string; found: boolean | null; status: string }
+interface Status { official: { checked_at: string; official_source: string; laws: Record<string, LawStatus> } | null; params: { checked_at: string; tax_year: number; params: Param[] } | null }
 interface Result { law: string; lawTitle: string; section: string; title: string; snippet: string }
 
 const EXAMPLES: Array<[string, string, string]> = [
@@ -31,9 +35,11 @@ export default function StatutePage() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [copied, setCopied] = useState('')
+  const [status, setStatus] = useState<Status | null>(null)
 
   useEffect(() => {
     fetch('/api/statute').then(r => r.json()).then(d => setLaws(d.laws ?? [])).catch(() => setMsg('טעינת רשימת החוקים נכשלה'))
+    fetch('/api/statute?status=1').then(r => r.json()).then(setStatus).catch(() => null)
   }, [])
 
   async function lookup(l = law, s = section) {
@@ -117,6 +123,52 @@ export default function StatutePage() {
           </form>
         </div>
 
+        {status?.official && (() => {
+          const rows = Object.entries(status.official.laws).filter(([, r]) => r.tracked)
+          const stale = rows.filter(([, r]) => r.stale)
+          const params = status.params?.params ?? []
+          const pOk = params.filter(p => p.found).length
+          const pBad = params.filter(p => p.found === false)
+          const pExt = params.filter(p => p.found === null).length
+          return (
+            <details className={`rounded-xl border mb-4 ${stale.length || pBad.length ? 'border-amber-400/40 bg-amber-950/20' : 'border-emerald-500/30 bg-emerald-950/15'}`}>
+              <summary className="cursor-pointer px-4 py-3 text-sm text-slate-200">
+                {stale.length || pBad.length ? '⚠️' : '✅'} <strong>עדכניות מול המקור הרשמי</strong>
+                <span className="text-slate-400"> — {rows.length - stale.length}/{rows.length} חוקים כוללים את כל התיקונים הרשמיים האחרונים · {pOk} פרמטרים אומתו בנוסח החוק{pBad.length ? ` · ${pBad.length} לא נמצאו` : ''} · נבדק {status.official.checked_at.slice(0, 10)}</span>
+              </summary>
+              <div className="px-4 pb-4 text-xs space-y-4">
+                <p className="text-slate-400">מקור רשמי: {status.official.official_source}. לכל חוק נשלפת רשימת החוקים המתקנים עם מראה המקום ברשומות, וכל תיקון נבדק מול רשימת התיקונים של הנוסח שבספרייה.</p>
+                <table className="w-full text-right">
+                  <thead><tr className="text-slate-500"><th className="py-1 font-medium">חוק</th><th className="font-medium">תיקון רשמי אחרון</th><th className="font-medium">מצב</th></tr></thead>
+                  <tbody>
+                    {rows.map(([k, r]) => (
+                      <tr key={k} className="border-t border-slate-800 align-top">
+                        <td className="py-1.5 text-slate-200">{r.title}</td>
+                        <td className="text-slate-300">{r.amendments?.[0] ? `${r.amendments[0].name} (${r.amendments[0].series} ${r.amendments[0].issue ?? ''}, עמ' ${r.amendments[0].page ?? '?'}, ${r.amendments[0].published})` : '—'}</td>
+                        <td className={r.stale ? 'text-amber-200' : 'text-emerald-300'}>{r.status}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {params.length > 0 && (
+                  <div>
+                    <p className="text-slate-300 font-semibold mb-1">פרמטרי שנת המס {status.params?.tax_year} — מקור לכל ערך</p>
+                    <p className="text-slate-400 mb-2">{pOk} ערכים נמצאו בנוסח הסעיף שממנו נלקחו; {pExt} ממקור רשמי שאינו בספרייה (לאימות ידני).</p>
+                    <ul className="grid md:grid-cols-2 gap-x-4">
+                      {params.map(p => (
+                        <li key={p.label} className="flex justify-between gap-2 border-t border-slate-800 py-1">
+                          <span className="text-slate-300">{p.label}: <span className="text-slate-100">{p.value < 1 ? `${+(p.value * 100).toFixed(2)}%` : p.value.toLocaleString('he-IL')}</span></span>
+                          <span className={p.found ? 'text-emerald-300' : p.found === false ? 'text-rose-300' : 'text-amber-200'}>{p.status}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </details>
+          )
+        })()}
+
         {msg && <p className="text-sm text-amber-200 mb-4" role="status">{msg}</p>}
 
         {results && results.length > 0 && (
@@ -151,6 +203,7 @@ export default function StatutePage() {
             ) : null}
             <div className="text-sm text-slate-200 leading-7 whitespace-pre-wrap">{h.text}</div>
             <p className="text-xs text-slate-500 mt-4 pt-3 border-t border-slate-800">מקור: ספר החוקים הפתוח ({h.revision ?? 'תאריך נוסח לא ידוע'}) — {h.disclaimer}</p>
+            {h.official && <p className="text-xs text-slate-400 mt-1">{h.official.replace(/^_|_$/g, '')}</p>}
           </article>
         ))}
       </div>

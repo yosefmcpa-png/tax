@@ -1,0 +1,443 @@
+{
+ "checked_at": "2026-11-30T09:10:26Z",
+ "tax_year": 2026,
+ "params": [
+  {
+   "path": "income_tax.brackets_annual[0].up_to",
+   "label": "מדרגת 10%",
+   "value": 84120,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "121",
+   "section_display": "סעיף 121",
+   "found": true,
+   "needle": "84,120",
+   "status": "✅ מופיע בסעיף 121"
+  },
+  {
+   "path": "income_tax.brackets_annual[1].up_to",
+   "label": "מדרגת 14%",
+   "value": 120720,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "121",
+   "section_display": "סעיף 121",
+   "found": true,
+   "needle": "120,720",
+   "status": "✅ מופיע בסעיף 121"
+  },
+  {
+   "path": "income_tax.brackets_annual[2].up_to",
+   "label": "מדרגת 20%",
+   "value": 228000,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "121",
+   "section_display": "סעיף 121",
+   "found": true,
+   "needle": "228,000",
+   "status": "✅ מופיע בסעיף 121"
+  },
+  {
+   "path": "income_tax.brackets_annual[3].up_to",
+   "label": "מדרגת 31%",
+   "value": 301200,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "121",
+   "section_display": "סעיף 121",
+   "found": true,
+   "needle": "301,200",
+   "status": "✅ מופיע בסעיף 121"
+  },
+  {
+   "path": "income_tax.brackets_annual[4].up_to",
+   "label": "מדרגת 35%",
+   "value": 560280,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "121",
+   "section_display": "סעיף 121",
+   "found": true,
+   "needle": "560,280",
+   "status": "✅ מופיע בסעיף 121"
+  },
+  {
+   "path": "income_tax.credit_point_annual",
+   "label": "נקודת זיכוי שנתית",
+   "value": 2904,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "33א",
+   "section_display": "סעיף 33א",
+   "found": true,
+   "needle": "2,904",
+   "status": "✅ מופיע בסעיף 33א"
+  },
+  {
+   "path": "income_tax.surtax.threshold_annual",
+   "label": "סף מס יסף",
+   "value": 721560,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "121ב",
+   "section_display": "סעיף 121ב",
+   "found": true,
+   "needle": "721,560",
+   "status": "✅ מופיע בסעיף 121ב"
+  },
+  {
+   "path": "income_tax.severance_exemption_per_year",
+   "label": "פטור מענק פרישה לשנה",
+   "value": 13750,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "9(7א)",
+   "section_display": "סעיף 9(7א)",
+   "found": true,
+   "needle": "13,750",
+   "status": "✅ מופיע בסעיף 9(7א)"
+  },
+  {
+   "path": "corporate.corporate_tax_rate",
+   "label": "מס חברות",
+   "value": 0.23,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "126",
+   "section_display": "סעיף 126",
+   "found": true,
+   "needle": "23%",
+   "status": "✅ מופיע בסעיף 126"
+  },
+  {
+   "path": "corporate.retained_profits_tax.rate",
+   "label": "תוספת רווחים כלואים",
+   "value": 0.02,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "81ב",
+   "section_display": "סעיף 81ב",
+   "found": true,
+   "needle": "2%",
+   "status": "✅ מופיע בסעיף 81ב"
+  },
+  {
+   "path": "corporate.retained_profits_tax.base_threshold",
+   "label": "רצפת 750 אלף",
+   "value": 750000,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "81ג",
+   "section_display": "סעיף 81ג",
+   "found": true,
+   "needle": "750 אלף",
+   "status": "✅ מופיע בסעיף 81ג"
+  },
+  {
+   "path": "retirement.qualifying_pension_ceiling_monthly",
+   "label": "תקרת קצבה מזכה",
+   "value": 9430,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "9א",
+   "section_display": "סעיף 9א",
+   "found": true,
+   "needle": "9,430",
+   "status": "✅ מופיע בסעיף 9א"
+  },
+  {
+   "path": "pension.employee_insured_salary_cap_monthly",
+   "label": "הכנסה מזכה (47) — חודשי",
+   "value": 9700,
+   "kind": "derived",
+   "law": "ordinance",
+   "section": "47",
+   "section_display": "סעיף 47",
+   "found": true,
+   "needle": "116,400",
+   "status": "✅ מופיע בסעיף 47 (רכיב הנוסחה)"
+  },
+  {
+   "path": "pension.self_employed_qualifying_income_cap_annual",
+   "label": "תקרת הכנסה לעמית עצמאי",
+   "value": 232800,
+   "kind": "derived",
+   "law": "ordinance",
+   "section": "47",
+   "section_display": "סעיף 47",
+   "found": true,
+   "needle": "116,400",
+   "status": "✅ מופיע בסעיף 47 (רכיב הנוסחה)"
+  },
+  {
+   "path": "national_insurance.reduced_threshold_monthly",
+   "label": "סף השיעור המופחת",
+   "value": 7703,
+   "kind": "statute",
+   "law": "ni",
+   "section": "334",
+   "section_display": "סעיף 334",
+   "found": true,
+   "needle": "7,703",
+   "status": "✅ מופיע בסעיף 334"
+  },
+  {
+   "path": "national_insurance.self_employed.full.ni",
+   "label": "עצמאי — שיעור מלא",
+   "value": 0.1283,
+   "kind": "statute",
+   "law": "ni",
+   "section": "?#8",
+   "section_display": "טבלת השיעורים שבחוק (לוח)",
+   "found": true,
+   "needle": "12.83",
+   "status": "✅ מופיע בטבלת השיעורים שבחוק (לוח)"
+  },
+  {
+   "path": "national_insurance.self_employed.reduced.ni",
+   "label": "עצמאי — שיעור מופחת",
+   "value": 0.0447,
+   "kind": "statute",
+   "law": "ni",
+   "section": "?#8",
+   "section_display": "טבלת השיעורים שבחוק (לוח)",
+   "found": true,
+   "needle": "4.47",
+   "status": "✅ מופיע בטבלת השיעורים שבחוק (לוח)"
+  },
+  {
+   "path": "national_insurance.employee.reduced.ni",
+   "label": "שכיר — שיעור מופחת",
+   "value": 0.0104,
+   "kind": "statute",
+   "law": "ni",
+   "section": "?#8",
+   "section_display": "טבלת השיעורים שבחוק (לוח)",
+   "found": true,
+   "needle": "1.04",
+   "status": "✅ מופיע בטבלת השיעורים שבחוק (לוח)"
+  },
+  {
+   "path": "vat.rate",
+   "label": "שיעור מע\"מ",
+   "value": 0.18,
+   "kind": "statute",
+   "law": "vat",
+   "section": "2",
+   "section_display": "סעיף 2",
+   "found": true,
+   "needle": "18%",
+   "status": "✅ מופיע בסעיף 2"
+  },
+  {
+   "path": "vat.exempt_dealer_ceiling_annual",
+   "label": "תקרת עוסק פטור",
+   "value": 122833,
+   "kind": "statute",
+   "law": "vat",
+   "section": "1",
+   "section_display": "סעיף 1",
+   "found": true,
+   "needle": "122,833",
+   "status": "✅ מופיע בסעיף 1"
+  },
+  {
+   "path": "real_estate.shevach_single_apartment_exemption_ceiling",
+   "label": "תקרת פטור דירה יחידה",
+   "value": 5008000,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49א",
+   "section_display": "סעיף 49א",
+   "found": true,
+   "needle": "5,008,000",
+   "status": "✅ מופיע בסעיף 49א"
+  },
+  {
+   "path": "real_estate.purchase_tax_single_apartment[0].up_to",
+   "label": "מס רכישה — דירה יחידה 0%",
+   "value": 1978745,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "9",
+   "section_display": "סעיף 9",
+   "found": true,
+   "needle": "1,978,745",
+   "status": "✅ מופיע בסעיף 9"
+  },
+  {
+   "path": "real_estate.purchase_tax_additional_apartment[0].up_to",
+   "label": "מס רכישה — דירה נוספת 8%",
+   "value": 6055070,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "9",
+   "section_display": "סעיף 9",
+   "found": true,
+   "needle": "6,055,070",
+   "status": "✅ מופיע בסעיף 9"
+  },
+  {
+   "path": "real_estate.purchase_tax_additional_apartment_permanent[0].up_to",
+   "label": "מס רכישה — סקאלה קבועה 5%",
+   "value": 1465800,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "9",
+   "section_display": "סעיף 9",
+   "found": true,
+   "needle": "1,465,800",
+   "status": "✅ מופיע בסעיף 9"
+  },
+  {
+   "path": "real_estate.rent_residential_exemption_ceiling_monthly.value",
+   "label": "תקרת פטור שכירות",
+   "value": 5654,
+   "kind": "statute",
+   "law": "rent_exemption",
+   "section": "2",
+   "section_display": "סעיף 2",
+   "found": true,
+   "needle": "5,654",
+   "status": "✅ מופיע בסעיף 2"
+  },
+  {
+   "path": "national_insurance.employee.full.health",
+   "label": "דמי ביטוח בריאות",
+   "value": 0.0517,
+   "kind": "external",
+   "law": null,
+   "section": "חוק ביטוח בריאות ממלכתי, סעיף 14 — אינו בספרייה",
+   "found": null,
+   "status": "🟡 מקור רשמי מחוץ לספרייה — לאמת ידנית"
+  },
+  {
+   "path": "national_insurance.max_insurable_monthly",
+   "label": "תקרת ההכנסה המבוטחת",
+   "value": 51910,
+   "kind": "external",
+   "law": null,
+   "section": "חוק הביטוח הלאומי, לוח י״א — פי 5 מהשכר הממוצע; השכר הממוצע מתפרסם בהודעת המוסד",
+   "found": null,
+   "status": "🟡 מקור רשמי מחוץ לספרייה — לאמת ידנית"
+  },
+  {
+   "path": "car_benefit.price_cap_2026",
+   "label": "תקרת מחיר לשווי רכב",
+   "value": 596860,
+   "kind": "external",
+   "law": null,
+   "section": "תקנות שווי השימוש ברכב — סכום מתואם שמתפרסם בהודעה שנתית של רשות המסים",
+   "found": null,
+   "status": "🟡 מקור רשמי מחוץ לספרייה — לאמת ידנית"
+  }
+ ],
+ "laws_official_status": {
+  "ordinance": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-06-08)",
+   "official_latest_publication": "2026-06-08"
+  },
+  "realestate": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-04-05) · 1 תיקונים ישנים יותר אינם מנויים (לידיעה)",
+   "official_latest_publication": "2026-04-05"
+  },
+  "vat": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-03-31) · 2 תיקונים ישנים יותר אינם מנויים (לידיעה)",
+   "official_latest_publication": "2026-03-31"
+  },
+  "ni": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-06-15)",
+   "official_latest_publication": "2026-06-15"
+  },
+  "encouragement": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2023-11-19) · 1 תיקונים ישנים יותר אינם מנויים (לידיעה)",
+   "official_latest_publication": "2023-11-19"
+  },
+  "inflation_adjustments": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2008-03-06)",
+   "official_latest_publication": "2008-03-06"
+  },
+  "rent_exemption": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2007-01-11)",
+   "official_latest_publication": "2007-01-11"
+  },
+  "depreciation_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "expenses_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "car_expenses_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "car_benefit_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "filing_exemption_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "car_benefit_temp_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "purchase_tax_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "it_appeal_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "interest_3i_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "vat_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "vat_appeal_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "angels_law": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "✓ התיקונים הרשמיים האחרונים מנויים בנוסח שבספרייה (תיקון אחרון ברשומות: 2026-03-31)",
+   "official_latest_publication": "2026-03-31"
+  },
+  "provident_rules_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  },
+  "unlawful_payments_regs": {
+   "checked_at": "2026-11-30T09:03:38Z",
+   "status": "אין מעקב רשמי ממוחשב (חקיקת משנה / לא נמצא במאגר הכנסת) — מעקב לפי עדכוני הנוסח בלבד",
+   "official_latest_publication": null
+  }
+ }
+}

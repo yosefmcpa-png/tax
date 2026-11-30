@@ -20,6 +20,19 @@ import sys
 from pathlib import Path
 
 LAWS_DIR = Path(__file__).resolve().parents[1] / "sources" / "laws"
+STATUS_FILE = LAWS_DIR.parent / "official_status.json"
+
+
+def official_line(key: str) -> str:
+    """שורת עדכניות מול המקור הרשמי (official_watch.py ← מאגר החקיקה הלאומי של הכנסת)."""
+    try:
+        st = json.loads(STATUS_FILE.read_text())
+        r = st["laws"].get(key)
+    except Exception:
+        return "_עדכניות מול המקור הרשמי: לא נבדקה (הרץ official_watch.py)._"
+    if not r:
+        return "_עדכניות מול המקור הרשמי: לא נבדקה (הרץ official_watch.py)._"
+    return f"_עדכניות מול מאגר החקיקה הלאומי (נבדק {st['checked_at'][:10]}): {r['status']}_"
 CITE = {
     "ordinance": "לפקודת מס הכנסה [נוסח חדש], התשכ\"א-1961",
     "realestate": "לחוק מיסוי מקרקעין (שבח ורכישה), התשכ\"ג-1963",
@@ -116,6 +129,7 @@ def show(key: str, num: str, maxlen: int) -> None:
                 print(excerpt[:maxlen] + (f"\n…[נחתך — הגדל --max]" if len(excerpt) > maxlen else ""))
                 m = d["_meta"]
                 print(f"\n_מקור: {m['source']} ({m.get('source_revision') or 'תאריך נוסח לא ידוע'}); {m['disclaimer']}_")
+                print(official_line(key))
                 return
     if not hits:
         near = [k for k in secs if k.startswith(num)][:10]
@@ -132,6 +146,7 @@ def show(key: str, num: str, maxlen: int) -> None:
         print()
     m = d["_meta"]
     print(f"_מקור: {m['source']} ({m.get('source_revision') or 'תאריך נוסח לא ידוע'}); {m['disclaimer']}_")
+    print(official_line(key))
 
 
 def search(terms: list[str], law: str | None, top: int) -> None:

@@ -3,9 +3,2758 @@
 "key": "ordinance",
 "title": "פקודת מס הכנסה",
 "source": "he.wikisource.org — ספר החוקים הפתוח",
+"amendment_boxes": [
+{
+"ref": "דמ״י תשכ״א, 120",
+"pages": [
+120
+],
+"name": "פקודת מס הכנסה [נוסח חדש]",
+"url": "https://fs.knesset.gov.il/4/law/4_lsr_vn_525693.pdf"
+},
+{
+"ref": "ס״ח תשכ״א, 47",
+"pages": [
+47
+],
+"name": "חוק לתיקון פקודת מס הכנסה",
+"url": "https://fs.knesset.gov.il/4/law/4_lsr_208740.pdf"
+},
+{
+"ref": "122",
+"pages": [
+122
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/4/law/4_lsr_ec_317430.pdf"
+},
+{
+"ref": "תשכ״ב, 60",
+"pages": [
+60
+],
+"name": "תיקון",
+"url": "https://fs.knesset.gov.il/5/law/5_lsr_208741.pdf"
+},
+{
+"ref": "129",
+"pages": [
+129
+],
+"name": "תיקון מס׳ 2",
+"url": "https://fs.knesset.gov.il/5/law/5_lsr_208742.pdf"
+},
+{
+"ref": "תשכ״ג, 73",
+"pages": [
+73
+],
+"name": "תיקון מס׳ 3",
+"url": "https://fs.knesset.gov.il/5/law/5_lsr_208743.pdf"
+},
+{
+"ref": "XII",
+"pages": [],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/5/law/5_lsr_ec_517982.pdf"
+},
+{
+"ref": "תשכ״ד, 86",
+"pages": [
+86
+],
+"name": "תיקון מס׳ 4",
+"url": "https://fs.knesset.gov.il/5/law/5_lsr_208744.pdf"
+},
+{
+"ref": "114",
+"pages": [
+114
+],
+"name": "תיקון מס׳ 5",
+"url": "https://fs.knesset.gov.il/5/law/5_lsr_208745.pdf"
+},
+{
+"ref": "XII",
+"pages": [],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/5/law/5_lsr_ec_517988.pdf"
+},
+{
+"ref": "תשכ״ה, 28",
+"pages": [
+28
+],
+"name": "תיקון מס׳ 6",
+"url": "https://fs.knesset.gov.il/5/law/5_lsr_211085.pdf"
+},
+{
+"ref": "205",
+"pages": [
+205
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/5/law/5_lsr_ec_317752.pdf"
+},
+{
+"ref": "290",
+"pages": [
+290
+],
+"name": "תיקון מס׳ 7",
+"url": "https://fs.knesset.gov.il/5/law/5_lsr_208747.pdf"
+},
+{
+"ref": "תשכ״ו, 34",
+"pages": [
+34
+],
+"name": "תיקון מס׳ 8",
+"url": "https://fs.knesset.gov.il/6/law/6_lsr_208748.pdf"
+},
+{
+"ref": "38",
+"pages": [
+38
+],
+"name": "תיקון מס׳ 9",
+"url": "https://fs.knesset.gov.il/6/law/6_lsr_208749.pdf"
+},
+{
+"ref": "תשכ״ז, 18",
+"pages": [
+18
+],
+"name": "תיקון מס׳ 10",
+"url": "https://fs.knesset.gov.il/6/law/6_lsr_208755.pdf"
+},
+{
+"ref": "94",
+"pages": [
+94
+],
+"name": "תיקון מס׳ 11",
+"url": "https://fs.knesset.gov.il/6/law/6_lsr_208756.pdf"
+},
+{
+"ref": "תשכ״ח, 46",
+"pages": [
+46
+],
+"name": "תיקון מס׳ 12",
+"url": "https://fs.knesset.gov.il/6/law/6_lsr_208757.pdf"
+},
+{
+"ref": "171",
+"pages": [
+171
+],
+"name": "תיקון מס׳ 13",
+"url": "https://fs.knesset.gov.il/6/law/6_lsr_208758.pdf"
+},
+{
+"ref": "XII",
+"pages": [],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/6/law/6_lsr_ec_517770.pdf"
+},
+{
+"ref": "תש״ל, 130",
+"pages": [
+130
+],
+"name": "חוק התגמולים לנפגעי פעולות איבה",
+"url": "https://fs.knesset.gov.il/7/law/7_lsr_209760.pdf"
+},
+{
+"ref": "153",
+"pages": [
+153
+],
+"name": "תיקון מס׳ 15",
+"url": "https://fs.knesset.gov.il/7/law/7_lsr_208759.pdf"
+},
+{
+"ref": "תשל״א, 104",
+"pages": [
+104
+],
+"name": "תיקון מס׳ 16",
+"url": "https://fs.knesset.gov.il/7/law/7_lsr_208760.pdf"
+},
+{
+"ref": "תשל״ב, 65",
+"pages": [
+65
+],
+"name": "תיקון מס׳ 17",
+"url": "https://fs.knesset.gov.il/7/law/7_lsr_211848.pdf"
+},
+{
+"ref": "תשל״ג, 100",
+"pages": [
+100
+],
+"name": "תיקון מס׳ 18",
+"url": "https://fs.knesset.gov.il/7/law/7_lsr_208763.pdf"
+},
+{
+"ref": "174",
+"pages": [
+174
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/7/law/7_lsr_ec_317431.pdf"
+},
+{
+"ref": "238",
+"pages": [
+238
+],
+"name": "תיקון מס׳ 19",
+"url": "https://fs.knesset.gov.il/7/law/7_lsr_208764.pdf"
+},
+{
+"ref": "תשל״ד, 16",
+"pages": [
+16
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_ec_317432.pdf"
+},
+{
+"ref": "64",
+"pages": [
+64
+],
+"name": "תיקון מס׳ 20",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_208769.pdf"
+},
+{
+"ref": "78",
+"pages": [
+78
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_ec_317770.pdf"
+},
+{
+"ref": "תשל״ה, 42",
+"pages": [
+42
+],
+"name": "תיקון מס׳ 21",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_208770.pdf"
+},
+{
+"ref": "168",
+"pages": [
+168
+],
+"name": "תיקון מס׳ 22",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_208771.pdf"
+},
+{
+"ref": "תשל״ו, 45",
+"pages": [
+45
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_ec_317433.pdf"
+},
+{
+"ref": "84",
+"pages": [
+84
+],
+"name": "תיקון מס׳ 23",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_208773.pdf"
+},
+{
+"ref": "156",
+"pages": [
+156
+],
+"name": "תיקון מס׳ 24",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_208774.pdf"
+},
+{
+"ref": "237",
+"pages": [
+237
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_ec_317434.pdf"
+},
+{
+"ref": "תשל״ז, 194",
+"pages": [
+194
+],
+"name": "תיקון מס׳ 25",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_211767.pdf"
+},
+{
+"ref": "207",
+"pages": [
+207
+],
+"name": "תיקון מס׳ 15 לחוק לעידוד השקעות הון",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_209075.pdf"
+},
+{
+"ref": "218",
+"pages": [
+218
+],
+"name": "תיקון מס׳ 30 לחוק הביטוח הלאומי",
+"url": "https://fs.knesset.gov.il/8/law/8_lsr_207972.pdf"
+},
+{
+"ref": "318",
+"pages": [
+318
+],
+"name": "תיקון מס׳ 28",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208775.pdf"
+},
+{
+"ref": "תשל״ח, 45",
+"pages": [
+45
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_ec_317792.pdf"
+},
+{
+"ref": "133",
+"pages": [
+133
+],
+"name": "תיקון מס׳ 29",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208776.pdf"
+},
+{
+"ref": "173",
+"pages": [
+173
+],
+"name": "תיקון מס׳ 17 לחוק לעידוד השקעות הון",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_211749.pdf"
+},
+{
+"ref": "204",
+"pages": [
+204
+],
+"name": "תיקון לפקודת הסטטיסטיקה",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_209023.pdf"
+},
+{
+"ref": "216",
+"pages": [
+216
+],
+"name": "תיקון מס׳ 32",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208778.pdf"
+},
+{
+"ref": "232",
+"pages": [
+232
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_ec_317435.pdf"
+},
+{
+"ref": "234",
+"pages": [
+234
+],
+"name": "תיקון מס׳ 33",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208779.pdf"
+},
+{
+"ref": "תשל״ט, 92",
+"pages": [
+92
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_ec_317436.pdf"
+},
+{
+"ref": "93",
+"pages": [
+93
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_ec_317803.pdf"
+},
+{
+"ref": "103",
+"pages": [
+103
+],
+"name": "תיקון מס׳ 34",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208780.pdf"
+},
+{
+"ref": "תש״ם, 27",
+"pages": [
+27
+],
+"name": "תיקון מס׳ 35",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208781.pdf"
+},
+{
+"ref": "38",
+"pages": [
+38
+],
+"name": "תיקון מס׳ 36",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208782.pdf"
+},
+{
+"ref": "52",
+"pages": [
+52
+],
+"name": "תיקון מס׳ 37",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208783.pdf"
+},
+{
+"ref": "101",
+"pages": [
+101
+],
+"name": "תיקון מס׳ 38",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208784.pdf"
+},
+{
+"ref": "164",
+"pages": [
+164
+],
+"name": "תיקון מס׳ 39",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208785.pdf"
+},
+{
+"ref": "204",
+"pages": [
+204
+],
+"name": "תיקון מס׳ 40",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208786.pdf"
+},
+{
+"ref": "205",
+"pages": [
+205
+],
+"name": "תיקון מס׳ 41",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208787.pdf"
+},
+{
+"ref": "תשמ״א, 3",
+"pages": [
+3
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_ec_317811.pdf"
+},
+{
+"ref": "4",
+"pages": [
+4
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_ec_317812.pdf"
+},
+{
+"ref": "18",
+"pages": [
+18
+],
+"name": "תיקון מס׳ 42",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208789.pdf"
+},
+{
+"ref": "37",
+"pages": [
+37
+],
+"name": "תיקון מס׳ 41 (תיקון)",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208788.pdf"
+},
+{
+"ref": "69",
+"pages": [
+69
+],
+"name": "חוק מס הכנסה (עידוד להשכרת דירות) (הוראת שעה ותיקוני חוק)",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208721.pdf"
+},
+{
+"ref": "88",
+"pages": [
+88
+],
+"name": "תיקון מס׳ 44",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_211696.pdf"
+},
+{
+"ref": "111",
+"pages": [
+111
+],
+"name": "תיקון מס׳ 15 לחוק התכנון והבניה",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_209765.pdf"
+},
+{
+"ref": "154",
+"pages": [
+154
+],
+"name": "תיקון מס׳ 46",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208790.pdf"
+},
+{
+"ref": "160",
+"pages": [
+160
+],
+"name": "חוק מס עזבון (ביטול)",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208884.pdf"
+},
+{
+"ref": "282, 283",
+"pages": [
+282,
+283
+],
+"name": "תיקון מס׳ 48",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_211745.pdf"
+},
+{
+"ref": "289",
+"pages": [
+289
+],
+"name": "חוק מס הכנסה (ניכויים מיוחדים בשל אינפלציה) (הוראות שעה ותיקוני חוק)",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_208722.pdf"
+},
+{
+"ref": "313",
+"pages": [
+313
+],
+"name": "תיקון מס׳ 20 לחוק לעידוד השקעות הון",
+"url": "https://fs.knesset.gov.il/9/law/9_lsr_209070.pdf"
+},
+{
+"ref": "תשמ״ב, 4",
+"pages": [
+4
+],
+"name": "תיקון לפקודת הטלגרף האלחוטי",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_208414.pdf"
+},
+{
+"ref": "158",
+"pages": [
+158
+],
+"name": "תיקון מס׳ 52",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_203794.pdf"
+},
+{
+"ref": "211",
+"pages": [
+211
+],
+"name": "חוק מס הכנסה (ניכויים מיוחדים בשל אינפלציה) (הוראת שעה ותיקוני חוק)",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_208723.pdf"
+},
+{
+"ref": "259",
+"pages": [
+259
+],
+"name": "תיקון מס׳ 54",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_208793.pdf"
+},
+{
+"ref": "272",
+"pages": [
+272
+],
+"name": "תיקון מס׳ 7 לחוק התגמולים לנפגעי פעולות איבה",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_209756.pdf"
+},
+{
+"ref": "תשמ״ג, 2",
+"pages": [
+2
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_ec_317437.pdf"
+},
+{
+"ref": "59",
+"pages": [
+59
+],
+"name": "תיקון מס׳ 56",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_208794.pdf"
+},
+{
+"ref": "103",
+"pages": [
+103
+],
+"name": "תיקון לחוק מס הכנסה (מיסוי בתנאי אינפלציה)",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_208725.pdf"
+},
+{
+"ref": "159",
+"pages": [
+159
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_ec_317438.pdf"
+},
+{
+"ref": "תשמ״ד, 19",
+"pages": [
+19
+],
+"name": "חוק מס הכנסה (הטבות להשקעה בניירות ערך שתמורתם נועדה למחקר מדעי)",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_210090.pdf"
+},
+{
+"ref": "47",
+"pages": [
+47
+],
+"name": "תיקון מס׳ 51 לחוק הביטוח הלאומי",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_210136.pdf"
+},
+{
+"ref": "56",
+"pages": [
+56
+],
+"name": "תיקון מס׳ 59 [צ״ל 60]",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_210165.pdf"
+},
+{
+"ref": "82",
+"pages": [
+82
+],
+"name": "חוק השפיטה (הוראות מעבר)",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_210153.pdf"
+},
+{
+"ref": "124",
+"pages": [
+124
+],
+"name": "תיקון מס׳ 3 לחוק מס הכנסה (מיסוי בתנאי אינפלציה)",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_210141.pdf"
+},
+{
+"ref": "147",
+"pages": [
+147
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_ec_317439.pdf"
+},
+{
+"ref": "161",
+"pages": [
+161
+],
+"name": "תיקון מס׳ 63",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_210213.pdf"
+},
+{
+"ref": "162",
+"pages": [
+162
+],
+"name": "תיקון מס׳ 64",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_210226.pdf"
+},
+{
+"ref": "185",
+"pages": [
+185
+],
+"name": "תיקון מס׳ 62",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_210214.pdf"
+},
+{
+"ref": "186",
+"pages": [
+186
+],
+"name": "תיקון מס׳ 65",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_210212.pdf"
+},
+{
+"ref": "192",
+"pages": [
+192
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/10/law/10_lsr_ec_317440.pdf"
+},
+{
+"ref": "תשמ״ה, 42",
+"pages": [
+42
+],
+"name": "תיקון מס׳ 18 לחוק מס רכוש וקרן פיצויים",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210401.pdf"
+},
+{
+"ref": "43",
+"pages": [
+43
+],
+"name": "תיקון מס׳ 66",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210399.pdf"
+},
+{
+"ref": "185",
+"pages": [
+185
+],
+"name": "חוק מס הכנסה (תיאומים בשל אינפלציה) (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210435.pdf"
+},
+{
+"ref": "ק״ת תשמ״ה, 1616",
+"pages": [
+1616
+],
+"name": "תקנות שעת חירום (הסדרים לשעת חירום במשק המדינה)",
+"url": "https://olaw.org.il/takanot/takanot-4830.pdf"
+},
+{
+"ref": "ס״ח תשמ״ו, 20, 21",
+"pages": [
+21
+],
+"name": "חוק הסדרים לשעת חירום במשק המדינה",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210452.pdf"
+},
+{
+"ref": "146",
+"pages": [
+146
+],
+"name": "תיקון מס׳ 3 לחוק הסדרים לשעת חירום במשק המדינה",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210478.pdf"
+},
+{
+"ref": "170",
+"pages": [
+170
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_ec_317827.pdf"
+},
+{
+"ref": "206",
+"pages": [
+206
+],
+"name": "תיקון מס׳ 7 לחוק הסדרים לשעת חירום במשק המדינה",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210501.pdf"
+},
+{
+"ref": "240",
+"pages": [
+240
+],
+"name": "תיקון מס׳ 69 [צ״ל 68]",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210502.pdf"
+},
+{
+"ref": "261",
+"pages": [
+261
+],
+"name": "תיקון והארכת תוקף לחוק מס הכנסה (תיאומים בשל אינפלציה) (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210508.pdf"
+},
+{
+"ref": "276",
+"pages": [
+276
+],
+"name": "תיקון מס׳ 6 לחוק מס ערך מוסף",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210510.pdf"
+},
+{
+"ref": "תשמ״ז, 2",
+"pages": [
+2
+],
+"name": "תיקון מס׳ 71",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210522.pdf"
+},
+{
+"ref": "89",
+"pages": [
+89
+],
+"name": "תיקון מס׳ 72",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210568.pdf"
+},
+{
+"ref": "97",
+"pages": [
+97
+],
+"name": "תיקון מס׳ 73",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210547.pdf"
+},
+{
+"ref": "127",
+"pages": [
+127
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_ec_317441.pdf"
+},
+{
+"ref": "143",
+"pages": [
+143
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_ec_317442.pdf"
+},
+{
+"ref": "158",
+"pages": [
+158
+],
+"name": "תיקון מס׳ 75 [צ״ל 74] – השכרת דירה למגורים",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210611.pdf"
+},
+{
+"ref": "תשמ״ח, 28",
+"pages": [
+28
+],
+"name": "תיקון מס׳ 76 [צ״ל 75]",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_211764.pdf"
+},
+{
+"ref": "173",
+"pages": [
+173
+],
+"name": "תיקון מס׳ 34 לחוק לעידוד השקעות הון",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210603.pdf"
+},
+{
+"ref": "186",
+"pages": [
+186
+],
+"name": "תיקון מס׳ 77",
+"url": "https://fs.knesset.gov.il/11/law/11_lsr_210564.pdf"
+},
+{
+"ref": "תשמ״ט, 28, 36, 36",
+"pages": [
+36
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210719.pdf"
+},
+{
+"ref": "תש״ן, 36",
+"pages": [
+36
+],
+"name": "תיקון מס׳ 80",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210777.pdf"
+},
+{
+"ref": "52",
+"pages": [
+52
+],
+"name": "תיקון מס׳ 81",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210778.pdf"
+},
+{
+"ref": "131, 134, 136",
+"pages": [
+131,
+134,
+136
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210812.pdf"
+},
+{
+"ref": "137",
+"pages": [
+137
+],
+"name": "תיקון מס׳ 82 [צ״ל 83]",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210813.pdf"
+},
+{
+"ref": "188",
+"pages": [
+188
+],
+"name": "תיקון מס׳ 15 לחוק הסדרים לשעת חירום במשק המדינה",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_211705.pdf"
+},
+{
+"ref": "תשנ״א, 86",
+"pages": [
+86
+],
+"name": "תיקון מס׳ 84",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210853.pdf"
+},
+{
+"ref": "120",
+"pages": [
+120
+],
+"name": "חוק מס הכנסה (דחיית תשלומים) (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_211723.pdf"
+},
+{
+"ref": "125",
+"pages": [
+125
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_211727.pdf"
+},
+{
+"ref": "תשנ״ב, 6",
+"pages": [
+6
+],
+"name": "תיקון מס׳ 85",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_211758.pdf"
+},
+{
+"ref": "37",
+"pages": [
+37
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_211707.pdf"
+},
+{
+"ref": "41",
+"pages": [
+41
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה) (מס׳ 2)",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_211668.pdf"
+},
+{
+"ref": "106",
+"pages": [
+106
+],
+"name": "חוק מס הכנסה (תיקוני חקיקה והוראות שונות)",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210921.pdf"
+},
+{
+"ref": "174",
+"pages": [
+174
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה) (מס׳ 3)",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_211733.pdf"
+},
+{
+"ref": "177",
+"pages": [
+177
+],
+"name": "תיקון מס׳ 89",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210800.pdf"
+},
+{
+"ref": "182",
+"pages": [
+182
+],
+"name": "תיקון מס׳ 90",
+"url": "https://fs.knesset.gov.il/12/law/12_lsr_210930.pdf"
+},
+{
+"ref": "252",
+"pages": [
+252
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_ec_317838.pdf"
+},
+{
+"ref": "תשנ״ג, 6",
+"pages": [
+6
+],
+"name": "תיקון מס׳ 91",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_210970.pdf"
+},
+{
+"ref": "22",
+"pages": [
+22
+],
+"name": "חוק מס הכנסה (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_210977.pdf"
+},
+{
+"ref": "82",
+"pages": [
+82
+],
+"name": "תיקון מס׳ 92",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_210983.pdf"
+},
+{
+"ref": "97",
+"pages": [
+97
+],
+"name": "תיקון מס׳ 93",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_210982.pdf"
+},
+{
+"ref": "170",
+"pages": [
+170
+],
+"name": "תיקון מס׳ 4 לחוק המפלגות",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211788.pdf"
+},
+{
+"ref": "190",
+"pages": [
+190
+],
+"name": "תיקון מס׳ 94 [צ״ל 95]",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211746.pdf"
+},
+{
+"ref": "תשנ״ד, 42",
+"pages": [
+42
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה להשגת יעדי התקציב)",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211692.pdf"
+},
+{
+"ref": "74",
+"pages": [
+74
+],
+"name": "תיקון מס׳ 97",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211043.pdf"
+},
+{
+"ref": "74",
+"pages": [
+74
+],
+"name": "תיקון מס׳ 92 (תיקון)",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211026.pdf"
+},
+{
+"ref": "137",
+"pages": [
+137
+],
+"name": "חוק קליטת חיילים משוחררים",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_210948.pdf"
+},
+{
+"ref": "142",
+"pages": [
+142
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_203768.pdf"
+},
+{
+"ref": "259",
+"pages": [
+259
+],
+"name": "חוק לצמצום ממדי העוני והפערים בהכנסות (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211056.pdf"
+},
+{
+"ref": "תשנ״ה, 10",
+"pages": [
+10
+],
+"name": "תיקון מס׳ 99א",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211061.pdf"
+},
+{
+"ref": "22",
+"pages": [
+22
+],
+"name": "תיקון מס׳ 100",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211078.pdf"
+},
+{
+"ref": "68",
+"pages": [
+68
+],
+"name": "חוק יישום ההסכם בדבר רצועת עזה ואזור יריחו (הסדרים כלכליים והוראות שונות) (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211073.pdf"
+},
+{
+"ref": "142, 143",
+"pages": [
+142,
+143
+],
+"name": "תיקון מס׳ 102",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_216379.pdf"
+},
+{
+"ref": "336",
+"pages": [
+336
+],
+"name": "תיקון מס׳ 103",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211183.pdf"
+},
+{
+"ref": "340",
+"pages": [
+340
+],
+"name": "תיקון מס׳ 104",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211187.pdf"
+},
+{
+"ref": "353",
+"pages": [
+353
+],
+"name": "תיקון מס׳ 105",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211194.pdf"
+},
+{
+"ref": "435",
+"pages": [
+435
+],
+"name": "תיקון מס׳ 106 (ביטול האפליה על סוגי הכנסות)",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211220.pdf"
+},
+{
+"ref": "438",
+"pages": [
+438
+],
+"name": "חוק התגמולים לחסידי אומות העולם",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211653.pdf"
+},
+{
+"ref": "תשנ״ו, 24",
+"pages": [
+24
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה להשגת יעדי התקציב)",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211272.pdf"
+},
+{
+"ref": "69",
+"pages": [
+69
+],
+"name": "תיקון מס׳ 3 לפקודת פשיטת הרגל",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211260.pdf"
+},
+{
+"ref": "79",
+"pages": [
+79
+],
+"name": "תיקון מס׳ 110",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211330.pdf"
+},
+{
+"ref": "325",
+"pages": [
+325
+],
+"name": "תיקון מס׳ 11 לחוק הבנקאות (רישוי)",
+"url": "https://fs.knesset.gov.il/13/law/13_lsr_211342.pdf"
+},
+{
+"ref": "385",
+"pages": [
+385
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_ec_317856.pdf"
+},
+{
+"ref": "386",
+"pages": [
+386
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_ec_317855.pdf"
+},
+{
+"ref": "תשנ״ז, 20",
+"pages": [
+20
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה להשגת יעדי התקציב לשנת 1997)",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211373.pdf"
+},
+{
+"ref": "100",
+"pages": [
+100
+],
+"name": "תיקון מס׳ 113",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211398.pdf"
+},
+{
+"ref": "188",
+"pages": [
+188
+],
+"name": "תיקון מס׳ 114",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211438.pdf"
+},
+{
+"ref": "תשנ״ח, 109",
+"pages": [
+109
+],
+"name": "תיקון מס׳ 42 לחוק מס שבח מקרקעין",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211464.pdf"
+},
+{
+"ref": "134",
+"pages": [
+134
+],
+"name": "חוק דחיית מועד הגשת דין וחשבון (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211474.pdf"
+},
+{
+"ref": "תשנ״ט, 10",
+"pages": [
+10
+],
+"name": "תיקון מס׳ 118",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211570.pdf"
+},
+{
+"ref": "14",
+"pages": [
+14
+],
+"name": "תיקון מס׳ 11 לחוק מס הכנסה (תיאומים בשל אינפלציה)",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211570.pdf"
+},
+{
+"ref": "36",
+"pages": [
+36
+],
+"name": "תיקון מס׳ 119",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211646.pdf"
+},
+{
+"ref": "100",
+"pages": [
+100
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה להשגת יעדי התקציב והמדיניות הכלכלית לשנת הכספים 1999)",
+"url": "https://fs.knesset.gov.il/14/law/14_lsr_211661.pdf"
+},
+{
+"ref": "תש״ס, 69",
+"pages": [
+69
+],
+"name": "חוק ההסדרים במשק מדינת ישראל (תיקוני חקיקה להשגת יעדי התקציב והמדיניות הכלכלית לשנת התקציב 2000)",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300181.pdf"
+},
+{
+"ref": "149",
+"pages": [
+149
+],
+"name": "תיקון מס׳ 121 (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300191.pdf"
+},
+{
+"ref": "257",
+"pages": [
+257
+],
+"name": "תיקון מס׳ 21 לחוק ניירות ערך",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300244.pdf"
+},
+{
+"ref": "תשס״א, 29",
+"pages": [
+29
+],
+"name": "תיקון מס׳ 123",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300279.pdf"
+},
+{
+"ref": "84",
+"pages": [
+84
+],
+"name": "תיקון מס׳ 124",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300298.pdf"
+},
+{
+"ref": "89",
+"pages": [
+89
+],
+"name": "הוראת שעה",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300304.pdf"
+},
+{
+"ref": "142",
+"pages": [
+142
+],
+"name": "תיקון מס׳ 125 – הוראת שעה",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300624.pdf"
+},
+{
+"ref": "240",
+"pages": [
+240
+],
+"name": "חוק ההסדרים במשק המדינה (תיקוני חקיקה להשגת יעדי התקציב לשנת 2001) (תיקון, ביטול והתליה של חקיקה שמקורה בהצעות חוק פרטיות)",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300364.pdf"
+},
+{
+"ref": "תשס״ב, 20",
+"pages": [
+20
+],
+"name": "תיקון מס׳ 127",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300429.pdf"
+},
+{
+"ref": "96",
+"pages": [
+96
+],
+"name": "חוק חופש העיסוק (הקלה בהגבלות – גיל, תושבות ועיסוק אחר) (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300449.pdf"
+},
+{
+"ref": "166, 168",
+"pages": [
+166,
+168
+],
+"name": "חוק ההסדרים במשק המדינה (תיקוני חקיקה להשגת יעדי התקציב והמדיניות הכלכלית לשנת הכספים 2002)",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300554.pdf"
+},
+{
+"ref": "238",
+"pages": [
+238
+],
+"name": "תיקון מס׳ 50 והוראת שעה לחוק מיסוי מקרקעין (שבח, מכירה ורכישה)",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300623.pdf"
+},
+{
+"ref": "398",
+"pages": [
+398
+],
+"name": "תיקון מס׳ 131",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300482.pdf"
+},
+{
+"ref": "429, 436",
+"pages": [
+429,
+436
+],
+"name": "חוק תכנית החירום הכלכלית (תיקוני חקיקה להשגת יעדי התקציב והמדיניות הכלכלית לשנת הכספים 2002 ו־2003)",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300504.pdf"
+},
+{
+"ref": "530",
+"pages": [
+530
+],
+"name": "תיקון מס׳ 132",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300605.pdf"
+},
+{
+"ref": "תשס״ג, 122",
+"pages": [
+122
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/laws/law-1880.pdf"
+},
+{
+"ref": "126",
+"pages": [
+126
+],
+"name": "תיקון מס׳ 132 (תיקון)",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300606.pdf"
+},
+{
+"ref": "189",
+"pages": [
+189
+],
+"name": "חוק ההסדרים במשק המדינה (תיקוני חקיקה להשגת יעדי התקציב והמדיניות הכלכלית לשנת הכספים 2003)",
+"url": "https://fs.knesset.gov.il/15/law/15_lsr_300607.pdf"
+},
+{
+"ref": "415, 428",
+"pages": [
+415,
+428
+],
+"name": "חוק התכנית להבראת כלכלת ישראל (תיקוני חקיקה להשגת יעדי התקציב והמדיניות הכלכלית לשנת הכספים 2003 ו־2004)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299931.pdf"
+},
+{
+"ref": "תשס״ד, 49",
+"pages": [
+49
+],
+"name": "חוק גיל פרישה",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_300990.pdf"
+},
+{
+"ref": "108",
+"pages": [
+108
+],
+"name": "חוק המדיניות הכלכלית לשנת הכספים 2004 (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299603.pdf"
+},
+{
+"ref": "287",
+"pages": [
+287
+],
+"name": "תיקון מס׳ 137 והוראות שעה",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299764.pdf"
+},
+{
+"ref": "371",
+"pages": [
+371
+],
+"name": "תיקון מס׳ 12 לחוק הפיקוח על עסקי ביטוח",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299655.pdf"
+},
+{
+"ref": "415",
+"pages": [
+415
+],
+"name": "תיקון מס׳ 139",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299765.pdf"
+},
+{
+"ref": "433",
+"pages": [
+433
+],
+"name": "תיקון מס׳ 12 (תיקון) לחוק הפיקוח על עסקי ביטוח (תיקון)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299767.pdf"
+},
+{
+"ref": "441",
+"pages": [
+441
+],
+"name": "תיקון מס׳ 140 והוראת שעה",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299974.pdf"
+},
+{
+"ref": "תשס״ה, 2",
+"pages": [
+2
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/laws/law-1960.pdf"
+},
+{
+"ref": "15",
+"pages": [
+15
+],
+"name": "חוק מס הכנסה (מכירת נייר ערך או יחידה בקרן נאמנות בשנת המס 2003) (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299754.pdf"
+},
+{
+"ref": "30",
+"pages": [
+30
+],
+"name": "חוק מס הכנסה (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299654.pdf"
+},
+{
+"ref": "52",
+"pages": [
+52
+],
+"name": "תיקון מס׳ 142",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299714.pdf"
+},
+{
+"ref": "123",
+"pages": [
+123
+],
+"name": "חוק הסדרת העיסוק בייצוג על־ידי יועצי מס",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299750.pdf"
+},
+{
+"ref": "365",
+"pages": [
+365
+],
+"name": "חוק המדיניות הכלכלית לשנת הכספים 2005 (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_301004.pdf"
+},
+{
+"ref": "450",
+"pages": [
+450
+],
+"name": "תיקון מס׳ 55 לחוק מיסוי מקרקעין (שבח, מכירה ורכישה)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299668.pdf"
+},
+{
+"ref": "658",
+"pages": [
+658
+],
+"name": "תיקון מס׳ 146",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299941.pdf"
+},
+{
+"ref": "766, 814",
+"pages": [
+766,
+814
+],
+"name": "תיקון מס׳ 147",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299994.pdf"
+},
+{
+"ref": "910",
+"pages": [
+910
+],
+"name": "חוק הפיקוח על שירותים פיננסיים (קופות גמל)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299984.pdf"
+},
+{
+"ref": "935",
+"pages": [
+935
+],
+"name": "חוק הפיקוח על שירותים פיננסיים (עיסוק בייעוץ פנסיוני ובשיווק פנסיוני)",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_299985.pdf"
+},
+{
+"ref": "תשס״ו, 286",
+"pages": [
+286
+],
+"name": "חוק הסכמים בנכסים פיננסיים",
+"url": "https://fs.knesset.gov.il/16/law/16_lsr_300034.pdf"
+},
+{
+"ref": "307, 309",
+"pages": [
+307,
+309
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה להשגת יעדי התקציב והמדיניות הכלכלית לשנת הכספים 2006)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300065.pdf"
+},
+{
+"ref": "תשס״ז, 32",
+"pages": [
+32
+],
+"name": "תיקון מס׳ 152 והוראת שעה",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300683.pdf"
+},
+{
+"ref": "44",
+"pages": [
+44
+],
+"name": "תיקון מס׳ 153",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300685.pdf"
+},
+{
+"ref": "64, 65",
+"pages": [
+64,
+65
+],
+"name": "חוק הסדרים במשק המדינה (תיקוני חקיקה להשגת יעדי התקציב והמדיניות הכלכלית לשנת הכספים 2007)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300638.pdf"
+},
+{
+"ref": "143",
+"pages": [
+143
+],
+"name": "תיקון מס׳ 155",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300082.pdf"
+},
+{
+"ref": "320",
+"pages": [
+320
+],
+"name": "חוק זכויות הסטודנט",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300141.pdf"
+},
+{
+"ref": "374",
+"pages": [
+374
+],
+"name": "תיקון מס׳ 157",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300636.pdf"
+},
+{
+"ref": "459",
+"pages": [
+459
+],
+"name": "חוק סיוע לשדרות וליישובי הנגב המערבי (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300673.pdf"
+},
+{
+"ref": "467",
+"pages": [
+467
+],
+"name": "תיקון מס׳ 158 – הוראת שעה",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300761.pdf"
+},
+{
+"ref": "תשס״ח, 2",
+"pages": [
+2
+],
+"name": "תיקון מס׳ 159",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300771.pdf"
+},
+{
+"ref": "26",
+"pages": [
+26
+],
+"name": "תיקון מס׳ 59 לחוק מיסוי מקרקעין (שבח, מכירה ורכישה)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300801.pdf"
+},
+{
+"ref": "79",
+"pages": [
+79
+],
+"name": "תיקון מס׳ 160 והוראת שעה",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300855.pdf"
+},
+{
+"ref": "92",
+"pages": [
+92
+],
+"name": "חוק להגדלת שיעור ההשתתפות בכוח העבודה ולצמצום פערים חברתיים (מס הכנסה שלילי)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300854.pdf"
+},
+{
+"ref": "158",
+"pages": [
+158
+],
+"name": "תיקון מס׳ 162",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300852.pdf"
+},
+{
+"ref": "167",
+"pages": [
+167
+],
+"name": "תיקון מס׳ 3 לחוק הפיקוח על שירותים פיננסיים (קופות גמל)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300727.pdf"
+},
+{
+"ref": "227",
+"pages": [
+227
+],
+"name": "תיקון מס׳ 20 לחוק מס הכנסה (תיאומים בשל אינפלציה)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300850.pdf"
+},
+{
+"ref": "448",
+"pages": [
+448
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/laws/law-2147.pdf"
+},
+{
+"ref": "524",
+"pages": [
+524
+],
+"name": "תיקון מס׳ 165",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300853.pdf"
+},
+{
+"ref": "684",
+"pages": [
+684
+],
+"name": "תיקון מס׳ 166",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300820.pdf"
+},
+{
+"ref": "685",
+"pages": [
+685
+],
+"name": "תיקון מס׳ 167",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300822.pdf"
+},
+{
+"ref": "797, 797",
+"pages": [
+797
+],
+"name": "תיקון לחוק להגדלת שיעור ההשתתפות בכוח העבודה ולצמצום פערים חברתיים (מס הכנסה שלילי)",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300913.pdf"
+},
+{
+"ref": "902",
+"pages": [
+902
+],
+"name": "תיקון מס׳ 168 והוראת שעה",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300918.pdf"
+},
+{
+"ref": "תשס״ט, 128",
+"pages": [
+128
+],
+"name": "תיקון מס׳ 169 והוראת שעה",
+"url": "https://fs.knesset.gov.il/17/law/17_lsr_300938.pdf"
+},
+{
+"ref": "152",
+"pages": [
+152
+],
+"name": "תיקון מס׳ 170",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301069.pdf"
+},
+{
+"ref": "264",
+"pages": [
+264
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה ליישום התכנית הכלכלית לשנים 2009 ו־2010)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301061.pdf"
+},
+{
+"ref": "תש״ע, 233",
+"pages": [
+233
+],
+"name": "חוק מס הכנסה (תרומה לקרן לאומית או למוסד ציבורי בשנות המס 2009 ו־2010) (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301057.pdf"
+},
+{
+"ref": "248",
+"pages": [
+248
+],
+"name": "תיקון מס׳ 172",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301055.pdf"
+},
+{
+"ref": "294",
+"pages": [
+294
+],
+"name": "תיקון מס׳ 173",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_300924.pdf"
+},
+{
+"ref": "326",
+"pages": [
+326
+],
+"name": "תיקון מס׳ 174 – הוראת שעה לגבי שנות המס 2007, 2008 ו־2009",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_300912.pdf"
+},
+{
+"ref": "407",
+"pages": [
+407
+],
+"name": "תיקון מס׳ 175",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_300717.pdf"
+},
+{
+"ref": "445",
+"pages": [
+445
+],
+"name": "תיקון מס׳ 2 לחוק סיוע לשדרות וליישובי הנגב המערבי (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301199.pdf"
+},
+{
+"ref": "534",
+"pages": [
+534
+],
+"name": "חוק תרומת ביציות",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_300729.pdf"
+},
+{
+"ref": "571",
+"pages": [
+571
+],
+"name": "תיקון מס׳ 177",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301212.pdf"
+},
+{
+"ref": "תשע״א, 10",
+"pages": [
+10
+],
+"name": "תיקון מס׳ 178 והוראת שעה",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301078.pdf"
+},
+{
+"ref": "161",
+"pages": [
+161
+],
+"name": "חוק המדיניות הכלכלית לשנים 2011 ו־2012 (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301268.pdf"
+},
+{
+"ref": "194",
+"pages": [
+194
+],
+"name": "תיקון מס׳ 180",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301299.pdf"
+},
+{
+"ref": "194",
+"pages": [
+194
+],
+"name": "תיקון מס׳ 181",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301277.pdf"
+},
+{
+"ref": "204",
+"pages": [
+204
+],
+"name": "תיקון מס׳ 182",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301292.pdf"
+},
+{
+"ref": "380",
+"pages": [
+380
+],
+"name": "תיקון מס׳ 3 לחוק הפיקוח על שירותים פיננסיים (עיסוק בייעוץ פנסיוני ובשיווק פנסיוני)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301283.pdf"
+},
+{
+"ref": "823",
+"pages": [
+823
+],
+"name": "חוק מיסוי רווחי נפט",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301328.pdf"
+},
+{
+"ref": "1023",
+"pages": [
+1023
+],
+"name": "תיקון מס׳ 3 לחוק סיוע לשדרות וליישובי הנגב המערבי (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301366.pdf"
+},
+{
+"ref": "1046",
+"pages": [
+1046
+],
+"name": "תיקון מס׳ 185",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301300.pdf"
+},
+{
+"ref": "תשע״ב, 23",
+"pages": [
+23
+],
+"name": "תיקון מס׳ 186",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301371.pdf"
+},
+{
+"ref": "42, 47",
+"pages": [
+42,
+47
+],
+"name": "חוק לשינוי נטל המס (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301335.pdf"
+},
+{
+"ref": "110",
+"pages": [
+110
+],
+"name": "תיקון מס׳ 188",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301365.pdf"
+},
+{
+"ref": "202",
+"pages": [
+202
+],
+"name": "תיקון מס׳ 189",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301288.pdf"
+},
+{
+"ref": "358",
+"pages": [
+358
+],
+"name": "תיקון מס׳ 190 והוראת שעה",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301456.pdf"
+},
+{
+"ref": "424",
+"pages": [
+424
+],
+"name": "תיקון מס׳ 191",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301262.pdf"
+},
+{
+"ref": "506",
+"pages": [
+506
+],
+"name": "תיקון מס׳ 19 לחוק החברות",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301358.pdf"
+},
+{
+"ref": "581",
+"pages": [
+581
+],
+"name": "תיקון מס׳ 11 לחוק הדואר",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301460.pdf"
+},
+{
+"ref": "674",
+"pages": [
+674
+],
+"name": "תיקון מס׳ 194",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301421.pdf"
+},
+{
+"ref": "754",
+"pages": [
+754
+],
+"name": "חוק לצמצום הגירעון ולשינוי נטל המס (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301505.pdf"
+},
+{
+"ref": "תשע״ג, 35",
+"pages": [
+35
+],
+"name": "תיקון מס׳ 196",
+"url": "https://fs.knesset.gov.il/18/law/18_lsr_301479.pdf"
+},
+{
+"ref": "140, 166, 170",
+"pages": [
+140,
+166,
+170
+],
+"name": "חוק לשינוי סדרי עדיפויות לאומיים (תיקוני חקיקה להשגת יעדי התקציב לשנים 2013 ו־2014)",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_301574.pdf"
+},
+{
+"ref": "תשע״ד, 158",
+"pages": [
+158
+],
+"name": "תיקון מס׳ 198",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_301599.pdf"
+},
+{
+"ref": "238",
+"pages": [
+238
+],
+"name": "תיקון לחוק לשינוי סדרי עדיפויות לאומיים (תיקוני חקיקה להשגת יעדי התקציב לשנים 2013 ו־2014)",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_301624.pdf"
+},
+{
+"ref": "249",
+"pages": [
+249
+],
+"name": "תיקון מס׳ 199",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_301949.pdf"
+},
+{
+"ref": "590",
+"pages": [
+590
+],
+"name": "חוק להעמקת גביית המסים והגברת האכיפה (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_303815.pdf"
+},
+{
+"ref": "602",
+"pages": [
+602
+],
+"name": "חוק להחלפת המונח מעביד (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_306572.pdf"
+},
+{
+"ref": "656",
+"pages": [
+656
+],
+"name": "תיקון מס׳ 202",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_303830.pdf"
+},
+{
+"ref": "656",
+"pages": [
+656
+],
+"name": "תיקון מס׳ 203",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_303831.pdf"
+},
+{
+"ref": "724",
+"pages": [
+724
+],
+"name": "חוק לחלוקת חיסכון פנסיוני בין בני זוג שנפרדו",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_303844.pdf"
+},
+{
+"ref": "735",
+"pages": [
+735
+],
+"name": "תיקון מס׳ 2 לחוק להעמקת גביית המסים והגברת האכיפה (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/19/law/19_lsr_303848.pdf"
+},
+{
+"ref": "תשע״ו, 26",
+"pages": [
+26
+],
+"name": "תיקון מס׳ 13 והוראת שעה לחוק הפיקוח על שירותים פיננסיים (קופות גמל)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_315848.pdf"
+},
+{
+"ref": "34",
+"pages": [
+34
+],
+"name": "תיקון מס׳ 207",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_316627.pdf"
+},
+{
+"ref": "233, 238, 238, 242, 243, 243, 251",
+"pages": [
+233,
+238,
+242,
+243,
+251
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2015 ו־2016)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_316719.pdf"
+},
+{
+"ref": "270, 273, 274",
+"pages": [
+270,
+273,
+274
+],
+"name": "חוק הטבות במס וייעוץ במס (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_318394.pdf"
+},
+{
+"ref": "332",
+"pages": [
+332
+],
+"name": "תיקון מס׳ 216",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_319243.pdf"
+},
+{
+"ref": "340",
+"pages": [
+340
+],
+"name": "תיקון מס׳ 217",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_320104.pdf"
+},
+{
+"ref": "610",
+"pages": [
+610
+],
+"name": "חוק אומנה לילדים",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_323013.pdf"
+},
+{
+"ref": "643",
+"pages": [
+643
+],
+"name": "תיקון מס׳ 8 לחוק להגדלת שיעור ההשתתפות בכוח העבודה ולצמצום פערים חברתיים (מס הכנסה שלילי)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_323703.pdf"
+},
+{
+"ref": "648",
+"pages": [
+648
+],
+"name": "תיקון מס׳ 220 והוראות שעה",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_323970.pdf"
+},
+{
+"ref": "687",
+"pages": [
+687
+],
+"name": "תיקון מס׳ 221",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_338726.pdf"
+},
+{
+"ref": "722",
+"pages": [
+722
+],
+"name": "תיקון מס׳ 222",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_338810.pdf"
+},
+{
+"ref": "753",
+"pages": [
+753
+],
+"name": "תיקון מס׳ 223",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_338815.pdf"
+},
+{
+"ref": "876",
+"pages": [
+876
+],
+"name": "חוק תגמול לנושאי משרה בתאגידים פיננסיים (אישור מיוחד ואי־התרת הוצאה לצורכי מס בשל תגמול חריג)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_340803.pdf"
+},
+{
+"ref": "885",
+"pages": [
+885
+],
+"name": "תיקון מס׳ 15 לחוק הפיקוח על שירותים פיננסיים (קופות גמל)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_343169.pdf"
+},
+{
+"ref": "951",
+"pages": [
+951
+],
+"name": "תיקון מס׳ 226",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_344833.pdf"
+},
+{
+"ref": "954",
+"pages": [
+954
+],
+"name": "תיקון מס׳ 227",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_346549.pdf"
+},
+{
+"ref": "1129",
+"pages": [
+1129
+],
+"name": "חוק הפיקוח על שירותים פיננסיים (שירותים פיננסיים מוסדרים)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_348251.pdf"
+},
+{
+"ref": "1261",
+"pages": [
+1261
+],
+"name": "חוק הפיקוח על שירותים פיננסיים (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_348687.pdf"
+},
+{
+"ref": "תשע״ז, 46",
+"pages": [
+46
+],
+"name": "תיקון מס׳ 230",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_366875.pdf"
+},
+{
+"ref": "151",
+"pages": [
+151
+],
+"name": "חוק התכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנות התקציב 2017 ו־2018)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_366409.pdf"
+},
+{
+"ref": "221, 224, 245, 272, 273, 274, 282, 314",
+"pages": [
+221,
+224,
+245,
+272,
+273,
+274,
+282,
+314
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2017 ו־2018)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_366872.pdf"
+},
+{
+"ref": "330",
+"pages": [
+330
+],
+"name": "חוק להחלפת המונח מפגר (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_366910.pdf"
+},
+{
+"ref": "427",
+"pages": [
+427
+],
+"name": "תיקון מס׳ 192 לחוק הביטוח הלאומי",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_369728.pdf"
+},
+{
+"ref": "695",
+"pages": [
+695
+],
+"name": "תיקון מס׳ 63 לחוק ניירות ערך",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_382526.pdf"
+},
+{
+"ref": "954",
+"pages": [
+954
+],
+"name": "תיקון מס׳ 247 [במקור: הגדלת נקודות זיכוי להורים – הוראת שעה]",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_385253.pdf"
+},
+{
+"ref": "1048",
+"pages": [
+1048
+],
+"name": "תיקון מס׳ 241",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_390344.pdf"
+},
+{
+"ref": "1050",
+"pages": [
+1050
+],
+"name": "תיקון מס׳ 6 לחוק סיוע לשדרות וליישובי הנגב המערבי (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_390348.pdf"
+},
+{
+"ref": "1092",
+"pages": [
+1092
+],
+"name": "תיקון מס׳ 242",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_390361.pdf"
+},
+{
+"ref": "1109, 1109",
+"pages": [
+1109
+],
+"name": "תיקון והוראת שעה לחוק הטבות במס וייעוץ במס (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_390363.pdf"
+},
+{
+"ref": "1199",
+"pages": [
+1199
+],
+"name": "חוק העיצובים",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_390481.pdf"
+},
+{
+"ref": "תשע״ח, 84",
+"pages": [
+84
+],
+"name": "תיקון מס׳ 244",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_457541.pdf"
+},
+{
+"ref": "118",
+"pages": [
+118
+],
+"name": "תיקון מס׳ 245",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_489220.pdf"
+},
+{
+"ref": "278",
+"pages": [
+278
+],
+"name": "תיקון מס׳ 28 לפקודת המכס",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_491910.pdf"
+},
+{
+"ref": "514, 514",
+"pages": [
+514
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנת התקציב 2019)",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_491980.pdf"
+},
+{
+"ref": "940",
+"pages": [
+940
+],
+"name": "תיקון מס׳ 248",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_504279.pdf"
+},
+{
+"ref": "940",
+"pages": [
+940
+],
+"name": "תיקון מס׳ 249",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_504280.pdf"
+},
+{
+"ref": "תשע״ט, 293, 294",
+"pages": [
+294
+],
+"name": "חוק להסדרת מתן שירותי פיקדון ואשראי בלא ריבית על ידי מוסדות לגמילות חסדים",
+"url": "https://fs.knesset.gov.il/20/law/20_lsr_528394.pdf"
+},
+{
+"ref": "תש״ף, 86",
+"pages": [
+86
+],
+"name": "חוק מענק לעידוד תעסוקה (הוראת שעה – נגיף הקורונה החדש)",
+"url": "https://fs.knesset.gov.il/23/law/23_lsr_573892.pdf"
+},
+{
+"ref": "244",
+"pages": [
+244
+],
+"name": "חוק הארכת תקופות ודחיית מועדים בענייני הליכי מס ומענקי סיוע (נגיף הקורונה החדש – הוראת שעה – תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/23/law/23_lsr_577630.pdf"
+},
+{
+"ref": "321, 322",
+"pages": [
+321,
+322
+],
+"name": "חוק התכנית לסיוע כלכלי (נגיף הקורונה החדש) (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/23/law/23_lsr_578653.pdf"
+},
+{
+"ref": "330",
+"pages": [
+330
+],
+"name": "חוק התכנית לסיוע כלכלי (נגיף הקורונה החדש – מענק חד–פעמי) (הוראת שעה ותיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/23/law/23_lsr_578863.pdf"
+},
+{
+"ref": "תשפ״א, 96",
+"pages": [
+96
+],
+"name": "תיקון מס׳ 256",
+"url": "https://fs.knesset.gov.il/23/law/23_lsr_590495.pdf"
+},
+{
+"ref": "תשפ״ב, 73",
+"pages": [
+73
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2021 ו־2022)",
+"url": "https://fs.knesset.gov.il/24/law/24_lsr_611567.pdf"
+},
+{
+"ref": "248",
+"pages": [
+248
+],
+"name": "חוק התכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנות התקציב 2021 ו־2022)",
+"url": "https://fs.knesset.gov.il/24/law/24_lsr_611801.pdf"
+},
+{
+"ref": "744",
+"pages": [
+744
+],
+"name": "תיקון מס׳ 7 לחוק סיוע לשדרות וליישובי הנגב המערבי (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/24/law/24_lsr_619526.pdf"
+},
+{
+"ref": "746",
+"pages": [
+746
+],
+"name": "תיקון מס׳ 259",
+"url": "https://fs.knesset.gov.il/24/law/24_lsr_619527.pdf"
+},
+{
+"ref": "844",
+"pages": [
+844
+],
+"name": "חוק הגדלת נקודות זיכוי להורים במס הכנסה והגדלת מענק עבודה (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/24/law/24_lsr_624898.pdf"
+},
+{
+"ref": "996",
+"pages": [
+996
+],
+"name": "תיקון מס׳ 261",
+"url": "https://fs.knesset.gov.il/24/law/24_lsr_645269.pdf"
+},
+{
+"ref": "1000",
+"pages": [
+1000
+],
+"name": "תיקון מס׳ 262",
+"url": "https://fs.knesset.gov.il/24/law/24_lsr_648920.pdf"
+},
+{
+"ref": "תשפ״ג, 30",
+"pages": [
+30
+],
+"name": "תיקון מס׳ 263",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_1783703.pdf"
+},
+{
+"ref": "132",
+"pages": [
+132
+],
+"name": "תיקון לחוק הגדלת נקודות זיכוי להורים במס הכנסה והגדלת מענק עבודה (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_2301411.pdf"
+},
+{
+"ref": "163, 171, 177",
+"pages": [
+163,
+171,
+177
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2023 ו־2024)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_2572039.pdf"
+},
+{
+"ref": "400",
+"pages": [
+400
+],
+"name": "חוק הגדלת נקודות זיכוי להורים במס הכנסה והרחבת מענק עבודה",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_2656507.pdf"
+},
+{
+"ref": "420",
+"pages": [
+420
+],
+"name": "תיקון מס׳ 15 לחוק תאגידי מים וביוב",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_2722100.pdf"
+},
+{
+"ref": "575",
+"pages": [
+575
+],
+"name": "חוק לעידוד תעשייה עתירת ידע (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_3012773.pdf"
+},
+{
+"ref": "תשפ״ד, 67",
+"pages": [
+67
+],
+"name": "חוק תגמולים לבני משפחה של חטופים ונעדרים בפעולת איבה",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_3506207.pdf"
+},
+{
+"ref": "619",
+"pages": [
+619
+],
+"name": "חוק הקפאה והפחתה של דמי הבראה בשנת 2024 לשם תקצוב הטבות לחיילי מילואים",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_4232982.pdf"
+},
+{
+"ref": "630",
+"pages": [
+630
+],
+"name": "חוק סיוע להורים לילדים עד גיל שלוש (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_4239836.pdf"
+},
+{
+"ref": "786",
+"pages": [
+786
+],
+"name": "תיקון מס׳ 272",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_4303082.pdf"
+},
+{
+"ref": "1124",
+"pages": [
+1124
+],
+"name": "תיקון מס׳ 273",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_4730155.pdf"
+},
+{
+"ref": "1490",
+"pages": [
+1490
+],
+"name": "תיקון מס׳ 13 לחוק הגנת הפרטיות",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_4810658.pdf"
+},
+{
+"ref": "תשפ״ה, 136",
+"pages": [
+136
+],
+"name": "תיקון מס׳ 275",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_5336499.pdf"
+},
+{
+"ref": "150",
+"pages": [
+150
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנת התקציב 2025) (הקפאת עדכוני מס ומס יסף)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_5396578.pdf"
+},
+{
+"ref": "154",
+"pages": [
+154
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנת התקציב 2025) (מיסוי רווחים לא מחולקים)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_5396731.pdf"
+},
+{
+"ref": "391, 391, 394, 408, 423",
+"pages": [
+391,
+394,
+408,
+423
+],
+"name": "חוק להשגת יעדי התקציב וליישום המדיניות הכלכלית לשנת התקציב 2025 (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_6133485.pdf"
+},
+{
+"ref": "788",
+"pages": [
+788
+],
+"name": "ת״ט",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_7926200.pdf"
+},
+{
+"ref": "תשפ״ו, 26",
+"pages": [
+26
+],
+"name": "תיקון מס׳ 283",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_9913658.pdf"
+},
+{
+"ref": "79",
+"pages": [
+79
+],
+"name": "חוק מס חברות מזערי בקבוצה רב־לאומית",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_10503660.pdf"
+},
+{
+"ref": "346",
+"pages": [
+346
+],
+"name": "תיקון מס׳ 285",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_12223928.pdf"
+},
+{
+"ref": "415, 415, 416",
+"pages": [
+415,
+416
+],
+"name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנת התקציב 2026)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_12235101.pdf"
+},
+{
+"ref": "466, 466, 466",
+"pages": [
+466
+],
+"name": "חוק הטבות מס ליישובים (תיקוני חקיקה)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_12235831.pdf"
+},
+{
+"ref": "468",
+"pages": [
+468
+],
+"name": "חוק עידוד יישוב עירוני מעורב (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_12224234.pdf"
+},
+{
+"ref": "606",
+"pages": [
+606
+],
+"name": "חוק הטבות מס ליישוב אזור קו עימות מזרחי (הוראת שעה)",
+"url": "https://fs.knesset.gov.il/25/law/25_lsr_13456035.pdf"
+},
+{
+"ref": "ק״ת תשס״א, 232",
+"pages": [
+232
+],
+"name": "צו מס הכנסה (הוספת חוק לענין קביעת אחוז נכות)",
+"url": "https://olaw.org.il/takanot/takanot-6074.pdf"
+},
+{
+"ref": "ק״ת תשע״ח, 2068",
+"pages": [
+2068
+],
+"name": "צו הפיקוח על שירותים פיננסיים (שירותים פיננסיים מוסדרים) (דחיית יום התחילה המאוחר)",
+"url": "https://olaw.org.il/takanot/takanot-8011.pdf"
+},
+{
+"ref": "תש״ף, 690",
+"pages": [
+690
+],
+"name": "צו ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2015 ו־2016) (תחילתו של סעיף 166(ב) לפקודת מס הכנסה)",
+"url": "https://olaw.org.il/takanot/takanot-8367.pdf"
+},
+{
+"ref": "ק״ת תשפ״ו, 2616",
+"pages": [
+2616
+],
+"name": "צו ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנות התקציב 2015 ו–2016) (תחילתו של סעיף 135(1)(א1) לפקודת מס הכנסה)",
+"url": "https://olaw.org.il/takanot/takanot-12523.pdf"
+}
+],
 "source_url": "https://he.wikisource.org/wiki/%D7%A4%D7%A7%D7%95%D7%93%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94",
-"source_revision": null,
-"built": "2026-11-29",
+"source_revision": "2026-09-06T21:30:18Z",
+"built": "2026-11-30",
 "sections": 699,
 "disclaimer": "נוסח משולב בלתי רשמי. לציטוט בכתב טענות — לאמת מול נבו/רשומות."
 },

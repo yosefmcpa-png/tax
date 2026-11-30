@@ -3,9 +3,1667 @@
 "key": "vat_regs",
 "title": "תקנות מס ערך מוסף",
 "source": "he.wikisource.org — ספר החוקים הפתוח",
+"amendment_boxes": [
+{
+"ref": "ק״ת תשל״ו, 1590",
+"pages": [
+1590
+],
+"name": "תקנות מס ערך מוסף",
+"url": "https://olaw.org.il/takanot/takanot-3524.pdf"
+},
+{
+"ref": "2388",
+"pages": [
+2388
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-3576.pdf"
+},
+{
+"ref": "תשל״ז, 438",
+"pages": [
+438
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-3626.pdf"
+},
+{
+"ref": "1162",
+"pages": [
+1162
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-3676.pdf"
+},
+{
+"ref": "1162",
+"pages": [
+1162
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-3676.pdf"
+},
+{
+"ref": "2334",
+"pages": [
+2334
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-3744.pdf"
+},
+{
+"ref": "2582",
+"pages": [
+2582
+],
+"name": "תיקון מס׳ 6",
+"url": "https://olaw.org.il/takanot/takanot-3760.pdf"
+},
+{
+"ref": "תשל״ח, 318",
+"pages": [
+318
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-3785.pdf"
+},
+{
+"ref": "777",
+"pages": [
+777
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-3820.pdf"
+},
+{
+"ref": "1406",
+"pages": [
+1406
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-3855.pdf"
+},
+{
+"ref": "1407",
+"pages": [
+1407
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-3855.pdf"
+},
+{
+"ref": "תשל״ט, 165",
+"pages": [
+165
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-3911.pdf"
+},
+{
+"ref": "760",
+"pages": [
+760
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-3950.pdf"
+},
+{
+"ref": "1645",
+"pages": [
+1645
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-4009.pdf"
+},
+{
+"ref": "1700",
+"pages": [
+1700
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/takanot/takanot-4013.pdf"
+},
+{
+"ref": "תש״ם, 1011",
+"pages": [
+1011
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4091.pdf"
+},
+{
+"ref": "1807",
+"pages": [
+1807
+],
+"name": "תיקון [צ״ל: תיקון מס׳ 2]",
+"url": "https://olaw.org.il/takanot/takanot-4133.pdf"
+},
+{
+"ref": "1932",
+"pages": [
+1932
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-4140.pdf"
+},
+{
+"ref": "1932",
+"pages": [
+1932
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-4140.pdf"
+},
+{
+"ref": "2338",
+"pages": [
+2338
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-4161.pdf"
+},
+{
+"ref": "תשמ״א, 38",
+"pages": [
+38
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4169.pdf"
+},
+{
+"ref": "61",
+"pages": [
+61
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-4171.pdf"
+},
+{
+"ref": "98",
+"pages": [
+98
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-4174.pdf"
+},
+{
+"ref": "422",
+"pages": [
+422
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-4202.pdf"
+},
+{
+"ref": "1040",
+"pages": [
+1040
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-4238.pdf"
+},
+{
+"ref": "1224",
+"pages": [
+1224
+],
+"name": "תיקון מס׳ 3 [תש״ם] (תיקון)",
+"url": "https://olaw.org.il/takanot/takanot-4253.pdf"
+},
+{
+"ref": "תשמ״ב, 269",
+"pages": [
+269
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4288.pdf"
+},
+{
+"ref": "310",
+"pages": [
+310
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-4291.pdf"
+},
+{
+"ref": "806",
+"pages": [
+806
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-4333.pdf"
+},
+{
+"ref": "946",
+"pages": [
+946
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-4345.pdf"
+},
+{
+"ref": "1232",
+"pages": [
+1232
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-4372.pdf"
+},
+{
+"ref": "1232",
+"pages": [
+1232
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/takanot/takanot-4372.pdf"
+},
+{
+"ref": "1269א",
+"pages": [
+1269
+],
+"name": "תיקון מס׳ 6",
+"url": "https://olaw.org.il/takanot/takanot-4377.pdf"
+},
+{
+"ref": "1392",
+"pages": [
+1392
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/takanot/takanot-4385.pdf"
+},
+{
+"ref": "תשמ״ג, 330",
+"pages": [
+330
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4434.pdf"
+},
+{
+"ref": "1791",
+"pages": [
+1791
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-4518.pdf"
+},
+{
+"ref": "1791",
+"pages": [
+1791
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-4518.pdf"
+},
+{
+"ref": "תשמ״ד, 914",
+"pages": [
+914
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4591.pdf"
+},
+{
+"ref": "1060",
+"pages": [
+1060
+],
+"name": "תיקון [צ״ל: תיקון מס׳ 2]",
+"url": "https://olaw.org.il/takanot/takanot-4603.pdf"
+},
+{
+"ref": "1408",
+"pages": [
+1408
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-4624.pdf"
+},
+{
+"ref": "1418",
+"pages": [
+1418
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/takanot/takanot-4624.pdf"
+},
+{
+"ref": "1926",
+"pages": [
+1926
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-4662.pdf"
+},
+{
+"ref": "1926",
+"pages": [
+1926
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-4662.pdf"
+},
+{
+"ref": "2114",
+"pages": [
+2114
+],
+"name": "תיקון מס׳ 6",
+"url": "https://olaw.org.il/takanot/takanot-4676.pdf"
+},
+{
+"ref": "2163",
+"pages": [
+2163
+],
+"name": "תיקון מס׳ 7",
+"url": "https://olaw.org.il/takanot/takanot-4681.pdf"
+},
+{
+"ref": "2187",
+"pages": [
+2187
+],
+"name": "תיקון מס׳ 8",
+"url": "https://olaw.org.il/takanot/takanot-4682.pdf"
+},
+{
+"ref": "תשמ״ה, 1484",
+"pages": [
+1484
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-4821.pdf"
+},
+{
+"ref": "תשמ״ו, 518",
+"pages": [
+518
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-4903.pdf"
+},
+{
+"ref": "536",
+"pages": [
+536
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-4905.pdf"
+},
+{
+"ref": "610",
+"pages": [
+610
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-4911.pdf"
+},
+{
+"ref": "946",
+"pages": [
+946
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-4936.pdf"
+},
+{
+"ref": "תשמ״ז, 262",
+"pages": [
+262
+],
+"name": "תיקון מס׳ 6",
+"url": "https://olaw.org.il/takanot/takanot-4993.pdf"
+},
+{
+"ref": "398",
+"pages": [
+398
+],
+"name": "תקנות מס הכנסה ומס ערך מוסף (תיקונים שונים לענין שנת מס)",
+"url": "https://olaw.org.il/takanot/takanot-5003.pdf"
+},
+{
+"ref": "639",
+"pages": [
+639
+],
+"name": "תיקון מס׳ 7",
+"url": "https://olaw.org.il/takanot/takanot-5015.pdf"
+},
+{
+"ref": "1345",
+"pages": [
+1345
+],
+"name": "תיקון מס׳ 8",
+"url": "https://olaw.org.il/takanot/takanot-5055.pdf"
+},
+{
+"ref": "תשמ״ח, 367",
+"pages": [
+367
+],
+"name": "תיקון מס׳ 9",
+"url": "https://olaw.org.il/takanot/takanot-5079.pdf"
+},
+{
+"ref": "750",
+"pages": [
+750
+],
+"name": "תיקון [צ״ל: תיקון מס׳ 10]",
+"url": "https://olaw.org.il/takanot/takanot-5103.pdf"
+},
+{
+"ref": "תשמ״ט, 530",
+"pages": [
+530
+],
+"name": "תיקון מס׳ 11",
+"url": "https://olaw.org.il/takanot/takanot-5169.pdf"
+},
+{
+"ref": "1110",
+"pages": [
+1110
+],
+"name": "תיקון מס׳ 12",
+"url": "https://olaw.org.il/takanot/takanot-5201.pdf"
+},
+{
+"ref": "תש״ן, 968",
+"pages": [
+968
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5286.pdf"
+},
+{
+"ref": "תשנ״א, 150",
+"pages": [
+150
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5303.pdf"
+},
+{
+"ref": "721",
+"pages": [
+721
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5340.pdf"
+},
+{
+"ref": "785",
+"pages": [
+785
+],
+"name": "תיקון [צ״ל: תיקון מס׳ 3]",
+"url": "https://olaw.org.il/takanot/takanot-5346.pdf"
+},
+{
+"ref": "תשנ״ב, 824",
+"pages": [
+824
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5423.pdf"
+},
+{
+"ref": "825",
+"pages": [
+825
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5423.pdf"
+},
+{
+"ref": "1102",
+"pages": [
+1102
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-5444.pdf"
+},
+{
+"ref": "1114",
+"pages": [
+1114
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-5446.pdf"
+},
+{
+"ref": "תשנ״ג, 789",
+"pages": [
+789
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5520.pdf"
+},
+{
+"ref": "תשנ״ד, 70",
+"pages": [
+70
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5555.pdf"
+},
+{
+"ref": "1197",
+"pages": [
+1197
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5615.pdf"
+},
+{
+"ref": "תשנ״ה, 670",
+"pages": [
+670
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5658.pdf"
+},
+{
+"ref": "1546",
+"pages": [
+1546
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5686.pdf"
+},
+{
+"ref": "1547",
+"pages": [
+1547
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-5686.pdf"
+},
+{
+"ref": "1547",
+"pages": [
+1547
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-5686.pdf"
+},
+{
+"ref": "1698",
+"pages": [
+1698
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-5695.pdf"
+},
+{
+"ref": "תשנ״ו, 780",
+"pages": [
+780
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5746.pdf"
+},
+{
+"ref": "1148",
+"pages": [
+1148
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5764.pdf"
+},
+{
+"ref": "1148",
+"pages": [
+1148
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-5764.pdf"
+},
+{
+"ref": "תשנ״ז, 95",
+"pages": [
+95
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5792.pdf"
+},
+{
+"ref": "488",
+"pages": [
+488
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5819.pdf"
+},
+{
+"ref": "860",
+"pages": [
+860
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-5835.pdf"
+},
+{
+"ref": "968",
+"pages": [
+968
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-5843.pdf"
+},
+{
+"ref": "1267",
+"pages": [
+1267
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-5855.pdf"
+},
+{
+"ref": "1267",
+"pages": [
+1267
+],
+"name": "תיקון מס׳ 6",
+"url": "https://olaw.org.il/takanot/takanot-5855.pdf"
+},
+{
+"ref": "תשנ״ח, 486",
+"pages": [
+486
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5885.pdf"
+},
+{
+"ref": "974",
+"pages": [
+974
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5908.pdf"
+},
+{
+"ref": "1058",
+"pages": [
+1058
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-5914.pdf"
+},
+{
+"ref": "1058",
+"pages": [
+1058
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-5914.pdf"
+},
+{
+"ref": "1098",
+"pages": [
+1098
+],
+"name": "תיקון מס׳ 5",
+"url": "https://olaw.org.il/takanot/takanot-5917.pdf"
+},
+{
+"ref": "תשנ״ט, 30",
+"pages": [
+30
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-5932.pdf"
+},
+{
+"ref": "38",
+"pages": [
+38
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-5933.pdf"
+},
+{
+"ref": "206",
+"pages": [
+206
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-5943.pdf"
+},
+{
+"ref": "1180",
+"pages": [
+1180
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-5998.pdf"
+},
+{
+"ref": "תש״ס, 400",
+"pages": [
+400
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6025.pdf"
+},
+{
+"ref": "411",
+"pages": [
+411
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-6026.pdf"
+},
+{
+"ref": "411",
+"pages": [
+411
+],
+"name": "תיקון מס׳ 2 [תשנ״ט] (תיקון)",
+"url": "https://olaw.org.il/takanot/takanot-6026.pdf"
+},
+{
+"ref": "726",
+"pages": [
+726
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-6045.pdf"
+},
+{
+"ref": "תשס״א, 136",
+"pages": [
+136
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6067.pdf"
+},
+{
+"ref": "498",
+"pages": [
+498
+],
+"name": "תיקון מס׳ 2 [תש״ס] (תיקון)",
+"url": "https://olaw.org.il/takanot/takanot-6090.pdf"
+},
+{
+"ref": "627",
+"pages": [
+627
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-6094.pdf"
+},
+{
+"ref": "851",
+"pages": [
+851
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-6109.pdf"
+},
+{
+"ref": "תשס״ב, 282",
+"pages": [
+282
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-6144.pdf"
+},
+{
+"ref": "תשס״ג, 397",
+"pages": [
+397
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6219.pdf"
+},
+{
+"ref": "תשס״ד, 2",
+"pages": [
+2
+],
+"name": "הוראת שעה [תשס״ב] (תיקון)",
+"url": "https://olaw.org.il/takanot/takanot-6268.pdf"
+},
+{
+"ref": "897",
+"pages": [
+897
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6333.pdf"
+},
+{
+"ref": "תשס״ה, 399",
+"pages": [
+399
+],
+"name": "הוראת שעה [תשס״ב] (תיקון)",
+"url": "https://olaw.org.il/takanot/takanot-6367.pdf"
+},
+{
+"ref": "774",
+"pages": [
+774
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6396.pdf"
+},
+{
+"ref": "תשס״ו, 141",
+"pages": [
+141
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6441.pdf"
+},
+{
+"ref": "תשס״ח, 616",
+"pages": [
+616
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6655.pdf"
+},
+{
+"ref": "866",
+"pages": [
+866
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-6669.pdf"
+},
+{
+"ref": "1184",
+"pages": [
+1184
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-6699.pdf"
+},
+{
+"ref": "תשס״ט, 138",
+"pages": [
+138
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6725.pdf"
+},
+{
+"ref": "286",
+"pages": [
+286
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-6736.pdf"
+},
+{
+"ref": "832",
+"pages": [
+832
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-6771.pdf"
+},
+{
+"ref": "תש״ע, 276",
+"pages": [
+276
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-6837.pdf"
+},
+{
+"ref": "276",
+"pages": [
+276
+],
+"name": "הוראת שעה [תשס״ט] (תיקון)",
+"url": "https://olaw.org.il/takanot/takanot-6837.pdf"
+},
+{
+"ref": "תשע״א, 492",
+"pages": [
+492
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-6964.pdf"
+},
+{
+"ref": "תשע״ב, 47",
+"pages": [
+47
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-7041.pdf"
+},
+{
+"ref": "764",
+"pages": [
+764
+],
+"name": "תיקון מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-7089.pdf"
+},
+{
+"ref": "952",
+"pages": [
+952
+],
+"name": "תיקון מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-7102.pdf"
+},
+{
+"ref": "1368א",
+"pages": [
+1368
+],
+"name": "תיקון מס׳ 4",
+"url": "https://olaw.org.il/takanot/takanot-7137.pdf"
+},
+{
+"ref": "1602",
+"pages": [
+1602
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/takanot/takanot-7154.pdf"
+},
+{
+"ref": "תשע״ג, 238",
+"pages": [
+238
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-7187.pdf"
+},
+{
+"ref": "1196",
+"pages": [
+1196
+],
+"name": "הוראת שעה (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-7249.pdf"
+},
+{
+"ref": "תשע״ה, 350",
+"pages": [
+350
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-7453.pdf"
+},
+{
+"ref": "תשע״ו, 472",
+"pages": [
+472
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-7593.pdf"
+},
+{
+"ref": "תשע״ז, 952",
+"pages": [
+952
+],
+"name": "תיקון",
+"url": "https://olaw.org.il/takanot/takanot-7799.pdf"
+},
+{
+"ref": "תשע״ט, 2238",
+"pages": [
+2238
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-8172.pdf"
+},
+{
+"ref": "תש״ף, 1716",
+"pages": [
+1716
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-8634.pdf"
+},
+{
+"ref": "1760",
+"pages": [
+1760
+],
+"name": "הוראת שעה מס׳ 2",
+"url": "https://olaw.org.il/takanot/takanot-8643.pdf"
+},
+{
+"ref": "1800",
+"pages": [
+1800
+],
+"name": "הוראת שעה מס׳ 3",
+"url": "https://olaw.org.il/takanot/takanot-8655.pdf"
+},
+{
+"ref": "תשפ״א, 3930",
+"pages": [
+3930
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-9553.pdf"
+},
+{
+"ref": "תשפ״ג, 1130",
+"pages": [
+1130
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-10588.pdf"
+},
+{
+"ref": "תשפ״ד, 1675",
+"pages": [
+1675
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-11149.pdf"
+},
+{
+"ref": "תשפ״ה, 6",
+"pages": [
+6
+],
+"name": "הוראת שעה",
+"url": "https://olaw.org.il/takanot/takanot-11500.pdf"
+},
+{
+"ref": "ק״ת תשמ״ה, 59",
+"pages": [
+59
+],
+"name": "עדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-4715.pdf"
+},
+{
+"ref": "1209",
+"pages": [
+1209
+],
+"name": "עדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-4799.pdf"
+},
+{
+"ref": "ק״ת תשמ״ט, 1451",
+"pages": [
+1451
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5220.pdf"
+},
+{
+"ref": "תש״ן, 111",
+"pages": [
+111
+],
+"name": "תיאום סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5232.pdf"
+},
+{
+"ref": "339",
+"pages": [
+339
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5246.pdf"
+},
+{
+"ref": "976",
+"pages": [
+976
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-5286.pdf"
+},
+{
+"ref": "תשנ״א, 212",
+"pages": [
+212
+],
+"name": "תיאום סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5307.pdf"
+},
+{
+"ref": "489",
+"pages": [
+489
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5329.pdf"
+},
+{
+"ref": "1041",
+"pages": [
+1041
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-5370.pdf"
+},
+{
+"ref": "תשנ״ב, 420",
+"pages": [
+420
+],
+"name": "תיאום סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5396.pdf"
+},
+{
+"ref": "698",
+"pages": [
+698
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5416.pdf"
+},
+{
+"ref": "1410",
+"pages": [
+1410
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-5462.pdf"
+},
+{
+"ref": "תשנ״ג, 31",
+"pages": [
+31
+],
+"name": "תיאום סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5477.pdf"
+},
+{
+"ref": "384",
+"pages": [
+384
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5500.pdf"
+},
+{
+"ref": "1087",
+"pages": [
+1087
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-5540.pdf"
+},
+{
+"ref": "תשנ״ד, 356",
+"pages": [
+356
+],
+"name": "תיאום סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5572.pdf"
+},
+{
+"ref": "607",
+"pages": [
+607
+],
+"name": "תיאומים ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5577.pdf"
+},
+{
+"ref": "1188",
+"pages": [
+1188
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-5613.pdf"
+},
+{
+"ref": "תשנ״ה, 659",
+"pages": [
+659
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5657.pdf"
+},
+{
+"ref": "1695",
+"pages": [
+1695
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-5694.pdf"
+},
+{
+"ref": "תשנ״ו, 621",
+"pages": [
+621
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5738.pdf"
+},
+{
+"ref": "1432",
+"pages": [
+1432
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-5771.pdf"
+},
+{
+"ref": "תשנ״ז, 322",
+"pages": [
+322
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5804.pdf"
+},
+{
+"ref": "573",
+"pages": [
+573
+],
+"name": "תיאום סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5824.pdf"
+},
+{
+"ref": "946",
+"pages": [
+946
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-5842.pdf"
+},
+{
+"ref": "ק״ת תשנ״ח, 422",
+"pages": [
+422
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5881.pdf"
+},
+{
+"ref": "תשנ״ט, 301",
+"pages": [
+301
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-5948.pdf"
+},
+{
+"ref": "תש״ס, 407",
+"pages": [
+407
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-6025.pdf"
+},
+{
+"ref": "786",
+"pages": [
+786
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-6047.pdf"
+},
+{
+"ref": "תשס״ב, 55",
+"pages": [
+55
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-6129.pdf"
+},
+{
+"ref": "450",
+"pages": [
+450
+],
+"name": "תיאום ועדכון סכום",
+"url": "https://olaw.org.il/takanot/takanot-6153.pdf"
+},
+{
+"ref": "1205",
+"pages": [
+1205
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-6189.pdf"
+},
+{
+"ref": "תשס״ג, 400",
+"pages": [
+400
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-6219.pdf"
+},
+{
+"ref": "תשס״ד, 89",
+"pages": [
+89
+],
+"name": "תיאום סכום",
+"url": "https://olaw.org.il/takanot/takanot-6278.pdf"
+},
+{
+"ref": "תשס״ה, 168",
+"pages": [
+168
+],
+"name": "תיאום סכום",
+"url": "https://olaw.org.il/takanot/takanot-6349.pdf"
+},
+{
+"ref": "תשס״ו, 18",
+"pages": [
+18
+],
+"name": "תיאום סכום",
+"url": "https://olaw.org.il/takanot/takanot-6430.pdf"
+},
+{
+"ref": "363",
+"pages": [
+363
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-6454.pdf"
+},
+{
+"ref": "תשס״ז, 1086",
+"pages": [
+1086
+],
+"name": "תיאום סכום",
+"url": "https://olaw.org.il/takanot/takanot-6606.pdf"
+},
+{
+"ref": "1086",
+"pages": [
+1086
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-6606.pdf"
+},
+{
+"ref": "תשס״ח, 60",
+"pages": [
+60
+],
+"name": "ת״ט",
+"url": "https://olaw.org.il/takanot/takanot-6617.pdf"
+},
+{
+"ref": "410",
+"pages": [
+410
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-6642.pdf"
+},
+{
+"ref": "1132",
+"pages": [
+1132
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-6691.pdf"
+},
+{
+"ref": "1380",
+"pages": [
+1380
+],
+"name": "תיאום סכום",
+"url": "https://olaw.org.il/takanot/takanot-6709.pdf"
+},
+{
+"ref": "תשס״ט, 374",
+"pages": [
+374
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-6742.pdf"
+},
+{
+"ref": "1146",
+"pages": [
+1146
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-6796.pdf"
+},
+{
+"ref": "תש״ע, 620",
+"pages": [
+620
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-6855.pdf"
+},
+{
+"ref": "1486",
+"pages": [
+1486
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-6919.pdf"
+},
+{
+"ref": "תשע״א, 436",
+"pages": [
+436
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-6960.pdf"
+},
+{
+"ref": "1195",
+"pages": [
+1195
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-7018.pdf"
+},
+{
+"ref": "1352",
+"pages": [
+1352
+],
+"name": "תיאום סכום",
+"url": "https://olaw.org.il/takanot/takanot-7029.pdf"
+},
+{
+"ref": "תשע״ב, 797",
+"pages": [
+797
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-7092.pdf"
+},
+{
+"ref": "1602",
+"pages": [
+1602
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-7154.pdf"
+},
+{
+"ref": "תשע״ג, 805",
+"pages": [
+805
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-7227.pdf"
+},
+{
+"ref": "1551",
+"pages": [
+1551
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-7271.pdf"
+},
+{
+"ref": "תשע״ד, 758",
+"pages": [
+758
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-7350.pdf"
+},
+{
+"ref": "תשע״ה, 1397",
+"pages": [
+1397
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-7536.pdf"
+},
+{
+"ref": "תשע״ו, 801",
+"pages": [
+801
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-7627.pdf"
+},
+{
+"ref": "2208",
+"pages": [
+2208
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-7708.pdf"
+},
+{
+"ref": "תשע״ז, 889",
+"pages": [
+889
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-7791.pdf"
+},
+{
+"ref": "1407",
+"pages": [
+1407
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-7844.pdf"
+},
+{
+"ref": "תשע״ח, 1990",
+"pages": [
+1990
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-8005.pdf"
+},
+{
+"ref": "2304",
+"pages": [
+2304
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-8033.pdf"
+},
+{
+"ref": "תשע״ט, 3047",
+"pages": [
+3047
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-8193.pdf"
+},
+{
+"ref": "3596",
+"pages": [
+3596
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-8262.pdf"
+},
+{
+"ref": "תש״ף, 600",
+"pages": [
+600
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-8347.pdf"
+},
+{
+"ref": "1936",
+"pages": [
+1936
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-8685.pdf"
+},
+{
+"ref": "תשפ״ג, 2416",
+"pages": [
+2416
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-10760.pdf"
+},
+{
+"ref": "תשפ״ד, 1562",
+"pages": [
+1562
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-11122.pdf"
+},
+{
+"ref": "2772",
+"pages": [
+2772
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-11333.pdf"
+},
+{
+"ref": "תשפ״ה, 1020",
+"pages": [
+1020
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-11714.pdf"
+},
+{
+"ref": "תשפ״ו, 730",
+"pages": [
+730
+],
+"name": "תיאום ועדכון סכומים",
+"url": "https://olaw.org.il/takanot/takanot-12192.pdf"
+},
+{
+"ref": "2342",
+"pages": [
+2342
+],
+"name": "תיאום ועדכון סכומים (מס׳ 2)",
+"url": "https://olaw.org.il/takanot/takanot-12459.pdf"
+}
+],
 "source_url": "https://he.wikisource.org/wiki/%D7%AA%D7%A7%D7%A0%D7%95%D7%AA_%D7%9E%D7%A1_%D7%A2%D7%A8%D7%9A_%D7%9E%D7%95%D7%A1%D7%A3",
-"source_revision": null,
-"built": "2026-11-29",
+"source_revision": "2026-07-06T18:30:51Z",
+"built": "2026-11-30",
 "sections": 61,
 "disclaimer": "נוסח משולב בלתי רשמי. לציטוט בכתב טענות — לאמת מול נבו/רשומות."
 },

@@ -6,7 +6,9 @@
   python refresh_sources.py --only cpi laws
   python refresh_sources.py --report changes.md
 
-רשתות נדרשות: api.cbs.gov.il, he.wikisource.org, taxsummaries.pwc.com.
+רשתות נדרשות: api.cbs.gov.il, he.wikisource.org, knesset.gov.il (מאגר החקיקה הלאומי — רשמי), taxsummaries.pwc.com.
+שלבים: cpi (הלמ"ס — רשמי) · laws (נוסח משולב) · official (בדיקת כל חוק מול התיקונים הרשמיים + בנייה מחדש)
+        · params (כל ערך ב-tax_data מול נוסח הסעיף) · treaties.
 הסקריפט לא משנה את tax_data.json (שיעורים/תקרות) — שינוי כזה מחייב שיקול דעת ואימות, והוא מסומן בדוח לבדיקה.
 """
 from __future__ import annotations
@@ -113,14 +115,52 @@ def refresh_treaties() -> list[str]:
     return [f"אמנות: {len(new_rows)} שורות; עודכן במקור {data['_meta']['last_reviewed']}; שינויים: {diffs or 'אין'}"]
 
 
+# ── Official check (מאגר החקיקה הלאומי) + parameters ───────────────────
+def refresh_official() -> list[str]:
+    """בדיקת כל חוק מול התיקונים הרשמיים; חוק שחסר בו תיקון ויש לו נוסח חדש יותר — נבנה מחדש ונבדק שוב."""
+    sys.path.insert(0, str(SCRIPTS))
+    import official_watch as ow  # noqa
+    import build_corpus as bc  # noqa
+    keys = [k for k in bc.LAWS if (bc.OUT / f"{k}.json").exists()]
+    st = ow.check(keys)
+    redo = [k for k, r in st["laws"].items() if r.get("tracked") and r.get("rebuild_recommended")]
+    for k in redo:
+        wiki, ts = bc.fetch(bc.LAWS[k])
+        if wiki and not wiki.startswith("<!DOCTYPE"):
+            bc.build(k, bc.LAWS[k], wiki, ts)
+    if redo:
+        st2 = ow.check(redo)
+        st["laws"].update(st2["laws"])
+    ow.STATUS.write_text(json.dumps(st, ensure_ascii=False, indent=1))
+    msgs = ["## עדכניות מול המקור הרשמי", ""] + (["נבנו מחדש: " + ", ".join(redo), ""] if redo else [])
+    msgs += ow.report(st).split("\n")[2:]
+    return msgs
+
+
+def refresh_params() -> list[str]:
+    sys.path.insert(0, str(SCRIPTS))
+    import param_check as pc  # noqa
+    r = pc.run()
+    pc.OUT.write_text(json.dumps(r, ensure_ascii=False, indent=1))
+    bad = [p for p in r["params"] if p["found"] is False]
+    msgs = ["", "## פרמטרי מס מול נוסח החוק", ""]
+    if bad:
+        msgs.append(f"⚠️ **{len(bad)} ערכים ב-tax_data.json לא נמצאו בסעיף שממנו נלקחו — ייתכן שהחוק תוקן. לעדכן אחרי קריאת הסעיף:**")
+        msgs += [f"- {p['label']} = {p['value']} ({p['law']} {p['section']})" for p in bad]
+    else:
+        msgs.append(f"✅ כל {sum(1 for p in r['params'] if p['found'])} הערכים הנבדקים נמצאו בנוסח הסעיף.")
+    return msgs
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", nargs="*", choices=["cpi", "laws", "treaties"])
+    ap.add_argument("--only", nargs="*", choices=["cpi", "laws", "treaties", "official", "params"])
     ap.add_argument("--report")
     a = ap.parse_args()
-    todo = a.only or ["cpi", "laws", "treaties"]
+    todo = a.only or ["cpi", "laws", "official", "params", "treaties"]
     lines = [f"# דוח רענון מקורות — {date.today().isoformat()}", ""]
-    for name, fn in (("cpi", refresh_cpi), ("laws", refresh_laws), ("treaties", refresh_treaties)):
+    for name, fn in (("cpi", refresh_cpi), ("laws", refresh_laws), ("official", refresh_official),
+                     ("params", refresh_params), ("treaties", refresh_treaties)):
         if name in todo:
             try:
                 lines += fn()
