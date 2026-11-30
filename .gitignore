@@ -39,3 +39,5 @@ next-env.d.ts
 skills/*-workspace/
 __pycache__/
 *.pyc
+skills/demo/sales-video/build/
+skills/demo/sales-video/_render.html
