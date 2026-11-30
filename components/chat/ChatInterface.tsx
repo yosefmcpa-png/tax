@@ -7,7 +7,7 @@ import MessageBubble from './MessageBubble'
 import InputBar from './InputBar'
 import DocumentCard from './DocumentCard'
 import AnalysisModal from '@/components/modals/AnalysisModal'
-import { streamAgent } from '@/lib/client/agent-stream'
+import { streamAgent, verifyAnswer } from '@/lib/client/agent-stream'
 import { extractDataToMarkdown } from '@/lib/client/extract-format'
 
 // בקשה אחרונה שנשלחה לצ'אט — לצורך "נסה שוב"
@@ -92,7 +92,10 @@ export default function ChatInterface() {
       updateMessage(placeholderId, {
         content: text || 'לא התקבלה תגובה מהסוכן.',
         sources, isLoading: false, error: !text,
+        verification: text ? 'pending' : undefined,
       })
+      // אימות אוטומטי של התשובה במאמת הסקיל (ציטוטים, סעיפים מבוטלים, פרמטרים לפי שנה, פסיקה/חוזרים)
+      if (text) verifyAnswer(text).then(v => updateMessage(placeholderId, { verification: v }))
     } catch (err: unknown) {
       if ((err as { name?: string }).name === 'AbortError') {
         updateMessage(placeholderId, { content: 'הבקשה הופסקה.', isLoading: false, error: true })

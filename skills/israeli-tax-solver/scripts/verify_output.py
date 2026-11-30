@@ -772,10 +772,20 @@ def certificate(r: dict) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("draft"); ap.add_argument("--certificate", action="store_true"); ap.add_argument("--year", type=int)
+    ap.add_argument("draft", help='קובץ הטיוטה, או "-" לקריאה מ-stdin'); ap.add_argument("--certificate", action="store_true"); ap.add_argument("--year", type=int)
+    ap.add_argument("--json", action="store_true", help="פלט JSON (לשילוב באפליקציה)")
     a = ap.parse_args()
-    p = Path(a.draft); raw = p.read_text(encoding="utf-8")
+    if a.draft == "-":
+        raw = sys.stdin.read()
+        p = Path("stdin")
+    else:
+        p = Path(a.draft); raw = p.read_text(encoding="utf-8")
     r = verify(raw, a.year)
+    if a.json:
+        out = {k: v for k, v in r.items() if k != "text"}
+        out["ok"] = not r["red"]
+        print(json.dumps(out, ensure_ascii=False, default=str))
+        sys.exit(1 if r["red"] else 0)
     print(report(r, p.name))
     if a.certificate and not r["red"]:
         p.write_text(raw + certificate(r), encoding="utf-8")

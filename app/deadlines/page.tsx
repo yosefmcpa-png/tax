@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import Link from 'next/link'
+import TAX from '@/skills/israeli-tax-solver/scripts/tax_data.json'
 
 interface Deadline {
   date:     string   // MM-DD
@@ -11,33 +12,35 @@ interface Deadline {
   urgent:   boolean
 }
 
+// כל מועד עם מקור. ✅ = נוסח החוק בספריית הסקיל; 🟡 = תקנות/נוהג שאינם בספרייה — לאמת מול לוח רשות המסים / ב"ל.
+const MONTHS = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר']
+const pad = (n: number) => String(n).padStart(2, '0')
+
 const DEADLINES: Deadline[] = [
-  // מס הכנסה
-  { date: '01-31', title: 'ניכויים במקור — דו"ח שנתי',          desc: 'הגשת דו"ח ניכויים במקור לשנת המס הקודמת',         category: 'income',    urgent: false },
-  { date: '04-30', title: 'דו"ח שנתי — שכירים',                  desc: 'הגשת דו"ח מס הכנסה שנתי לשכירים (רשות)',          category: 'income',    urgent: false },
-  { date: '05-31', title: 'דו"ח שנתי — עצמאים',                  desc: 'הגשת דו"ח מס הכנסה שנתי לעצמאים ובעלי חברות',    category: 'income',    urgent: true  },
-  { date: '11-30', title: 'בקשת הארכה לדו"ח שנתי',               desc: 'מועד אחרון לבקשת הארכה להגשת הדו"ח השנתי',       category: 'income',    urgent: false },
+  // מס הכנסה — דוח שנתי (סעיף 132)
+  { date: '04-30', title: 'דו"ח שנתי (131) — מועד סטטוטורי',     desc: '✅ פקודה 132(א): "לא יאוחר מיום 30 באפריל". רשות המסים נוהגת לפרסם הארכות — לבדוק את הודעת השנה.', category: 'income', urgent: false },
+  { date: '05-31', title: 'דו"ח שנתי — הנהלת חשבונות כפולה',     desc: '✅ פקודה 132(ב)(1): מי שהדו"ח שלו מבוסס על חשבונות בשיטה הכפולה — עד 31 במאי.', category: 'income', urgent: true },
 
-  // מע"מ — דו-חודשי (ינואר, מרץ, מאי, יולי, ספטמבר, נובמבר)
-  { date: '02-15', title: 'דו"ח מע"מ ינואר–פברואר',              desc: 'הגשה ותשלום מע"מ לחודשים ינואר-פברואר',          category: 'vat',       urgent: false },
-  { date: '04-15', title: 'דו"ח מע"מ מרץ–אפריל',                 desc: 'הגשה ותשלום מע"מ לחודשים מרץ-אפריל',            category: 'vat',       urgent: false },
-  { date: '06-15', title: 'דו"ח מע"מ מאי–יוני',                  desc: 'הגשה ותשלום מע"מ לחודשים מאי-יוני',             category: 'vat',       urgent: false },
-  { date: '08-15', title: 'דו"ח מע"מ יולי–אוגוסט',               desc: 'הגשה ותשלום מע"מ לחודשים יולי-אוגוסט',          category: 'vat',       urgent: false },
-  { date: '10-15', title: 'דו"ח מע"מ ספטמבר–אוקטובר',            desc: 'הגשה ותשלום מע"מ לחודשים ספטמבר-אוקטובר',       category: 'vat',       urgent: false },
-  { date: '12-15', title: 'דו"ח מע"מ נובמבר–דצמבר',              desc: 'הגשה ותשלום מע"מ לחודשים נובמבר-דצמבר',         category: 'vat',       urgent: false },
+  // מקדמות 10% לפי 175(א) — 15 בכל חודש פברואר–נובמבר
+  ...Array.from({ length: 10 }, (_, i) => ({
+    date: `${pad(i + 2)}-15`, title: `מקדמת מס הכנסה — ${MONTHS[i + 1]}`,
+    desc: '✅ פקודה 175(א): מקדמה של 10% מהמס לשנה הקובעת, ב-15 לכל חודש פברואר–נובמבר (למי שאינו משלם מקדמות לפי מחזור — 175(ב)).',
+    category: 'income' as const, urgent: false,
+  })),
 
-  // ביטוח לאומי
-  { date: '01-15', title: 'מקדמות ביטוח לאומי — ינואר',          desc: 'תשלום מקדמות ביטוח לאומי לעצמאים',               category: 'ni',        urgent: false },
-  { date: '02-15', title: 'ניכויים — שכרים ינואר',               desc: 'העברת ניכויים לביטוח לאומי בגין שכר ינואר',      category: 'ni',        urgent: false },
-  { date: '04-30', title: 'דו"ח שנתי ביטוח לאומי',               desc: 'הגשת דו"ח שנתי לביטוח לאומי',                   category: 'ni',        urgent: false },
+  // מע"מ — דיווח דו-חודשי (67(א2)): 15 בחודש שאחרי תום התקופה
+  ...[[1,2],[3,4],[5,6],[7,8],[9,10],[11,12]].map(([a, b]) => ({
+    date: `${pad(b === 12 ? 1 : b + 1)}-15`, title: `דו"ח מע"מ ${MONTHS[a - 1]}–${MONTHS[b - 1]} (דו-חודשי)`,
+    desc: '🟡 15 בחודש שלאחר תום תקופת הדיווח (תקנה 23 לתקנות מע"מ — המועד אינו בנוסח שבספרייה). דיווח דו-חודשי לעוסק שמחזורו עד 1,775,000 ₪ (67(א2) — ✅).',
+    category: 'vat' as const, urgent: false,
+  })),
 
-  // מס חברות
-  { date: '03-31', title: 'תשלום מס חברות — פעימה ראשונה',       desc: 'תשלום מקדמה על רווחי שנת המס הקודמת',            category: 'corporate', urgent: false },
-  { date: '07-31', title: 'תשלום מס חברות — פעימה שנייה',        desc: 'תשלום פעימה שנייה של מס חברות',                  category: 'corporate', urgent: false },
-
-  // מיסוי מקרקעין
-  { date: '02-15', title: 'דיווח על עסקת נדל"ן',                 desc: 'דיווח על עסקת מקרקעין שנחתמה בחודש הקודם',       category: 'property',  urgent: false },
-  { date: '07-15', title: 'ארנונה — הנחות ופטורים',               desc: 'הגשת בקשות הנחה בארנונה לשנת הכספים',           category: 'property',  urgent: false },
+  // ביטוח לאומי — מקדמות עצמאים
+  ...Array.from({ length: 12 }, (_, i) => ({
+    date: `${pad(i + 1)}-15`, title: `מקדמת ביטוח לאומי לעצמאי — ${MONTHS[i]}`,
+    desc: '🟡 לפי תקנות הביטוח הלאומי (תשלום דמי ביטוח) — לא בספרייה; לבדוק בהודעת התשלום של המוסד.',
+    category: 'ni' as const, urgent: false,
+  })),
 ]
 
 const CAT_COLORS: Record<Deadline['category'], { bg: string; text: string; border: string; label: string }> = {
@@ -53,15 +56,19 @@ export default function DeadlinesPage() {
   const year  = now.getFullYear()
   const today = now.toISOString().slice(0, 10)
 
-  const enriched = useMemo(() => DEADLINES.map(d => {
-    const full = `${year}-${d.date}`
-    const dt   = new Date(full)
-    const diff = Math.ceil((dt.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-    return { ...d, fullDate: full, daysLeft: diff }
-  }).sort((a, b) => a.daysLeft - b.daysLeft), [year]) // eslint-disable-line react-hooks/exhaustive-deps
+  const enriched = useMemo(() => {
+    const days = (iso: string) => Math.ceil((new Date(iso).getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+    return DEADLINES.map(d => {
+      const thisYear = `${year}-${d.date}`
+      const passed = days(thisYear) < 0
+      // מועד שחלף השנה — המופע הבא שלו בשנה הבאה (לרשימת "קרובים"); המופע שחלף — לרשימת "עברו"
+      const next = passed ? `${year + 1}-${d.date}` : thisYear
+      return { ...d, fullDate: next, daysLeft: days(next), passedThisYear: passed, daysSince: -days(thisYear) }
+    }).sort((a, b) => a.daysLeft - b.daysLeft)
+  }, [year]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const upcoming = enriched.filter(d => d.daysLeft >= 0).slice(0, 12)
-  const past     = enriched.filter(d => d.daysLeft < 0).slice(-4).reverse()
+  const upcoming = enriched.slice(0, 12)
+  const past     = enriched.filter(d => d.passedThisYear).sort((a, b) => a.daysSince - b.daysSince).slice(0, 4)
 
   const nextDeadline = upcoming[0]
 
@@ -99,7 +106,7 @@ export default function DeadlinesPage() {
 
         {/* Category filter legend */}
         <div className="flex flex-wrap gap-2 mb-5">
-          {Object.entries(CAT_COLORS).map(([cat, c]) => (
+          {Object.entries(CAT_COLORS).filter(([cat]) => DEADLINES.some(d => d.category === cat)).map(([cat, c]) => (
             <span key={cat} className={`text-xs px-2 py-1 rounded-full border ${c.bg} ${c.text} ${c.border}`}>
               {c.label}
             </span>
@@ -135,6 +142,32 @@ export default function DeadlinesPage() {
             )
           })}
         </div>
+
+        {/* Event-based deadlines — counted from service/sale, verified against statute */}
+        <h2 className="text-sm font-semibold text-slate-300 mt-8 mb-3">מועדים שנספרים מאירוע (מאומתים מול נוסח החוק)</h2>
+        <div className="rounded-xl border border-slate-700/50 bg-slate-900/60 divide-y divide-slate-800 mb-8">
+          {[
+            ['השגה על שומת מס הכנסה', `${TAX.procedures.income_tax_objection_days} יום מקבלת הודעת השומה`, 'פקודה 150(א)'],
+            ['ערעור על צו (מס הכנסה)', `${TAX.procedures.income_tax_appeal_days} יום מהמצאת הצו`, 'תקנה 2 לתקנות סדר הדין בערעורים (מס הכנסה)'],
+            ['השגה על שומת מע"מ', `${TAX.procedures.vat_objection_days} יום מהמצאת השומה`, 'חוק מע"מ 82(א)'],
+            ['ערעור מע"מ על החלטה בהשגה', `${TAX.procedures.vat_appeal_days} יום מהמצאת ההחלטה`, 'תקנה 2(א) לתקנות מע"מ ומס קניה (סדרי הדין בערעור)'],
+            ['הצהרה על מכירת זכות במקרקעין', `${TAX.procedures.real_estate_report_days} יום מיום המכירה`, 'חוק מיסוי מקרקעין 73(א)'],
+            ['השגה על שומת מיסוי מקרקעין', `${TAX.procedures.real_estate_objection_days} יום מהמצאת השומה`, 'חוק מיסוי מקרקעין 87(א)'],
+            ['ערר לוועדת ערר (מקרקעין)', `${TAX.procedures.real_estate_appeal_committee_days} יום מהמצאת ההחלטה בהשגה`, 'חוק מיסוי מקרקעין 88'],
+            ['התיישנות שומה במס הכנסה', `${TAX.procedures.income_tax_assessment_limitation_years} שנים מתום שנת המס שבה נמסר הדוח`, 'פקודה 145(א)(2)'],
+            ['התיישנות שומה במע"מ', `${TAX.procedures.vat_assessment_limitation_years} שנים`, 'חוק מע"מ 77'],
+          ].map(([title, rule, src]) => (
+            <div key={title} className="p-3 flex flex-col md:flex-row md:items-center gap-1 md:gap-4">
+              <span className="text-sm text-slate-200 md:w-56 shrink-0">{title}</span>
+              <span className="text-sm text-teal-300 font-semibold flex-1">{rule}</span>
+              <span className="text-xs text-slate-500">✅ {src}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-slate-500 mb-8 leading-5">
+          ✅ = נבדק מול הנוסח המשולב בספריית החקיקה; 🟡 = תקנות או נוהג שאינם בספרייה — לאמת מול לוח המועדים הרשמי.
+          מועדים שנספרים מהמצאה — לפי תאריך ההמצאה בפועל. אין בכך תחליף לבדיקת בעל רישיון.
+        </p>
 
         {/* Past */}
         {past.length > 0 && (

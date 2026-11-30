@@ -74,3 +74,16 @@ export async function streamAgent(
 
   return { text: fullText, sources }
 }
+
+/** שליחת תשובה למאמת הסקיל. לעולם לא זורק — כשל מוחזר כ-available:false. */
+export async function verifyAnswer(text: string): Promise<import('@/types').Verification> {
+  try {
+    const res = await fetch('/api/verify', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+    })
+    if (!res.ok) return { available: false, error: `HTTP ${res.status}` }
+    return await res.json()
+  } catch (e) {
+    return { available: false, error: (e as Error).message }
+  }
+}

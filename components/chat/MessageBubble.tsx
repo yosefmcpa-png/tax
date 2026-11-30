@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { marked } from 'marked'
 import isomorphicDompurify from 'isomorphic-dompurify'
 import { UIMessage, Source } from '@/types'
+import VerificationPanel from './VerificationPanel'
 
 marked.setOptions({ breaks: true })
 
@@ -25,7 +26,7 @@ interface Props {
 }
 
 export default function MessageBubble({ message }: Props) {
-  const { role, content, sources = [], error, isLoading, timestamp } = message
+  const { role, content, sources = [], error, isLoading, timestamp, verification } = message
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -79,6 +80,9 @@ export default function MessageBubble({ message }: Props) {
               : processMarkdown(content, sources),
           }}
         />
+
+        {/* Verification */}
+        {!isUser && !error && verification && <VerificationPanel v={verification} />}
 
         {/* Sources */}
         {!isUser && sources.length > 0 && (

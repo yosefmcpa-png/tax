@@ -130,9 +130,38 @@ export interface CaseWithPreview extends DbCase {
   message_count?: number
 }
 
+export interface VerificationItem {
+  line?: number
+  cite?: string
+  law?: string | null
+  red?: boolean
+  status?: string
+  match?: string
+  message?: string
+  source?: string
+  kind?: string
+  name?: string
+}
+
+/** תוצאת המאמת של הסקיל (verify_output.py --json), כפי שמוחזרת מ-/api/verify */
+export interface Verification {
+  available: boolean
+  ok?: boolean
+  year?: number
+  cites?: VerificationItem[]
+  lint?: VerificationItem[]
+  params?: VerificationItem[]
+  n_params?: number
+  authorities?: VerificationItem[]
+  verify_marks?: number
+  red?: VerificationItem[]
+  error?: string
+}
+
 export interface UIMessage extends ConversationMessage {
   id: string
   timestamp: Date
   isLoading?: boolean
   error?: boolean
+  verification?: Verification | 'pending'
 }
