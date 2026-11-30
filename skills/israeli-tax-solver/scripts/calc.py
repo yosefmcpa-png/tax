@@ -15,6 +15,12 @@
   python calc.py salary-vs-dividend --profit 600000 [--credit-points 2.25] [--other-income 0]
   python calc.py severance --grant 400000 --years 12 --last-salary 22000
   python calc.py capital-gain --gain 200000 [--significant] [--other-income 0]
+  python calc.py credit-points --resident --woman --parent mother --child 2020 --child 2024 [--family single-custodial --separated]
+                         [--aliyah-date D] [--discharge-date D --service-months 24] [--degree first --degree-end-year 2024 --study-years 3]
+  python calc.py donation --donations 20000 --taxable-income 300000 [--credit-points 2.25 | --tax T] [--carried 0] [--company]
+  python calc.py ftc --mode company-indirect --dividend 100000 --holding 0.3 (--underlying-tax 20000 | --sub-profit 120000 --sub-tax 20000)
+  python calc.py pension --income 300000 --deposit 38412 [--insured-income 0 --employer-deposits 0 --disability-deducted]
+  (shevach: --by-months — חלוקה לינארית לפי חודשים במקום ימים)
 
 תאריכים: YYYY-MM-DD או DD.MM.YYYY (כל פורמט אחר — שגיאה).
 שנים (--year): income-tax/annual/capital-gain/rent/salary-vs-dividend/optimize — 2023–2027 (מדרגות);
@@ -347,6 +353,11 @@ def _days(a: date, b: date) -> int:
     return max(0, (b - a).days)
 
 
+def _months(a: date, b: date) -> int:
+    """חודשים קלנדריים בין שני תאריכים (הפרש מספרי החודשים; היום בחודש אינו משפיע)."""
+    return max(0, (b.year * 12 + b.month) - (a.year * 12 + a.month))
+
+
 def cmd_shevach(a) -> dict:
     p, s = parse_date(a.purchase_date), parse_date(a.sale_date)
     if s <= p:
@@ -366,19 +377,34 @@ def cmd_shevach(a) -> dict:
     a.inflation_amount = min(max(0.0, infl_full), max(0.0, nominal))
     real = max(0.0, nominal - a.inflation_amount)
     loss = -nominal if nominal < 0 else 0.0
-    total_days = _days(p, s)
+    # 47 (הגדרות "שבח ריאלי עד יום התחילה"/"עד יום המעבר"): "כיחס שבין התקופה שמיום הרכישה ועד יום X לבין התקופה
+    # שמיום הרכישה ועד ליום המכירה" — החוק אינו קובע יחידת מדידה. ברירת מחדל: ימים; --by-months: חודשים קלנדריים.
+    # עקביות יום החיתוך: כל תקופה נמדדת [התחלה, סוף) — יום החיתוך שייך לתקופה שאחריו, והתקופה האחרונה = סך פחות הקודמות,
+    # כך שסכום החלקים תמיד שווה לכלל התקופה.
+    by_m = getattr(a, "by_months", False)
+    unit = _months if by_m else _days
+    unit_name = "חודשים" if by_m else "ימים"
+    total_days = unit(p, s)
+    if total_days <= 0:
+        raise SystemExit("תקופת הבעלות קצרה מחודש — אין חלוקה לינארית לפי חודשים; השתמש בימים")
     periods = []
+    lin_warn = []
 
     if a.linear_exempt:
-        exempt_days = _days(p, min(s, D2014))
+        if s <= D2014:
+            lin_warn.append("מכירה עד 1.1.2014 — ההגדרה \"שבח ריאלי עד יום המעבר\" חלה רק על מכירה לאחר יום המעבר; 48א(ב2) אינו חל.")
+        if p >= D2014:
+            lin_warn.append("רכישה ביום המעבר או אחריו — 48א(ב2) חל רק על דירה \"שיום רכישתה היה לפני יום המעבר\"; אין חלק פטור.")
+        exempt_days = unit(p, min(s, D2014))
         taxed_days = total_days - exempt_days
-        periods.append(("עד 1.1.2014 — פטור (סעיף 48א(ב2))", exempt_days, 0.0))
-        # within the taxed portion, apply regular period rates (all after 2014 → 25%)
-        periods.append(("מ-1.1.2014 ועד המכירה", taxed_days, 0.25))
+        periods.append(("עד 1.1.2014 (יום המעבר) — פטור (48א(ב2)(1)(א))", exempt_days, 0.0))
+        periods.append(("מ-1.1.2014 ועד המכירה (48א(ב2)(1)(ב))", taxed_days, 0.25))
     else:
-        periods.append(("עד 7.11.2001 (שיעור שולי — הנחה)", _days(p, min(s, D2001)), a.pre2001_rate))
-        periods.append(("7.11.2001 – 31.12.2011", _days(max(p, D2001), min(s, D2012)), 0.20))
-        periods.append(("מ-1.1.2012 ועד המכירה", _days(max(p, D2012), s), 0.25))
+        d1 = unit(p, min(s, D2001))
+        d2 = unit(max(p, D2001), min(s, D2012)) if s > D2001 else 0
+        periods.append(("עד 7.11.2001 (שיעור שולי — הנחה)", d1, a.pre2001_rate))
+        periods.append(("7.11.2001 – 31.12.2011", d2, 0.20))
+        periods.append(("מ-1.1.2012 ועד המכירה", total_days - d1 - d2, 0.25))
 
     rows, tax = [], 0.0
     for label, days, rate in periods:
@@ -398,7 +424,11 @@ def cmd_shevach(a) -> dict:
           f"| **שבח ריאלי** | **{ils(real)}** |",
           *([f"| **הפסד (נומינלי) לקיזוז** | **{ils(loss)}** |"] if loss else []), "",
           *([f"_{cpi_note}_", ""] if cpi_note else []),
-          "| תקופה | ימים | שבח מיוחס | שיעור | מס |", "|---|---|---|---|---|"]
+          f"**שיטת החלוקה: לפי {unit_name}** — " + ("חודשים קלנדריים (הפרש מספרי החודשים; היום בחודש אינו נספר)" if by_m else
+          "ימים, כל תקופה מיום תחילתה ועד יום החיתוך (לא כולל) — יום החיתוך שייך לתקופה שאחריו") +
+          ". סעיף 47 קובע יחס בין \"תקופות\" ואינו קובע יחידה; התוצאות בין השיטות שונות מעט — לציין בחוות הדעת את השיטה.", "",
+          *[f"**⚠️ {w}**" for w in lin_warn], *([""] if lin_warn else []),
+          f"| תקופה | {unit_name} | שבח מיוחס | שיעור | מס |", "|---|---|---|---|---|"]
     md += [f"| {r['period']} | {r['days']:,} | {ils(r['gain'])} | {pct(r['rate'])} | {ils(r['tax'])} |" for r in rows]
     md += ["", f"**מס שבח משוער: {ils(tax)}**"]
     notes = ["הסכום האינפלציוני חושב על מחיר הרכישה בלבד; ניכויים (סעיף 39) מתואמים בנפרד לפי מועד הוצאתם — בחישוב סופי יש להצמיד כל הוצאה מיום הוצאתה (ראו פקודת cpi).",
@@ -412,7 +442,7 @@ def cmd_shevach(a) -> dict:
     if loss:
         md += ["- **הפסד:** אין מס שבח; ההפסד הוא ההפסד הנומינלי (אין 'הפסד ריאלי' בשל אינפלציה) — קיזוז הפסדים — ראו 48ב לחוק מיסוי מקרקעין וסעיף 92 לפקודה (לאמת)."]
     return {"result": {"nominal": nominal, "inflation_amount": a.inflation_amount, "real": real, "loss": loss,
-                       "tax": tax, "periods": rows}, "markdown": "\n".join(md)}
+                       "tax": tax, "periods": rows, "unit": "months" if by_m else "days"}, "markdown": "\n".join(md)}
 
 
 # ── salary vs dividend (controlling shareholder) ─────────────────────────
@@ -743,7 +773,10 @@ def cmd_annual(a) -> dict:
     # 31% מהשקל הראשון ועד גבול מדרגת ה-31%, ואחריו 35%/47% (בן 60+ — השיעורים המופחתים)
     labor_tax, _ = bracketed(labor, yp["brackets"])
     nonlabor_tax = nonlabor_tax_fn(labor, other_nonlabor, yp["brackets"], age60)
-    credits = cp * yp["cp"] + 0.35 * j.get("donations", 0) + j.get("other_credits", 0)
+    taxable_all = labor + other_nonlabor + sum(j.get(k, 0) for k in ("dividend", "dividend_significant", "capital_gain",
+                                                                     "capital_gain_significant", "interest", "rent_10pct"))
+    don = donation_calc(j.get("donations", 0), taxable_all, yp["year"]) if j.get("donations") else None   # L8: 46 — מינימום ותקרה
+    credits = cp * yp["cp"] + (don["credit"] if don else 0.0) + j.get("other_credits", 0)
     ordinary = max(0.0, labor_tax + nonlabor_tax - credits)
     passive = {
         "דיבידנד (מהותי)": (j.get("dividend_significant", 0), 0.30),
@@ -859,36 +892,6 @@ def cmd_car(a) -> dict:
     return {"result": {"monthly_value": monthly, "monthly_tax": tax_m}, "markdown": md}
 
 
-# ── פנסיה לעצמאי — ניכוי וזיכוי ─────────────────────────────────────────
-def cmd_pension(a) -> dict:
-    P = DATA["pension"]
-    base = min(a.income, P["self_employed_qualifying_income_cap_annual"])
-    ded = min(a.deposit, base * P["self_deduction_rate"])
-    rest = a.deposit - ded
-    credit_base = min(rest, base * P["self_credit_rate"])
-    credit = credit_base * P["credit_pct"]
-    year = getattr(a, "year", None)
-    t_before = income_tax_calc(a.income, a.credit_points, year=year)["tax_after_credits"]
-    t_after = max(0.0, income_tax_calc(a.income - ded, a.credit_points, year=year)["tax_after_credits"] - credit)
-    optimal = base * (P["self_deduction_rate"] + P["self_credit_rate"])
-    md = table([
-        ("הכנסה חייבת (לפני ניכוי)", ils(a.income)),
-        ("הכנסה מזכה (עד תקרה)", ils(base)),
-        ("הפקדה שנתית", ils(a.deposit)),
-        ("ניכוי לפי סעיף 47 (עד 11%)", ils(ded)),
-        ("זיכוי לפי 45א (35% על עד 5.5%)", ils(credit)),
-        ("מס לפני ההפקדה", ils(t_before)),
-        ("מס אחרי", ils(t_after)),
-        ("**חיסכון מס**", f"**{ils(t_before - t_after)}**"),
-        ("הפקדה המנצלת את מלוא ההטבה (16.5% מההכנסה המזכה)", ils(optimal)),
-    ], "הפקדה לפנסיה — עצמאי")
-    md += "\n\n_" + P["note"] + "_"
-    if year is not None and not (2024 <= int(year) <= 2027):
-        md += (f"\n\n**⚠️ נתוני 2024–2027 בלבד — תקרות ההכנסה המזכה (47(א)(1)) לשנת {year} אינן ב-tax_data.json "
-               "(2023: 112,800 לפי הנוסח); החישוב לפי תקרות 2024–2027.**")
-    return {"result": {"saving": t_before - t_after, "optimal_deposit": optimal}, "markdown": md}
-
-
 # ── תוספת מס על רווחים שלא חולקו (81ב–81ג) ──────────────────────────────
 def retained_calc(accumulated, expenses=0.0, avg_expenses=0.0, net_assets=0.0, companies=1, waivers=0,
                   dividends=0.0, taxed_dividends=None, losses=0.0, exempt_profits=0.0, prev_excess=None):
@@ -975,8 +978,66 @@ def cmd_exit(a) -> dict:
                        "loss": max(0.0, -raw_gain)}, "markdown": md}
 
 
-# ── זיכוי ממס זר (סל אחד) ───────────────────────────────────────────────
+# ── זיכוי ממס זר (סל אחד) + זיכוי עקיף לחברה (126(ג)–(ה)) ──────────────
+def ftc_indirect_calc(dividend: float, withholding: float, underlying_tax: float, holding: float) -> dict:
+    """126(ג): חברה נישומה (מחזיקה ≥25% מאמצעי השליטה בחברה האחרת) רשאית לבקש שיובאו בחשבון מסי החוץ —
+    ההכנסה = "הדיבידנד המגולם" (הדיבידנד + המס ששולם על ההכנסה שממנה חולק); 126(ד) זיכוי בגובה מס החברות של החברה
+    המחלקת; 126(ה) הזיכוי (כולל זיכוי ישיר לפי חלק י' פרק שלישי) לא יעלה על המס החל על ההכנסה מדיבידנד, ולא חל 205א.
+    dividend = הדיבידנד ברוטו (לפני ניכוי במקור בחו"ל)."""
+    rate = DATA["corporate"]["corporate_tax_rate"]          # 126(א)
+    if holding < 0.25:
+        raise SystemExit("126(ג): \"החברה הנישומה\" — מחזיקה ב-25% או יותר מאמצעי השליטה (88). בהחזקה נמוכה — רק זיכוי ישיר (--mode direct)")
+    # (א) בלי בקשה: הדיבידנד נכלל בהכנסה החייבת (126(ג) רישה) — מס חברות, זיכוי ישיר על הניכוי במקור
+    tax_a = dividend * rate
+    credit_a = min(withholding, tax_a)
+    # (ב) בבקשה: דיבידנד מגולם
+    grossed = dividend + underlying_tax
+    tax_b = grossed * rate
+    credit_b = min(underlying_tax + withholding, tax_b)
+    return {"rate": rate, "dividend": dividend, "withholding": withholding, "underlying_tax": underlying_tax,
+            "direct": {"taxable": dividend, "il_tax": tax_a, "credit": credit_a, "net_il_tax": tax_a - credit_a,
+                       "excess_foreign_tax": max(0.0, withholding - tax_a)},
+            "indirect": {"grossed_up": grossed, "il_tax": tax_b, "credit": credit_b, "net_il_tax": tax_b - credit_b,
+                         "lost_credit": max(0.0, underlying_tax + withholding - tax_b)},
+            "best": "indirect" if tax_b - credit_b < tax_a - credit_a else "direct"}
+
+
 def cmd_ftc(a) -> dict:
+    if a.mode == "company-indirect":
+        if a.dividend is None:
+            raise SystemExit("--mode company-indirect דורש --dividend (ברוטו), --holding, ו---underlying-tax או --sub-profit + --sub-tax")
+        und = a.underlying_tax
+        if und is None:
+            if a.sub_profit is None or a.sub_tax is None:
+                raise SystemExit("הזן --underlying-tax, או --sub-profit (רווח לפני מס בחברה הזרה) ו---sub-tax (המס הזר עליו)")
+            after = a.sub_profit - a.sub_tax
+            if after <= 0:
+                raise SystemExit("רווח אחרי מס בחברה הזרה חייב להיות חיובי")
+            und = a.sub_tax * min(1.0, a.dividend / after)        # המס המיוחס לחלק שחולק
+        r = ftc_indirect_calc(a.dividend, a.withholding, und, a.holding)
+        d, i = r["direct"], r["indirect"]
+        md = [f"### זיכוי עקיף — דיבידנד מחברה זרה לחברה ישראלית (126(ג)–(ה)), מס חברות {pct(r['rate'])}", "",
+              "| פריט | ללא בקשה (126(ג) רישה + זיכוי ישיר) | בבקשה — דיבידנד מגולם (126(ג)–(ה)) |", "|---|---|---|",
+              f"| דיבידנד ברוטו | {ils(a.dividend)} | {ils(a.dividend)} |",
+              f"| + מס חברות זר על ההכנסה שממנה חולק | — | {ils(und)} |",
+              f"| **הכנסה חייבת** | {ils(d['taxable'])} | **{ils(i['grossed_up'])}** |",
+              f"| מס חברות ישראלי | {ils(d['il_tax'])} | {ils(i['il_tax'])} |",
+              f"| זיכוי: ניכוי במקור בחו\"ל ({ils(a.withholding)}) | ({ils(d['credit'])}) | — |",
+              f"| זיכוי: מס חברות זר + ניכוי במקור, עד המס (126(ד),(ה)) | — | ({ils(i['credit'])}) |",
+              f"| **מס לתשלום בישראל** | **{ils(d['net_il_tax'])}** | **{ils(i['net_il_tax'])}** |", "",
+              f"**עדיף: {'בקשה לזיכוי עקיף' if r['best'] == 'indirect' else 'ללא בקשה (זיכוי ישיר בלבד)'}** "
+              f"(חיסכון {ils(abs(d['net_il_tax'] - i['net_il_tax']))}).", "",
+              "**דוגמה מחושבת (שיטה):** חברה זרה מרוויחה 120,000 ומשלמת מס חברות זר 20,000; מחלקת את כל היתרה — דיבידנד 100,000 "
+              f"לחברה ישראלית המחזיקה 30%. דיבידנד מגולם = 100,000 + 20,000 = 120,000; מס {pct(r['rate'])} = {ils(120000 * r['rate'])}; "
+              f"זיכוי עקיף 20,000 → מס בישראל {ils(120000 * r['rate'] - 20000)}. ללא בקשה: 100,000 × {pct(r['rate'])} = {ils(100000 * r['rate'])}."]
+        if i["lost_credit"] > 0.5:
+            md.append(f"\n**זיכוי שאינו מנוצל {ils(i['lost_credit'])} — אינו מועבר לשנים הבאות (126(ה): \"ולא יחולו הוראות סעיף 205א\").**")
+        md.append("\n_126(ג): \"הכנסה שממנה חולק הדיבידנד\" כוללת הכנסה של חברה המוחזקת במישרין ≥50% בידי החברה האחרת (שכבה שנייה) — "
+                  "הוסף את המס המיוחס לה ל---underlying-tax. 126(ב) (פטור בין-חברתי) חל רק על דיבידנד שמקורו בהכנסות שהופקו בישראל. "
+                  "הזיכוי העקיף ניתן לפי בקשת החברה או לפי אמנה. `lookup.py ordinance \"126(ג)\"`._")
+        return {"result": r, "markdown": "\n".join(md)}
+    if a.foreign_income is None or a.foreign_tax is None or a.israeli_rate is None:
+        raise SystemExit("--mode direct דורש --foreign-income, --foreign-tax, --israeli-rate")
     il_tax = a.foreign_income * a.israeli_rate
     credit = min(a.foreign_tax, il_tax)
     md = table([
@@ -988,7 +1049,7 @@ def cmd_ftc(a) -> dict:
         ("עודף מס זר (להעברה, לפי סוג ההכנסה)", ils(max(0.0, a.foreign_tax - il_tax))),
     ], "זיכוי ממס זר — סעיפים 199–210")
     md += ("\n\n_הזיכוי מחושב לפי 'סלים' (מקור/סוג הכנסה); מס זר שנוכה בניגוד לאמנה — לא יזוכה (יש לדרוש החזר במדינה הזרה). "
-           "בדיבידנד מחברה זרה מוחזקת ≥25% — אפשרות זיכוי עקיף בבחירה._")
+           "דיבידנד מחברה זרה המוחזקת ≥25% בידי חברה ישראלית — זיכוי עקיף בבחירה: `ftc --mode company-indirect` (126(ג)–(ה))._")
     return {"result": {"credit": credit, "net_il_tax": il_tax - credit}, "markdown": md}
 
 
@@ -1021,6 +1082,405 @@ def cmd_options102(a) -> dict:
     md += ("\n\n_בתנאי 24 חודשים מההקצאה בנאמן; מכירה מוקדמת — כל הרווח הכנסת עבודה. רכיב העבודה — גם ב\"ל ובריאות; "
            "מס יסף 3% על הכל ו-2% על הרכיב ההוני מעל הסף. עובד שעבר לחו\"ל — ייחוס לפי תקופות._")
     return {"result": {"work": work, "capital": capital, "tax": tax}, "markdown": md}
+
+
+# ── נקודות זיכוי (33א–45, 66) ───────────────────────────────────────────
+CPT = IT["credit_points"]
+
+
+def _child_pts(table_: dict, age: int) -> float:
+    if age < 0 or age > 18:
+        return 0.0
+    if 6 <= age <= 17:
+        return table_["6-17"]
+    return table_.get(str(age), 0.0)
+
+
+def _months_in_year(start_idx_month: tuple[int, int], n_from: int, n_to: int, year: int) -> int:
+    """כמה מהחודשים n_from..n_to (1 = חודש start) נופלים בשנת year."""
+    y0, m0 = start_idx_month
+    cnt = 0
+    for n in range(n_from, n_to + 1):
+        k = y0 * 12 + (m0 - 1) + (n - 1)
+        if k // 12 == year:
+            cnt += 1
+    return cnt
+
+
+def oleh_points(aliyah: date, year: int) -> tuple[float, list[str]]:
+    """35(א),(ג): חודש העלייה נספר כחודש הראשון (הנחה — מסומנת בפלט)."""
+    sched = CPT["oleh_schedule_from_2022"] if aliyah.year >= 2022 else CPT["oleh_schedule_before_2022"]
+    pts, n, parts = 0.0, 1, []
+    for length, per in sched:
+        k = _months_in_year((aliyah.year, aliyah.month), n, n + length - 1, year)
+        if k:
+            pts += k * per
+            parts.append(f"{k} חודשים × {per:.4g}")
+        n += length
+    return pts, parts
+
+
+def soldier_points(discharge: date, service_months: float, woman: bool, year: int) -> tuple[float, int]:
+    """39א: החודשים 1..36 שלאחר החודש שבו הסתיים השירות הסדיר."""
+    full = CPT["soldier_39a_full_service_months_woman" if woman else "soldier_39a_full_service_months_man"]
+    per = CPT["soldier_39a_full_per_month"] if service_months >= full else CPT["soldier_39a_partial_per_month"]
+    nxt = discharge.year * 12 + discharge.month   # החודש שלאחר חודש השחרור (0-based index + 1)
+    k = _months_in_year((nxt // 12, nxt % 12 + 1), 1, CPT["soldier_39a_months"], year)
+    return k * per, k
+
+
+def reservist_points(days: int, year: int) -> tuple[float, str]:
+    """39ב — ימי מילואים כלוחם בשנת המס הקודמת."""
+    if year in (2026, 2027):
+        t = CPT["reservist_39b_temp_2026_2027"]
+        if days < 30:
+            return 0.0, "הוראת שעה 2026–2027: פחות מ-30 ימים — אין נקודות"
+        if days < 40:
+            return t["30-39"], "הוראת שעה 39ב(א)(1)"
+        if days < 50:
+            return t["40-49"], "הוראת שעה 39ב(א)(2)"
+        extra = (days - 50) // t["step_days"] * t["step"]
+        return min(t["max"], t["50+"] + extra), "הוראת שעה 39ב(א)(3)–(4)"
+    t = CPT["reservist_39b_permanent"]
+    if days < t["min_days"]:
+        return 0.0, "פחות מ-20 ימים"
+    return min(t["max"], t["base"] + (days - t["min_days"]) // t["step_days"] * t["step"]), "39ב(א)(1)–(2)"
+
+
+def degree_points(kind: str, end_year: int, study_years: int, year: int) -> tuple[float, str]:
+    """40ג: מסיום 2023 — כמספר שנות הלימוד (עד 3 / 2), החל בשנה שלאחר הסיום; סיום 2014–2022 — שנה אחת
+    (השנה שלאחר הסיום או זו שאחריה, לבחירה — כאן מונחת השנה שלאחר הסיום)."""
+    pts = CPT["degree_first_40c"] if kind == "first" else CPT["degree_second_40c"]
+    mx = CPT["degree_first_max_years"] if kind == "first" else CPT["degree_second_max_years"]
+    if 2014 <= end_year <= 2022:
+        yrs = [end_year + 1]
+        note = "סיום 2014–2022: שנת מס אחת — הונחה השנה שלאחר הסיום (אפשר לבחור בשנה שאחריה)"
+    else:
+        yrs = list(range(end_year + 1, end_year + 1 + min(max(1, study_years), mx)))
+        note = f"שנות מס {yrs[0]}–{yrs[-1]}"
+    return (pts if year in yrs else 0.0), note
+
+
+def credit_points_calc(a) -> dict:
+    """מחזיר רשימת פריטים: (סעיף, תיאור, נקודות, רק-יגיעה-אישית) + שאלות פתוחות."""
+    year = a.year or DATA_YEAR
+    yp = year_params(year)
+    rows, questions = [], []
+
+    def add(sec, desc, pts, labor_only=False):
+        if pts:
+            rows.append({"section": sec, "item": desc, "points": pts, "labor_only": labor_only})
+
+    if a.resident:
+        add("34", "תושב ישראל", CPT["resident"])
+        add("36", "זיכוי נסיעה (תושב)", CPT["travel"])
+    else:
+        questions.append("לא סומן --resident: נקודות 34 ו-36 (2.25) ניתנות רק לתושב ישראל")
+    if a.woman:
+        add("36א", "אישה", CPT["woman"])
+    # ילדים
+    births = [int(x) for x in (a.child or [])]
+    if births and not a.parent:
+        raise SystemExit("יש ילדים — חובה --parent mother|father (וגם --family אם אין שני הורים בבית)")
+    fam = a.family
+    one_parent_bonus = 0.0
+    for b in births:
+        age = year - b
+        if age < 0:
+            continue
+        if fam == "two-parent":
+            if a.parent == "mother":
+                pts, sec = _child_pts(CPT["child_mother_66c4"], age), "66(ג)(4)(א)"
+            else:
+                pts, sec = _child_pts(CPT["child_father_66c5"], age), "66(ג)(5)"
+        elif fam == "single-custodial":
+            pts, sec = _child_pts(CPT["child_single_parent_40b1"], age) if age <= 18 else 0.0, "40(ב)(1)"
+        else:   # single-noncustodial — 40(ב)(1א) (לוח האב)
+            pts, sec = _child_pts(CPT["child_father_66c5"], age), "40(ב)(1א)"
+        if b in (a.defer_birth_point or []) and age == 0:
+            pts -= 1; sec += " + 66(ג)(4)(א1)/40(ב)(1א1) נקודה נדחתה לשנה הבאה"
+        if b in (a.defer_birth_point or []) and age == 1:
+            pts += 1; sec += " + נקודת שנת הלידה שנדחתה (66(ג)(4)(א1)/40(ב)(1א1))"
+        add(sec, f"ילד יליד {b} (גיל {age} בשנת המס)", pts, labor_only=True)
+    if births and fam == "single-custodial":
+        questions.append("40(ב)(1): רק אם הילדים נמצאים אצלך, כלכלתם עליך, ואינך זכאי/ת לנקודה לפי 37")
+        if a.one_parent_child and a.separated:
+            raise SystemExit("--one-parent-child (הורה נפטר/לא רשום) ו---separated (הורים חיים בנפרד) — מצבים שונים; בחר אחד")
+        if a.one_parent_child:
+            add("40(ב)(1ב)", "ילד להורה אחד (הורה נפטר / לא רשום)", CPT["single_parent_one_parent_child_40b1b"], labor_only=True)
+        elif a.separated:
+            add("40(ב)(2)", "הורים החיים בנפרד — ההורה הזכאי לפי 40(ב)(1)", CPT["separated_parents_40b2"])
+        else:
+            questions.append("הורה עצמאי: האם ההורה השני נפטר/לא רשום (--one-parent-child) או שההורים חיים בנפרד (--separated)? "
+                             "כל אחד מזכה בנקודה נוספת — 40(ב)(1ב) / 40(ב)(2)")
+    if births and fam == "single-noncustodial":
+        if a.support_share is None:
+            questions.append("40(ב)(2): אם כלכלת הילדים מחולקת — הזן --support-share (חלקך בהוצאות, 0–1) לנקודה או חלקה")
+        elif a.support_share > 0:
+            add("40(ב)(2)", f"הורה שאינו משמורן — חלק {pct(a.support_share)} בכלכלה", CPT["separated_parents_40b2"] * min(1.0, a.support_share))
+    if a.disabled_children:
+        add("45(א)", f"{a.disabled_children} ילדים משותקים/עיוורים/עם מוגבלות שכלית–התפתחותית",
+            CPT["disabled_child_45"] * a.disabled_children)
+        questions.append("45(ג): רק אם לא נדרש זיכוי לפי 44 (החזקה במוסד) בעד אותו ילד; תנאים בתקנות (45(ד))")
+    if a.spouse_support:
+        if not a.calc:
+            raise SystemExit("--spouse-support (37) דורש --calc separate|joint: בחישוב נפרד — 1⁄2 נקודה בלבד (66(ג)(2))")
+        add("37" + (" + 66(ג)(2)" if a.calc == "separate" else ""), "כלכלת בן זוג — יחיד מוטב (גיל פרישה/עיוור/נכה)",
+            CPT["spouse_support_37_separate"] if a.calc == "separate" else CPT["spouse_support_37"])
+    if a.remarried_alimony:
+        add("40א", "גרוש שנישא מחדש ומשלם מזונות", CPT["remarried_alimony_40a"])
+    if a.teen:
+        add("40ב", "מלאו לו/לבן זוגו 16 אך לא 18", CPT["teen_40b"])
+    # עולה / תושב חוזר
+    if a.aliyah_date:
+        d = parse_date(a.aliyah_date)
+        p, parts = oleh_points(d, year)
+        add("35(א)", f"עולה מ-{d.strftime('%d.%m.%Y')}: " + (" + ".join(parts) or "—"), p)
+        questions.append("35: חודש העלייה נספר כחודש הראשון (הנחה); היעדרות רצופה של 6 חודשים–3 שנים אינה נמנית לבקשתך (35(ג)) — "
+                         "ואז התקופה נדחית; הזיכוי ניתן רק בפעם הראשונה")
+    if a.returning_date:
+        d = parse_date(a.returning_date)
+        lo, hi = (parse_date(x) for x in CPT["returning_resident_window"])
+        if lo <= d <= hi:
+            p, parts = oleh_points(d, year)
+            add("35(ד) תושב חוזר", "שב 16.5.2010–30.9.2012 אחרי 6 שנים: " + (" + ".join(parts) or "—"), p)
+        else:
+            questions.append(f"תושב חוזר ששב ב-{d.strftime('%d.%m.%Y')}: הגדרת \"תושב חוזר\" ב-35(ד) חלה רק על מי ששב "
+                             "16.5.2010–30.9.2012 — אין נקודות לפי 35 (בדוק פטורים לפי 14 ו'תושב חוזר ותיק')")
+    if a.discharge_date:
+        if a.service_months is None:
+            raise SystemExit("--discharge-date (39א) דורש --service-months (חודשי שירות סדיר מלאים)")
+        d = parse_date(a.discharge_date)
+        p, k = soldier_points(d, a.service_months, a.woman, year)
+        add("39א", f"חייל משוחרר ({k} חודשים בשנת המס מתוך 36)", p, labor_only=True)
+    if a.reserve_days is not None:
+        p, note = reservist_points(int(a.reserve_days), year)
+        add("39ב", f"מילואים כלוחם {int(a.reserve_days)} ימים בשנה הקודמת ({note})", p)
+        if year in (2026, 2027):
+            questions.append("39ב: הוראת השעה ל-2026–2027 קוראת 30/40/50 ימים — לאמת מול נוסח תיקון 283 ברשומות")
+    deg = vo = None
+    if a.degree:
+        if a.degree_end_year is None:
+            raise SystemExit("--degree דורש --degree-end-year (ו---study-years)")
+        deg = degree_points(a.degree, a.degree_end_year, a.study_years or 3, year)
+    if a.vocational_end_year:
+        vy = [a.vocational_end_year + 1] if 2018 <= a.vocational_end_year <= 2022 else \
+            list(range(a.vocational_end_year + 1, a.vocational_end_year + 1 + min(max(1, a.vocational_years or 1), CPT["vocational_max_years"])))
+        vo = (CPT["vocational_40d"] if year in vy else 0.0, f"שנות מס {vy[0]}–{vy[-1]}")
+    if deg and vo and deg[0] and vo[0]:
+        questions.append("40ה: זכאי גם לתואר וגם לתעודת מקצוע — יש לבחור אחד; נבחר הגבוה")
+        if vo[0] > deg[0]:
+            deg = None
+        else:
+            vo = None
+    if deg:
+        add("40ג", f"תואר {'ראשון' if a.degree == 'first' else 'שני'} — {deg[1]}", deg[0])
+        questions.append("40ג(ה): בכפוף להמצאת אישור זכאות לתואר; 40ג(ג1) — אפשר לדחות לאחר התמחות")
+    if vo:
+        add("40ד", f"תעודת מקצוע — {vo[1]}", vo[0])
+    if yp["year"] != DATA_YEAR:
+        questions.append(f"הלוחות לפי נוסח הסעיפים הנוכחי (ספריית החקיקה) — לשנת {yp['year']} יש לוודא שלא חל נוסח קודם (66(ג), 40(ב), 39ב תוקנו לאחרונה)")
+    total = sum(r["points"] for r in rows)
+    labor_only = sum(r["points"] for r in rows if r["labor_only"])
+    for r in rows:
+        r["annual_value"] = r["points"] * yp["cp"]
+    return {"year": yp["year"], "credit_point_annual": yp["cp"], "rows": rows, "total_points": total,
+            "total_value": total * yp["cp"], "labor_only_points": labor_only, "questions": questions}
+
+
+CP_DEFAULTS = dict(year=None, resident=False, woman=False, parent=None, family="two-parent", child=None, defer_birth_point=None,
+                   one_parent_child=False, separated=False, support_share=None, disabled_children=0, spouse_support=False,
+                   calc=None, remarried_alimony=False, teen=False, aliyah_date=None, returning_date=None, discharge_date=None,
+                   service_months=None, reserve_days=None, degree=None, degree_end_year=None, study_years=None,
+                   vocational_end_year=None, vocational_years=None)
+
+
+def credit_points_profile(**kw) -> dict:
+    """credit_points_calc מתוך מילון (לשימוש opportunities.py)."""
+    import types
+    unknown = set(kw) - set(CP_DEFAULTS)
+    if unknown:
+        raise ValueError(f"שדות לא מוכרים: {unknown}")
+    return credit_points_calc(types.SimpleNamespace(**{**CP_DEFAULTS, **kw}))
+
+
+def cmd_credit_points(a) -> dict:
+    r = credit_points_calc(a)
+    md = [f"### נקודות זיכוי — שנת מס {r['year']} (נקודה = {ils(r['credit_point_annual'])} לשנה, סעיף 33א)", "",
+          "| סעיף | פריט | נקודות | שווי שנתי |", "|---|---|---|---|"]
+    md += [f"| {x['section']} | {x['item']}{' ‡' if x['labor_only'] else ''} | {x['points']:.4g} | {ils(x['annual_value'])} |"
+           for x in r["rows"]]
+    md += [f"| | **סה\"כ** | **{r['total_points']:.4g}** | **{ils(r['total_value'])}** |", ""]
+    if r["labor_only_points"]:
+        md.append(f"‡ {r['labor_only_points']:.4g} נקודות מקוזזות **רק כנגד המס על הכנסה מיגיעה אישית** (66(ג)(4),(5); 40(ב)(1א),(1ב); 39א).")
+    md.append("נקודות זיכוי אינן מוחזרות מעבר למס (33א: \"המקוזז כנגד המס לאותה שנה\"). בן זוג שנישא/התגרש באמצע השנה — 41 (חלוקה ל-12).")
+    if r["questions"]:
+        md += ["", "**עובדות שיש לאשר / שאלות לפני הסתמכות:**", *[f"- {q}" for q in r["questions"]]]
+    md.append("\n_לא נכללו: אזור מזכה (11), נכה/עיוור (9(5)), בן זוג עובד/עוזר בחישוב מאוחד (38, 39), החזקת קרוב במוסד (44 — זיכוי 35%), "
+              "נקודות קצבה (40(א) — משולמות ע\"י ב\"ל). `lookup.py ordinance <סעיף>`._")
+    return {"result": r, "markdown": "\n".join(md)}
+
+
+# ── תרומות (46) ──────────────────────────────────────────────────────────
+def donation_calc(donations: float, taxable_income: float, year: int | None = None, company: bool = False,
+                  carried: float = 0.0, tax: float | None = None, rnd_deduction: float = 0.0) -> dict:
+    D = IT["donations"]
+    y = str(year or DATA_YEAR)
+    if y not in D["min_annual_by_year"]:
+        raise SystemExit(f"אין סכומי סעיף 46 לשנת {y} ב-tax_data.json (נתמכות {min(D['min_annual_by_year'])}–{max(D['min_annual_by_year'])})")
+    minimum, cap_amt = D["min_annual_by_year"][y], D["cap_amount_by_year"][y]
+    rate = DATA["corporate"]["corporate_tax_rate"] if company else D["credit_rate_individual"]
+    cap = min(D["cap_pct_of_taxable"] * taxable_income, cap_amt)
+    # 46א: תרומות + ניכוי מו"פ (20א) עד 50% מההכנסה החייבת לפני ניכוי המו"פ
+    cap46a = max(0.0, D["combined_rnd_cap_pct_46a"] * taxable_income - rnd_deduction)
+    cap = min(cap, cap46a)
+    qualifies = donations > minimum
+    cur_elig = min(donations, cap) if qualifies else 0.0
+    carry_elig = min(carried, max(0.0, cap - cur_elig))   # הנחה: תרומות השנה תחילה, ואז העודף מהשנים הקודמות
+    eligible = cur_elig + carry_elig
+    credit = eligible * rate
+    used = credit if tax is None else min(credit, max(0.0, tax))
+    carry_out = (donations - cur_elig) if qualifies else 0.0
+    return {"donations": donations, "minimum": minimum, "qualifies": qualifies, "cap": cap, "cap_pct_amount": D["cap_pct_of_taxable"] * taxable_income,
+            "cap_amount": cap_amt, "rate": rate, "eligible_current": cur_elig, "eligible_carried": carry_elig,
+            "eligible": eligible, "credit": credit, "credit_used": used, "credit_unused": credit - used,
+            "carryforward": carry_out, "carried_unused": carried - carry_elig}
+
+
+def cmd_donation(a) -> dict:
+    tax = a.tax
+    if tax is None and not a.company:
+        tax = income_tax_calc(a.taxable_income, a.credit_points, year=a.year)["tax_after_credits"] if a.credit_points is not None else None
+    r = donation_calc(a.donations, a.taxable_income, a.year, a.company, a.carried, tax, a.rnd_deduction)
+    rows = [("תרומות בשנה למוסד מאושר (46) / קרן לאומית", ils(a.donations)),
+            (f"מינימום — \"סכום העולה על\" {ils(r['minimum'])}", "✓ עומד" if r["qualifies"] else "✗ אין זיכוי"),
+            (f"תקרה: הנמוך מ-30% מההכנסה החייבת ({ils(r['cap_pct_amount'])}) ומ-{ils(r['cap_amount'])}", ils(r["cap"])),
+            ("תרומות השנה המזכות", ils(r["eligible_current"])),
+            ("עודף משנים קודמות שנוצל (עד 3 שנים)", ils(r["eligible_carried"])),
+            (f"**זיכוי ({pct(r['rate'])})**", f"**{ils(r['credit'])}**")]
+    if tax is not None:
+        rows.append(("מס לפני הזיכוי", ils(tax)))
+        rows.append(("**זיכוי שנוצל בפועל**", f"**{ils(r['credit_used'])}**"))
+        if r["credit_unused"] > 0.5:
+            rows.append(("זיכוי שלא נוצל (אין החזר — 'יזוכה מהמס שהוא חייב בו')", ils(r["credit_unused"])))
+    rows.append(("עודף מעל התקרה — יועבר ל-3 השנים הבאות (46(א))", ils(r["carryforward"])))
+    md = table(rows, f"זיכוי בשל תרומות — סעיף 46 ({'חבר בני אדם' if a.company else 'יחיד'})")
+    md += ("\n\n_מינימום, תקרה ושיעור — 46(א) (\"207 ש״ח\", \"30% מההכנסה החייבת\", \"10,354,816 ש״ח\" לשנים 2024–2027). "
+           "הסף 207 הוחל על סך התרומות בשנה. סדר הניצול (תרומות השנה לפני עודף שהועבר) — הנחה, לאמת. "
+           "46א: תרומות + ניכוי מו\"פ (20א) עד 50% מההכנסה החייבת. מוסד שאישורו בוטל (46(א1),(ד)) — אין זיכוי._")
+    return {"result": r, "markdown": md}
+
+
+# ── פנסיה לעצמאי — זכאות ושכבות (47, 45א) ────────────────────────────────
+def pension_calc(income: float, deposit: float, biz: float | None = None, insured: float = 0.0,
+                 employer_deposits: float = 0.0, year: int | None = None, disability_deducted: bool = False,
+                 threshold_override: float | None = None, credit_first: bool = False) -> dict:
+    """income = סך ההכנסה החייבת לפני ניכוי 47/47א; deposit = הפקדות היחיד לקופת גמל לקצבה; insured = הכנסה מבוטחת
+    (שכר שבעדו הפקיד מעסיק לקצבה); employer_deposits — לצורך מבחן עמית מוטב (47(א)(7))."""
+    P = DATA["pension"]
+    y = str(year or DATA_YEAR)
+    thr_by = P["mutav_threshold_annual_by_year"]
+    if y not in thr_by and threshold_override is None:
+        raise SystemExit(f"אין סף עמית מוטב (47(א)(7)) לשנת {y} ב-tax_data.json (נתמכות {', '.join(thr_by)}) — הזן --mutav-threshold (16% מהשכר הממוצע השנתי)")
+    biz = income - insured if biz is None else biz
+    Q1, Q2 = P["qualifying_income_labor_annual"], P["qualifying_income_no_labor_annual"]
+    threshold = threshold_override if threshold_override is not None else thr_by[y]
+    mutav = (deposit + employer_deposits) >= threshold
+    steps, warns = [], []
+    rem = deposit
+    extra45f_base = max(0.0, min(biz, 2 * Q1 - insured))                    # 45א(ו)
+    if mutav:
+        l1_base = max(0.0, min(income, Q1) - insured)                      # 47(א)(3)
+        ai = max(0.0, min(min(max(0.0, income - insured), Q1),             # 47(א)(5)(1)
+                          min(income, P["additional_income_multiplier"] * Q1) - max(insured, Q1)))   # (5)(2)
+        if insured > 0:
+            cbase = max(0.0, min(income - insured, 2 * Q1 - min(Q1, insured)))   # 45א(ה)(2)(ב)(2)(ב)
+            ccap = P["credit_base_rate_self"] * cbase
+            warns.append("זיכוי על הכנסה מבוטחת (45א(ה)(2)(ב)(2)(א) — 7%) מטופל דרך המעסיק/טופס 106 — לא נכלל")
+        else:
+            cbase = min(income, 2 * Q1)                                        # 45א(ה)(2)(ב)(1)
+            ccap = max(P["credit_floor_amount"], min(deposit, P["credit_base_rate_self"] * cbase))   # 45א(ה)(1)
+        d1_cap = P["mutav_l1_rate"] * l1_base
+        l1 = ("47(ב1)(1) ניכוי 11% מההכנסה לעמית עצמאי", l1_base, d1_cap, "deduction")
+        cr = ("45א(ב),(ה) זיכוי 35% — 5% מההכנסה עד פעמיים 116,400", cbase, ccap, "credit")
+        cr6 = ("45א(ו) זיכוי 0.5% נוסף (לא נוכה אובדן כושר לפי 32(14)(ב))", biz,
+               0.0 if disability_deducted else P["credit_extra_45f_rate"] * extra45f_base, "credit")
+        order = [cr, cr6, l1] if credit_first else [l1, cr, cr6]
+        d1 = 0.0
+        for lbl, base, cap_, kind in order:
+            v = min(rem, cap_); rem -= v
+            if lbl is l1[0]:
+                d1 = v
+            steps.append((lbl, base, v, kind))
+        # 47(ב1)(2) — רק כשההפקדות עולות על 16% מהשכר הממוצע (קריאת התנאי; ראו אזהרה)
+        d2 = 0.0
+        if deposit + employer_deposits > threshold:
+            after_l1 = deposit - d1
+            d2a = min(rem, P["l2_base_rate"] * ai)
+            d2b = min(max(0.0, after_l1 - P["l2_extra_trigger"] * ai), P["l2_extra_rate"] * ai, rem - d2a)
+            d2 = d2a + max(0.0, d2b); rem -= d2
+        steps.append(("47(ב1)(2) ניכוי 7% מההכנסה הנוספת + עד 4% מעל 12%", ai, d2, "deduction"))
+        optimal = d1_cap + P["credit_base_rate_self"] * cbase + \
+            (0 if disability_deducted else P["credit_extra_45f_rate"] * extra45f_base) + \
+            (P["l2_base_rate"] + P["l2_extra_rate"]) * ai
+    else:
+        if insured > 0:
+            warns.append("לא עמית מוטב ויש הכנסת עבודה מבוטחת — 47(ב)(2)/45א(ד)(2)(ב)(2) לא מודלו; לחשב ידנית")
+        q = min(max(0.0, income - insured), Q2)                              # 47(א)(1)(2) — הכנסה שאינה הכנסת עבודה
+        ccap = max(P["credit_floor_amount"], min(deposit, P["credit_base_rate_self"] * q))            # 45א(ד)
+        da_ = ("47(ב)(1) ניכוי 7% מהכנסה מזכה שאינה הכנסת עבודה (עד 164,400)", q, P["non_mutav_rate"] * q, "deduction")
+        cr = ("45א(ב),(ד) זיכוי 35% — 5% מההכנסה המזכה (או 2,268)", q, ccap, "credit")
+        cr6 = ("45א(ו) זיכוי 0.5% נוסף", biz, 0.0 if disability_deducted else P["credit_extra_45f_rate"] * extra45f_base, "credit")
+        for lbl, base, cap_, kind in ([cr, cr6, da_] if credit_first else [da_, cr, cr6]):
+            v = min(rem, cap_); rem -= v
+            steps.append((lbl, base, v, kind))
+        db = max(0.0, min(deposit - P["non_mutav_extra_trigger"] * q, P["non_mutav_extra_rate"] * q, rem)); rem -= db
+        steps.append(("47(ב)(1) ניכוי נוסף עד 4% בשל החלק העולה על 12%", q, db, "deduction"))
+        optimal = (P["non_mutav_rate"] + P["credit_base_rate_self"] + P["non_mutav_extra_rate"]) * q + \
+            (0 if disability_deducted else P["credit_extra_45f_rate"] * extra45f_base)
+        if optimal >= threshold:
+            warns.append(f"הפקדה בהיקף המנצל את 47(ב) ({ils(optimal)}) כבר עוברת את סף עמית מוטב — חשב שוב עם ההפקדה המתוכננת")
+    ded = sum(s[2] for s in steps if s[3] == "deduction")
+    credit_base = sum(s[2] for s in steps if s[3] == "credit")
+    return {"mutav": mutav, "threshold": threshold, "deduction": ded, "credit_base": credit_base,
+            "credit": credit_base * P["credit_pct"], "unused_deposit": rem, "steps": steps, "warnings": warns,
+            "optimal_deposit": optimal}
+
+
+def cmd_pension(a) -> dict:
+    year = getattr(a, "year", None)
+    P = DATA["pension"]
+    t_before = income_tax_calc(a.income, a.credit_points, year=year)["tax_after_credits"]
+    best = None
+    for cf in (False, True):     # 47(ג) אוסר כפל; סדר הייחוס בין ניכוי לזיכוי אינו קבוע בחוק — נבחר הסדר המיטיב
+        rr = pension_calc(a.income, a.deposit, a.business_income, a.insured_income, a.employer_deposits, year,
+                          a.disability_deducted, getattr(a, "mutav_threshold", None), credit_first=cf)
+        ta = max(0.0, income_tax_calc(a.income - rr["deduction"], a.credit_points, year=year)["tax_after_credits"] - rr["credit"])
+        if best is None or ta < best[1] - 0.5:
+            best = (rr, ta, cf)
+    r, t_after, credit_first = best
+    rows = [("הכנסה חייבת (לפני ניכוי 47/47א)", ils(a.income)),
+            ("הפקדה שנתית לקופת גמל לקצבה (שלך)", ils(a.deposit)),
+            (f"מבחן עמית מוטב 47(א)(7): הפקדות ≥ 16% מהשכר הממוצע ({ils(r['threshold'])})",
+             "✓ עמית מוטב" if r["mutav"] else "✗ **אינו עמית מוטב** — 47(ב)/45א(ד) במקום 47(ב1)/45א(ה)")]
+    rows += [(f"{lbl} (בסיס {ils(base)})", ils(v)) for lbl, base, v, _ in r["steps"]]
+    rows += [("סה\"כ ניכוי", ils(r["deduction"])), ("סה\"כ סכום לזיכוי × 35% (45א(ב))", f"{ils(r['credit_base'])} → {ils(r['credit'])}"),
+             ("הפקדה שלא זיכתה בהטבה", ils(r["unused_deposit"])),
+             ("מס לפני ההפקדה", ils(t_before)), ("מס אחרי", ils(t_after)),
+             ("**חיסכון מס**", f"**{ils(t_before - t_after)}**")]
+    rows.append((f"הפקדה המנצלת את מלוא ההטבה ({'עמית מוטב' if r['mutav'] else 'לא-מוטב, 47(ב)/45א(ד)'})", ils(r["optimal_deposit"])))
+    md = table(rows, "הפקדה לפנסיה — עצמאי (47, 45א)")
+    md += (f"\n\n**סדר הייחוס:** {'זיכוי תחילה, אחר כך ניכוי' if credit_first else 'ניכוי תחילה, אחר כך זיכוי'} "
+           "(נבחר הסדר המיטיב מבין השניים — החוק אינו קובע סדר; 47(ג): סכום שנוכה אינו מזכה גם בזיכוי). "
+           "השכבות: 11% (47(ב1)(1)) · 5% זיכוי (45א(ה)) · 0.5% (45א(ו)) · 7% ועוד 4% מעל 12% (47(ב1)(2)). 47(ב1)(2) מותנה בכך שההפקדות *עולות* על 16% מהשכר הממוצע "
+           "(קריאה: תנאי סף; קריאה חלופית — רק החלק העודף מזכה בניכוי לפי (2) — לאמת).")
+    if not a.disability_deducted:
+        md += "\n**הנחה:** לא נוכה ביטוח אובדן כושר לפי 32(14)(ב) — אחרת אין 0.5% לפי 45א(ו) (הוסף --disability-deducted)."
+    md += "\n" + "".join(f"\n**⚠️ {w}**" for w in r["warnings"])
+    md += "\n_" + P["mutav_source"] + "_"
+    return {"result": {"saving": t_before - t_after, "optimal_deposit": r["optimal_deposit"], "mutav": r["mutav"],
+                       "deduction": r["deduction"], "credit": r["credit"], "steps": r["steps"],
+                       "credit_first": credit_first}, "markdown": md}
 
 
 # ── CLI ──────────────────────────────────────────────────────────────────
@@ -1065,6 +1525,8 @@ def main(argv: list[str]) -> None:
     p.add_argument("--no-auto-cpi", action="store_true", help="אל תחשב סכום אינפלציוני אוטומטית מהסדרה")
     p.add_argument("--linear-exempt", action="store_true", help="חישוב לינארי מוטב לדירת מגורים")
     p.add_argument("--pre2001-rate", type=RATE, default=0.47)
+    p.add_argument("--by-months", action="store_true",
+                   help="חלוקה לינארית לפי חודשים קלנדריים במקום ימים (סעיף 47 אינו קובע יחידה; ברירת מחדל — ימים)")
     p.set_defaults(fn=cmd_shevach)
 
     p = sub.add_parser("salary-vs-dividend"); p.add_argument("--profit", type=NONNEG, required=True)
@@ -1132,9 +1594,15 @@ def main(argv: list[str]) -> None:
     year_arg(p, "נתוני 2026 בלבד — שנה אחרת מדפיסה אזהרה")
     p.set_defaults(fn=cmd_car)
 
-    p = sub.add_parser("pension", help="הפקדה לפנסיה — עצמאי")
-    p.add_argument("--income", type=NONNEG, required=True); p.add_argument("--deposit", type=NONNEG, required=True)
+    p = sub.add_parser("pension", help="הפקדה לפנסיה — עצמאי (47, 45א; מבחן עמית מוטב)")
+    p.add_argument("--income", type=NONNEG, required=True, help="סך ההכנסה החייבת לפני ניכוי 47/47א")
+    p.add_argument("--deposit", type=NONNEG, required=True, help="הפקדות היחיד לקופת גמל לקצבה בשנה")
     p.add_argument("--credit-points", type=NONNEG, default=2.25)
+    p.add_argument("--business-income", type=NONNEG, default=None, help="הכנסה מעסק/משלח יד (ל-45א(ו)); ברירת מחדל — income פחות insured")
+    p.add_argument("--insured-income", type=NONNEG, default=0.0, help="הכנסה מבוטחת — שכר שבעדו הפקיד מעסיק לקצבה (47(א)(4))")
+    p.add_argument("--employer-deposits", type=NONNEG, default=0.0, help="הפקדות מעסיק לקצבה בעדך — נספרות במבחן עמית מוטב 47(א)(7)")
+    p.add_argument("--disability-deducted", action="store_true", help="נוכה ביטוח אובדן כושר לפי 32(14)(ב) — אין 0.5%% לפי 45א(ו)")
+    p.add_argument("--mutav-threshold", type=POS, default=None, help="16%% מהשכר הממוצע השנתי לשנה שאינה בנתונים")
     year_arg(p, "תקרות 2024–2027; מדרגות 2023–2027")
     p.set_defaults(fn=cmd_pension)
 
@@ -1159,10 +1627,55 @@ def main(argv: list[str]) -> None:
     p.add_argument("--significant", action="store_true")
     p.set_defaults(fn=cmd_exit)
 
-    p = sub.add_parser("ftc", help="זיכוי ממס זר")
-    p.add_argument("--foreign-income", type=NONNEG, required=True); p.add_argument("--foreign-tax", type=NONNEG, required=True)
-    p.add_argument("--israeli-rate", type=RATE, required=True)
+    p = sub.add_parser("ftc", help="זיכוי ממס זר (ישיר) / זיכוי עקיף לחברה 126(ג)–(ה)")
+    p.add_argument("--mode", choices=["direct", "company-indirect"], default="direct")
+    p.add_argument("--foreign-income", type=NONNEG, default=None); p.add_argument("--foreign-tax", type=NONNEG, default=None)
+    p.add_argument("--israeli-rate", type=RATE, default=None)
+    p.add_argument("--dividend", type=NONNEG, default=None, help="company-indirect: דיבידנד ברוטו מהחברה הזרה (לפני ניכוי במקור)")
+    p.add_argument("--withholding", type=NONNEG, default=0.0, help="company-indirect: מס שנוכה במקור בחו\"ל על הדיבידנד")
+    p.add_argument("--underlying-tax", type=NONNEG, default=None, help="מס החברות הזר על ההכנסה שממנה חולק הדיבידנד (המיוחס לדיבידנד)")
+    p.add_argument("--sub-profit", type=NONNEG, default=None, help="רווח לפני מס של החברה הזרה (לייחוס יחסי)")
+    p.add_argument("--sub-tax", type=NONNEG, default=None, help="מס החברות הזר על אותו רווח")
+    p.add_argument("--holding", type=RATE, default=None, help="שיעור ההחזקה באמצעי השליטה (נדרש ≥0.25 — 126(ג))")
     p.set_defaults(fn=cmd_ftc)
+
+    p = sub.add_parser("credit-points", help="נקודות זיכוי לפי פרופיל (34–45, 66)")
+    year_arg(p, "שווי נקודה 2023–2027 (33א)")
+    p.add_argument("--resident", action="store_true", help="תושב ישראל (34, 36)")
+    p.add_argument("--woman", action="store_true", help="אישה (36א; וגם 22 חודשי שירות ב-39א)")
+    p.add_argument("--parent", choices=["mother", "father"], default=None)
+    p.add_argument("--family", choices=["two-parent", "single-custodial", "single-noncustodial"], default="two-parent",
+                   help="two-parent = 66(ג)(4)/(5); single-custodial = 40(ב)(1); single-noncustodial = 40(ב)(1א)")
+    p.add_argument("--child", action="append", type=int, help="שנת לידה של ילד (אפשר כמה)")
+    p.add_argument("--defer-birth-point", action="append", type=int, help="שנת לידה של ילד שנקודה אחת משנת לידתו נדחתה לשנה שאחריה (66(ג)(4)(א1))")
+    p.add_argument("--one-parent-child", action="store_true", help="40(ב)(1ב): ההורה השני נפטר או אינו רשום")
+    p.add_argument("--separated", action="store_true", help="40(ב)(2): ההורים חיים בנפרד (להורה הזכאי לפי 40(ב)(1))")
+    p.add_argument("--support-share", type=RATE, default=None, help="40(ב)(2): חלק ההורה שאינו משמורן בהוצאות הכלכלה")
+    p.add_argument("--disabled-children", type=int, default=0, help="45: ילדים משותקים/עיוורים/עם מוגבלות שכלית–התפתחותית")
+    p.add_argument("--spouse-support", action="store_true", help="37: כלכלת בן זוג, יחיד מוטב")
+    p.add_argument("--calc", choices=["separate", "joint"], default=None, help="חישוב נפרד/מאוחד (ל-37 — 66(ג)(2))")
+    p.add_argument("--remarried-alimony", action="store_true", help="40א")
+    p.add_argument("--teen", action="store_true", help="40ב: מלאו לו או לבן זוגו 16 אך לא 18")
+    p.add_argument("--aliyah-date", default=None, help="35: תאריך עלייה")
+    p.add_argument("--returning-date", default=None, help="35(ד): תאריך שיבה של תושב חוזר")
+    p.add_argument("--discharge-date", default=None, help="39א: תאריך סיום שירות סדיר")
+    p.add_argument("--service-months", type=NONNEG, default=None, help="39א: חודשי שירות סדיר מלאים")
+    p.add_argument("--reserve-days", type=NONNEG, default=None, help="39ב: ימי מילואים כלוחם בשנת המס הקודמת")
+    p.add_argument("--degree", choices=["first", "second"], default=None, help="40ג")
+    p.add_argument("--degree-end-year", type=int, default=None); p.add_argument("--study-years", type=int, default=None)
+    p.add_argument("--vocational-end-year", type=int, default=None, help="40ד"); p.add_argument("--vocational-years", type=int, default=None)
+    p.set_defaults(fn=cmd_credit_points)
+
+    p = sub.add_parser("donation", help="זיכוי בשל תרומות — סעיף 46")
+    p.add_argument("--donations", type=NONNEG, required=True, help="סך התרומות בשנה למוסדות מאושרים לפי 46")
+    p.add_argument("--taxable-income", type=NONNEG, required=True, help="ההכנסה החייבת בשנה (לתקרת 30%%)")
+    p.add_argument("--credit-points", type=NONNEG, default=None, help="לחישוב המס שממנו מקוזז הזיכוי (יחיד)")
+    p.add_argument("--tax", type=NONNEG, default=None, help="המס לפני זיכוי התרומות (גובר על --credit-points)")
+    p.add_argument("--carried", type=NONNEG, default=0.0, help="עודף תרומות מ-3 השנים הקודמות שטרם זוכה")
+    p.add_argument("--rnd-deduction", type=NONNEG, default=0.0, help="ניכוי מו\"פ לפי 20א (לתקרה המשותפת 46א)")
+    p.add_argument("--company", action="store_true", help="חבר בני אדם — זיכוי בשיעור 126(א)")
+    year_arg(p, "סכומי 46 לשנים 2023–2027")
+    p.set_defaults(fn=cmd_donation)
 
     p = sub.add_parser("options102", help="אופציות/RSU 102 הוני")
     p.add_argument("--shares", type=NONNEG, required=True); p.add_argument("--exercise-price", type=NONNEG, default=0.0)

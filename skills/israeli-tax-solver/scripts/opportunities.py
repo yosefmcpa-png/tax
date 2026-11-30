@@ -15,7 +15,8 @@
   "employers_this_year": 1,
   "degree_completed_year": 2024, "degree_points_claimed": false,
   "aliyah_date": null, "discharge_date": null,
-  "children_birth_years": [2019, 2023], "child_points_claimed": true,
+  "children_birth_years": [2019, 2023], "child_points_claimed": false, "single_parent": false,
+  "other_taxable_income": 0,
   "donations_annual": 5000, "donations_claimed": false,
   "pension_deposit_self": 0, "study_fund_deposit_self": 0,
   "rent_monthly_residential": 0, "rent_track": "regular|10pct|exempt",
@@ -120,23 +121,71 @@ def scan(p: dict, today: date) -> list[dict]:
             add("נקודות זיכוי לתואר אקדמי שלא נוצלו", len(years) * CP,
                 f"דרישה בדוח/טופס 135 לשנים {years}", "פקודה 40ג", "עד 6 שנים אחורה")
 
-    # 3. תרומות (46)
+    # 3. זיכויים מהמס — נקודות ילדים (66(ג)(4)/(5), 40(ב)) ותרומות (46). שניהם מקוזזים מאותו מס ואינם מוחזרים מעבר לו:
+    # "מרחב הזיכוי" = המס על הכנסת היגיעה האישית אחרי הנקודות שכבר נדרשו; כל פריט מנצל את היתרה, כך שהסך עקבי.
+    credit_room = calc.income_tax_calc(labor_income, cp, year=year)["tax_after_credits"]
+    room0 = credit_room
+    births = p.get("children_birth_years")
+    if births and p.get("child_points_claimed") is False:
+        g = p.get("gender")
+        if g not in ("m", "f"):
+            add("נקודות זיכוי בעד ילדים שלא נדרשו — חסר מין ההורה", 0,
+                "הוסף לפרופיל \"gender\" (m/f) ו-\"single_parent\" — הנקודות שונות לאם (66(ג)(4)) ולאב (66(ג)(5)) ולהורה עצמאי (40(ב))",
+                "פקודה 40(ב), 66(ג)", "", "לבדיקה", key="child_points")
+        else:
+            cpr = calc.credit_points_profile(year=year, parent="mother" if g == "f" else "father",
+                                             family="single-custodial" if p.get("single_parent") else "two-parent",
+                                             child=[int(b) for b in births])
+            kids = [r for r in cpr["rows"] if r["labor_only"]]
+            pts = sum(r["points"] for r in kids)
+            if pts > 0:
+                full = pts * cpr["credit_point_annual"]
+                val = min(full, credit_room); credit_room -= val
+                it = add("נקודות זיכוי בעד ילדים שלא נדרשו", val,
+                         f"{pts:g} נקודות ({', '.join(f'{r['section']}: {r['points']:g}' for r in kids)}) — טופס 101 למעסיק / דוח שנתי; "
+                         "לבדוק גם שנים פתוחות (עד 6 שנים)",
+                         "פקודה " + ("40(ב)(1)" if p.get("single_parent") else ("66(ג)(4)" if g == "f" else "66(ג)(5)")),
+                         "עד 6 שנים אחורה", "גבוהה — בכפוף לכך שהילדים בכלכלתך" if p.get("single_parent") else "גבוהה",
+                         key="child_points")
+                if val < full - 0.5:
+                    it["notes"].append(f"מוגבל במס על הכנסה מיגיעה אישית ({ils(full)} נקודות מול מס {ils(val)}) — נקודות אינן מוחזרות")
+
     dn = _num(p, "donations_annual")
     if dn and not p.get("donations_claimed"):
-        add("זיכוי 35% על תרומות שלא נדרש", 0.35 * dn, "הגשת קבלות 46 בדוח/בתיאום", "פקודה 46(א)", "עד 6 שנים אחורה")
+        taxable = labor_income + _num(p, "other_taxable_income")
+        dr = calc.donation_calc(dn, taxable, year)
+        if dr["qualifies"] and dr["credit"] > 0:
+            val = min(dr["credit"], credit_room); credit_room -= val
+            it = add("זיכוי 35% על תרומות שלא נדרש", val,
+                     f"הגשת קבלות 46 בדוח/בתיאום — תרומות מזכות {ils(dr['eligible'])} מתוך {ils(dn)}"
+                     + (f"; עודף {ils(dr['carryforward'])} מעל תקרת 30% — יועבר ל-3 שנים" if dr["carryforward"] else ""),
+                     "פקודה 46(א)", "עד 6 שנים אחורה", key="donations")
+            if val < dr["credit"] - 0.5:
+                it["notes"].append(f"מוגבל במס שנותר אחרי הנקודות ({ils(dr['credit'])} זיכוי מול {ils(val)}) — אין החזר מעבר למס")
 
     # 4. עצמאי — פנסיה וקרן השתלמות
     if p.get("self_employed"):
         inc = biz
-        P = calc.DATA["pension"]
-        base = min(inc, P["self_employed_qualifying_income_cap_annual"])
-        optimal = base * (P["self_deduction_rate"] + P["self_credit_rate"])
         dep = _num(p, "pension_deposit_self")
-        if dep < optimal:
-            gap = optimal - dep
-            saving = min(gap, max(0, base * P["self_deduction_rate"] - dep)) * mr + \
-                min(max(0, gap - max(0, base * P["self_deduction_rate"] - dep)), base * P["self_credit_rate"]) * 0.35
-            add("השלמת הפקדה לפנסיה (עצמאי)", saving, f"הפקדה נוספת של כ-{ils(gap)} עד 31.12", "פקודה 47, 45א", "31.12 של שנת המס", "גבוהה (תקרות 2026 — לאמת)")
+
+        def ptax(d):   # M5: מבחן עמית מוטב ושכבות 47/45א; הסדר המיטיב מבין ניכוי-תחילה/זיכוי-תחילה
+            best_t, best_r = None, None
+            for cf in (False, True):
+                r_ = calc.pension_calc(inc, d, year=year, credit_first=cf)
+                # זיכויי הילדים/התרומות שכבר נספרו מקוזזים מאותו מס — כך שהחיסכון כאן עקבי איתם
+                t_ = max(0.0, calc.income_tax_calc(labor_income - r_["deduction"], cp, year=year)["tax_after_credits"]
+                         - (room0 - credit_room) - r_["credit"])
+                if best_t is None or t_ < best_t:
+                    best_t, best_r = t_, r_
+            return best_t, best_r
+        t_now, r_now = ptax(dep)
+        r_mut = calc.pension_calc(inc, max(dep, r_now["threshold"]), year=year)
+        optimal = max(r_mut["optimal_deposit"] or 0.0, r_mut["threshold"]) if (r_mut["optimal_deposit"] or 0) else 0.0
+        if inc > 0 and dep < optimal:
+            t_opt, _ = ptax(optimal)
+            add("השלמת הפקדה לפנסיה (עצמאי)", t_now - t_opt,
+                f"הפקדה נוספת של כ-{ils(optimal - dep)} עד 31.12 (סך {ils(optimal)}; עמית מוטב מ-{ils(r_now['threshold'])} — 47(א)(7))",
+                "פקודה 47(ב1), 45א(ה),(ו)", "31.12 של שנת המס", "גבוהה (סף עמית מוטב מהערת הנוסח — לאמת)")
         sf_cap = min(calc.DATA["savings"]["study_fund_self_employed_deductible_cap"], inc * 0.045)
         sf = _num(p, "study_fund_deposit_self")
         if sf < sf_cap:
