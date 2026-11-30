@@ -215,33 +215,39 @@ def mixdown(meta: dict, voice: np.ndarray | None = None) -> Path:
     return p
 
 
-def build_html(meta: dict) -> Path:
-    html = (HERE / "video.html").read_text().replace("__META__", json.dumps(meta, ensure_ascii=False))
-    p = HERE / "_render.html"          # ליד תיקיית fonts — נתיבים יחסיים
+FORMATS = {"horizontal": ("video.html", 1920, 1080), "vertical": ("video_vertical.html", 1080, 1920)}
+
+
+def build_html(meta: dict, fmt: str = "horizontal") -> Path:
+    html = (HERE / FORMATS[fmt][0]).read_text().replace("__META__", json.dumps(meta, ensure_ascii=False))
+    p = HERE / f"_render_{fmt}.html"   # ליד תיקיית fonts — נתיבים יחסיים
     p.write_text(html)
     return p
 
 
-def render(html: Path, total: float, workers: int = 4) -> None:
+def render(html: Path, total: float, fmt: str = "horizontal", workers: int = 4) -> None:
     frames = int(total * FPS)
-    fdir = BUILD / "frames"
+    fdir = BUILD / f"frames_{fmt}"
+    import shutil
+    shutil.rmtree(fdir, ignore_errors=True)
     fdir.mkdir(parents=True, exist_ok=True)
     per = -(-frames // workers)
     procs = [subprocess.Popen(["node", str(HERE / "render.js"), str(html), str(fdir), str(w * per),
-                               str(min(frames, (w + 1) * per)), str(FPS)]) for w in range(workers)]
+                               str(min(frames, (w + 1) * per)), str(FPS),
+                               str(FORMATS[fmt][1]), str(FORMATS[fmt][2])]) for w in range(workers)]
     if any(p.wait() for p in procs):
         sys.exit("render failed")
 
 
-def encode(audio: Path, out: Path) -> None:
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(BUILD / "frames" / "f%06d.jpg"),
+def encode(audio: Path, out: Path, fmt: str = "horizontal") -> None:
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(BUILD / f"frames_{fmt}" / "f%06d.jpg"),
                     "-i", str(audio), "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)], check=True)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(HERE / "סרטון-מכירה-Tax-Solver.mp4"))
+    ap.add_argument("--format", choices=["horizontal", "vertical", "both"], default="both")
     ap.add_argument("--step", choices=["all", "audio", "render", "encode"], default="all")
     a = ap.parse_args()
     BUILD.mkdir(exist_ok=True)
@@ -250,11 +256,14 @@ def main() -> None:
     audio = mixdown(meta)
     if a.step == "audio":
         return
-    html = build_html(meta)
-    if a.step in ("all", "render"):
-        render(html, meta["total"])
-    encode(audio, Path(a.out))
-    print(f"נוצר {a.out}: {meta['total']:.0f} שניות")
+    fmts = ["horizontal", "vertical"] if a.format == "both" else [a.format]
+    for fmt in fmts:
+        html = build_html(meta, fmt)
+        if a.step in ("all", "render"):
+            render(html, meta["total"], fmt)
+        out = HERE / ("סרטון-מכירה-Tax-Solver.mp4" if fmt == "horizontal" else "סרטון-מכירה-Tax-Solver-אנכי.mp4")
+        encode(audio, out, fmt)
+        print(f"נוצר {out.name}: {meta['total']:.0f} שניות")
 
 
 if __name__ == "__main__":
