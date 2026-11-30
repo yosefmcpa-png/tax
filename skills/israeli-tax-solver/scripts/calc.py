@@ -741,16 +741,22 @@ def cmd_deadlines(a) -> dict:
     dated = parse_date(a.document_date) if a.document_date else None
     md = [f"### מועדים — {a.type}", "", "| פעולה | ממועד ההמצאה בפועל | שמרני (ממועד המסמך) |", "|---|---|---|"]
     out = []
+    def roll(d):
+        """חוק הפרשנות 10(ג): ימי מנוחה נמנים, זולת אם הם הימים האחרונים בתקופה — מועד שחל בשבת עובר ליום ראשון.
+        חגים ושבתונים על פי חיקוק אינם בלוח כאן — מסומן לבדיקה."""
+        return d + timedelta(days=1) if d.weekday() == 5 else d
     for label, days in DEADLINE_RULES[a.type]:
-        d1 = served + timedelta(days=days)
-        out.append({"action": label, "days": days, "deadline": d1.isoformat(),
-                    "conservative": (dated + timedelta(days=days)).isoformat() if dated else None})
-        d2 = dated + timedelta(days=days) if dated else None
+        raw1 = served + timedelta(days=days)   # 10(א): יום ההמצאה אינו נמנה
+        d1 = roll(raw1)
+        raw2 = dated + timedelta(days=days) if dated else None
+        out.append({"action": label, "days": days, "deadline": d1.isoformat(), "deadline_before_rest_day_rule": raw1.isoformat(),
+                    "conservative": roll(raw2).isoformat() if raw2 else None})
+        d2 = roll(raw2) if raw2 else None
         f = lambda d: f"{d.strftime('%d.%m.%Y')} (יום {HEB_DAYS[d.weekday()]})" if d else "—"
         md.append(f"| {label} | {f(d1)} | {f(d2)} |")
     md += ["", "**המלצה:** הגש עד המועד השמרני. שמור מעטפה, אישור מסירה ותדפיס מעקב דואר רשום — "
-           "חזקת המסירה בדואר רשום עלולה להקדים את יום ההמצאה. מועד שחל בשבת/חג — לבדוק את כללי הארכה לפי חוק הפרשנות; "
-           "אל תסתמך על כך בלי צורך."]
+           "חזקת המסירה בדואר רשום עלולה להקדים את יום ההמצאה. מועד שחל בשבת הועבר ליום ראשון לפי סעיף 10(ג) לחוק הפרשנות; "
+           "**חג או שבתון על פי חיקוק בסוף התקופה — לא נבדק כאן (אין לוח חגים); לבדוק ידנית.** עדיף לא להסתמך על ההארכה."]
     return {"result": {"deadlines": out}, "markdown": "\n".join(md)}
 
 

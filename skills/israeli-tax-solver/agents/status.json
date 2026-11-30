@@ -662,8 +662,9 @@
  "D12-F01": {
   "wave": 1,
   "card": "roles/D12-F01-trusts-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-11-30T19:27:10Z"
+  "state": "done",
+  "running_at": "2026-11-30T19:27:10Z",
+  "done_at": "2026-11-30T19:31:41Z"
  },
  "D12-F02": {
   "wave": 3,
@@ -783,8 +784,9 @@
  "D14-F01": {
   "wave": 1,
   "card": "roles/D14-F01-foreign-entities-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-11-30T19:27:10Z"
+  "state": "done",
+  "running_at": "2026-11-30T19:27:10Z",
+  "done_at": "2026-11-30T19:31:41Z"
  },
  "D14-F02": {
   "wave": 3,
@@ -904,8 +906,9 @@
  "D16-F01": {
   "wave": 1,
   "card": "roles/D16-F01-withholding-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-11-30T19:27:10Z"
+  "state": "done",
+  "running_at": "2026-11-30T19:27:10Z",
+  "done_at": "2026-11-30T19:31:41Z"
  },
  "D16-F02": {
   "wave": 3,

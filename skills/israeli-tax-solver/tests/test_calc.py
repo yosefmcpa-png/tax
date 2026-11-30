@@ -371,3 +371,12 @@ def test_independent_exam_keys_well_formed():
         assert c["sections"] and c["quote"] and c["expected"]
         if c["check"] == "numeric":
             assert isinstance(c["numeric_answer"], (int, float)) and c["tolerance"] is not None
+
+
+def test_independent_exam2_keys_well_formed():
+    cases = json.loads((ROOT / "tests" / "golden_independent2.json").read_text())
+    assert len(cases) == 40
+    for c in cases:
+        assert c["sections"] and c["quote"] and c["expected"]
+        if c["check"] == "numeric":
+            assert isinstance(c["numeric_answer"], (int, float)) and c["tolerance"] is not None
