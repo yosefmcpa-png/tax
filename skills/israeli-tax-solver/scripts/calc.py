@@ -918,8 +918,11 @@ def cmd_car(a) -> dict:
 
 # ── תוספת מס על רווחים שלא חולקו (81ב–81ג) ──────────────────────────────
 def retained_calc(accumulated, expenses=0.0, avg_expenses=0.0, net_assets=0.0, companies=1, waivers=0,
-                  dividends=0.0, taxed_dividends=None, losses=0.0, exempt_profits=0.0, prev_excess=None):
+                  dividends=0.0, taxed_dividends=None, losses=0.0, exempt_profits=0.0, prev_excess=None,
+                  exempt_option1=False):
     """81א–81ג: תוספת 2% על רווחים עודפים.
+    exempt_option1 = החברה בחרה לחשב רווחים נצברים פטורים לפי פסקה (1) להגדרה (81א) — אז לפי 81ג(ג)
+    הרצפה היא הגבוה מבין פסקאות (1) ו-(2) של 81ג(א) בלבד, בלי רצפת הנכסים של פסקה (3).
     accumulated = רווחים נצברים (77(א), בניכוי סכומים שיוחסו לבעל מניות) בתום השנה הקודמת;
     exempt_profits = רווחים נצברים פטורים (81א) — מופחתים לחישוב 'רווחים נצברים חייבים'.
     prev_excess = הרווחים העודפים בתום השנה הקודמת (לפטור 81ב(ב)(2)); ברירת מחדל — העודפים המחושבים."""
@@ -929,6 +932,8 @@ def retained_calc(accumulated, expenses=0.0, avg_expenses=0.0, net_assets=0.0, c
     share = rp["base_threshold"] / max(1, companies - waivers)
     floors = {"750K (חלק החברה)": share, "הוצאות (השנה/ממוצע 3 שנים)": max(expenses, avg_expenses),
               "עלות נכסים נטו (81ג(א)(3))": net_assets}
+    if exempt_option1 and exempt_profits > 0:
+        floors.pop("עלות נכסים נטו (81ג(א)(3))")  # 81ג(ג)
     floor_name, floor = max(floors.items(), key=lambda kv: kv[1])
     excess = max(0.0, taxable_acc - floor)
     pe = excess if prev_excess is None else prev_excess
@@ -955,7 +960,8 @@ def retained_calc(accumulated, expenses=0.0, avg_expenses=0.0, net_assets=0.0, c
 
 def cmd_retained(a) -> dict:
     r = retained_calc(a.accumulated, a.expenses, a.avg_expenses or 0.0, a.net_assets, a.companies, a.waivers,
-                      a.dividends, a.taxed_dividends, a.losses, a.exempt_profits, a.prev_excess)
+                      a.dividends, a.taxed_dividends, a.losses, a.exempt_profits, a.prev_excess,
+                      getattr(a, 'exempt_option1', False))
     rows = [("רווחים נצברים (תום השנה הקודמת)", ils(a.accumulated)),
             ("בניכוי רווחים נצברים פטורים (81א)", f"({ils(a.exempt_profits)})"),
             ("**רווחים נצברים חייבים**", f"**{ils(r['taxable_accumulated'])}**")]
@@ -1639,6 +1645,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--losses", type=NONNEG, default=0.0); p.add_argument("--companies", type=int, default=1)
     p.add_argument("--waivers", type=int, default=0, help="חברות אחיות שוויתרו על חלקן ב-750K (81ג(א)(1))")
     p.add_argument("--exempt-profits", type=NONNEG, default=0.0, help="רווחים נצברים פטורים (81א) — מפעל מועדף/טכנולוגי/תעשייתי וכו'")
+    p.add_argument("--exempt-option1", action="store_true", help="הפטורים חושבו לפי חלופה (1) להגדרה — לפי 81ג(ג) אין רצפת נכסים (81ג(א)(3))")
     p.add_argument("--prev-excess", type=NONNEG, default=None, help="רווחים עודפים בתום השנה הקודמת (לפטור 81ב(ב)(2)); אם לא הוזן — מודפסת הנחה")
     year_arg(p, "נתוני 2026 בלבד — שנה אחרת מדפיסה אזהרה")
     p.set_defaults(fn=cmd_retained)

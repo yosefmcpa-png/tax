@@ -380,3 +380,12 @@ def test_independent_exam2_keys_well_formed():
         assert c["sections"] and c["quote"] and c["expected"]
         if c["check"] == "numeric":
             assert isinstance(c["numeric_answer"], (int, float)) and c["tolerance"] is not None
+
+
+def test_retained_81g_g_option1_drops_asset_floor():
+    """81ג(ג): בחירה בחלופה (1) של 'רווחים נצברים פטורים' — רצפה רק מ-(1) ו-(2) של 81ג(א)."""
+    base = calc.retained_calc(10_000_000, 600_000, 0, 6_000_000, exempt_profits=2_000_000)
+    opt1 = calc.retained_calc(10_000_000, 600_000, 0, 6_000_000, exempt_profits=2_000_000, exempt_option1=True)
+    assert base["floor"] == 6_000_000 and base["excess"] == 2_000_000
+    assert "עלות נכסים נטו (81ג(א)(3))" not in opt1["floors"]
+    assert opt1["floor"] == 750_000 and opt1["excess"] == 7_250_000
