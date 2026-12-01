@@ -2,7 +2,8 @@
  "D01-F01": {
   "wave": 1,
   "card": "roles/D01-F01-individuals-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:21:46Z"
  },
  "D01-F02": {
   "wave": 3,
@@ -62,7 +63,8 @@
  "D02-F01": {
   "wave": 1,
   "card": "roles/D02-F01-employment-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:21:46Z"
  },
  "D02-F02": {
   "wave": 3,
@@ -122,7 +124,8 @@
  "D03-F01": {
   "wave": 1,
   "card": "roles/D03-F01-self-employed-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:22:46Z"
  },
  "D03-F02": {
   "wave": 3,
@@ -244,7 +247,8 @@
  "D05-F01": {
   "wave": 1,
   "card": "roles/D05-F01-retirement-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:22:46Z"
  },
  "D05-F02": {
   "wave": 3,
@@ -424,8 +428,10 @@
  "D08-F01": {
   "wave": 1,
   "card": "roles/D08-F01-controlling-shareholders-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-11-30T19:41:30Z"
+  "state": "done",
+  "running_at": "2026-11-30T19:41:30Z",
+  "done_at": "2026-12-01T06:22:46Z",
+  "note": "diff integrated (D08 by content — hunk headers malformed)"
  },
  "D08-F02": {
   "wave": 3,
@@ -1094,8 +1100,10 @@
  "D19-F01": {
   "wave": 1,
   "card": "roles/D19-F01-real-estate-tax-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-11-30T19:41:30Z"
+  "state": "done",
+  "running_at": "2026-11-30T19:41:30Z",
+  "done_at": "2026-12-01T06:22:46Z",
+  "note": "diff integrated (D08 by content — hunk headers malformed)"
  },
  "D19-F02": {
   "wave": 3,
