@@ -67,6 +67,16 @@ CITE = {
 }
 
 
+def cite(key: str) -> str:
+    """מראה מקום לכותרת: CITE אם קיים; אחרת "ל" + שם החיקוק הרשמי מהמטא (בלי שנה — לא ממציאים)."""
+    if key in CITE:
+        return CITE[key]
+    try:
+        return "ל" + load(key)["_meta"]["title"]
+    except Exception:
+        return key
+
+
 def load(key: str) -> dict:
     p = LAWS_DIR / f"{key}.json"
     if not p.exists():
@@ -180,7 +190,7 @@ def show(key: str, num: str, maxlen: int) -> None:
             if not excerpt and base != head and head in secs:
                 excerpt = subsection(secs[head]["text"], parts)
             if excerpt:
-                print(f"## {section_word(key)} {num} {CITE.get(key, key)} — {secs[base]['title']} (קטע מתוך סעיף {base})")
+                print(f"## {section_word(key)} {num} {cite(key)} — {secs[base]['title']} (קטע מתוך סעיף {base})")
                 if AMBIG:
                     print(f"⚠️ הסימון {', '.join('(' + x + ')' for x in AMBIG)} מופיע יותר מפעם אחת בטווח (גם כפרט מקונן) — מוצג המופע הראשון. "
                           f"לוודא בהקשר: python scripts/lookup.py {key} {base} --max 30000")
@@ -197,7 +207,7 @@ def show(key: str, num: str, maxlen: int) -> None:
         sys.exit(f"סעיף {num} לא נמצא ב-{key}. אולי: {near}")
     for k in hits:
         s = secs[k]
-        print(f"## {section_word(key)} {k} {CITE.get(key, key)} — {s['title']}")
+        print(f"## {section_word(key)} {k} {cite(key)} — {s['title']}")
         if s["amendments"]:
             print(f"_תיקונים: {s['amendments']}_")
         if s["chapter"]:
@@ -236,7 +246,7 @@ def search(terms: list[str], law: str | None, top: int) -> None:
         txt = s["text"]
         i = min((txt.find(t) for t in terms if t in txt), default=0)
         snip = txt[max(0, i - 120): i + 240].replace("\n", " ")
-        print(f"- **{section_word(key)} {num} {CITE.get(key, key)}** — {s['title']}\n  …{snip}…\n")
+        print(f"- **{section_word(key)} {num} {cite(key)}** — {s['title']}\n  …{snip}…\n")
     print("להצגת סעיף מלא: python lookup.py <law> <section>")
 
 
@@ -278,4 +288,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BrokenPipeError:   # פלט שנחתך ב-| head
+        sys.stderr.close()

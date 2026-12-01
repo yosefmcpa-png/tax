@@ -1006,8 +1006,10 @@
  "D17-F01": {
   "wave": 1,
   "card": "roles/D17-F01-vat-core-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:40:32Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:40:32Z",
+  "done_at": "2026-12-01T11:06:11Z",
+  "note": "diff integrated; vat_regs cite fallback added"
  },
  "D17-F02": {
   "wave": 3,
