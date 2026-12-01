@@ -756,8 +756,10 @@
  "D13-F01": {
   "wave": 1,
   "card": "roles/D13-F01-residency-olim-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:38:05Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:38:05Z",
+  "done_at": "2026-12-01T10:55:28Z",
+  "note": "diff integrated"
  },
  "D13-F02": {
   "wave": 3,
