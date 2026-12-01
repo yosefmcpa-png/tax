@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-11-30T13:41:45Z",
+ "checked_at": "2026-12-01T06:33:18Z",
  "source": "רשומות — קבצי PDF רשמיים באתר הכנסת (fs.knesset.gov.il)",
  "laws": {
   "ordinance": {
@@ -533,12 +533,202 @@
    "sections_reflected": 0,
    "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
   },
+  "eilat_law": {
+   "title": "חוק אזור סחר חפשי באילת (פטורים והנחות ממסים)",
+   "amendments": [],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
   "companies_law": {
    "title": "חוק החברות",
    "amendments": [],
    "sections_checked": 0,
    "sections_reflected": 0,
    "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "planning_law": {
+   "title": "חוק התכנון והבניה",
+   "amendments": [
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 170), התשפ\"ו-2026",
+     "published": "2026-07-29",
+     "issue": 3576,
+     "page": 1050,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_14308432.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [
+      "6"
+     ],
+     "reflected": [
+      "6"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק לתיקון פקודת העיריות (מס' 163), התשפ\"ו–2026",
+     "published": "2026-07-29",
+     "issue": 3577,
+     "page": 1052,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_14308443.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק התקשורת (שידורים), התשפ\"ו-2026",
+     "published": "2026-07-28",
+     "issue": 3572,
+     "page": 992,
+     "url": "",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק משק הדלק (קווי תשתית), התשפ\"ו-2026",
+     "published": "2026-07-21",
+     "issue": 3565,
+     "page": 844,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_14185277.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק שיקום נזקי מלחמה בדרך של התחדשות עירונית, התשפ\"ו-2026",
+     "published": "2026-04-05",
+     "issue": 3521,
+     "page": 498,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846871.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2026), התשפ\"ו-2026",
+     "published": "2026-03-31",
+     "issue": 3510,
+     "page": 350,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846788.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 163), התשפ\"ה–2025",
+     "published": "2025-07-22",
+     "issue": 3444,
+     "page": 750,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_7816298.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "145ב1",
+      "151",
+      "200",
+      "63ב"
+     ],
+     "reflected": [
+      "145ב1",
+      "151",
+      "200",
+      "63ב"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 162 - הוראת שעה), התשפ\"ה-2025",
+     "published": "2025-07-07",
+     "issue": 3440,
+     "page": 720,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_7597621.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "62א"
+     ],
+     "reflected": [
+      "62א"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 161), התשפ\"ה–2025",
+     "published": "2025-05-25",
+     "issue": 3419,
+     "page": 652,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_6956680.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "157א"
+     ],
+     "reflected": [
+      "157א"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 160 והוראות שעה), התשפ\"ה-2025",
+     "published": "2025-04-03",
+     "issue": 3408,
+     "page": 532,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_6235571.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "12",
+      "145א",
+      "145א1",
+      "147",
+      "151",
+      "152",
+      "158ס",
+      "158סא",
+      "62א",
+      "6ב"
+     ],
+     "reflected": [
+      "12",
+      "145א1",
+      "147",
+      "151",
+      "152",
+      "158ס",
+      "158סא",
+      "62א",
+      "6ב"
+     ],
+     "not_reflected": [
+      "145א"
+     ]
+    },
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 159), התשפ\"ה-2024 ",
+     "published": "2024-12-09",
+     "issue": 3328,
+     "page": 110,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_5253077.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "266ו"
+     ],
+     "reflected": [
+      "266ו"
+     ],
+     "not_reflected": []
+    }
+   ],
+   "sections_checked": 18,
+   "sections_reflected": 17,
+   "status": "⚠️ 1 מתוך 18 סעיפים שתוקנו אינם מסומנים בנוסח בשנת התיקון — לבדוק מול המסמך הרשמי"
   },
   "interpretation_law": {
    "title": "חוק הפרשנות",

@@ -108,6 +108,8 @@ function succ(cur: string, m: string): boolean {
   if (m.length === cur.length && cur.length > 1 && m.slice(0, -1) === cur.slice(0, -1) &&
       HEB.includes(cur.slice(-1)) && HEB.includes(m.slice(-1)))
     return HEB.indexOf(m.slice(-1)) === HEB.indexOf(cur.slice(-1)) + 1
+  const sc = /^([א-ת]+)(\d+)$/.exec(cur), sm = /^([א-ת]+)(\d+)$/.exec(m)
+  if (sc && sm && sc[1] === sm[1]) return parseInt(sm[2], 10) === parseInt(sc[2], 10) + 1
   if (m.startsWith(cur) && m.length > cur.length) return true
   const dc = /^\d+/.exec(cur)
   if (dc) {
@@ -122,11 +124,15 @@ function tree(text: string): { path: string[]; off: number }[] {
   const stack: string[] = []
   const out: { path: string[]; off: number }[] = []
   const line = new RegExp('^[ \\t]*((?:' + MARK + ')+)', 'gm')
+  const indented = new RegExp('^[ \\t]+' + MARK, 'm').test(text)   // יש הזחה לרמות מקוננות → עמודה 0 = רמה עליונה
   let lm: RegExpExecArray | null
   while ((lm = line.exec(text))) {
+    const col0 = !/^\s/.test(lm[0])
     const marks = [...lm[1].matchAll(new RegExp(MARK, 'g'))].map(x => x[0].slice(1, -1))
     marks.forEach((m, k) => {
-      if (k === 0) {
+      if (k === 0 && col0 && indented && stack.length) {
+        stack.length = 0
+      } else if (k === 0) {
         let lvl = -1
         for (let d = stack.length - 1; d >= 0; d--) if (succ(stack[d], m)) { lvl = d; break }
         if (lvl >= 0) stack.splice(lvl)

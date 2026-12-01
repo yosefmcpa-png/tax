@@ -377,8 +377,10 @@
  "D07-F01": {
   "wave": 1,
   "card": "roles/D07-F01-digital-assets-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:32:11Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:32:11Z",
+  "done_at": "2026-12-01T06:37:58Z",
+  "note": "diff integrated (capital-markets crypto)"
  },
  "D07-F02": {
   "wave": 3,

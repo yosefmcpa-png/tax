@@ -108,6 +108,9 @@ def _succ(cur: str, m: str) -> bool:
         return m in ROMAN and ROMAN.index(m) == ROMAN.index(cur) + 1
     if len(m) == len(cur) > 1 and m[:-1] == cur[:-1] and cur[-1] in HEB and m[-1] in HEB:   # (ג1ב)→(ג1ג)
         return HEB.index(m[-1]) == HEB.index(cur[-1]) + 1
+    sc, sm = re.fullmatch(r"([א-ת]+)(\d+)", cur), re.fullmatch(r"([א-ת]+)(\d+)", m)
+    if sc and sm and sc.group(1) == sm.group(1):          # (ב1)→(ב2)
+        return int(sm.group(2)) == int(sc.group(2)) + 1
     if m.startswith(cur) and len(m) > len(cur):          # (א)→(א1), (ב)→(בא), (7)→(7א)
         return True
     dc = re.match(r"\d+", cur)
@@ -124,10 +127,15 @@ def _tree(text: str) -> list[tuple[tuple[str, ...], int]]:
     """רשימת צמתים (מסלול, היסט) לפי רצף הסימונים — לא לפי הזחה (בנוסח הספרייה כל הרמות באותה הזחה)."""
     stack: list[str] = []
     out = []
+    indented = re.search(r"(?m)^[ \t]+" + _MARK, text) is not None   # יש הזחה לרמות מקוננות → עמודה 0 = רמה עליונה
     for lm in _LINE.finditer(text):
+        col0 = not lm.group(0)[:1].isspace()
         for k, mm in enumerate(re.finditer(_MARK, lm.group(1))):
             m = mm.group()[1:-1]
-            if k == 0:
+            if k == 0 and col0 and indented and stack:
+                stack.clear()
+                stack.append(m)
+            elif k == 0:
                 lvl = next((d for d in range(len(stack) - 1, -1, -1) if _succ(stack[d], m)), None)
                 if lvl is None:
                     stack.append(m)
