@@ -1158,8 +1158,10 @@
  "D19-F03": {
   "wave": 2,
   "card": "roles/D19-F03-real-estate-tax-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-01T11:11:14Z"
+  "state": "done",
+  "running_at": "2026-12-01T11:11:14Z",
+  "done_at": "2026-12-01T14:40:45Z",
+  "note": "9 imprecise fixed, 0 wrong"
  },
  "D19-F04": {
   "wave": 2,
