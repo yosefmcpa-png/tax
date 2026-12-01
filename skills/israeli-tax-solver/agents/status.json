@@ -879,7 +879,8 @@
  "D15-F01": {
   "wave": 1,
   "card": "roles/D15-F01-treaties-ftc-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:40:32Z"
  },
  "D15-F02": {
   "wave": 3,
@@ -1001,7 +1002,8 @@
  "D17-F01": {
   "wave": 1,
   "card": "roles/D17-F01-vat-core-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:40:32Z"
  },
  "D17-F02": {
   "wave": 3,
@@ -1061,7 +1063,8 @@
  "D18-F01": {
   "wave": 1,
   "card": "roles/D18-F01-vat-special-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:40:32Z"
  },
  "D18-F02": {
   "wave": 3,
