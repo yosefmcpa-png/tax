@@ -1453,8 +1453,10 @@
  "D24-F01": {
   "wave": 1,
   "card": "roles/D24-F01-incentives-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T11:02:05Z"
+  "state": "done",
+  "running_at": "2026-12-01T11:02:05Z",
+  "done_at": "2026-12-01T11:11:55Z",
+  "note": "diff integrated (section 7 incentives)"
  },
  "D24-F02": {
   "wave": 3,
