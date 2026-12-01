@@ -1067,8 +1067,10 @@
  "D18-F01": {
   "wave": 1,
   "card": "roles/D18-F01-vat-special-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:40:32Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:40:32Z",
+  "done_at": "2026-12-01T11:03:38Z",
+  "note": "diff integrated"
  },
  "D18-F02": {
   "wave": 3,
