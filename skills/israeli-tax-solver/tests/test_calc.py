@@ -402,3 +402,9 @@ def test_retained_81g_g_option1_drops_asset_floor():
 def test_lookup_subsection_tree_disambiguates_flat_nesting(sec, needle):
     out = _run("lookup.py", "ordinance", sec).stdout
     assert needle in out.split("\n", 3)[1]
+
+
+def test_capital_gain_age60_low_income_below_cap():
+    """91(ב)(1): בן 60+ בלי הכנסה אחרת — רווח הון קטן ממוסה במדרגות 121(ב)(1) (10%), לא 25%."""
+    assert abs(run("capital-gain", "--gain", "50000", "--age60")["tax"] - 5000) < 1
+    assert abs(run("capital-gain", "--gain", "50000")["tax"] - 12500) < 1

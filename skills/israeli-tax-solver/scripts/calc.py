@@ -168,6 +168,15 @@ def stacked_tax(base: float, extra: float, brackets: list[dict]) -> float:
     return bracketed(base + extra, brackets)[0] - bracketed(base, brackets)[0]
 
 
+def capped_stacked_tax(base: float, extra: float, brackets: list[dict], cap: float) -> float:
+    """מס על 'extra' כשלב הגבוה ביותר מעל 'base', כשכל שכבה בשיעור שלא יעלה על cap (91(ב)(1), 125ב, 125ג)."""
+    if extra <= 0:
+        return 0.0
+    _, rows = bracketed(base + extra, brackets)
+    return sum(max(0.0, min(r["to"], base + extra) - max(r["from"], base)) * min(r["rate"], cap)
+               for r in rows if r["to"] > base)
+
+
 def nonlabor_tax_fn(labor: float, x: float, brackets: list[dict], age60: bool = False) -> float:
     """מס על הכנסה שאינה מיגיעה אישית x, הנערמת מעל הכנסת יגיעה אישית labor (121(א)).
     בן 60 ומעלה — השיעורים המופחתים של 121(ב)(1) חלים גם עליה."""
@@ -567,12 +576,15 @@ def cmd_capital_gain(a) -> dict:
     yp = year_params(getattr(a, "year", None))
     gain = max(0.0, a.gain)          # M2: הפסד — אין מס; ההפסד לקיזוז לפי סעיף 92
     loss = max(0.0, -a.gain)
-    base = gain * rate
+    # 91(ב)(1): "כאמור בסעיף 121, בשיעור שלא יעלה על 25%" כשלב הגבוה ביותר. מתחת לגיל 60 הכנסה שאינה מיגיעה
+    # אישית ממוסה מ-31% (121(א)) — ולכן התקרה היא השיעור בפועל; בן 60+ — מדרגות 121(ב)(1) עשויות להיות נמוכות ממנה.
+    age60 = getattr(a, "age60", False) and not a.unlinked_bond
+    base = capped_stacked_tax(a.other_income, gain, yp["brackets"], rate) if age60 else gain * rate
     st = surtax(a.other_income + gain, gain, yp["surtax"], additional_capital=yp["year"] >= 2025)
     total = base + st["total"]
     md = table([
         ("רווח הון ריאלי" if not loss else "**הפסד הון (לקיזוז — סעיף 92)**", ils(gain) if not loss else f"**{ils(loss)}**"),
-        (f"מס בשיעור {pct(rate)}", ils(base)),
+        ((f"מס לפי 121(ב)(1) כשלב הגבוה, עד {pct(rate)} (בן 60+)" if age60 else f"מס בשיעור {pct(rate)}"), ils(base)),
         ("מס יסף 3%", ils(st["general"])),
         ("מס יסף נוסף 2% (הכנסה הונית)", ils(st["capital_extra"])),
         ("**סה\"כ מס**", f"**{ils(total)}**"),
@@ -1574,6 +1586,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--significant", action="store_true")
     p.add_argument("--other-income", type=NONNEG, default=0.0, help="הכנסה חייבת אחרת באותה שנה (למס יסף)")
     p.add_argument("--unlinked-bond", action="store_true", help="אג\"ח/נע\"מ/מילווה/הלוואה לא צמודים — 91(ב)(3): 15%%/20%%")
+    p.add_argument("--age60", action="store_true", help="יחיד בן 60+ — מדרגות 121(ב)(1) על רווח ההון כשלב הגבוה, עד התקרה (91(ב)(1))")
     year_arg(p, "סף מס יסף 2023–2027")
     p.set_defaults(fn=cmd_capital_gain)
 

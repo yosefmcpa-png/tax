@@ -316,8 +316,10 @@
  "D06-F01": {
   "wave": 1,
   "card": "roles/D06-F01-capital-markets-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:32:11Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:32:11Z",
+  "done_at": "2026-12-01T06:40:28Z",
+  "note": "diff integrated"
  },
  "D06-F02": {
   "wave": 3,
@@ -566,8 +568,10 @@
  "D10-F01": {
   "wave": 1,
   "card": "roles/D10-F01-companies-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:32:11Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:32:11Z",
+  "done_at": "2026-12-01T06:40:28Z",
+  "note": "diff integrated"
  },
  "D10-F02": {
   "wave": 3,
@@ -627,8 +631,10 @@
  "D11-F01": {
   "wave": 1,
   "card": "roles/D11-F01-transparent-entities-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:32:11Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:32:11Z",
+  "done_at": "2026-12-01T06:40:28Z",
+  "note": "diff integrated"
  },
  "D11-F02": {
   "wave": 3,
