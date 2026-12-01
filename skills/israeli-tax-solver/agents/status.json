@@ -316,7 +316,8 @@
  "D06-F01": {
   "wave": 1,
   "card": "roles/D06-F01-capital-markets-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:32:11Z"
  },
  "D06-F02": {
   "wave": 3,
@@ -376,7 +377,8 @@
  "D07-F01": {
   "wave": 1,
   "card": "roles/D07-F01-digital-assets-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:32:11Z"
  },
  "D07-F02": {
   "wave": 3,
@@ -562,7 +564,8 @@
  "D10-F01": {
   "wave": 1,
   "card": "roles/D10-F01-companies-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:32:11Z"
  },
  "D10-F02": {
   "wave": 3,
@@ -622,7 +625,8 @@
  "D11-F01": {
   "wave": 1,
   "card": "roles/D11-F01-transparent-entities-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T06:32:11Z"
  },
  "D11-F02": {
   "wave": 3,
