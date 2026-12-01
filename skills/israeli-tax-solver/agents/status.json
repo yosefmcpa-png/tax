@@ -15,8 +15,10 @@
  "D01-F03": {
   "wave": 2,
   "card": "roles/D01-F03-individuals-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-01T11:06:24Z"
+  "state": "done",
+  "running_at": "2026-12-01T11:06:24Z",
+  "done_at": "2026-12-01T11:11:14Z",
+  "note": "51 claims: 42 ok, 7 imprecise fixed, 0 wrong"
  },
  "D01-F04": {
   "wave": 2,
@@ -1151,7 +1153,8 @@
  "D19-F03": {
   "wave": 2,
   "card": "roles/D19-F03-real-estate-tax-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T11:11:14Z"
  },
  "D19-F04": {
   "wave": 2,
