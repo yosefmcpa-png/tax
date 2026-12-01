@@ -1027,8 +1027,10 @@
  "D17-F03": {
   "wave": 2,
   "card": "roles/D17-F03-vat-core-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-01T11:08:22Z"
+  "state": "done",
+  "running_at": "2026-12-01T11:08:22Z",
+  "done_at": "2026-12-01T11:13:52Z",
+  "note": "132 claims: 112 ok, 1 wrong (VAT appeal extension), 10 imprecise — all fixed; lint rule added"
  },
  "D17-F04": {
   "wave": 2,
@@ -1280,7 +1282,8 @@
  "D21-F03": {
   "wave": 2,
   "card": "roles/D21-F03-national-insurance-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T11:13:52Z"
  },
  "D21-F04": {
   "wave": 2,
