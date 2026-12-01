@@ -2,8 +2,10 @@
  "D01-F01": {
   "wave": 1,
   "card": "roles/D01-F01-individuals-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:21:46Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:21:46Z",
+  "done_at": "2026-12-01T06:32:07Z",
+  "note": "diff integrated"
  },
  "D01-F02": {
   "wave": 3,
@@ -63,8 +65,10 @@
  "D02-F01": {
   "wave": 1,
   "card": "roles/D02-F01-employment-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:21:46Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:21:46Z",
+  "done_at": "2026-12-01T06:32:07Z",
+  "note": "diff integrated"
  },
  "D02-F02": {
   "wave": 3,
@@ -124,8 +128,10 @@
  "D03-F01": {
   "wave": 1,
   "card": "roles/D03-F01-self-employed-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:22:46Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:22:46Z",
+  "done_at": "2026-12-01T06:32:07Z",
+  "note": "diff integrated"
  },
  "D03-F02": {
   "wave": 3,
@@ -247,8 +253,10 @@
  "D05-F01": {
   "wave": 1,
   "card": "roles/D05-F01-retirement-statute-mapper.md",
-  "state": "running",
-  "running_at": "2026-12-01T06:22:46Z"
+  "state": "done",
+  "running_at": "2026-12-01T06:22:46Z",
+  "done_at": "2026-12-01T06:32:07Z",
+  "note": "diff integrated"
  },
  "D05-F02": {
   "wave": 3,

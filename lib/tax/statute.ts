@@ -97,53 +97,55 @@ export function listLaws(): LawInfo[] {
     .sort((a, b) => a.title.localeCompare(b.title, 'he'))
 }
 
-// ── חילוץ תת-סעיף (כמו lookup.subsection) ─────────────────────
+// ── חילוץ תת-סעיף (כמו lookup.subsection) — לפי עץ הסימונים, לא לפי הזחה ─────────
 const HEB = 'אבגדהוזחטיכלמנסעפצקרשת'
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+const MARK = '\\((?:[א-ת]{1,2}\\d{0,2}[א-ת]{0,2}|\\d{1,3}[א-ת]{0,2}|[IVX]{1,4})\\)'
 
-function nextMarker(m: string): string | null {
-  if (/^\d+$/.test(m)) return String(parseInt(m, 10) + 1)
-  const i = HEB.indexOf(m[0])
-  return i >= 0 && i + 1 < HEB.length ? HEB[i + 1] : null
+function succ(cur: string, m: string): boolean {
+  if (m === cur) return false
+  if (ROMAN.includes(cur)) return ROMAN.indexOf(m) === ROMAN.indexOf(cur) + 1 && ROMAN.includes(m)
+  if (m.length === cur.length && cur.length > 1 && m.slice(0, -1) === cur.slice(0, -1) &&
+      HEB.includes(cur.slice(-1)) && HEB.includes(m.slice(-1)))
+    return HEB.indexOf(m.slice(-1)) === HEB.indexOf(cur.slice(-1)) + 1
+  if (m.startsWith(cur) && m.length > cur.length) return true
+  const dc = /^\d+/.exec(cur)
+  if (dc) {
+    const dm = /^\d+(?=$|[א-ת])/.exec(m)
+    return !!dm && parseInt(dm[0], 10) === parseInt(dc[0], 10) + 1
+  }
+  const i = HEB.indexOf(cur[0])
+  return i >= 0 && i + 1 < HEB.length && m === HEB[i + 1]
 }
 
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-function findFrom(re: RegExp, text: string, start: number, end: number): RegExpExecArray | null {
-  re.lastIndex = start
-  const m = re.exec(text)
-  return m && m.index < end ? m : null
+function tree(text: string): { path: string[]; off: number }[] {
+  const stack: string[] = []
+  const out: { path: string[]; off: number }[] = []
+  const line = new RegExp('^[ \\t]*((?:' + MARK + ')+)', 'gm')
+  let lm: RegExpExecArray | null
+  while ((lm = line.exec(text))) {
+    const marks = [...lm[1].matchAll(new RegExp(MARK, 'g'))].map(x => x[0].slice(1, -1))
+    marks.forEach((m, k) => {
+      if (k === 0) {
+        let lvl = -1
+        for (let d = stack.length - 1; d >= 0; d--) if (succ(stack[d], m)) { lvl = d; break }
+        if (lvl >= 0) stack.splice(lvl)
+      }
+      stack.push(m)
+      out.push({ path: [...stack], off: lm!.index })
+    })
+  }
+  return out
 }
 
 export function subsection(text: string, pathParts: string[]): { excerpt: string; ambiguous: string[] } {
-  let start = 0
-  let end = text.length
-  const ambiguous: string[] = []
-  for (let depth = 0; depth < pathParts.length; depth++) {
-    const m = pathParts[depth]
-    const lead = depth === 0 ? '' : '[ \\t]*(?:\\([^()]+\\))*'
-    const re = new RegExp('^' + lead + '\\(' + esc(m) + '\\)', 'gm')
-    const hit = findFrom(re, text, start, end)
-    if (!hit) return { excerpt: '', ambiguous }
-    if (depth > 0) {
-      let count = 0
-      re.lastIndex = start
-      let x: RegExpExecArray | null
-      while ((x = re.exec(text)) && x.index < end) count++
-      if (count > 1) ambiguous.push(m)
-    }
-    start = hit.index
-    if (depth === 0) {
-      const stop = findFrom(new RegExp('^\\((?!' + esc(m) + '\\))', 'gm'), text, start + hit[0].length, end)
-      if (stop) end = stop.index
-      continue
-    }
-    const nxt = nextMarker(m)
-    if (nxt) {
-      const stop = findFrom(new RegExp('^[ \\t]*\\(' + esc(nxt) + '\\)', 'gm'), text, start + hit[0].length, end)
-      if (stop) end = stop.index
-    }
-  }
-  return { excerpt: text.slice(start, end).trim(), ambiguous }
+  const nodes = tree(text)
+  const want = pathParts.join('\u0000')
+  const i = nodes.findIndex(n => n.path.join('\u0000') === want)
+  if (i < 0) return { excerpt: '', ambiguous: [] }
+  const off = nodes[i].off
+  const next = nodes.slice(i + 1).find(n => n.path.length <= pathParts.length && n.off > off)
+  return { excerpt: text.slice(off, next ? next.off : text.length).trim(), ambiguous: [] }
 }
 
 // ── שליפת סעיף ───────────────────────────────────────────────

@@ -95,30 +95,62 @@ def _next_marker(m: str) -> str | None:
     return None
 
 
+ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+_MARK = r"\((?:[א-ת]{1,2}\d{0,2}[א-ת]{0,2}|\d{1,3}[א-ת]{0,2}|[IVX]{1,4})\)"
+_LINE = re.compile(r"(?m)^[ \t]*((?:" + _MARK + r")+)")
+
+
+def _succ(cur: str, m: str) -> bool:
+    """האם m הוא הסימון הבא אחרי cur באותה רמה: (א)→(ב), (3)→(4), (I)→(II), וגם סימון שהוכנס: (א)→(א1), (ב)→(בא)."""
+    if m == cur:
+        return False
+    if cur in ROMAN:
+        return m in ROMAN and ROMAN.index(m) == ROMAN.index(cur) + 1
+    if len(m) == len(cur) > 1 and m[:-1] == cur[:-1] and cur[-1] in HEB and m[-1] in HEB:   # (ג1ב)→(ג1ג)
+        return HEB.index(m[-1]) == HEB.index(cur[-1]) + 1
+    if m.startswith(cur) and len(m) > len(cur):          # (א)→(א1), (ב)→(בא), (7)→(7א)
+        return True
+    dc = re.match(r"\d+", cur)
+    if dc:                                                # (7א)→(8), (3)→(4)
+        dm = re.match(r"\d+$|\d+(?=[א-ת])", m)
+        return bool(dm) and int(dm.group()) == int(dc.group()) + 1
+    base = cur[0]
+    if base in HEB and HEB.index(base) + 1 < len(HEB):    # (א1)→(ב), (ב)→(ג1)
+        return m == HEB[HEB.index(base) + 1]
+    return False
+
+
+def _tree(text: str) -> list[tuple[tuple[str, ...], int]]:
+    """רשימת צמתים (מסלול, היסט) לפי רצף הסימונים — לא לפי הזחה (בנוסח הספרייה כל הרמות באותה הזחה)."""
+    stack: list[str] = []
+    out = []
+    for lm in _LINE.finditer(text):
+        for k, mm in enumerate(re.finditer(_MARK, lm.group(1))):
+            m = mm.group()[1:-1]
+            if k == 0:
+                lvl = next((d for d in range(len(stack) - 1, -1, -1) if _succ(stack[d], m)), None)
+                if lvl is None:
+                    stack.append(m)
+                else:
+                    del stack[lvl:]
+                    stack.append(m)
+            else:                                          # (4)(א) — סימון נוסף באותה שורה הוא תמיד ילד
+                stack.append(m)
+            out.append((tuple(stack), lm.start()))
+    return out
+
+
 def subsection(text: str, path: list[str]) -> str:
-    """חילוץ תת-סעיף לפי מסלול סימונים, למשל ['ב','3']. מחפש כל סימון בתחילת שורה (או אחרי סימון קודם באותה שורה)."""
+    """חילוץ תת-סעיף לפי מסלול סימונים מלא, למשל ['ב','3'] — לפי עץ הסימונים, כך ש-(ב) של פסקת משנה
+    אינו מתבלבל עם (ב) של פרט-משנה מקונן."""
     AMBIG.clear()
-    start, end = 0, len(text)
-    for depth, m in enumerate(path):
-        lead = "" if depth == 0 else r"[ \t]*(?:\([^()]+\))*"   # רמה עליונה — רק בעמודה 0
-        pat = re.compile(r"(?m)^" + lead + r"\(" + re.escape(m) + r"\)")
-        hit = pat.search(text, start, end)
-        if not hit:
-            return ""
-        if depth > 0 and len(pat.findall(text, start, end)) > 1:
-            AMBIG.append(m)
-        start = hit.start()
-        if depth == 0:   # תתי-סעיפים ראשיים מתחילים בעמודה 0 — עוצרים בסימון הבא בעמודה 0
-            stop = re.compile(r"(?m)^\((?!" + re.escape(m) + r"\))").search(text, hit.end(), end)
-            if stop:
-                end = stop.start()
-            continue
-        nxt = _next_marker(m)
-        if nxt:
-            stop = re.compile(r"(?m)^[ \t]*\(" + re.escape(nxt) + r"\)").search(text, hit.end(), end)
-            if stop:
-                end = stop.start()
-    return text[start:end].strip()
+    nodes = _tree(text)
+    want = tuple(path)
+    for i, (pth, off) in enumerate(nodes):
+        if pth == want:
+            end = next((o for q, o in nodes[i + 1:] if len(q) <= len(want) and o > off), len(text))
+            return text[off:end].strip()
+    return ""
 
 
 def show(key: str, num: str, maxlen: int) -> None:

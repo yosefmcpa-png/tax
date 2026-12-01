@@ -389,3 +389,13 @@ def test_retained_81g_g_option1_drops_asset_floor():
     assert base["floor"] == 6_000_000 and base["excess"] == 2_000_000
     assert "עלות נכסים נטו (81ג(א)(3))" not in opt1["floors"]
     assert opt1["floor"] == 750_000 and opt1["excess"] == 7_250_000
+
+
+@pytest.mark.parametrize("sec,needle", [
+    ("9(7א)(ב)", "מענק הון שנתקבל עקב מוות"),          # פסקת משנה (ב) — לא פרט-המשנה (ב) שבתוך (א)(4)
+    ("9(7א)(א)(4)(ב)", "נתקיים האמור בפרט־משנה (א)"),
+    ("9(7א)(א)(5)", "על אף האמור בסעיף 164"),
+])
+def test_lookup_subsection_tree_disambiguates_flat_nesting(sec, needle):
+    out = _run("lookup.py", "ordinance", sec).stdout
+    assert needle in out.split("\n", 3)[1]
