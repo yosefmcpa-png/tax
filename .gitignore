@@ -41,3 +41,4 @@ __pycache__/
 *.pyc
 skills/demo/sales-video/build/
 skills/demo/sales-video/_render*.html
+skills/dist/customers/
