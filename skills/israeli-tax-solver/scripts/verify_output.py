@@ -134,8 +134,8 @@ REG_HINTS = [
 ]
 UNKNOWN_LAW = re.compile(r"^[\s,)]*([לב](?:חוק|תקנות|צו|אמנ|פקוד)[^\s,.;:)]*(?:[\s-]+[^\s,.;:)]+){0,3})")
 
-SEC_RE = re.compile(r"(?<![א-ת])(?:סעיף|סעיפים|ס')\s*(\d{1,3}[א-ת]{0,3}\d?)((?:\([א-ת0-9]{1,4}\))*)")
-REG_RE = re.compile(r"(?<![א-ת])(?:תקנה|תקנות|תק')\s*(\d{1,3}[א-ת]{0,2}\d?)((?:\([א-ת0-9]{1,4}\))*)")
+SEC_RE = re.compile(r"(?<![א-ת])[הבלמוכש]{0,2}(?:סעיף|סעיפים|ס')\s*(\d{1,3}[א-ת]{0,3}\d?)((?:\([א-ת0-9]{1,4}\))*)")
+REG_RE = re.compile(r"(?<![א-ת])[הבלמוכש]{0,2}(?:תקנה|תקנות|תק')\s*(\d{1,3}[א-ת]{0,2}\d?)((?:\([א-ת0-9]{1,4}\))*)")
 BARE_RE = re.compile(r"(?<![\d.,/א-ת'\"])(\d{1,3}[א-ת]{0,3}\d?)((?:\([א-ת0-9]{1,4}\)){1,4})")
 DELETED_WORDS = {"נמחק", "נמחקה", "נמחקו", "בוטל", "בוטלה", "בוטלו"}
 
@@ -587,6 +587,25 @@ def check_params(text: str, year: int | None = None) -> tuple[list[dict], int]:
             if v not in ok_vals and other:
                 add(off, s, m.start(), m.group(0), f"ערך נקודת זיכוי של {'/'.join(map(str, sorted(other)))} — בשנת {yl}: "
                     f"{'/'.join(f'{x:,}' for x in sorted(ok_vals, reverse=True))} ₪", "tax_data.json credit_point_annual (33א)")
+        # 3א. תוספת מס על רווחים כלואים (81ב) — 2% (מ-2025)
+        for m in re.finditer(r"תוספת (?:ה)?מס על רווחים (?:שלא חולקו|כלואים|עודפים)[^\d\n%]{0,20}?(\d{1,2}(?:\.\d+)?)%", s):
+            v = float(m.group(1)) / 100
+            exp = DATA["corporate"]["retained_profits_tax"]["rate"]
+            if dy < 2025 or max(ys) < 2025 or _is_transition(s, m.start(1)) or not 0.005 <= v <= 0.5:
+                continue
+            checked += 1
+            if abs(v - exp) > 1e-9:
+                add(off, s, m.start(), m.group(0), f"תוספת המס על רווחים שלא חולקו (81ב): {_fmt(exp)} (לא {_fmt(v)})",
+                    "סעיף 81ב לפקודה; tax_data.json corporate.retained_profits_tax.rate")
+        # 3ב. תקרת מחזור עוסק פטור — ערך שנת הנתונים בלבד
+        for m in re.finditer(r"עוסק פטור[^\n]{0,50}?(?<![\d,])(\d{2,3},\d{3})(?![\d,])\s*₪", s):
+            v = _num(m.group(1)); exp = DATA["vat"]["exempt_dealer_ceiling_annual"]
+            if ys != {DATA["_meta"]["tax_year"]} or _is_transition(s, m.start(1)) or v < 50_000 or v > 400_000:
+                continue
+            checked += 1
+            if abs(v - exp) > 0.5:
+                add(off, s, m.start(), m.group(0), f"תקרת המחזור של עוסק פטור בשנת {DATA['_meta']['tax_year']}: {exp:,.0f} ₪ (לא {v:,.0f})",
+                    "סעיף 1 לחוק מע\"מ (\"עוסק פטור\"); tax_data.json vat.exempt_dealer_ceiling_annual")
         # 4. סף מס יסף
         for m in re.finditer(r"(?:מס יסף|מס נוסף|121ב)[^\n]{0,40}?(?<![\d,])(\d{3},\d{3})(?![\d,])", s):
             v = _num(m.group(1))
