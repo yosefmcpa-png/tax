@@ -901,7 +901,8 @@
  "D15-F03": {
   "wave": 2,
   "card": "roles/D15-F03-treaties-ftc-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T11:11:59Z"
  },
  "D15-F04": {
   "wave": 2,
