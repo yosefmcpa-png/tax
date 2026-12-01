@@ -458,8 +458,10 @@
  "D08-F03": {
   "wave": 2,
   "card": "roles/D08-F03-controlling-shareholders-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-01T11:09:54Z"
+  "state": "done",
+  "running_at": "2026-12-01T11:09:54Z",
+  "done_at": "2026-12-01T14:37:12Z",
+  "note": "diff applied; integrator reworded the 3(ט) editor-note citation (verifier misread it as the 3(י) regs)"
  },
  "D08-F04": {
   "wave": 2,
