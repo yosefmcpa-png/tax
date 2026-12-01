@@ -903,8 +903,10 @@
  "D15-F03": {
   "wave": 2,
   "card": "roles/D15-F03-treaties-ftc-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-01T11:11:59Z"
+  "state": "done",
+  "running_at": "2026-12-01T11:11:59Z",
+  "done_at": "2026-12-01T14:41:43Z",
+  "note": "7 fixes applied"
  },
  "D15-F04": {
   "wave": 2,
