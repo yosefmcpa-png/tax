@@ -1288,8 +1288,10 @@
  "D21-F03": {
   "wave": 2,
   "card": "roles/D21-F03-national-insurance-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-01T11:13:52Z"
+  "state": "done",
+  "running_at": "2026-12-01T11:13:52Z",
+  "done_at": "2026-12-01T14:42:52Z",
+  "note": "1 wrong (9(6ג) old-age pension uncapped) + 5 imprecise fixed"
  },
  "D21-F04": {
   "wave": 2,
