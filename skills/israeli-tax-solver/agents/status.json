@@ -456,7 +456,8 @@
  "D08-F03": {
   "wave": 2,
   "card": "roles/D08-F03-controlling-shareholders-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T11:09:54Z"
  },
  "D08-F04": {
   "wave": 2,
@@ -582,8 +583,10 @@
  "D10-F03": {
   "wave": 2,
   "card": "roles/D10-F03-companies-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-01T11:06:24Z"
+  "state": "done",
+  "running_at": "2026-12-01T11:06:24Z",
+  "done_at": "2026-12-01T11:09:54Z",
+  "note": "4 fixes applied (126(ג) treaty, 104 excludes business inventory, 104ג(א)(1), 105י1(א))"
  },
  "D10-F04": {
   "wave": 2,
