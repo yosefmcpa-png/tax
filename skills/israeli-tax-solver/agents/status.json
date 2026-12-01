@@ -1440,7 +1440,8 @@
  "D24-F01": {
   "wave": 1,
   "card": "roles/D24-F01-incentives-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T11:02:05Z"
  },
  "D24-F02": {
   "wave": 3,
@@ -1500,7 +1501,8 @@
  "D25-F01": {
   "wave": 1,
   "card": "roles/D25-F01-family-wealth-statute-mapper.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-01T11:02:05Z"
  },
  "D25-F02": {
   "wave": 3,
