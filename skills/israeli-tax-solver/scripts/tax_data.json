@@ -674,6 +674,231 @@
     },
     "loss_offset_inflationary_ratio_92": 3.5
   },
+  "self_employed": {
+    "expenses": {
+      "light_refreshment_pct": 0.8,
+      "clothing_pct": 0.8,
+      "gifts_il_per_person_by_year": {
+        "2023": 230,
+        "2024": 240,
+        "2025": 240,
+        "2026": 240,
+        "2027": 240
+      },
+      "gifts_abroad_usd_per_person": 15,
+      "mobile_phone_nondeductible_cap_by_year": {
+        "2023": 1380,
+        "2024": 1380,
+        "2025": 1380,
+        "2026": 1380,
+        "2027": 1380
+      },
+      "landline_home_office_by_year": {
+        "2023": {
+          "threshold": 25700,
+          "floor_up_to_threshold": 2600,
+          "floor_above_threshold": 5100
+        },
+        "2024": {
+          "threshold": 26600,
+          "floor_up_to_threshold": 2700,
+          "floor_above_threshold": 5300
+        },
+        "2025": {
+          "threshold": 26600,
+          "floor_up_to_threshold": 2700,
+          "floor_above_threshold": 5300
+        },
+        "2026": {
+          "threshold": 26600,
+          "floor_up_to_threshold": 2700,
+          "floor_above_threshold": 5300
+        },
+        "2027": {
+          "threshold": 26600,
+          "floor_up_to_threshold": 2700,
+          "floor_above_threshold": 5300
+        }
+      },
+      "landline_home_office_pct": 0.8,
+      "dev_area_rent_monthly_cap_by_year": {
+        "2023": 1930,
+        "2024": 1990,
+        "2025": 1990,
+        "2026": 1990,
+        "2027": 1990
+      },
+      "abroad_travel_2_2": {
+        "lodging_threshold_usd": {
+          "2024": 152,
+          "2025": 156,
+          "2026": 160
+        },
+        "recognized_lodging_cap_usd": {
+          "2024": 346,
+          "2025": 355,
+          "2026": 365
+        },
+        "daily_other_with_lodging_usd": {
+          "2024": 97,
+          "2025": 100,
+          "2026": 102
+        },
+        "daily_other_no_lodging_usd": {
+          "2024": 162,
+          "2025": 167,
+          "2026": 171
+        },
+        "car_rental_daily_usd": {
+          "2024": 76,
+          "2025": 78,
+          "2026": 80
+        },
+        "education_monthly_per_child_usd": {
+          "2024": 866,
+          "2025": 890,
+          "2026": 914
+        },
+        "over_threshold_lodging_pct": 0.75,
+        "listed_places_max_pct": 1.25
+      }
+    },
+    "car_expenses": {
+      "general_pct": 0.45,
+      "motorcycle_l3_pct": 0.25,
+      "taxi_bus_m1_pct": 0.9,
+      "patrol_desert_m1_pct": 0.8,
+      "driving_instruction_pct": 0.775,
+      "driving_instruction_two_cars_pct": 0.68
+    },
+    "study_fund": {
+      "income_cap_by_year": {
+        "2023": 283905,
+        "2024": 293397,
+        "2025": 293397,
+        "2026": 293397,
+        "2027": 293397
+      },
+      "exempt_deposit_9_16b_by_year": {
+        "2023": 19920,
+        "2024": 20520,
+        "2025": 20566,
+        "2026": 20566,
+        "2027": null
+      }
+    },
+    "ni_deduction_47a_pct": 0.52,
+    "bookkeeping": {
+      "thresholds_no_year": {
+        "service_provider": {
+          "double_entry_turnover_above": 2150000,
+          "mid_tier_turnover_above": 820000,
+          "mid_tier_employees_min": 5,
+          "inventory_material_value": 10100
+        },
+        "retailer": {
+          "double_entry_turnover_above": 3800000,
+          "mid_tier_turnover_above": 2150000,
+          "low_tier_turnover_above": 350000
+        },
+        "wholesaler": {
+          "double_entry_turnover_above": 10100000,
+          "mid_tier_turnover_above": 3800000
+        },
+        "manufacturer": {
+          "double_entry_turnover_above": 10100000,
+          "tier_b_turnover_above": 3800000,
+          "tier_c_turnover_above": 2150000
+        },
+        "contractor": {
+          "double_entry_turnover_above": 3800000,
+          "mid_tier_turnover_above": 1010000,
+          "work_account_unit_price_above": 620000
+        },
+        "real_estate_dealer": {
+          "double_entry_turnover_above": 11400000
+        },
+        "real_estate_broker": {
+          "double_entry_annual_commission_above": 620000
+        },
+        "car_dealer": {
+          "double_entry_turnover_above": 11400000
+        },
+        "car_broker": {
+          "double_entry_annual_commission_above": 460000
+        },
+        "farmer": {
+          "double_entry_turnover_above": 5100000,
+          "mid_tier_turnover_above": 1400000
+        },
+        "garage": {
+          "tier_a_turnover_above": 2950000,
+          "tier_b_turnover_above": 1400000
+        }
+      },
+      "reg2_exempt_if_withheld_pct": 0.4,
+      "reg2_exempt_if_withheld_pct_with_assessor_approval": 0.3,
+      "retention_years_from_tax_year_end": 7,
+      "retention_years_from_filing": 6,
+      "retention_years_ancillary_docs": 3,
+      "books_committee_appeal_days_130d": 30,
+      "books_committee_request_months_130a2": 3,
+      "inadmissible_books_review_request_days_130i2": 30,
+      "inadmissible_books_appeal_days_130i2": 60
+    },
+    "filing": {
+      "tiny_business_turnover_ceiling_by_year": {
+        "2024": 120000,
+        "2025": 120000,
+        "2026": 122833,
+        "2027": null
+      },
+      "tiny_business_deduction_pct_87d": 0.3,
+      "online_report_exemption_income_by_year": {
+        "2023": {
+          "single": 90510,
+          "couple": 181020
+        },
+        "2024": {
+          "single": 93680,
+          "couple": 187370
+        },
+        "2025": {
+          "single": 95820,
+          "couple": 191640
+        },
+        "2026": null,
+        "2027": null
+      },
+      "exemption_regs_tables_2023_2026": {
+        "table_1_salary_like": 723000,
+        "table_2_rent_like": 375000,
+        "table_3a_unlabelled": 717000,
+        "table_3b_unlabelled": 2810000
+      },
+      "exemption_regs_3a6b_foreign_assets_2023_2026": 2086000,
+      "exemption_regs_3a8_surtax_2024_2027": 721560,
+      "deadline_regular_132a": "04-30",
+      "deadline_double_entry_or_online_132b": "05-31"
+    },
+    "advances": {
+      "monthly_pct_of_prior_year_tax": 0.1,
+      "installments_feb_to_nov": 10,
+      "payment_day_of_month": 15,
+      "family_company_dividend_addition_pct_175e": 0.25
+    },
+    "penalties": {
+      "late_filing_monthly_base_2016_188a": 500,
+      "late_filing_monthly_coordinated_2026_188a": null,
+      "withholding_report_monthly_base_2016_188cd": 200,
+      "missing_withholding_form_per_person_base_2016_188f": 100,
+      "deficit_fine_pct_191b": 0.15,
+      "deficit_threshold_pct_of_tax_191b": 0.5,
+      "deficit_fine_pct_191g1": 0.3,
+      "deficit_threshold_191g1": 500000
+    },
+    "_note": "D03-F04: ערכי עצמאים — ניהול פנקסים, הוצאות מוכרות, הגשת דוח, מקדמות וקנסות. כל ערך מאומת ב-param_check מול נוסח הסעיף; ערכים לפי שנה נבדקים מול הערת העורך של אותה שנה (yr()). null = אין בנוסח ערך לשנה זו (לא להשלים מהזיכרון). bookkeeping.thresholds_no_year — סכומי תוספות הוראות ניהול פנקסים: אין בנוסח הערת תיאום או שנה."
+  },
   "procedures": {
     "income_tax_objection_days": 30,
     "income_tax_assessor_decision_on_objection_years": 1,
