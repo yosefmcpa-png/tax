@@ -408,3 +408,9 @@ def test_capital_gain_age60_low_income_below_cap():
     """91(ב)(1): בן 60+ בלי הכנסה אחרת — רווח הון קטן ממוסה במדרגות 121(ב)(1) (10%), לא 25%."""
     assert abs(run("capital-gain", "--gain", "50000", "--age60")["tax"] - 5000) < 1
     assert abs(run("capital-gain", "--gain", "50000")["tax"] - 12500) < 1
+
+
+def test_car_hybrid_warns_about_registration_date():
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "calc.py"), "car", "--price", "250000", "--type", "hybrid"],
+                       capture_output=True, text=True).stdout
+    assert "1.1.2010" in r and "1(ג1)" in r

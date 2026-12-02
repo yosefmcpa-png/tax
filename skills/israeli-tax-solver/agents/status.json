@@ -81,8 +81,10 @@
  "D02-F03": {
   "wave": 2,
   "card": "roles/D02-F03-employment-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T07:44:37Z"
+  "state": "done",
+  "running_at": "2026-12-02T07:44:37Z",
+  "done_at": "2026-12-02T07:50:35Z",
+  "note": "6 imprecise fixed, 0 wrong"
  },
  "D02-F04": {
   "wave": 2,
