@@ -1119,7 +1119,8 @@
  "D18-F03": {
   "wave": 2,
   "card": "roles/D18-F03-vat-special-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:55:39Z"
  },
  "D18-F04": {
   "wave": 2,
@@ -1248,7 +1249,8 @@
  "D20-F03": {
   "wave": 2,
   "card": "roles/D20-F03-real-estate-exemptions-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:55:39Z"
  },
  "D20-F04": {
   "wave": 2,
@@ -1500,7 +1502,8 @@
  "D24-F03": {
   "wave": 2,
   "card": "roles/D24-F03-incentives-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:55:39Z"
  },
  "D24-F04": {
   "wave": 2,
