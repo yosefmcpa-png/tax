@@ -23,7 +23,8 @@
  "D01-F04": {
   "wave": 2,
   "card": "roles/D01-F04-individuals-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T08:24:44Z"
  },
  "D01-F05": {
   "wave": 4,
@@ -1072,7 +1073,8 @@
  "D17-F04": {
   "wave": 2,
   "card": "roles/D17-F04-vat-core-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T08:24:44Z"
  },
  "D17-F05": {
   "wave": 4,
@@ -1457,7 +1459,8 @@
  "D23-F03": {
   "wave": 2,
   "card": "roles/D23-F03-penalties-refunds-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T08:24:44Z"
  },
  "D23-F04": {
   "wave": 2,
@@ -1586,7 +1589,8 @@
  "D25-F03": {
   "wave": 2,
   "card": "roles/D25-F03-family-wealth-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T08:24:44Z"
  },
  "D25-F04": {
   "wave": 2,
