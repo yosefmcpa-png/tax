@@ -799,8 +799,10 @@
  "D13-F03": {
   "wave": 2,
   "card": "roles/D13-F03-residency-olim-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T07:50:28Z"
+  "state": "done",
+  "running_at": "2026-12-02T07:50:28Z",
+  "done_at": "2026-12-02T07:56:45Z",
+  "note": "1 wrong + 10 imprecise fixed"
  },
  "D13-F04": {
   "wave": 2,
