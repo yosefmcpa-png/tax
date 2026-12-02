@@ -1508,8 +1508,10 @@
  "D24-F03": {
   "wave": 2,
   "card": "roles/D24-F03-incentives-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T07:55:39Z"
+  "state": "done",
+  "running_at": "2026-12-02T07:55:39Z",
+  "done_at": "2026-12-02T08:00:18Z",
+  "note": "10 imprecise + 3 gaps fixed, 0 wrong"
  },
  "D24-F04": {
   "wave": 2,
