@@ -1432,7 +1432,10 @@ def pension_calc(income: float, deposit: float, biz: float | None = None, insure
     if y not in thr_by and threshold_override is None:
         raise SystemExit(f"אין סף עמית מוטב (47(א)(7)) לשנת {y} ב-tax_data.json (נתמכות {', '.join(thr_by)}) — הזן --mutav-threshold (16% מהשכר הממוצע השנתי)")
     biz = income - insured if biz is None else biz
-    Q1, Q2 = P["qualifying_income_labor_annual"], P["qualifying_income_no_labor_annual"]
+    # 47(א)(1) ו-45א(ד)(1): הסכומים משתנים בין 2023 ל-2024–2027 (הערות התיאום בנוסח) — לפי שנה; ברירת מחדל: שנת הנתונים
+    Q1 = P.get("qualifying_income_labor_by_year", {}).get(y, P["qualifying_income_labor_annual"])
+    Q2 = P.get("qualifying_income_no_labor_by_year", {}).get(y, P["qualifying_income_no_labor_annual"])
+    floor_amt = P.get("credit_floor_by_year", {}).get(y, P["credit_floor_amount"])
     threshold = threshold_override if threshold_override is not None else thr_by[y]
     mutav = (deposit + employer_deposits) >= threshold
     steps, warns = [], []
@@ -1448,10 +1451,10 @@ def pension_calc(income: float, deposit: float, biz: float | None = None, insure
             warns.append("זיכוי על הכנסה מבוטחת (45א(ה)(2)(ב)(2)(א) — 7%) מטופל דרך המעסיק/טופס 106 — לא נכלל")
         else:
             cbase = min(income, 2 * Q1)                                        # 45א(ה)(2)(ב)(1)
-            ccap = max(P["credit_floor_amount"], min(deposit, P["credit_base_rate_self"] * cbase))   # 45א(ה)(1)
+            ccap = max(floor_amt, min(deposit, P["credit_base_rate_self"] * cbase))   # 45א(ה)(1)
         d1_cap = P["mutav_l1_rate"] * l1_base
         l1 = ("47(ב1)(1) ניכוי 11% מההכנסה לעמית עצמאי", l1_base, d1_cap, "deduction")
-        cr = ("45א(ב),(ה) זיכוי 35% — 5% מההכנסה עד פעמיים 116,400", cbase, ccap, "credit")
+        cr = (f"45א(ב),(ה) זיכוי 35% — 5% מההכנסה עד פעמיים {2 * Q1:,.0f}", cbase, ccap, "credit")
         cr6 = ("45א(ו) זיכוי 0.5% נוסף (לא נוכה אובדן כושר לפי 32(14)(ב))", biz,
                0.0 if disability_deducted else P["credit_extra_45f_rate"] * extra45f_base, "credit")
         order = [cr, cr6, l1] if credit_first else [l1, cr, cr6]
@@ -1476,9 +1479,9 @@ def pension_calc(income: float, deposit: float, biz: float | None = None, insure
         if insured > 0:
             warns.append("לא עמית מוטב ויש הכנסת עבודה מבוטחת — 47(ב)(2)/45א(ד)(2)(ב)(2) לא מודלו; לחשב ידנית")
         q = min(max(0.0, income - insured), Q2)                              # 47(א)(1)(2) — הכנסה שאינה הכנסת עבודה
-        ccap = max(P["credit_floor_amount"], min(deposit, P["credit_base_rate_self"] * q))            # 45א(ד)
-        da_ = ("47(ב)(1) ניכוי 7% מהכנסה מזכה שאינה הכנסת עבודה (עד 164,400)", q, P["non_mutav_rate"] * q, "deduction")
-        cr = ("45א(ב),(ד) זיכוי 35% — 5% מההכנסה המזכה (או 2,268)", q, ccap, "credit")
+        ccap = max(floor_amt, min(deposit, P["credit_base_rate_self"] * q))            # 45א(ד)
+        da_ = (f"47(ב)(1) ניכוי 7% מהכנסה מזכה שאינה הכנסת עבודה (עד {Q2:,.0f})", q, P["non_mutav_rate"] * q, "deduction")
+        cr = (f"45א(ב),(ד) זיכוי 35% — 5% מההכנסה המזכה (או {floor_amt:,.0f})", q, ccap, "credit")
         cr6 = ("45א(ו) זיכוי 0.5% נוסף", biz, 0.0 if disability_deducted else P["credit_extra_45f_rate"] * extra45f_base, "credit")
         for lbl, base, cap_, kind in ([cr, cr6, da_] if credit_first else [da_, cr, cr6]):
             v = min(rem, cap_); rem -= v
@@ -1653,7 +1656,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--employer-deposits", type=NONNEG, default=0.0, help="הפקדות מעסיק לקצבה בעדך — נספרות במבחן עמית מוטב 47(א)(7)")
     p.add_argument("--disability-deducted", action="store_true", help="נוכה ביטוח אובדן כושר לפי 32(14)(ב) — אין 0.5%% לפי 45א(ו)")
     p.add_argument("--mutav-threshold", type=POS, default=None, help="16%% מהשכר הממוצע השנתי לשנה שאינה בנתונים")
-    year_arg(p, "תקרות 2024–2027; מדרגות 2023–2027")
+    year_arg(p, "הכנסה מזכה ורצפת זיכוי 2023–2027; סף עמית מוטב 2023–2026; מדרגות 2023–2027")
     p.set_defaults(fn=cmd_pension)
 
     p = sub.add_parser("retained", help="תוספת 2%% על רווחים שלא חולקו (81ב)")

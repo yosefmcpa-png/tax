@@ -295,8 +295,10 @@
  "D05-F04": {
   "wave": 2,
   "card": "roles/D05-F04-retirement-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-02T22:54:59Z"
+  "state": "done",
+  "running_at": "2026-12-02T22:54:59Z",
+  "done_at": "2026-12-02T23:04:44Z",
+  "note": "params verified by year; pension_calc year-aware (2023 ceilings were silently 2024-27)"
  },
  "D05-F05": {
   "wave": 4,
