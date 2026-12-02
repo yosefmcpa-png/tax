@@ -212,7 +212,8 @@
  "D04-F03": {
   "wave": 2,
   "card": "roles/D04-F03-pension-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:51:58Z"
  },
  "D04-F04": {
   "wave": 2,
