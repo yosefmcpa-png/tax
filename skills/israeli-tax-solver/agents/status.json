@@ -994,8 +994,10 @@
  "D16-F03": {
   "wave": 2,
   "card": "roles/D16-F03-withholding-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T08:00:27Z"
+  "state": "done",
+  "running_at": "2026-12-02T08:00:27Z",
+  "done_at": "2026-12-02T08:02:54Z",
+  "note": "4 imprecise fixed"
  },
  "D16-F04": {
   "wave": 2,
