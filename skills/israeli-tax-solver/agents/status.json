@@ -736,8 +736,10 @@
  "D12-F03": {
   "wave": 2,
   "card": "roles/D12-F03-trusts-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T08:00:27Z"
+  "state": "done",
+  "running_at": "2026-12-02T08:00:27Z",
+  "done_at": "2026-12-02T08:04:28Z",
+  "note": "5 imprecise + 1 unsupported claim fixed"
  },
  "D12-F04": {
   "wave": 2,
