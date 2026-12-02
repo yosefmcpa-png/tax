@@ -92,8 +92,10 @@
  "D02-F04": {
   "wave": 2,
   "card": "roles/D02-F04-employment-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-02T22:54:59Z"
+  "state": "done",
+  "running_at": "2026-12-02T22:54:59Z",
+  "done_at": "2026-12-02T22:59:45Z",
+  "note": "params 96->124 verified; year-context checks"
  },
  "D02-F05": {
   "wave": 4,
