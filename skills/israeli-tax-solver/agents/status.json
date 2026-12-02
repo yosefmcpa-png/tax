@@ -1392,8 +1392,10 @@
  "D22-F03": {
   "wave": 2,
   "card": "roles/D22-F03-procedures-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T08:00:27Z"
+  "state": "done",
+  "running_at": "2026-12-02T08:00:27Z",
+  "done_at": "2026-12-02T08:05:02Z",
+  "note": "11 imprecise fixed, 0 wrong"
  },
  "D22-F04": {
   "wave": 2,
