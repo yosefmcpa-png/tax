@@ -81,7 +81,8 @@
  "D02-F03": {
   "wave": 2,
   "card": "roles/D02-F03-employment-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:44:37Z"
  },
  "D02-F04": {
   "wave": 2,
@@ -144,7 +145,8 @@
  "D03-F03": {
   "wave": 2,
   "card": "roles/D03-F03-self-employed-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:44:37Z"
  },
  "D03-F04": {
   "wave": 2,
@@ -269,7 +271,8 @@
  "D05-F03": {
   "wave": 2,
   "card": "roles/D05-F03-retirement-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:44:37Z"
  },
  "D05-F04": {
   "wave": 2,
@@ -332,7 +335,8 @@
  "D06-F03": {
   "wave": 2,
   "card": "roles/D06-F03-capital-markets-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:44:37Z"
  },
  "D06-F04": {
   "wave": 2,
