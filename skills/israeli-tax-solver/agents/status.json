@@ -736,7 +736,8 @@
  "D12-F03": {
   "wave": 2,
   "card": "roles/D12-F03-trusts-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T08:00:27Z"
  },
  "D12-F04": {
   "wave": 2,
@@ -864,7 +865,8 @@
  "D14-F03": {
   "wave": 2,
   "card": "roles/D14-F03-foreign-entities-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T08:00:27Z"
  },
  "D14-F04": {
   "wave": 2,
@@ -992,7 +994,8 @@
  "D16-F03": {
   "wave": 2,
   "card": "roles/D16-F03-withholding-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T08:00:27Z"
  },
  "D16-F04": {
   "wave": 2,
@@ -1383,7 +1386,8 @@
  "D22-F03": {
   "wave": 2,
   "card": "roles/D22-F03-procedures-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T08:00:27Z"
  },
  "D22-F04": {
   "wave": 2,
