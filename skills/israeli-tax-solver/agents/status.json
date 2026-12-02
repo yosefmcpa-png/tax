@@ -271,8 +271,10 @@
  "D05-F03": {
   "wave": 2,
   "card": "roles/D05-F03-retirement-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T07:44:37Z"
+  "state": "done",
+  "running_at": "2026-12-02T07:44:37Z",
+  "done_at": "2026-12-02T07:48:11Z",
+  "note": "2 imprecise fixed, 0 wrong"
  },
  "D05-F04": {
   "wave": 2,
