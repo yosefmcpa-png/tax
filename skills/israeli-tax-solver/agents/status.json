@@ -865,8 +865,10 @@
  "D14-F03": {
   "wave": 2,
   "card": "roles/D14-F03-foreign-entities-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T08:00:27Z"
+  "state": "done",
+  "running_at": "2026-12-02T08:00:27Z",
+  "done_at": "2026-12-02T08:03:42Z",
+  "note": "7 imprecise fixed"
  },
  "D14-F04": {
   "wave": 2,
