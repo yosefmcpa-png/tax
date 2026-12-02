@@ -1121,8 +1121,10 @@
  "D18-F03": {
   "wave": 2,
   "card": "roles/D18-F03-vat-special-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T07:55:39Z"
+  "state": "done",
+  "running_at": "2026-12-02T07:55:39Z",
+  "done_at": "2026-12-02T07:59:47Z",
+  "note": "15 imprecise fixed, 0 wrong"
  },
  "D18-F04": {
   "wave": 2,
