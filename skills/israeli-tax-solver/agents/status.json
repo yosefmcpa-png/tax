@@ -145,8 +145,10 @@
  "D03-F03": {
   "wave": 2,
   "card": "roles/D03-F03-self-employed-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T07:44:37Z"
+  "state": "done",
+  "running_at": "2026-12-02T07:44:37Z",
+  "done_at": "2026-12-02T07:50:28Z",
+  "note": "1 wrong (2(7) royalties) + 10 imprecise fixed"
  },
  "D03-F04": {
   "wave": 2,
@@ -337,8 +339,10 @@
  "D06-F03": {
   "wave": 2,
   "card": "roles/D06-F03-capital-markets-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T07:44:37Z"
+  "state": "done",
+  "running_at": "2026-12-02T07:44:37Z",
+  "done_at": "2026-12-02T07:50:00Z",
+  "note": "3 wrong + 6 imprecise fixed"
  },
  "D06-F04": {
   "wave": 2,
@@ -530,7 +534,8 @@
  "D09-F03": {
   "wave": 2,
   "card": "roles/D09-F03-retained-profits-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:50:28Z"
  },
  "D09-F04": {
   "wave": 2,
@@ -659,7 +664,8 @@
  "D11-F03": {
   "wave": 2,
   "card": "roles/D11-F03-transparent-entities-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:50:28Z"
  },
  "D11-F04": {
   "wave": 2,
@@ -784,7 +790,8 @@
  "D13-F03": {
   "wave": 2,
   "card": "roles/D13-F03-residency-olim-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-02T07:50:28Z"
  },
  "D13-F04": {
   "wave": 2,
