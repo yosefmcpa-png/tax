@@ -1251,8 +1251,10 @@
  "D20-F03": {
   "wave": 2,
   "card": "roles/D20-F03-real-estate-exemptions-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T07:55:39Z"
+  "state": "done",
+  "running_at": "2026-12-02T07:55:39Z",
+  "done_at": "2026-12-02T07:59:18Z",
+  "note": "4 imprecise fixed, 0 wrong"
  },
  "D20-F04": {
   "wave": 2,
