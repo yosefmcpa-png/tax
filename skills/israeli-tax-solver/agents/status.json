@@ -360,8 +360,10 @@
  "D06-F04": {
   "wave": 2,
   "card": "roles/D06-F04-capital-markets-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-02T22:54:59Z"
+  "state": "done",
+  "running_at": "2026-12-02T22:54:59Z",
+  "done_at": "2026-12-02T23:01:42Z",
+  "note": "params 124->181 verified; hard-coded rates in calc.py reported"
  },
  "D06-F05": {
   "wave": 4,

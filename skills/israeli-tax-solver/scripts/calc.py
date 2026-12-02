@@ -569,7 +569,8 @@ def cmd_severance(a) -> dict:
 # ── capital gain (securities) ────────────────────────────────────────────
 def cmd_capital_gain(a) -> dict:
     if a.unlinked_bond:   # 91(ב)(3)(א): אג"ח/מילווה/הלוואה לא צמודים — 15% (20% בעל מניות מהותי), כל הרווח ריאלי
-        rate = 0.20 if a.significant else 0.15
+        rate = IT["passive_income_rates"]["capital_gain_unlinked_bond_significant_shareholder" if a.significant
+                                          else "capital_gain_unlinked_bond_regular"]
     else:
         rate = IT["passive_income_rates"]["capital_gain_real_significant_shareholder" if a.significant
                                           else "capital_gain_real_regular"]
@@ -814,13 +815,14 @@ def cmd_annual(a) -> dict:
     don = donation_calc(j.get("donations", 0), taxable_all, yp["year"]) if j.get("donations") else None   # L8: 46 — מינימום ותקרה
     credits = cp * yp["cp"] + (don["credit"] if don else 0.0) + j.get("other_credits", 0)
     ordinary = max(0.0, labor_tax + nonlabor_tax - credits)
+    PR = IT["passive_income_rates"]
     passive = {
-        "דיבידנד (מהותי)": (j.get("dividend_significant", 0), 0.30),
-        "דיבידנד": (j.get("dividend", 0), 0.25),
-        "רווח הון ריאלי": (j.get("capital_gain", 0), 0.25),
-        "רווח הון — בעל מהותי": (j.get("capital_gain_significant", 0), 0.30),
-        "ריבית": (j.get("interest", 0), j.get("interest_rate", 0.15)),
-        "שכירות — מסלול 10%": (j.get("rent_10pct", 0), 0.10),
+        "דיבידנד (מהותי)": (j.get("dividend_significant", 0), PR["dividend_significant_shareholder"]),
+        "דיבידנד": (j.get("dividend", 0), PR["dividend_regular"]),
+        "רווח הון ריאלי": (j.get("capital_gain", 0), PR["capital_gain_real_regular"]),
+        "רווח הון — בעל מהותי": (j.get("capital_gain_significant", 0), PR["capital_gain_real_significant_shareholder"]),
+        "ריבית": (j.get("interest", 0), j.get("interest_rate", PR["interest_unlinked_deposits"])),
+        "שכירות — מסלול 10%": (j.get("rent_10pct", 0), PR["rent_residential_10pct_track"]),
     }
     passive_tax = sum(v * r for v, r in passive.values())
     capital_total = sum(v for k, (v, r) in passive.items()) + rent_regular
@@ -1010,7 +1012,8 @@ def cmd_exit(a) -> dict:
     gain = max(0.0, raw_gain)                 # M2: הפסד — אין מס
     share_il = min(1.0, _days(acq, dep) / max(1, _days(acq, sale)))
     israeli_gain = gain * share_il
-    rate = 0.30 if a.significant else 0.25
+    rate = IT["passive_income_rates"]["capital_gain_real_significant_shareholder" if a.significant
+                                      else "capital_gain_real_regular"]
     md = table([
         ("רווח הון כולל במימוש" if raw_gain >= 0 else "**הפסד הון (אין מס יציאה)**", ils(raw_gain)),
         ("חלק התקופה עד הניתוק (לינארי)", pct(share_il)),
@@ -1111,13 +1114,14 @@ def cmd_options102(a) -> dict:
     work = min(work, gain)
     capital = gain - work
     marginal = a.marginal_rate
-    tax = work * marginal + capital * 0.25
+    cap_rate = IT["passive_income_rates"]["capital_gain_options_102_capital_track"]
+    tax = work * marginal + capital * cap_rate
     md = table([
         ("תמורה", ils(proceeds)), ("מחיר מימוש", ils(cost)), ("רווח כולל", ils(gain)),
         ("רכיב עבודה (ממוצע 30 יום לפני הקצאה − מחיר מימוש)" if a.public else "רכיב עבודה (חברה פרטית — אין)", ils(work)),
-        ("רכיב הוני (25%)", ils(capital)),
+        (f"רכיב הוני ({pct(cap_rate)})", ils(capital)),
         (f"מס על רכיב העבודה (שולי {pct(marginal)})", ils(work * marginal)),
-        ("מס על הרכיב ההוני", ils(capital * 0.25)),
+        ("מס על הרכיב ההוני", ils(capital * cap_rate)),
         ("**סה\"כ מס**", f"**{ils(tax)}**"),
     ], "אופציות/RSU — סעיף 102, מסלול רווח הון עם נאמן")
     if work_capped:

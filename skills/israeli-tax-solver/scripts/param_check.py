@@ -55,6 +55,25 @@ def pct(v) -> list[str]:
     return [f"{s}%", f"{s} %", f"{s}"]
 
 
+def pct_ctx(tpl: str):
+    """שיעור בהקשר המשפט שבנוסח (tpl עם {p}) — ולא '25' חשוף שמופיע בכל סעיף."""
+    return lambda v: [tpl.format(p=f"{round(v * 100, 2):g}")]
+
+
+def by_year(year: int):
+    """סכום בהקשר השנה כפי שמופיע בהערת התיאום שבנוסח: 'בשנת 2023, X ש״ח' / 'בשנים 2024–2027, X ש״ח'.
+    שנה בטווח 2024–2027 נבדקת מול אותו טווח — אם החוק יפצל את הטווח, הבדיקה תיכשל."""
+    if year == 2023:
+        return lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]
+    if 2024 <= year <= 2027:
+        return lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]
+    raise ValueError(year)
+
+
+_PR = "income_tax.passive_income_rates."
+_SW = "capital_markets.securities_withholding."
+_IR = "capital_markets.interest_relief_by_year."
+
 # (נתיב ב-tax_data, תיאור, סוג, חוק, סעיף, מעצב)
 CHECKS = [
     ("income_tax.brackets_annual[0].up_to", "מדרגת 10%", "statute", "ordinance", "121", amount),
@@ -229,6 +248,74 @@ CHECKS = [
      "ordinance", "3(ה)", lambda v: [f"החל ממרץ 2004, {int(v):,} ש״ח"]),
     ("savings.study_fund_self_employed_income_cap", "תקרת הכנסה קובעת — קרן השתלמות עצמאי (3(ה2)) 2024–2027", "statute",
      "ordinance", "3(ה2)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    # ── D06-F04: שוק ההון — רווח הון, דיבידנד, ריבית, ניכוי במקור (שיעורים בהקשר המשפט; סכומים בהקשר השנה)
+    (_PR + "dividend_regular", "דיבידנד ליחיד", "statute", "ordinance", "125ב", pct_ctx("(1) דיבידנד בידי יחיד – {p}%")),
+    (_PR + "dividend_significant_shareholder", "דיבידנד ליחיד בעל מניות מהותי", "statute", "ordinance", "125ב",
+     pct_ctx("בחבר־בני־אדם ששילם את הדיבידנד – {p}%")),
+    (_PR + "capital_gain_real_regular", "רווח הון ריאלי ליחיד — תקרה", "statute", "ordinance", "91",
+     pct_ctx("כאמור בסעיף 121, בשיעור שלא יעלה על {p}%, ויראו")),
+    (_PR + "capital_gain_real_significant_shareholder", "רווח הון ריאלי — בעל מניות מהותי", "statute", "ordinance", "91",
+     pct_ctx("יחויב במס בשיעור שלא יעלה על {p}%.")),
+    (_PR + "capital_gain_unlinked_bond_regular", "אג\"ח/מילווה/הלוואה לא צמודים", "statute", "ordinance", "91",
+     pct_ctx("שלא יעלה על {p}%, או של")),
+    (_PR + "capital_gain_unlinked_bond_significant_shareholder", "אג\"ח לא צמודה — בעל מניות מהותי", "statute", "ordinance", "91",
+     pct_ctx("או של {p}% לענין בעל מניות מהותי")),
+    (_PR + "capital_gain_leveraged_101a", "רווח הון במימון ממונף (101א(ב))", "statute", "ordinance", "101א",
+     pct_ctx("ניירות ערך במס בשיעור של {p}%")),
+    (_PR + "capital_gain_options_102_capital_track", "102 — מסלול רווח הון עם נאמן", "statute", "ordinance", "102",
+     pct_ctx("והוא יחויב עליו במס בשיעור של {p}%")),
+    (_PR + "mutual_fund_exempt_distribution_125b1", "חלוקה מקרן נאמנות פטורה", "statute", "ordinance", "125ב1",
+     pct_ctx("חייבים במס בשיעור של {p}%")),
+    (_PR + "inflationary_amount_91c", "סכום אינפלציוני חייב", "statute", "ordinance", "91",
+     pct_ctx("הסכום האינפלציוני החייב יהיה {p}%")),
+    (_PR + "interest_unlinked_deposits", "ריבית על נכס לא צמוד", "statute", "ordinance", "125ג",
+     pct_ctx("מריבית במס בשיעור של {p}%")),
+    (_PR + "interest_regular", "ריבית — תקרה כללית", "statute", "ordinance", "125ג",
+     pct_ctx("הכנסה מריבית בשיעור שלא יעלה על {p}%")),
+    (_PR + "rent_residential_10pct_track", "שכירות מגורים — מסלול 10%", "statute", "ordinance", "122",
+     pct_ctx("מס בשיעור של {p}% ממנה")),
+    (_PR + "significant_shareholder_threshold", "בעל מניות מהותי — סף החזקה", "statute", "ordinance", "88",
+     pct_ctx("ב־{p}% לפחות באחד או יותר")),
+    (_PR + "significant_shareholder_lookback_months", "בעל מניות מהותי — 12 חודשים אחורה (125ב(2))", "statute", "ordinance", "125ב",
+     lambda v: ["בשנים עשר החודשים שקדמו לו"] if v == 12 else ["?"]),
+    (_PR + "significant_shareholder_lookback_months", "בעל מניות מהותי — 12 חודשים אחורה (91(ב)(2))", "statute", "ordinance", "91",
+     lambda v: ["ב־12 החודשים שקדמו למכירה"] if v == 12 else ["?"]),
+    (_SW + "sale_real_gain_individual", "ניכוי במקור — מכירת ני\"ע ליחיד", "statute", "securities_wht_regs", "2",
+     pct_ctx("ינכה מס בשיעור של {p}% מרווח ההון הריאלי")),
+    (_SW + "sale_unlinked_individual", "ניכוי במקור — ני\"ע לא צמוד", "statute", "securities_wht_regs", "2",
+     pct_ctx("שאינו צמוד למדד, ינכה מס בשיעור של {p}% מרווח ההון")),
+    (_SW + "mutual_fund_exempt_unit_individual", "ניכוי במקור — קרן נאמנות פטורה", "statute", "securities_wht_regs", "3א",
+     pct_ctx("ינכה ממנו מס בשיעור של {p}%")),
+    (_SW + "dividend_individual_significant_shareholder", "ניכוי במקור מדיבידנד — בעל מניות מהותי", "statute",
+     "interest_dividend_wht_regs", "2", pct_ctx("שקדמו לתשלום – {p}%")),
+    (_SW + "dividend_individual_regular", "ניכוי במקור מדיבידנד — יחיד", "statute", "interest_dividend_wht_regs", "2",
+     pct_ctx("שאינו כמפורט בפסקה (1) – {p}%")),
+    (_SW + "bank_interest_individual", "ניכוי במקור — ריבית מתאגיד בנקאי", "statute", "interest_dividend_wht_regs", "4",
+     pct_ctx("ינכה ממנה מס בשיעור של {p}%, ואולם")),
+    (_SW + "bank_interest_unlinked_individual", "ניכוי במקור — ריבית בנקאית על נכס לא צמוד", "statute", "interest_dividend_wht_regs", "4",
+     pct_ctx("שאינו צמוד למדד, ינכה מס בשיעור של {p}%")),
+    # סכומים לפי שנה — בהקשר הערת התיאום ("בשנת 2023" / "בשנים 2024–2027")
+    *[(f"{_IR}{key}.{y}", f"{label} — {y}", "statute", "ordinance", sec, by_year(y))
+      for key, label, sec in (("ceiling_125d", "125ד — התקרה המוטבת", "125ד"),
+                              ("deduction_125d_b", "125ד(ב) — ניכוי מריבית", "125ד"),
+                              ("deduction_125d_c1", "125ד(ג)(1) — ניכוי בגיל פרישה", "125ד"),
+                              ("deduction_125d_c2", "125ד(ג)(2) — ניכוי בני זוג בגיל פרישה", "125ד"),
+                              ("max_exempt_125e", "125ה — פטור מרבי 35%", "125ה"))
+      for y in (2023, 2024, 2025, 2026, 2027)],
+    ("capital_markets.rd_loss_recognition_92a.max_investment", "92א(ב) — תקרת השקעה מזכה", "statute", "ordinance", "92א",
+     lambda v: ["עד לגובה של 5 מיליון שקלים חדשים"] if v == 5000000 else ["?"]),
+    ("capital_markets.rd_loss_recognition_92a.qualifying_period_end", "92א — סוף 'התקופה הקובעת'", "statute", "ordinance", "92א",
+     lambda v: ["(31 בדצמבר 2026)"] if v == "2026-12-31" else ["?"]),
+    ("capital_markets.rd_loss_recognition_92a.provision_sunset", "92א — סוף הוראת השעה", "statute", "ordinance", "92א",
+     lambda v: ["עד יום 31.12.2028"] if v == "2028-12-31" else ["?"]),
+    ("capital_markets.loss_offset_inflationary_ratio_92", "92(א)(1) — קיזוז מול סכום אינפלציוני", "statute", "ordinance", "92",
+     lambda v: ["כנגד שלושה וחצי שקלים חדשים"] if v == 3.5 else ["?"]),
+    # מס יסף — סכום הסף בהקשר השנה (השלמה ל-D01: הערכים הקיימים נבדקים רק כמחרוזת חשופה)
+    ("income_tax.history.2023.surtax_threshold", "121ב(א) — סף 2023 בהקשר השנה", "statute", "ordinance", "121ב", by_year(2023)),
+    ("income_tax.history.2024.surtax_threshold", "121ב(א) — סף 2024 בהקשר השנה", "statute", "ordinance", "121ב", by_year(2024)),
+    ("income_tax.history.2025.surtax_threshold", "121ב(א) — סף 2025 בהקשר השנה", "statute", "ordinance", "121ב", by_year(2025)),
+    ("income_tax.surtax.threshold_annual", "121ב(א) — סף 2026 בהקשר השנה", "statute", "ordinance", "121ב", by_year(2026)),
+    ("income_tax.history.2027.surtax_threshold", "121ב(א) — סף 2027 בהקשר השנה", "statute", "ordinance", "121ב", by_year(2027)),
 ]
 
 

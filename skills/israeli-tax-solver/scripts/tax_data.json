@@ -58,6 +58,14 @@
       "interest_unlinked_deposits": 0.15,
       "interest_regular": 0.25,
       "rent_residential_10pct_track": 0.1,
+      "capital_gain_unlinked_bond_regular": 0.15,
+      "capital_gain_unlinked_bond_significant_shareholder": 0.2,
+      "capital_gain_leveraged_101a": 0.3,
+      "capital_gain_options_102_capital_track": 0.25,
+      "mutual_fund_exempt_distribution_125b1": 0.25,
+      "inflationary_amount_91c": 0.1,
+      "significant_shareholder_threshold": 0.1,
+      "significant_shareholder_lookback_months": 12,
       "significant_shareholder_definition": "מחזיק במישרין או בעקיפין, לבד או ביחד עם אחר, ב-10% לפחות מאחד מאמצעי השליטה"
     },
     "severance_exemption_per_year": 13750,
@@ -640,6 +648,31 @@
     "study_fund_self_employed_income_cap": 293397,
     "study_fund_self_employed_cg_exempt_deposit_cap": 20566,
     "study_fund_employee_salary_cap_monthly": 15712
+  },
+  "capital_markets": {
+    "_note": "D06-F04: ערכי שוק ההון שמוטמעים ב-calc.py או נדרשים לבדיקת מקור. שיעורי ניכוי במקור — תקנות ניכוי מתמורה/ממכירת ני\"ע (2,3א) ותקנות ניכוי מריבית ומדיבידנד (2,4); סכומי 125ד/125ה — הערות התיאום בנוסח (בשנת 2023 / בשנים 2024–2027).",
+    "securities_withholding": {
+      "sale_real_gain_individual": 0.25,
+      "sale_unlinked_individual": 0.15,
+      "mutual_fund_exempt_unit_individual": 0.25,
+      "dividend_individual_regular": 0.25,
+      "dividend_individual_significant_shareholder": 0.3,
+      "bank_interest_individual": 0.25,
+      "bank_interest_unlinked_individual": 0.15
+    },
+    "interest_relief_by_year": {
+      "ceiling_125d": {"2023": 67560, "2024": 69840, "2025": 69840, "2026": 69840, "2027": 69840},
+      "deduction_125d_b": {"2023": 10560, "2024": 10920, "2025": 10920, "2026": 10920, "2027": 10920},
+      "deduction_125d_c1": {"2023": 14520, "2024": 15000, "2025": 15000, "2026": 15000, "2027": 15000},
+      "deduction_125d_c2": {"2023": 17760, "2024": 18360, "2025": 18360, "2026": 18360, "2027": 18360},
+      "max_exempt_125e": {"2023": 38304, "2024": 39605, "2025": 39605, "2026": 39605, "2027": 39605}
+    },
+    "rd_loss_recognition_92a": {
+      "max_investment": 5000000,
+      "qualifying_period_end": "2026-12-31",
+      "provision_sunset": "2028-12-31"
+    },
+    "loss_offset_inflationary_ratio_92": 3.5
   },
   "procedures": {
     "income_tax_objection_days": 30,
