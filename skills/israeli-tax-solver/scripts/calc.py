@@ -1653,7 +1653,7 @@ def main(argv: list[str]) -> None:
     p.set_defaults(fn=cmd_pension)
 
     p = sub.add_parser("retained", help="תוספת 2%% על רווחים שלא חולקו (81ב)")
-    p.add_argument("--accumulated", type=NONNEG, required=True, help="רווחים נצברים חייבים בתום השנה הקודמת")
+    p.add_argument("--accumulated", type=NONNEG, required=True, help="רווחים נצברים (77(א)) בתום השנה הקודמת — ברוטו, לפני הפחתת רווחים פטורים; הפטורים מוזנים ב---exempt-profits והכלי מפחית אותם בעצמו")
     p.add_argument("--expenses", type=NONNEG, default=0.0); p.add_argument("--avg-expenses", type=NONNEG, default=0.0)
     p.add_argument("--net-assets", type=NONNEG, default=0.0, help="עלות נכסים בניכוי נכסים מיוחדים, הון עצמי והלוואות צד קשור")
     p.add_argument("--dividends", type=NONNEG, default=0.0, help="דיבידנד שחולק בשנת המס")

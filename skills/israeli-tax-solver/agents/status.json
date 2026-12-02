@@ -539,8 +539,10 @@
  "D09-F03": {
   "wave": 2,
   "card": "roles/D09-F03-retained-profits-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T07:50:28Z"
+  "state": "done",
+  "running_at": "2026-12-02T07:50:28Z",
+  "done_at": "2026-12-02T07:55:21Z",
+  "note": "diffs integrated"
  },
  "D09-F04": {
   "wave": 2,
@@ -669,8 +671,10 @@
  "D11-F03": {
   "wave": 2,
   "card": "roles/D11-F03-transparent-entities-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-02T07:50:28Z"
+  "state": "done",
+  "running_at": "2026-12-02T07:50:28Z",
+  "done_at": "2026-12-02T07:55:21Z",
+  "note": "diffs integrated"
  },
  "D11-F04": {
   "wave": 2,
