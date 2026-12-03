@@ -446,7 +446,8 @@
  "D07-F04": {
   "wave": 2,
   "card": "roles/D07-F04-digital-assets-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T19:29:32Z"
  },
  "D07-F05": {
   "wave": 4,
@@ -476,7 +477,8 @@
  "D07-F10": {
   "wave": 2,
   "card": "roles/D07-F10-digital-assets-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T19:29:32Z"
  },
  "D07-F11": {
   "wave": 8,
@@ -512,7 +514,8 @@
  "D08-F04": {
   "wave": 2,
   "card": "roles/D08-F04-controlling-shareholders-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T19:29:32Z"
  },
  "D08-F05": {
   "wave": 4,
@@ -542,7 +545,8 @@
  "D08-F10": {
   "wave": 2,
   "card": "roles/D08-F10-controlling-shareholders-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T19:29:32Z"
  },
  "D08-F11": {
   "wave": 8,
