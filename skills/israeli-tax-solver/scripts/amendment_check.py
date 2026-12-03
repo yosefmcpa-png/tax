@@ -120,7 +120,7 @@ def sections_for(text: str, secs: dict) -> list[str]:
 
 def run() -> dict:
     st = json.loads(STATUS.read_text())
-    since = f"{datetime.now(timezone.utc).year - 2}-{datetime.now(timezone.utc):%m-%d}"
+    since = f"{datetime.now(timezone.utc).year - 3}-{datetime.now(timezone.utc):%m-%d}"
     res = {"checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "source": "רשומות — קבצי PDF רשמיים באתר הכנסת (fs.knesset.gov.il)", "laws": {}}
     for key, r in st["laws"].items():

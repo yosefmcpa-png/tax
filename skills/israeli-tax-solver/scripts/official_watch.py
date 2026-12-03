@@ -36,7 +36,7 @@ STATUS = ROOT / "sources" / "official_status.json"
 ODATA = "https://knesset.gov.il/Odata/ParliamentInfo.svc/"
 WIKI_API = "https://he.wikisource.org/w/api.php"
 UA = "TaxSolverResearch/1.0 (legal research tool)"
-MAX_AMENDMENTS = 12
+MAX_AMENDMENTS = 40
 
 sys.path.insert(0, str(Path(__file__).parent))
 from build_corpus import LAWS  # noqa: E402  key -> כותרת הדף בוויקיטקסט

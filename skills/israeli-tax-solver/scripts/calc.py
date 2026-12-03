@@ -1215,6 +1215,8 @@ def credit_points_calc(a) -> dict:
     year = a.year or DATA_YEAR
     yp = year_params(year)
     rows, questions = [], []
+    if year < 2024 and (a.child or []):
+        questions.append("שנת מס לפני 2024: לוח נקודות הילדים כאן הוא נוסח 66(ג) ו-40(ב) מ-1.1.2024 (ס\"ח 3184, סעיף 3); לשנים קודמות — לאמת מול הנוסח כפי שהיה לפני התיקון")
 
     def add(sec, desc, pts, labor_only=False):
         if pts:
