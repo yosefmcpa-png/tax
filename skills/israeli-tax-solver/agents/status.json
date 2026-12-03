@@ -267,7 +267,8 @@
  "D04-F10": {
   "wave": 2,
   "card": "roles/D04-F10-pension-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T19:15:00Z"
  },
  "D04-F11": {
   "wave": 8,
@@ -336,7 +337,8 @@
  "D05-F10": {
   "wave": 2,
   "card": "roles/D05-F10-retirement-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T19:15:00Z"
  },
  "D05-F11": {
   "wave": 8,
@@ -405,7 +407,8 @@
  "D06-F10": {
   "wave": 2,
   "card": "roles/D06-F10-capital-markets-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T19:15:00Z"
  },
  "D06-F11": {
   "wave": 8,
@@ -433,7 +436,8 @@
  "D07-F03": {
   "wave": 2,
   "card": "roles/D07-F03-digital-assets-fact-checker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T19:15:00Z"
  },
  "D07-F04": {
   "wave": 2,
