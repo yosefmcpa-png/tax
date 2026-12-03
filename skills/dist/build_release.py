@@ -26,7 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent / "israeli-tax-solver"
 DEMO = HERE.parent / "demo"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 PKG = Path("/mnt/skills/examples/skill-creator")
 
 LICENSE = (HERE / "LICENSE_TEMPLATE.txt").read_text() if (HERE / "LICENSE_TEMPLATE.txt").exists() else None
