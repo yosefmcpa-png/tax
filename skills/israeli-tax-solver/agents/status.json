@@ -127,8 +127,9 @@
  "D02-F10": {
   "wave": 2,
   "card": "roles/D02-F10-employment-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-03T13:51:23Z"
+  "state": "done",
+  "running_at": "2026-12-03T13:51:23Z",
+  "done_at": "2026-12-03T14:00:04Z"
  },
  "D02-F11": {
   "wave": 8,
@@ -197,8 +198,9 @@
  "D03-F10": {
   "wave": 2,
   "card": "roles/D03-F10-self-employed-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-03T13:51:23Z"
+  "state": "done",
+  "running_at": "2026-12-03T13:51:23Z",
+  "done_at": "2026-12-03T14:00:04Z"
  },
  "D03-F11": {
   "wave": 8,
