@@ -548,8 +548,9 @@
  "D08-F10": {
   "wave": 2,
   "card": "roles/D08-F10-controlling-shareholders-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-03T19:29:32Z"
+  "state": "done",
+  "running_at": "2026-12-03T19:29:32Z",
+  "done_at": "2026-12-03T19:37:33Z"
  },
  "D08-F11": {
   "wave": 8,
