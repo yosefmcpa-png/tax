@@ -675,7 +675,19 @@
       "qualifying_period_end": "2026-12-31",
       "provision_sunset": "2028-12-31"
     },
-    "loss_offset_inflationary_ratio_92": 3.5
+    "loss_offset_inflationary_ratio_92": 3.5,
+    "linear_split_91b1": {
+      "_note": "D07-F04: 91(ב1)(1)(א)(2) — שיעור על רווח ריאלי שבין המועד הקובע (1.1.2003) למועד השינוי (1.1.2012), לנכס שנרכש לפני 1.1.2012; הגדרות 'מועד קובע' ו'מועד השינוי' בסעיף 88. אינו מוטמע ב-calc.py (calc.py capital-gain מחיל 25%/30% קבוע) — נדרש לבדיקת מקור של references/capital-markets.md.",
+      "rate_fixed_to_change_date_regular": 0.2,
+      "rate_fixed_to_change_date_significant_shareholder": 0.25,
+      "fixed_date": "2003-01-01",
+      "change_date": "2012-01-01"
+    },
+    "report_and_advance_91d": {
+      "_note": "D07-F04: 91(ד)(1) דוח ומקדמה בתוך 30 יום מהמכירה; 91(ד)(2ג)(ב) דוח ומקדמה חצי-שנתיים (31 ביולי ו-31 בינואר) על מכירת ני\"ע שלא נוכה בה מס לפי 164 — מקור לטענות במסמך הקריפטו (לא להחיל על מטבע מבוזר ללא אימות).",
+      "days_after_sale": 30,
+      "semiannual_report_months_days": ["07-31", "01-31"]
+    }
   },
   "self_employed": {
     "expenses": {

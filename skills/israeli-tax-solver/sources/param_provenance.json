@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-03T13:56:51Z",
+ "checked_at": "2026-12-03T19:33:03Z",
  "tax_year": 2026,
  "params": [
   {
@@ -3349,6 +3349,81 @@
    "found": true,
    "needle": "כנגד שלושה וחצי שקלים חדשים",
    "status": "✅ מופיע בסעיף 92"
+  },
+  {
+   "path": "capital_markets.linear_split_91b1.rate_fixed_to_change_date_regular",
+   "label": "91(ב1)(1)(א)(2) — שיעור בין המועד הקובע למועד השינוי",
+   "value": 0.2,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "91",
+   "section_display": "סעיף 91",
+   "found": true,
+   "needle": "כאמור בסעיף 121 בשיעור שלא יעלה על 20%, ואולם",
+   "status": "✅ מופיע בסעיף 91"
+  },
+  {
+   "path": "capital_markets.linear_split_91b1.rate_fixed_to_change_date_significant_shareholder",
+   "label": "91(ב1)(1)(א)(2) — כנ\"ל, בעל מניות מהותי",
+   "value": 0.25,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "91",
+   "section_display": "סעיף 91",
+   "found": true,
+   "needle": "(ב)(2) – בשיעור שלא יעלה על 25%, ובהתקיים",
+   "status": "✅ מופיע בסעיף 91"
+  },
+  {
+   "path": "capital_markets.linear_split_91b1.fixed_date",
+   "label": "88 — 'מועד קובע'",
+   "value": "2003-01-01",
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "88",
+   "section_display": "סעיף 88",
+   "found": true,
+   "needle": "(1 בינואר 2003)",
+   "status": "✅ מופיע בסעיף 88"
+  },
+  {
+   "path": "capital_markets.linear_split_91b1.change_date",
+   "label": "88 — 'מועד השינוי'",
+   "value": "2012-01-01",
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "88",
+   "section_display": "סעיף 88",
+   "found": true,
+   "needle": "(1 בינואר 2012)",
+   "status": "✅ מופיע בסעיף 88"
+  },
+  {
+   "path": "capital_markets.report_and_advance_91d.days_after_sale",
+   "label": "91(ד)(1) — דוח ומקדמה בתוך 30 יום",
+   "value": 30,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "91",
+   "section_display": "סעיף 91",
+   "found": true,
+   "needle": "בתוך 30 ימים מיום המכירה",
+   "status": "✅ מופיע בסעיף 91"
+  },
+  {
+   "path": "capital_markets.report_and_advance_91d.semiannual_report_months_days",
+   "label": "91(ד)(2ג)(ב) — דוח חצי-שנתי",
+   "value": [
+    "07-31",
+    "01-31"
+   ],
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "91",
+   "section_display": "סעיף 91",
+   "found": true,
+   "needle": "ביום 31 ביולי וביום 31 בינואר",
+   "status": "✅ מופיע בסעיף 91"
   },
   {
    "path": "income_tax.history.2023.surtax_threshold",
