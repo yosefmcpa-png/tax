@@ -56,7 +56,8 @@
  "D01-F10": {
   "wave": 2,
   "card": "roles/D01-F10-individuals-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T13:51:23Z"
  },
  "D01-F11": {
   "wave": 8,
@@ -125,7 +126,8 @@
  "D02-F10": {
   "wave": 2,
   "card": "roles/D02-F10-employment-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T13:51:23Z"
  },
  "D02-F11": {
   "wave": 8,
@@ -194,7 +196,8 @@
  "D03-F10": {
   "wave": 2,
   "card": "roles/D03-F10-self-employed-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T13:51:23Z"
  },
  "D03-F11": {
   "wave": 8,
@@ -229,7 +232,8 @@
  "D04-F04": {
   "wave": 2,
   "card": "roles/D04-F04-pension-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-03T13:51:23Z"
  },
  "D04-F05": {
   "wave": 4,
