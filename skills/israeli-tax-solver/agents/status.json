@@ -267,8 +267,9 @@
  "D04-F10": {
   "wave": 2,
   "card": "roles/D04-F10-pension-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-03T19:15:00Z"
+  "state": "done",
+  "running_at": "2026-12-03T19:15:00Z",
+  "done_at": "2026-12-03T19:22:55Z"
  },
  "D04-F11": {
   "wave": 8,
