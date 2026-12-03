@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-02T23:04:19Z",
+ "checked_at": "2026-12-03T13:54:25Z",
  "tax_year": 2026,
  "params": [
   {
@@ -1068,6 +1068,102 @@
    "section_display": "סעיף 9א",
    "found": true,
    "needle": "לגבי שנות המס 2020 עד 2024 – בכל מקום, במקום ”67%“ יקראו ”52%“",
+   "status": "✅ מופיע בסעיף 9א"
+  },
+  {
+   "path": "retirement.exempt_rate_by_year_ranges.0.from",
+   "label": "9א(ז)(1) — תחילת טווח 2012–2015",
+   "value": 2012,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "9א",
+   "section_display": "סעיף 9א",
+   "found": true,
+   "needle": "לגבי שנות המס 2012 עד 2015 – בכל מקום, במקום ”67%“ יקראו ”43.5%“",
+   "status": "✅ מופיע בסעיף 9א"
+  },
+  {
+   "path": "retirement.exempt_rate_by_year_ranges.3.from",
+   "label": "9א(ז)(4) — תחילת טווח 2025",
+   "value": 2025,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "9א",
+   "section_display": "סעיף 9א",
+   "found": true,
+   "needle": "לגבי שנת המס 2025 – בכל מקום, במקום ”67%“ יקראו ”57%“",
+   "status": "✅ מופיע בסעיף 9א"
+  },
+  {
+   "path": "retirement.exempt_rate_by_year_ranges.3.to",
+   "label": "9א(ז)(4) — סוף טווח 2025",
+   "value": 2025,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "9א",
+   "section_display": "סעיף 9א",
+   "found": true,
+   "needle": "לגבי שנת המס 2025 – בכל מקום, במקום ”67%“ יקראו ”57%“",
+   "status": "✅ מופיע בסעיף 9א"
+  },
+  {
+   "path": "retirement.exempt_rate_by_year_ranges.4.from",
+   "label": "9א(ז)(5) — תחילת טווח 2026",
+   "value": 2026,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "9א",
+   "section_display": "סעיף 9א",
+   "found": true,
+   "needle": "לגבי שנת המס 2026 – בכל מקום, במקום ”67%“ יקראו ”57.5%“",
+   "status": "✅ מופיע בסעיף 9א"
+  },
+  {
+   "path": "retirement.exempt_rate_by_year_ranges.4.to",
+   "label": "9א(ז)(5) — סוף טווח 2026",
+   "value": 2026,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "9א",
+   "section_display": "סעיף 9א",
+   "found": true,
+   "needle": "לגבי שנת המס 2026 – בכל מקום, במקום ”67%“ יקראו ”57.5%“",
+   "status": "✅ מופיע בסעיף 9א"
+  },
+  {
+   "path": "retirement.exempt_rate_by_year_ranges.5.from",
+   "label": "9א(ז)(6) — תחילת טווח 2027",
+   "value": 2027,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "9א",
+   "section_display": "סעיף 9א",
+   "found": true,
+   "needle": "לגבי שנת המס 2027 – בכל מקום, במקום ”67%“ יקראו ”62.5%“",
+   "status": "✅ מופיע בסעיף 9א"
+  },
+  {
+   "path": "retirement.exempt_rate_by_year_ranges.5.to",
+   "label": "9א(ז)(6) — סוף טווח 2027",
+   "value": 2027,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "9א",
+   "section_display": "סעיף 9א",
+   "found": true,
+   "needle": "לגבי שנת המס 2027 – בכל מקום, במקום ”67%“ יקראו ”62.5%“",
+   "status": "✅ מופיע בסעיף 9א"
+  },
+  {
+   "path": "retirement.exempt_rate_by_year_ranges.6.from",
+   "label": "9א(ב) — תחילת שיעור 67% (מ-2028)",
+   "value": 2028,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "9א",
+   "section_display": "סעיף 9א",
+   "found": true,
+   "needle": "((החל משנת 2028;",
    "status": "✅ מופיע בסעיף 9א"
   },
   {
