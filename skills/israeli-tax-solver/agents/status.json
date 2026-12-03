@@ -436,8 +436,9 @@
  "D07-F03": {
   "wave": 2,
   "card": "roles/D07-F03-digital-assets-fact-checker.md",
-  "state": "running",
-  "running_at": "2026-12-03T19:15:00Z"
+  "state": "done",
+  "running_at": "2026-12-03T19:15:00Z",
+  "done_at": "2026-12-03T19:19:24Z"
  },
  "D07-F04": {
   "wave": 2,
