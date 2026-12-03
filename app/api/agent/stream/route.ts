@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { createServerSupabaseClient, createAdminSupabaseClient } from '@/lib/supabase/server'
 import { runClaudeAgentStream } from '@/lib/claude/agent'
+import { callClaudeExtract } from '@/lib/claude/client'
 import { ACTION_PROMPTS } from '@/lib/claude/prompts'
 import { processDocument } from '@/lib/claude/chunker'
 import { logAgentAction } from '@/lib/agent/logger'
@@ -133,6 +134,14 @@ export async function POST(req: NextRequest) {
           ? promptConfig.system + buildSourceGuidance(sourcePreferences)
           : promptConfig.system
 
+        if (actionType === 'extract') {
+          // פלט מובנה מבוסס tool_use: תמיד JSON תקין לפי הסכמה
+          const r = await callClaudeExtract(processedQuery)
+          fullText = JSON.stringify(r.data)
+          inputTokens = r.inputTokens
+          outputTokens = r.outputTokens
+          send({ text: fullText })
+        } else
         for await (const chunk of runClaudeAgentStream({
           systemInstruction,
           userMessage,
