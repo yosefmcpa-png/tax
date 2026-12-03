@@ -516,8 +516,9 @@
  "D08-F04": {
   "wave": 2,
   "card": "roles/D08-F04-controlling-shareholders-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-03T19:29:32Z"
+  "state": "done",
+  "running_at": "2026-12-03T19:29:32Z",
+  "done_at": "2026-12-03T19:35:49Z"
  },
  "D08-F05": {
   "wave": 4,

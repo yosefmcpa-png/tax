@@ -377,6 +377,41 @@
       "verify": false,
       "source": "סעיפים 81א–81ו לפקודה (תשפ\"ה־3) — נוסח משולב בוויקיטקסט",
       "note": "2% לשנה על רווחים עודפים (רווחים נצברים חייבים בתום השנה הקודמת פחות הגבוה מ: 750K / הוצאות / עלות נכסים נטו), אחרי ניכוי דיבידנד; פטורים: הפסד >10%, דיבידנד >50% מהעודפים או ≥6% מהנצברים."
+    },
+    "controlling_shareholders": {
+      "_note": "D08-F04: ספי בעלי שליטה/חברת מעטים — כל ערך מקושר לסעיף ב-param_check.py. הגדרות 'בעל שליטה' שונות בכל סעיף (3(ט) 5%; 3(ט1)/88 10%; 62א — 75ב(א)(3) 10%, מחזיק מהותי 30%; 81ג(א)(1) — 85א).",
+      "loan_3t_controlling_pct": 0.05,
+      "withdrawal_3t1_cumulative_threshold": 100000,
+      "interest_3i_by_year": {
+        "2023": 0.029,
+        "2024": 0.0518,
+        "2025": 0.0502,
+        "2026": 0.049,
+        "source": "תקנה 2(א) לתקנות מס הכנסה (קביעת שיעור ריבית לענין סעיף 3(י)) (הערת עורך). 2027 — לא בנוסח; מתעדכן לפי תקנה 5א. 3(י) אינו חל על הלוואה שסעיף 3(ט) חל עליה."
+      },
+      "deemed_dividend_77": {
+        "min_distribution_pct": 0.5,
+        "years": 5,
+        "accumulated_floor": 10000000,
+        "post_instruction_floor": 6000000,
+        "max_deemed_pct": 0.5
+      },
+      "retained_profits_exemptions_81b": {
+        "loss_pct_of_accumulated": 0.1,
+        "dividend_pct_of_excess": 0.5,
+        "dividend_pct_of_accumulated": 0.06
+      },
+      "personal_exertion_62a": {
+        "officer_exception_holding_pct": 0.25,
+        "employee_test_income_pct": 0.7,
+        "employee_test_min_employees": 4,
+        "material_holder_pct": 0.3,
+        "high_labor_turnover_cap_per_controller": 30000000,
+        "profitability_threshold": 0.25,
+        "high_labor_deduction_share": 0.25,
+        "deemed_share_a2_a3": 0.55,
+        "accumulated_profits_ceiling": 750000
+      }
     }
   },
   "national_insurance": {

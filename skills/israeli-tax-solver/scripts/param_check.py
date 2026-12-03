@@ -589,6 +589,66 @@ CHECKS = [
     ("self_employed.penalties.deficit_threshold_pct_of_tax_191b", "191(ב) — גרעון העולה על 50% מהמס", "statute", "ordinance", "191", lambda v: [f"גרעון העולה על {int(round(v * 100))}% מהמס"]),
     ("self_employed.penalties.deficit_fine_pct_191g1", "191(ג1) — קנס 30% (עמדה חייבת בדיווח וכו')", "statute", "ordinance", "191", lambda v: [f"קנס בשיעור של {int(round(v * 100))}% מסכום הגירעון"]),
     ("self_employed.penalties.deficit_threshold_191g1", "191(ג1) — גירעון מעל 500 אלף ₪", "statute", "ordinance", "191", lambda v: [f"בסכום העולה על {int(v // 1000)} אלף שקלים חדשים"]),
+    # ── D08-F04: בעלי שליטה — 62א, 3(ט), 3(ט1), 3(י), 77, 81ב; בנוסף: רכיבי ב"ל של בעל שליטה ושיעורי מס משולבים
+    ("national_insurance.controlling_shareholder.employee.reduced.health", "בעל שליטה — בריאות שכיר מופחת", "official", "btl", "health.reduced.employee", None),
+    ("national_insurance.controlling_shareholder.employee.full.health", "בעל שליטה — בריאות שכיר מלא", "official", "btl", "health.full.employee", None),
+    ("national_insurance.controlling_shareholder.employee.reduced.ni", "בעל שליטה — ב\"ל שכיר מופחת (סה\"כ שכיר פחות בריאות)", "official", "btl",
+     "columns.controlling_shareholder.reduced_total_employee-health.reduced.employee", None),
+    ("national_insurance.controlling_shareholder.employee.full.ni", "בעל שליטה — ב\"ל שכיר מלא (סה\"כ שכיר פחות בריאות)", "official", "btl",
+     "columns.controlling_shareholder.full_total_employee-health.full.employee", None),
+    ("corporate.combined_23_30", "מס משולב: חברה 23% + דיבידנד 30% (1-(1-0.23)(1-0.30))", "derived", "ordinance", "125ב",
+     lambda v: (["בחבר־בני־אדם ששילם את הדיבידנד – 30%"]
+                if abs(1 - (1 - DATA["corporate"]["corporate_tax_rate"]) * (1 - DATA["income_tax"]["passive_income_rates"]["dividend_significant_shareholder"]) - v) < 0.0005 else ["?"])),
+    ("corporate.combined_23_30_with_surtax_5", "מס משולב כולל מס יסף 3%+2% (1-(1-0.23)(1-0.30-0.05))", "derived", "ordinance", "125ב",
+     lambda v: (["בחבר־בני־אדם ששילם את הדיבידנד – 30%"]
+                if abs(1 - (1 - DATA["corporate"]["corporate_tax_rate"]) * (1 - DATA["income_tax"]["passive_income_rates"]["dividend_significant_shareholder"]
+                                                                          - DATA["income_tax"]["surtax"]["rate_general"] - DATA["income_tax"]["surtax"]["rate_additional_capital"]) - v) < 0.0005 else ["?"])),
+    ("corporate.controlling_shareholders.loan_3t_controlling_pct", "3(ט)(1)(ג) — בעל שליטה: 5% מההון המונפק", "statute", "ordinance", "3(ט)",
+     pct_ctx("{p}% לפחות מהון המניות שהוצא")),
+    ("corporate.controlling_shareholders.withdrawal_3t1_cumulative_threshold", "3(ט1)(1) — סף משיכות מצטבר (100,000 ₪; כתוב במילים)", "statute", "ordinance", "3(ט1)",
+     lambda v: ["על מאה אלף שקלים חדשים"] if v == 100000 else ["?"]),
+    ("corporate.controlling_shareholders.interest_3i_by_year.2023", "תקנה 2(א) לתקנות שיעור ריבית 3(י) — 2023", "statute", "interest_3i_regs", "2",
+     lambda v: [f"בשנת 2023, {round(v * 100, 2):g}%"]),
+    ("corporate.controlling_shareholders.interest_3i_by_year.2024", "תקנה 2(א) לתקנות שיעור ריבית 3(י) — 2024", "statute", "interest_3i_regs", "2",
+     lambda v: [f"בשנת 2024, {v * 100:.2f}%"]),
+    ("corporate.controlling_shareholders.interest_3i_by_year.2025", "תקנה 2(א) לתקנות שיעור ריבית 3(י) — 2025", "statute", "interest_3i_regs", "2",
+     lambda v: [f"בשנת 2025, {v * 100:.2f}%"]),
+    ("corporate.controlling_shareholders.interest_3i_by_year.2026", "תקנה 2(א) לתקנות שיעור ריבית 3(י) — 2026", "statute", "interest_3i_regs", "2",
+     lambda v: [f"בשנת 2026, {v * 100:.2f}%"]),
+    ("corporate.controlling_shareholders.deemed_dividend_77.min_distribution_pct", "77(א) — חלוקה מינימלית 50% מהרווחים", "statute", "ordinance", "77",
+     pct_ctx("בשיעור של {p}% לפחות מתוך רווחיה")),
+    ("corporate.controlling_shareholders.deemed_dividend_77.years", "77(א) — חמש שנים לחלוקה", "statute", "ordinance", "77",
+     lambda v: ["עד תום חמש שנים"] if v == 5 else ["?"]),
+    ("corporate.controlling_shareholders.deemed_dividend_77.accumulated_floor", "77(א) — רווחים נצברים מעל 10 מיליון ₪ (במילים)", "statute", "ordinance", "77",
+     lambda v: ["עולים על עשרה מיליון שקלים חדשים"] if v == 10_000_000 else ["?"]),
+    ("corporate.controlling_shareholders.deemed_dividend_77.post_instruction_floor", "77(א) — רצפת רווחים נצברים אחרי הוראה: 6 מיליון ₪ (במילים)", "statute", "ordinance", "77",
+     lambda v: ["משישה מיליון שקלים חדשים"] if v == 6_000_000 else ["?"]),
+    ("corporate.controlling_shareholders.deemed_dividend_77.max_deemed_pct", "77(א) — עד 50% מהרווחים רואים כמחולקים", "statute", "ordinance", "77",
+     pct_ctx("בחלק של עד {p}% מרווחיה")),
+    ("corporate.controlling_shareholders.retained_profits_exemptions_81b.loss_pct_of_accumulated", "81ב(ב)(1) — הפסד מעל 10% מהרווחים הנצברים", "statute", "ordinance", "81ב",
+     pct_ctx("עולה על {p}% מסכום הרווחים הנצברים")),
+    ("corporate.controlling_shareholders.retained_profits_exemptions_81b.dividend_pct_of_excess", "81ב(ב)(2) — דיבידנד מעל 50% מהרווחים העודפים", "statute", "ordinance", "81ב",
+     pct_ctx("עולה על {p}% מסכום הרווחים העודפים")),
+    ("corporate.controlling_shareholders.retained_profits_exemptions_81b.dividend_pct_of_accumulated", "81ב(ב)(3) — דיבידנד 6% או יותר מהרווחים הנצברים", "statute", "ordinance", "81ב",
+     pct_ctx("הוא בשיעור של {p}% או יותר")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.officer_exception_holding_pct", "62א(א)(1) — חריג נושא משרה: 25% באחר", "statute", "ordinance", "62א",
+     pct_ctx("ב־{p}% או יותר באחד מאמצעי השליטה")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.employee_test_income_pct", "62א(א)(3) — מבחן 70% מההכנסה", "statute", "ordinance", "62א",
+     pct_ctx("אם מקורן של {p}% או יותר")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.employee_test_min_employees", "62א(א)(5) — ארבעה מועסקים (פטור ממבחן 70%)", "statute", "ordinance", "62א",
+     lambda v: ["המעסיקה ארבעה מועסקים או יותר"] if v == 4 else ["?"]),
+    ("corporate.controlling_shareholders.personal_exertion_62a.material_holder_pct", "62א(א1)(2)(ג) — מחזיק מהותי 30%", "statute", "ordinance", "62א",
+     pct_ctx("ב־{p}% לפחות מסוג כלשהו של אמצעי השליטה")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.high_labor_turnover_cap_per_controller", "62א(א1)(1)(א) — 30 מיליון ₪ לכל בעל שליטה", "statute", "ordinance", "62א",
+     lambda v: ["30 מיליון שקלים חדשים"] if v == 30_000_000 else ["?"]),
+    ("corporate.controlling_shareholders.personal_exertion_62a.profitability_threshold", "62א(א1)(1)(ב) — שיעור רווחיות מעל 25%", "statute", "ordinance", "62א",
+     pct_ctx("שיעור הרווחיות של חברת המעטים עלה על {p}%")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.high_labor_deduction_share", "62א(א1)(1) — הפחתת 25% מההפרש", "statute", "ordinance", "62א",
+     pct_ctx("בהפחתת סכום השווה למכפלה של {p}%")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.deemed_share_a2_a3", "62א(א3) — 55% מהדיבידנד שחולק לחברת מעטים", "statute", "ordinance", "62א",
+     pct_ctx("{p}% מסכום הדיבידנד שחולק לחברת מעטים")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.accumulated_profits_ceiling", "62א(א1)(2)(ג)(2) — רווחים נצברים עד 750 אלף ₪", "statute", "ordinance", "62א",
+     lambda v: ["750 אלף שקלים חדשים"] if v == 750_000 else ["?"]),
 ]
 
 
@@ -602,9 +662,17 @@ def run() -> dict:
             if tbl is None:
                 rec.update(found=None, status="🟡 הלוח הרשמי לא נשלף (הרץ official_tables.py)")
             else:
-                ov = tbl["data"]
-                for part in section.split("."):
-                    ov = ov.get(part) if isinstance(ov, dict) else None
+                def _dig(path):
+                    o = tbl["data"]
+                    for part in path.split("."):
+                        o = o.get(part) if isinstance(o, dict) else None
+                    return o
+                # "a-b" = הפרש בין שני ערכי לוח (למשל סה"כ שכיר פחות בריאות = ב"ל)
+                if "-" in section:
+                    a, b = (_dig(x) for x in section.split("-", 1))
+                    ov = None if a is None or b is None else round(float(a) - float(b), 6)
+                else:
+                    ov = _dig(section)
                 ok = ov is not None and abs(float(ov) - float(v)) < 1e-6
                 rec.update(found=ok, official_value=ov, fetched_at=tbl["fetched_at"], source_url=tbl["url"],
                            section_display="לוח רשמי — ביטוח לאומי",
