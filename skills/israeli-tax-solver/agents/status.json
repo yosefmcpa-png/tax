@@ -232,8 +232,9 @@
  "D04-F04": {
   "wave": 2,
   "card": "roles/D04-F04-pension-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-03T13:51:23Z"
+  "state": "done",
+  "running_at": "2026-12-03T13:51:23Z",
+  "done_at": "2026-12-03T13:54:47Z"
  },
  "D04-F05": {
   "wave": 4,
