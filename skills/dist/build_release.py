@@ -85,6 +85,25 @@ def assemble(dst: Path, customer: str | None = None, lid: str | None = None) -> 
         if (DEMO / name).exists():
             shutil.copy2(DEMO / name, v / name)
 
+    # --- דחיסת מספר הקבצים: העלאה לחשבון מוגבלת ל-200 קבצים בחבילה ----------------------------------
+    def zip_dir(d: Path, name: str) -> None:
+        z = d.parent / name
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
+            for f in sorted(d.rglob("*")):
+                if f.is_file():
+                    zf.write(f, f.relative_to(d.parent).as_posix())
+        shutil.rmtree(d)
+    # מפות תחום: קובץ אחד לתחום (F01 + F03 + הצעות התיקון), במקום קובץ לכל מסמך
+    dm = s / "domain-maps"
+    for d in sorted(p for p in dm.iterdir() if p.is_dir()):
+        parts = []
+        for f in sorted(d.iterdir()):
+            parts.append(f"\n\n<!-- ===== {f.name} ===== -->\n\n" + f.read_text())
+        (dm / f"{d.name}.md").write_text("".join(parts).lstrip())
+        shutil.rmtree(d)
+    zip_dir(s / "team", "team.zip")
+    zip_dir(s / "validation", "validation.zip")
+
     # --- SKILL.md: סעיף גרסה ---------------------------------------------------------------------
     done = sum(1 for r in status.values() if r["state"] == "done")
     fc = sum(1 for k, r in status.items() if r["state"] == "done" and "-F03" in k)
