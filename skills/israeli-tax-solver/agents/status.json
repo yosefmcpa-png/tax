@@ -586,7 +586,8 @@
  "D09-F04": {
   "wave": 2,
   "card": "roles/D09-F04-retained-profits-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-04T06:53:23Z"
  },
  "D09-F05": {
   "wave": 4,
@@ -616,7 +617,8 @@
  "D09-F10": {
   "wave": 2,
   "card": "roles/D09-F10-retained-profits-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-04T06:53:23Z"
  },
  "D09-F11": {
   "wave": 8,
@@ -652,7 +654,8 @@
  "D10-F04": {
   "wave": 2,
   "card": "roles/D10-F04-companies-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-04T06:53:23Z"
  },
  "D10-F05": {
   "wave": 4,
@@ -682,7 +685,8 @@
  "D10-F10": {
   "wave": 2,
   "card": "roles/D10-F10-companies-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-04T06:53:23Z"
  },
  "D10-F11": {
   "wave": 8,
