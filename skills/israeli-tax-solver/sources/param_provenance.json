@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-04T06:55:20Z",
+ "checked_at": "2026-12-04T06:56:30Z",
  "tax_year": 2026,
  "params": [
   {
@@ -671,7 +671,7 @@
    "section": "81ב",
    "section_display": "סעיף 81ב",
    "found": true,
-   "needle": "2%",
+   "needle": "בשיעור של 2% מסכום הרווחים העודפים",
    "status": "✅ מופיע בסעיף 81ב"
   },
   {
@@ -683,7 +683,31 @@
    "section": "81ג",
    "section_display": "סעיף 81ג",
    "found": true,
-   "needle": "750 אלף",
+   "needle": "750 אלף שקלים חדשים",
+   "status": "✅ מופיע בסעיף 81ג"
+  },
+  {
+   "path": "corporate.retained_profits_tax.exempt_accumulated_lookback_years",
+   "label": "81א — רווחים נצברים פטורים (חלופה 2): שבע שנות המס שקדמו",
+   "value": 7,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "81א",
+   "section_display": "סעיף 81א",
+   "found": true,
+   "needle": "שהופקו בשבע שנות המס שקדמו לשנת המס",
+   "status": "✅ מופיע בסעיף 81א"
+  },
+  {
+   "path": "corporate.retained_profits_tax.held_entity_min_pct",
+   "label": "81ג(א)(3) — חבר בני אדם מוחזק: 10% לפחות מהזכות לרווחים",
+   "value": 0.1,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "81ג",
+   "section_display": "סעיף 81ג",
+   "found": true,
+   "needle": "בשיעור של 10% לפחות מהזכות לרווחים בו",
    "status": "✅ מופיע בסעיף 81ג"
   },
   {
