@@ -726,7 +726,8 @@
  "D11-F04": {
   "wave": 2,
   "card": "roles/D11-F04-transparent-entities-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-04T11:29:53Z"
  },
  "D11-F05": {
   "wave": 4,
@@ -756,7 +757,8 @@
  "D11-F10": {
   "wave": 2,
   "card": "roles/D11-F10-transparent-entities-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-04T11:29:53Z"
  },
  "D11-F11": {
   "wave": 8,
@@ -791,7 +793,8 @@
  "D12-F04": {
   "wave": 2,
   "card": "roles/D12-F04-trusts-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-04T11:29:53Z"
  },
  "D12-F05": {
   "wave": 4,
@@ -821,7 +824,8 @@
  "D12-F10": {
   "wave": 2,
   "card": "roles/D12-F10-trusts-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-04T11:29:53Z"
  },
  "D12-F11": {
   "wave": 8,
