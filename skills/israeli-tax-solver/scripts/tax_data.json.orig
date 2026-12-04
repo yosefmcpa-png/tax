@@ -53,6 +53,8 @@
     "passive_income_rates": {
       "dividend_regular": 0.25,
       "dividend_significant_shareholder": 0.3,
+      "dividend_family_company_125b3": 0.25,
+      "dividend_family_company_significant_125b3": 0.3,
       "capital_gain_real_regular": 0.25,
       "capital_gain_real_significant_shareholder": 0.3,
       "interest_unlinked_deposits": 0.15,
@@ -374,9 +376,46 @@
     "retained_profits_tax": {
       "rate": 0.02,
       "base_threshold": 750000,
+      "exempt_accumulated_lookback_years": 7,
+      "held_entity_min_pct": 0.1,
       "verify": false,
       "source": "סעיפים 81א–81ו לפקודה (תשפ\"ה־3) — נוסח משולב בוויקיטקסט",
-      "note": "2% לשנה על רווחים עודפים (רווחים נצברים חייבים בתום השנה הקודמת פחות הגבוה מ: 750K / הוצאות / עלות נכסים נטו), אחרי ניכוי דיבידנד; פטורים: הפסד >10%, דיבידנד >50% מהעודפים או ≥6% מהנצברים."
+      "note": "2% לשנה על רווחים עודפים (רווחים נצברים חייבים בתום השנה הקודמת פחות הגבוה מ: 750K / הוצאות / עלות נכסים נטו), אחרי ניכוי דיבידנד; פטורים: הפסד >10%, דיבידנד ששולם עליו מס >50% מהרווחים העודפים או ≥6% מהרווחים הנצברים (שניהם בתום שנת המס הקודמת — 81ב(ב)(2)–(3))."
+    },
+    "controlling_shareholders": {
+      "_note": "D08-F04: ספי בעלי שליטה/חברת מעטים — כל ערך מקושר לסעיף ב-param_check.py. הגדרות 'בעל שליטה' שונות בכל סעיף (3(ט) 5%; 3(ט1)/88 10%; 62א — 75ב(א)(3) 10%, מחזיק מהותי 30%; 81ג(א)(1) — 85א).",
+      "loan_3t_controlling_pct": 0.05,
+      "withdrawal_3t1_cumulative_threshold": 100000,
+      "interest_3i_by_year": {
+        "2023": 0.029,
+        "2024": 0.0518,
+        "2025": 0.0502,
+        "2026": 0.049,
+        "source": "תקנה 2(א) לתקנות מס הכנסה (קביעת שיעור ריבית לענין סעיף 3(י)) (הערת עורך). 2027 — לא בנוסח; מתעדכן לפי תקנה 5א. 3(י) אינו חל על הלוואה שסעיף 3(ט) חל עליה."
+      },
+      "deemed_dividend_77": {
+        "min_distribution_pct": 0.5,
+        "years": 5,
+        "accumulated_floor": 10000000,
+        "post_instruction_floor": 6000000,
+        "max_deemed_pct": 0.5
+      },
+      "retained_profits_exemptions_81b": {
+        "loss_pct_of_accumulated": 0.1,
+        "dividend_pct_of_excess": 0.5,
+        "dividend_pct_of_accumulated": 0.06
+      },
+      "personal_exertion_62a": {
+        "officer_exception_holding_pct": 0.25,
+        "employee_test_income_pct": 0.7,
+        "employee_test_min_employees": 4,
+        "material_holder_pct": 0.3,
+        "high_labor_turnover_cap_per_controller": 30000000,
+        "profitability_threshold": 0.25,
+        "high_labor_deduction_share": 0.25,
+        "deemed_share_a2_a3": 0.55,
+        "accumulated_profits_ceiling": 750000
+      }
     }
   },
   "national_insurance": {
@@ -647,7 +686,10 @@
     "study_fund_self_employed_deductible_cap": 13203,
     "study_fund_self_employed_income_cap": 293397,
     "study_fund_self_employed_cg_exempt_deposit_cap": 20566,
-    "study_fund_employee_salary_cap_monthly": 15712
+    "study_fund_employee_salary_cap_monthly": 15712,
+    "study_fund_self_employed_income_cap_by_year": {"2023": 283905, "2024": 293397, "2025": 293397, "2026": 293397, "2027": 293397},
+    "study_fund_self_employed_cg_exempt_deposit_cap_by_year": {"2023": 19920, "2024": 20520, "2025": 20566, "2026": 20566},
+    "study_fund_by_year_source": "17(5א) ו-3(ה2): \"בשנת 2023, 283,905 ש״ח; בשנים 2024–2027, 293,397 ש״ח\"; 9(16ב)(א) ההפקדה המוטבת: \"בשנת 2023, 19,920 ש״ח; בשנת 2024, 20,520 ש״ח בשנים 2025 ו־2026, 20,566 ש״ח\" — 2027 אינה בנוסח (לא להניח 20,566) (D05-F04)"
   },
   "capital_markets": {
     "_note": "D06-F04: ערכי שוק ההון שמוטמעים ב-calc.py או נדרשים לבדיקת מקור. שיעורי ניכוי במקור — תקנות ניכוי מתמורה/ממכירת ני\"ע (2,3א) ותקנות ניכוי מריבית ומדיבידנד (2,4); סכומי 125ד/125ה — הערות התיאום בנוסח (בשנת 2023 / בשנים 2024–2027).",
@@ -672,7 +714,19 @@
       "qualifying_period_end": "2026-12-31",
       "provision_sunset": "2028-12-31"
     },
-    "loss_offset_inflationary_ratio_92": 3.5
+    "loss_offset_inflationary_ratio_92": 3.5,
+    "linear_split_91b1": {
+      "_note": "D07-F04: 91(ב1)(1)(א)(2) — שיעור על רווח ריאלי שבין המועד הקובע (1.1.2003) למועד השינוי (1.1.2012), לנכס שנרכש לפני 1.1.2012; הגדרות 'מועד קובע' ו'מועד השינוי' בסעיף 88. אינו מוטמע ב-calc.py (calc.py capital-gain מחיל 25%/30% קבוע) — נדרש לבדיקת מקור של references/capital-markets.md.",
+      "rate_fixed_to_change_date_regular": 0.2,
+      "rate_fixed_to_change_date_significant_shareholder": 0.25,
+      "fixed_date": "2003-01-01",
+      "change_date": "2012-01-01"
+    },
+    "report_and_advance_91d": {
+      "_note": "D07-F04: 91(ד)(1) דוח ומקדמה בתוך 30 יום מהמכירה; 91(ד)(2ג)(ב) דוח ומקדמה חצי-שנתיים (31 ביולי ו-31 בינואר) על מכירת ני\"ע שלא נוכה בה מס לפי 164 — מקור לטענות במסמך הקריפטו (לא להחיל על מטבע מבוזר ללא אימות).",
+      "days_after_sale": 30,
+      "semiannual_report_months_days": ["07-31", "01-31"]
+    }
   },
   "self_employed": {
     "expenses": {
@@ -1067,6 +1121,10 @@
     "credit_base_rate_self": 0.05,
     "credit_extra_45f_rate": 0.005,
     "credit_floor_amount": 2268,
+    "qualifying_income_labor_by_year": {"2023": 112800, "2024": 116400, "2025": 116400, "2026": 116400, "2027": 116400},
+    "qualifying_income_no_labor_by_year": {"2023": 159600, "2024": 164400, "2025": 164400, "2026": 164400, "2027": 164400},
+    "credit_floor_by_year": {"2023": 2196, "2024": 2268, "2025": 2268, "2026": 2268, "2027": 2268},
+    "by_year_source": "47(א)(1)(1),(2): \"בשנת 2023, 112,800 ש״ח; בשנים 2024–2027, 116,400 ש״ח\" / \"בשנת 2023, 159,600 ש״ח; בשנים 2024–2027, 164,400 ש״ח\"; 45א(ד)(1): \"בשנת 2023, 2,196 ש״ח; בשנים 2024–2027, 2,268 ש״ח\" (D05-F04). qualifying_income_*_annual ו-credit_floor_amount נשארים כערכי שנת הנתונים; calc.py pension בוחר לפי --year.",
     "layers_source": "47(ב1)(1): 11% מההכנסה לעמית עצמאי; 47(ב1)(2): 7% מההכנסה הנוספת ועוד עד 4% בשל החלק העולה על 12% — \"ובלבד שלא יינתן ניכוי לפי פסקה זו בשל סכומים ... שסכומם אינו עולה על 16% מהשכר הממוצע במשק\"; 47(ב)(1): לא-מוטב — 7% מהכנסה מזכה שאינה הכנסת עבודה + 4% מעל 12%; 45א(ה)(2)(ב)(1): 5% מההכנסה החייבת עד פעמיים 116,400; 45א(ד)(1)/(ה)(1): \"1,632 ... בשנים 2024–2027, 2,268 ש״ח\"; 45א(ו): 0.5% מהכנסה מעסק עד פעמיים 116,400 בניכוי הכנסה מבוטחת — אם לא נוכה ביטוח אובדן כושר לפי 32(14)(ב); 47(ג): סכום שנוכה לא יובא בחשבון ל-45א"
   }
 }

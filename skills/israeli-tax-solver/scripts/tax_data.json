@@ -1126,5 +1126,23 @@
     "credit_floor_by_year": {"2023": 2196, "2024": 2268, "2025": 2268, "2026": 2268, "2027": 2268},
     "by_year_source": "47(א)(1)(1),(2): \"בשנת 2023, 112,800 ש״ח; בשנים 2024–2027, 116,400 ש״ח\" / \"בשנת 2023, 159,600 ש״ח; בשנים 2024–2027, 164,400 ש״ח\"; 45א(ד)(1): \"בשנת 2023, 2,196 ש״ח; בשנים 2024–2027, 2,268 ש״ח\" (D05-F04). qualifying_income_*_annual ו-credit_floor_amount נשארים כערכי שנת הנתונים; calc.py pension בוחר לפי --year.",
     "layers_source": "47(ב1)(1): 11% מההכנסה לעמית עצמאי; 47(ב1)(2): 7% מההכנסה הנוספת ועוד עד 4% בשל החלק העולה על 12% — \"ובלבד שלא יינתן ניכוי לפי פסקה זו בשל סכומים ... שסכומם אינו עולה על 16% מהשכר הממוצע במשק\"; 47(ב)(1): לא-מוטב — 7% מהכנסה מזכה שאינה הכנסת עבודה + 4% מעל 12%; 45א(ה)(2)(ב)(1): 5% מההכנסה החייבת עד פעמיים 116,400; 45א(ד)(1)/(ה)(1): \"1,632 ... בשנים 2024–2027, 2,268 ש״ח\"; 45א(ו): 0.5% מהכנסה מעסק עד פעמיים 116,400 בניכוי הכנסה מבוטחת — אם לא נוכה ביטוח אובדן כושר לפי 32(14)(ב); 47(ג): סכום שנוכה לא יובא בחשבון ל-45א"
+  },
+  "trusts": {
+    "_note": "D12-F04: נאמנויות (פקודה 75ג–75יח; 131(א)(5ב)). ספי ימים/גיל/סכום/שיעור כלשונם בנוסח — כל ערך מקושר לסעיף ב-param_check.py. לא נמצאו סכומים מתואמים (אינפלציוניים) בפרק; שיעור ברירת המחדל על הכנסת הנאמן (75ו(ד)) = השיעור המרבי שב-121 ונבדק תחת income_tax.brackets_annual[5].rate.",
+    "close_relatives_distribution_rate": 0.30,
+    "close_relatives_election_rate": 0.25,
+    "close_relatives_notice_days": 60,
+    "close_relatives_election_notice_days": 60,
+    "creator_notice_days": 90,
+    "trustee_testamentary_notice_days": 90,
+    "trustee_controllers_notice_days": 90,
+    "holding_company_notice_days": 90,
+    "notice_deadline_day": "30 באפריל",
+    "minor_child_age": 18,
+    "held_corporation_control_pct": 0.10,
+    "creator_notice_exemption_years": 10,
+    "designated_distribution_months": 6,
+    "beneficiary_report_age": 25,
+    "beneficiary_report_assets_threshold": 500000
   }
 }

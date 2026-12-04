@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-04T11:31:12Z",
+ "checked_at": "2026-12-04T11:32:18Z",
  "tax_year": 2026,
  "params": [
   {
@@ -5566,6 +5566,186 @@
    "section": "מס משלים מקומי מוכר (Pillar Two) — הדין אינו בספרייה (🟡); לאמת מול רשומות / מאגר החקיקה הלאומי",
    "found": null,
    "status": "🟡 מקור רשמי מחוץ לספרייה — לאמת ידנית"
+  },
+  {
+   "path": "trusts.close_relatives_distribution_rate",
+   "label": "75ח1(ד)(2) — נאמנות קרובים: חלוקה מהכנסות חו\"ל 30%",
+   "value": 0.3,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ח1",
+   "section_display": "סעיף 75ח1",
+   "found": true,
+   "needle": "תחויב במס בשיעור של 30%",
+   "status": "✅ מופיע בסעיף 75ח1"
+  },
+  {
+   "path": "trusts.close_relatives_election_rate",
+   "label": "75ח1(ד)(3) — נאמנות קרובים: בחירה למסות את ההכנסה המיועדת 25%",
+   "value": 0.25,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ח1",
+   "section_display": "סעיף 75ח1",
+   "found": true,
+   "needle": "ויחול עליה מס בשיעור של 25%",
+   "status": "✅ מופיע בסעיף 75ח1"
+  },
+  {
+   "path": "trusts.close_relatives_notice_days",
+   "label": "75ח1(ד)(1) — הודעה על נאמנות קרובים תוך 60 ימים",
+   "value": 60,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ח1",
+   "section_display": "סעיף 75ח1",
+   "found": true,
+   "needle": "בתוך 60 ימים מיום הקמתה",
+   "status": "✅ מופיע בסעיף 75ח1"
+  },
+  {
+   "path": "trusts.close_relatives_election_notice_days",
+   "label": "75ח1(ד)(3) — הודעת בחירה תוך 60 ימים מהקמה/הפיכה (המאוחר)",
+   "value": 60,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ח1",
+   "section_display": "סעיף 75ח1",
+   "found": true,
+   "needle": "בתוך 60 ימים מיום הקמת הנאמנות",
+   "status": "✅ מופיע בסעיף 75ח1"
+  },
+  {
+   "path": "trusts.creator_notice_days",
+   "label": "75טז1(א) — הודעת יוצר תוך 90 ימים מיצירה/הקניה",
+   "value": 90,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75טז1",
+   "section_display": "סעיף 75טז1",
+   "found": true,
+   "needle": "בתוך 90 ימים מיום יצירת הנאמנות",
+   "status": "✅ מופיע בסעיף 75טז1"
+  },
+  {
+   "path": "trusts.trustee_testamentary_notice_days",
+   "label": "75טז2(א)(1) — הודעת נאמן על כינון נאמנות לפי צוואה תוך 90 ימים",
+   "value": 90,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75טז2",
+   "section_display": "סעיף 75טז2",
+   "found": true,
+   "needle": "בתוך 90 ימים ממועד התקיימות",
+   "status": "✅ מופיע בסעיף 75טז2"
+  },
+  {
+   "path": "trusts.trustee_controllers_notice_days",
+   "label": "75טז2(ג)(1) — הודעת נאמן תושב ישראל על בעלי שליטה תוך 90 ימים",
+   "value": 90,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75טז2",
+   "section_display": "סעיף 75טז2",
+   "found": true,
+   "needle": "בתוך 90 ימים ממועד יצירת הנאמנות",
+   "status": "✅ מופיע בסעיף 75טז2"
+  },
+  {
+   "path": "trusts.holding_company_notice_days",
+   "label": "75ג (הגדרת חברה להחזקת נכסי נאמנות)(2) — הודעה תוך 90 ימים מהתאגדות",
+   "value": 90,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ג",
+   "section_display": "סעיף 75ג",
+   "found": true,
+   "needle": "בתוך 90 ימים מיום ההתאגדות",
+   "status": "✅ מופיע בסעיף 75ג"
+  },
+  {
+   "path": "trusts.notice_deadline_day",
+   "label": "75טז1(ג)(1), 75טז2(א)(2)-(3) — מועד הודעה: 30 באפריל בשנת המס שלאחר",
+   "value": "30 באפריל",
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75טז1",
+   "section_display": "סעיף 75טז1",
+   "found": true,
+   "needle": "עד יום 30 באפריל בשנת המס",
+   "status": "✅ מופיע בסעיף 75טז1"
+  },
+  {
+   "path": "trusts.minor_child_age",
+   "label": "75ג (נאמנות הדירה)(3) — ילד היוצר שטרם מלאו לו 18",
+   "value": 18,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ג",
+   "section_display": "סעיף 75ג",
+   "found": true,
+   "needle": "טרם מלאו לו 18 שנים",
+   "status": "✅ מופיע בסעיף 75ג"
+  },
+  {
+   "path": "trusts.held_corporation_control_pct",
+   "label": "75ג (נאמנות הדירה)(4) — חבר-בני-אדם מוחזק: 10% או יותר מאמצעי השליטה",
+   "value": 0.1,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ג",
+   "section_display": "סעיף 75ג",
+   "found": true,
+   "needle": "ש־10% או יותר מסוג כלשהו של אמצעי השליטה",
+   "status": "✅ מופיע בסעיף 75ג"
+  },
+  {
+   "path": "trusts.creator_notice_exemption_years",
+   "label": "75טז1(א1) — פטור עשר שנים מהודעה (עולה/תושב חוזר ותיק; בוטל למי שהפך לתושב מ-2026)",
+   "value": 10,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75טז1",
+   "section_display": "סעיף 75טז1",
+   "found": true,
+   "needle": "במשך עשר שנים מהמועד שהיה לתושב ישראל",
+   "status": "✅ מופיע בסעיף 75טז1"
+  },
+  {
+   "path": "trusts.designated_distribution_months",
+   "label": "75ז(ז)(1) — חלוקה עד שישה חודשים מסוף שנת המס",
+   "value": 6,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ז",
+   "section_display": "סעיף 75ז",
+   "found": true,
+   "needle": "לפני תום שישה חודשים מסוף שנת המס",
+   "status": "✅ מופיע בסעיף 75ז"
+  },
+  {
+   "path": "trusts.beneficiary_report_age",
+   "label": "131(א)(5ב)(7) — נהנה תושב ישראל בן 25 ומעלה מדווח",
+   "value": 25,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "131",
+   "section_display": "סעיף 131",
+   "found": true,
+   "needle": "נהנה תושב ישראל שמלאו לו 25 שנים",
+   "status": "✅ מופיע בסעיף 131"
+  },
+  {
+   "path": "trusts.beneficiary_report_assets_threshold",
+   "label": "131(א)(5ב)(7) — שווי נכסי נאמנות לפחות 500,000 ₪ (נקוב, ללא הערת תיאום)",
+   "value": 500000,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "131",
+   "section_display": "סעיף 131",
+   "found": true,
+   "needle": "פחות מ־500,000 שקלים חדשים",
+   "status": "✅ מופיע בסעיף 131"
   }
  ],
  "laws_official_status": {
