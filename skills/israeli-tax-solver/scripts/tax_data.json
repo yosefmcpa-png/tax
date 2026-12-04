@@ -53,6 +53,8 @@
     "passive_income_rates": {
       "dividend_regular": 0.25,
       "dividend_significant_shareholder": 0.3,
+      "dividend_family_company_125b3": 0.25,
+      "dividend_family_company_significant_125b3": 0.3,
       "capital_gain_real_regular": 0.25,
       "capital_gain_real_significant_shareholder": 0.3,
       "interest_unlinked_deposits": 0.15,

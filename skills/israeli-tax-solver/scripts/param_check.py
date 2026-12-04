@@ -586,6 +586,11 @@ CHECKS = [
     ("self_employed.advances.monthly_pct_of_prior_year_tax", "מקדמות 175(א) — 10% מהמס לשנה הקובעת", "statute", "ordinance", "175", lambda v: [f"מקדמה של {int(round(v * 100))}% מסכום המס"]),
     ("self_employed.advances.installments_feb_to_nov", "מקדמות 175(א) — עשרה תשלומים פברואר–נובמבר", "statute", "ordinance", "175", lambda v: ["עשרת החדשים פברואר עד נובמבר"] if v == 10 else ["?"]),
     ("self_employed.advances.payment_day_of_month", "מקדמות 175(א) — ב-15 בחודש", "statute", "ordinance", "175", lambda v: ["ביום החמישה עשר"] if v == 15 else ["?"]),
+    # ── D11-F04: חברה משפחתית / שקופה / חברת בית — 125ב(3)
+    (_PR + "dividend_family_company_125b3", "דיבידנד בידי חברה משפחתית — 125ב(3)", "statute", "ordinance", "125ב",
+     pct_ctx("(3) דיבידנד בידי חברה משפחתית – {p}%")),
+    (_PR + "dividend_family_company_significant_125b3", "דיבידנד בידי חברה משפחתית, נישום בעל מניות מהותי — 125ב(3)", "statute", "ordinance", "125ב",
+     pct_ctx("בחברה ששילמה את הדיבידנד – {p}%")),
     ("self_employed.advances.family_company_dividend_addition_pct_175e", "מקדמות 175(ה) — חברה משפחתית שקיבלה דיבידנד: +25% מהדיבידנד", "statute", "ordinance", "175", lambda v: [f"בשיעור של {int(round(v * 100))}% מסכום הדיבידנד"]),
     ("self_employed.penalties.late_filing_monthly_base_2016_188a", "188(א) — קנס איחור בהגשת דוח לחודש (נקוב נכון ל-2016; תיאום לשנה לא בנוסח)", "statute", "ordinance", "188", lambda v: [f"קנס של {int(v)} שקלים חדשים ((נכון לשנת 2016))"]),
     ("self_employed.penalties.withholding_report_monthly_base_2016_188cd", "188(ג),(ד) — דוחות ניכוי/נוספים לחודש (נקוב נכון ל-2016)", "statute", "ordinance", "188", lambda v: [f"קנס של {int(v)} שקלים חדשים ((נכון לשנת 2016))"]),

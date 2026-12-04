@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-04T06:56:30Z",
+ "checked_at": "2026-12-04T11:31:12Z",
  "tax_year": 2026,
  "params": [
   {
@@ -5032,6 +5032,30 @@
    "found": true,
    "needle": "ביום החמישה עשר",
    "status": "✅ מופיע בסעיף 175"
+  },
+  {
+   "path": "income_tax.passive_income_rates.dividend_family_company_125b3",
+   "label": "דיבידנד בידי חברה משפחתית — 125ב(3)",
+   "value": 0.25,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "125ב",
+   "section_display": "סעיף 125ב",
+   "found": true,
+   "needle": "(3) דיבידנד בידי חברה משפחתית – 25%",
+   "status": "✅ מופיע בסעיף 125ב"
+  },
+  {
+   "path": "income_tax.passive_income_rates.dividend_family_company_significant_125b3",
+   "label": "דיבידנד בידי חברה משפחתית, נישום בעל מניות מהותי — 125ב(3)",
+   "value": 0.3,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "125ב",
+   "section_display": "סעיף 125ב",
+   "found": true,
+   "needle": "בחברה ששילמה את הדיבידנד – 30%",
+   "status": "✅ מופיע בסעיף 125ב"
   },
   {
    "path": "self_employed.advances.family_company_dividend_addition_pct_175e",
