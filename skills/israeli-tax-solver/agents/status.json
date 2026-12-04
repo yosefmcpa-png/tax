@@ -617,8 +617,9 @@
  "D09-F10": {
   "wave": 2,
   "card": "roles/D09-F10-retained-profits-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-04T06:53:23Z"
+  "state": "done",
+  "running_at": "2026-12-04T06:53:23Z",
+  "done_at": "2026-12-04T06:56:09Z"
  },
  "D09-F11": {
   "wave": 8,
