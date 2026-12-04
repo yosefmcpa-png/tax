@@ -649,6 +649,17 @@ CHECKS = [
      pct_ctx("{p}% מסכום הדיבידנד שחולק לחברת מעטים")),
     ("corporate.controlling_shareholders.personal_exertion_62a.accumulated_profits_ceiling", "62א(א1)(2)(ג)(2) — רווחים נצברים עד 750 אלף ₪", "statute", "ordinance", "62א",
      lambda v: ["750 אלף שקלים חדשים"] if v == 750_000 else ["?"]),
+    # ── D10-F04: חברות — שיעורי מס חברות מועדפים (חוק לעידוד השקעות הון) ו-Pillar Two
+    ("corporate.preferred_enterprise_rate", "51טז(2) — חברה מועדפת, מחוץ לאזור פיתוח א׳: 16%", "statute", "encouragement", "51טז",
+     pct_ctx("באזור שאינו אזור פיתוח א׳ – {p}%")),
+    ("corporate.preferred_enterprise_dev_zone_a", "51טז(1) — חברה מועדפת, אזור פיתוח א׳: 7.5%", "statute", "encouragement", "51טז",
+     pct_ctx("(1) נמצא המפעל המועדף באזור פיתוח א׳ – {p}%")),
+    ("corporate.preferred_tech_enterprise_rate", "51כה(1) — מפעל טכנולוגי מועדף: 12%", "statute", "encouragement", "51כה",
+     pct_ctx("(1) על הכנסה טכנולוגית מועדפת חייבת של חברה מועדפת בעלת מפעל טכנולוגי מועדף, יוטל מס חברות בשיעור של {p}%")),
+    ("corporate.special_preferred_tech_rate", "51כה(3) — מפעל טכנולוגי מועדף מיוחד: 6%", "statute", "encouragement", "51כה",
+     pct_ctx("בעלת מפעל טכנולוגי מועדף מיוחד, יוטל מס חברות בשיעור של {p}%")),
+    ("corporate.pillar_two_qdmtt", "מס משלים מקומי (QDMTT) 15% — הדין אינו בספרייה", "external",
+     "", "מס משלים מקומי מוכר (Pillar Two) — הדין אינו בספרייה (🟡); לאמת מול רשומות / מאגר החקיקה הלאומי", None),
 ]
 
 

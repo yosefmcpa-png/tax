@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-03T19:35:27Z",
+ "checked_at": "2026-12-04T06:55:20Z",
  "tax_year": 2026,
  "params": [
   {
@@ -5460,6 +5460,64 @@
    "found": true,
    "needle": "750 אלף שקלים חדשים",
    "status": "✅ מופיע בסעיף 62א"
+  },
+  {
+   "path": "corporate.preferred_enterprise_rate",
+   "label": "51טז(2) — חברה מועדפת, מחוץ לאזור פיתוח א׳: 16%",
+   "value": 0.16,
+   "kind": "statute",
+   "law": "encouragement",
+   "section": "51טז",
+   "section_display": "סעיף 51טז",
+   "found": true,
+   "needle": "באזור שאינו אזור פיתוח א׳ – 16%",
+   "status": "✅ מופיע בסעיף 51טז"
+  },
+  {
+   "path": "corporate.preferred_enterprise_dev_zone_a",
+   "label": "51טז(1) — חברה מועדפת, אזור פיתוח א׳: 7.5%",
+   "value": 0.075,
+   "kind": "statute",
+   "law": "encouragement",
+   "section": "51טז",
+   "section_display": "סעיף 51טז",
+   "found": true,
+   "needle": "(1) נמצא המפעל המועדף באזור פיתוח א׳ – 7.5%",
+   "status": "✅ מופיע בסעיף 51טז"
+  },
+  {
+   "path": "corporate.preferred_tech_enterprise_rate",
+   "label": "51כה(1) — מפעל טכנולוגי מועדף: 12%",
+   "value": 0.12,
+   "kind": "statute",
+   "law": "encouragement",
+   "section": "51כה",
+   "section_display": "סעיף 51כה",
+   "found": true,
+   "needle": "(1) על הכנסה טכנולוגית מועדפת חייבת של חברה מועדפת בעלת מפעל טכנולוגי מועדף, יוטל מס חברות בשיעור של 12%",
+   "status": "✅ מופיע בסעיף 51כה"
+  },
+  {
+   "path": "corporate.special_preferred_tech_rate",
+   "label": "51כה(3) — מפעל טכנולוגי מועדף מיוחד: 6%",
+   "value": 0.06,
+   "kind": "statute",
+   "law": "encouragement",
+   "section": "51כה",
+   "section_display": "סעיף 51כה",
+   "found": true,
+   "needle": "בעלת מפעל טכנולוגי מועדף מיוחד, יוטל מס חברות בשיעור של 6%",
+   "status": "✅ מופיע בסעיף 51כה"
+  },
+  {
+   "path": "corporate.pillar_two_qdmtt",
+   "label": "מס משלים מקומי (QDMTT) 15% — הדין אינו בספרייה",
+   "value": 0.15,
+   "kind": "external",
+   "law": "",
+   "section": "מס משלים מקומי מוכר (Pillar Two) — הדין אינו בספרייה (🟡); לאמת מול רשומות / מאגר החקיקה הלאומי",
+   "found": null,
+   "status": "🟡 מקור רשמי מחוץ לספרייה — לאמת ידנית"
   }
  ],
  "laws_official_status": {

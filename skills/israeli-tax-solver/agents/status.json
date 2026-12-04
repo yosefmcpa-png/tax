@@ -654,8 +654,9 @@
  "D10-F04": {
   "wave": 2,
   "card": "roles/D10-F04-companies-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-04T06:53:23Z"
+  "state": "done",
+  "running_at": "2026-12-04T06:53:23Z",
+  "done_at": "2026-12-04T06:55:38Z"
  },
  "D10-F05": {
   "wave": 4,
