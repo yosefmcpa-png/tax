@@ -1,0 +1,16 @@
+{
+ "_meta": {
+  "purpose": "פסיקה/חוזרים/הוראות ביצוע שמופיעים במאגר המקורות של הסקיל (references/authorities.md). verify_output.py מסמן אותם 'מופיע במאגר המקורות של הסקיל' — עדיין 🟡: התוכן אינו מאומת אוטומטית. כל מקור אחר — 'לא ניתן לאמת'.",
+  "seeded_from": "references/authorities.md (29.11.2026)",
+  "how_to_add": "רק אחרי הוספה ל-authorities.md לפי 'איך מוסיפים רשומה'. kind: case|circular|directive|ruling; family: income_tax|realestate|vat|'' (לא ידוע)."
+ },
+ "items": [
+  {"kind": "case", "number": "4862/13", "family": "", "id": "ע\"א 4862/13", "name": "פקיד שומה נ' ספיר (עליון) — מרכז חיים", "status": "🟡"},
+  {"kind": "circular", "number": "5/2018", "family": "income_tax", "id": "חוזר מס הכנסה 5/2018", "name": "מטבעות וירטואליים", "status": "🟡"},
+  {"kind": "circular", "number": "7/2017", "family": "income_tax", "id": "חוזר מס הכנסה 7/2017", "name": "סעיף 3(ט1) — משיכות בעל מניות מהותי", "status": "🟡"},
+  {"kind": "circular", "number": "8/2017", "family": "realestate", "id": "חוזר מיסוי מקרקעין 8/2017", "name": "העברת דירה שהועמדה לשימוש — הוראות מעבר", "status": "🟡"},
+  {"kind": "circular", "number": "7/2026", "family": "income_tax", "id": "חוזר מס הכנסה 7/2026", "name": "הוראת שעה 2026 לעולים/תושבים חוזרים", "status": "🟡 (נוסח לא נקרא)"},
+  {"kind": "circular", "number": "1/2026", "family": "", "id": "חוזר 1/2026", "name": "חברות מעטים ומיסוי מקרקעין (לפי מקור משני)", "status": "🔴 לאימות"},
+  {"kind": "directive", "number": "9/2026", "family": "", "id": "הוראת ביצוע 9/2026", "name": "רווחים לא מחולקים (לפי מקור משני)", "status": "🔴 לאימות"}
+ ]
+}

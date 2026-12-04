@@ -7,6 +7,8 @@ interface Action {
   type: ActionType
   label: string
   icon: React.ReactNode
+  // מגביל את הפעולה להקשר מסוים (ברירת מחדל: זמינה תמיד)
+  only?: 'case' | 'document'
 }
 
 const ACTIONS: Action[] = [
@@ -17,19 +19,21 @@ const ACTIONS: Action[] = [
   { type: 'agenda',        label: 'סדר יום לפגישה',      icon: <CalIcon /> },
   { type: 'international', label: 'היבטים בינלאומיים',   icon: <GlobeIcon /> },
   { type: 'predict',       label: 'חזה תוצאות',          icon: <StarIcon /> },
-  { type: 'checklist',     label: 'רשימת מסמכים',        icon: <CheckIcon /> },
-  { type: 'appeal',        label: 'נסח מכתב ערעור',      icon: <DocIcon /> },
-  { type: 'planning',      label: 'המלצות תכנון מס',     icon: <LightIcon /> },
-  { type: 'compare',       label: 'השווה לפסיקה',        icon: <ScaleIcon /> },
-  { type: 'extract',       label: 'חלץ נתונים',          icon: <FilterIcon /> },
+  { type: 'checklist',     label: 'רשימת מסמכים',        icon: <CheckIcon />,  only: 'case' },
+  { type: 'appeal',        label: 'נסח מכתב ערעור',      icon: <DocIcon />,    only: 'case' },
+  { type: 'planning',      label: 'המלצות תכנון מס',     icon: <LightIcon />,  only: 'case' },
+  { type: 'compare',       label: 'השווה לפסיקה',        icon: <ScaleIcon />,  only: 'case' },
+  { type: 'extract',       label: 'חלץ נתונים',          icon: <FilterIcon />, only: 'document' },
 ]
 
 interface Props {
   onAction: (type: ActionType) => void
   disabled?: boolean
+  context?: 'case' | 'document'
 }
 
-export default function ActionMenu({ onAction, disabled }: Props) {
+export default function ActionMenu({ onAction, disabled, context = 'case' }: Props) {
+  const actions = ACTIONS.filter(a => !a.only || a.only === context)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -48,16 +52,16 @@ export default function ActionMenu({ onAction, disabled }: Props) {
         disabled={disabled}
         className="flex items-center gap-2 px-4 py-2 rounded-full border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/10 text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed"
       >
-        <span>כלי ניתוח</span>
+        <span>כלי ניתוח ופעולות</span>
         <svg className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} fill="currentColor" viewBox="0 0 20 20">
           <path d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.27a.75.75 0 01.02-1.06z"/>
         </svg>
       </button>
 
       {open && (
-        <div className="absolute bottom-full mb-2 right-0 w-56 rounded-xl border border-teal-500/30 shadow-2xl overflow-hidden z-50"
+        <div className="absolute bottom-full mb-2 right-0 w-64 max-h-[45vh] overflow-y-auto rounded-xl border border-teal-500/30 shadow-2xl overflow-hidden z-50"
              style={{ background: 'rgba(10,15,30,0.97)', backdropFilter: 'blur(20px)' }}>
-          {ACTIONS.map(action => (
+          {actions.map(action => (
             <button
               key={action.type}
               onClick={() => { setOpen(false); onAction(action.type) }}

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: salary-vs-dividend-it-consultant
+expected_outcome: |
+  Professional Hebrew tax opinion comparing salary vs dividend vs mixed with computed 2026 numbers, flagging section 62A personal-service-company risk (former employer, single client) and the retained-profits tax, with risk levels and next steps.

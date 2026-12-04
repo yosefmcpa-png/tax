@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server'
 import { israeliTaxSearch, duckduckgoSearch, fetchAndParse } from '@/lib/tools/web-search'
 import { checkRateLimit, saveConversation, createCase } from '@/lib/db/sqlite'
 import { searchKnowledge } from '@/lib/tax/knowledge'
+import { lookupSection, searchStatute, resolveLawKey } from '@/lib/tax/statute'
 
 /**
  * POST /api/agent/standalone
@@ -41,6 +42,10 @@ export async function POST(req: NextRequest) {
         send({ toolCall: '📚 בודק מאגר ידע מקומי...' })
         const knowledgeHits = searchKnowledge(query)
 
+        // Step 1b — statute library (the skill's corpus): explicit section refs, else keyword search
+        send({ toolCall: '📜 מחפש בנוסח החוק...' })
+        const statuteBlocks = statuteForQuery(query)
+
         // Step 2 — web search
         send({ toolCall: '🌐 מחפש ברשת...' })
         let results: Array<{ title: string; url: string; snippet: string }> = []
@@ -62,7 +67,7 @@ export async function POST(req: NextRequest) {
         send({ toolCall: '🧠 מנתח ומעבד...' })
 
         // Step 4 — build answer (knowledge base + web results)
-        const answer = buildAnswer(query, results, fullPageText, knowledgeHits)
+        const answer = buildAnswer(query, results, fullPageText, knowledgeHits, statuteBlocks)
 
         // Emit token-by-token for smooth UX
         const words = answer.split(' ')
@@ -112,10 +117,18 @@ function buildAnswer(
   results: Array<{ title: string; url: string; snippet: string }>,
   fullPage: string,
   knowledgeHits: import('@/lib/tax/knowledge').KnowledgeEntry[] = [],
+  statuteBlocks: string[] = [],
 ): string {
 
   const sections: string[] = []
   sections.push(`## ${query}\n`)
+
+  // Statute text — the primary source, verbatim with citation
+  if (statuteBlocks.length > 0) {
+    sections.push('### מנוסח החוק\n')
+    sections.push(...statuteBlocks)
+    sections.push('_נוסח משולב בלתי רשמי (ספר החוקים הפתוח) — לציטוט בכתב טענות יש לאמת מול נבו/רשומות._\n')
+  }
 
   // Local knowledge base — always first, most reliable
   if (knowledgeHits.length > 0) {
@@ -130,7 +143,7 @@ function buildAnswer(
   }
 
   // Nothing found anywhere
-  if (results.length === 0 && !fullPage && knowledgeHits.length === 0) {
+  if (results.length === 0 && !fullPage && knowledgeHits.length === 0 && statuteBlocks.length === 0) {
     sections.push('לא נמצא מידע ספציפי לשאלה זו.\n\n**המלצה:** נסח מחדש את השאלה עם מילות מפתח כמו: מס שבח, מס הכנסה, מע"מ, עצמאי, שומה.\n\nלניתוח מעמיק יותר: /demo → Pipeline מלא.')
     return sections.join('\n')
   }
@@ -174,3 +187,23 @@ function generateInsight(query: string): string {
 }
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+
+// ── Statute lookup for standalone answers ───────────────────
+function statuteForQuery(query: string): string[] {
+  const blocks: string[] = []
+  // explicit references: "סעיף 62א(א1) לפקודה", "סעיף 9(ג1ג) לחוק מיסוי מקרקעין"
+  const refs = [...query.matchAll(/סעיף\s+(\d+[א-ת]{0,3}(?:\([^()\s]{1,4}\))*)\s*(?:ל?(פקודה|פקודת מס הכנסה|חוק מיסוי מקרקעין|מיסוי מקרקעין|חוק מע"מ|מע"מ|חוק הביטוח הלאומי|ביטוח לאומי))?/g)]
+  for (const m of refs.slice(0, 3)) {
+    const law = resolveLawKey(m[2] ?? 'ordinance')
+    const hit = lookupSection(law, m[1])[0]
+    if (hit) {
+      const txt = hit.text.length > 1500 ? hit.text.slice(0, 1500) + '…' : hit.text
+      blocks.push(`**סעיף ${hit.section} — ${hit.lawTitle}** (${hit.title})\n\n> ${txt.replace(/\n+/g, '\n> ')}\n`)
+    }
+  }
+  if (blocks.length) return blocks
+  const words = query.replace(/[?!.,"׳״]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !/^(מה|איך|האם|כמה|של|על|את|עם|לגבי|מתי|למה)$/.test(w))
+  const hits = searchStatute(words.slice(0, 4).join(' '), undefined, 3)
+  for (const h of hits) blocks.push(`**סעיף ${h.section} — ${h.lawTitle}** (${h.title})\n\n> …${h.snippet}…\n`)
+  return blocks
+}

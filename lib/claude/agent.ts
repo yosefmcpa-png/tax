@@ -3,6 +3,7 @@ import { anthropic, CLAUDE_MODEL, ClaudeTextResult } from './client'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { duckduckgoSearch, israeliTaxSearch, fetchAndParse } from '@/lib/tools/web-search'
 import { Source } from '@/types'
+import { lookupSection, searchStatute, resolveLawKey, formatSection, listLaws } from '@/lib/tax/statute'
 
 // ============================================================
 // Claude Agentic Loop — סוכן אוטונומי מלא
@@ -15,6 +16,8 @@ import { Source } from '@/types'
 //  5. search_tax_rulings   — חוזרי מס (DB מקומי)
 //  6. search_legislation   — חקיקה (DB מקומי)
 //  7. search_court_cases   — פסקי דין (DB מקומי)
+//  8. lookup_statute       — נוסח סעיף/תת-סעיף מספריית החקיקה של הסקיל
+//  9. search_statute       — חיפוש מילולי בספריית החקיקה
 // ============================================================
 
 export interface AgentParams {
@@ -27,6 +30,32 @@ export interface AgentParams {
 
 // ── כלי Web Search + DB ────────────────────────────────────
 const ALL_TOOLS: Anthropic.Tool[] = [
+
+  // ---- ספריית החקיקה (מקור ראשון — לפני הרשת) ----
+  {
+    name: 'lookup_statute',
+    description: 'שלוף את הנוסח המלא של סעיף או תת-סעיף מספריית החקיקה (פקודת מס הכנסה, חוק מיסוי מקרקעין, חוק מע"מ, חוק הביטוח הלאומי, חוק עידוד ותקנות). חובה לפני ציטוט סעיף או סכום מהחוק. דוגמאות: law="ordinance" section="62א(א1)"; law="realestate" section="9(ג1ג)(2)".',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        law:     { type: 'string', description: 'ordinance | realestate | vat | ni | encouragement | purchase_tax_regs | vat_regs | it_appeal_regs | vat_appeal_regs | rent_exemption | ... או שם החוק בעברית' },
+        section: { type: 'string', description: 'מספר הסעיף, אפשר עם תתי-סעיפים: 121ב(א1)' },
+      },
+      required: ['law', 'section'],
+    },
+  },
+  {
+    name: 'search_statute',
+    description: 'חיפוש מילולי בספריית החקיקה כשלא ידוע מספר הסעיף. מחזיר סעיפים מדורגים עם קטע טקסט.',
+    input_schema: {
+      type: 'object' as const,
+      properties: {
+        query: { type: 'string', description: 'מילות חיפוש בעברית, למשל "דירת מגורים מזכה"' },
+        law:   { type: 'string', description: 'אופציונלי — הגבלה לחוק אחד' },
+      },
+      required: ['query'],
+    },
+  },
 
   // ---- רשת ----
   {
@@ -166,6 +195,23 @@ async function executeTool(
           result: `**${title}**\nמקור: ${url}\n\n${content}`,
           sources,
         }
+      }
+
+      // ── Statute library ───────────────────────────────────
+      case 'lookup_statute': {
+        const law = resolveLawKey(String(input.law ?? ''))
+        const hits = lookupSection(law, String(input.section ?? ''))
+        if (!hits.length) {
+          return { result: `סעיף ${input.section} לא נמצא ב-${law}. חוקים זמינים: ${listLaws().map(l => l.key).join(', ')}. אם הסעיף אינו בספרייה — אל תצטט נוסח, כתוב "יש לאמת מול נבו/רשומות".` }
+        }
+        return { result: hits.slice(0, 4).map(h => formatSection(h)).join('\n\n---\n\n') }
+      }
+
+      case 'search_statute': {
+        const law = input.law ? resolveLawKey(String(input.law)) : undefined
+        const res = searchStatute(String(input.query ?? ''), law, 8)
+        if (!res.length) return { result: 'לא נמצאו סעיפים תואמים בספריית החקיקה.' }
+        return { result: res.map(r => `- ${r.lawTitle} סעיף ${r.section} — ${r.title}: …${r.snippet}…`).join('\n') + '\n\nלקריאת הנוסח המלא: lookup_statute.' }
       }
 
       // ── DB Tools ──────────────────────────────────────────
@@ -428,6 +474,8 @@ function toolCallLabel(toolName: string): string {
     search_tax_rulings:   '📋 מחפש חוזרי מס...',
     search_legislation:   '⚖️ מחפש חקיקה...',
     search_court_cases:   '🏛️ מחפש פסיקה...',
+    lookup_statute:       '📜 קורא את נוסח החוק...',
+    search_statute:       '📚 מחפש בספריית החקיקה...',
   }
   return labels[toolName] ?? `🔍 ${toolName}...`
 }

@@ -1,0 +1,778 @@
+#!/usr/bin/env python3
+"""
+בדיקת מקור לכל פרמטר מס בשנה השוטפת: האם הערך ב-tax_data.json מופיע בנוסח הסעיף שממנו הוא נלקח.
+
+ספריית החקיקה עוקבת אחר התיקונים הרשמיים (official_watch.py ← מאגר החקיקה הלאומי של הכנסת). לכן:
+חוק שתוקן → הספרייה נבנית מחדש → הערך כבר לא נמצא בסעיף → הבדיקה נכשלת → tax_data מסומן לעדכון.
+
+סוגי מקור:
+  statute  — הערך מופיע בנוסח הסעיף (נבדק אוטומטית)
+  derived  — נגזר מערכים בחוק לפי נוסחה שבסעיף (נבדקים רכיבי הנוסחה)
+  official — לוח רשמי שנשלף מאתר הרשות (ביטוח לאומי) — נבדק אוטומטית מול הערך שנשמר עם תאריך השליפה
+  external — מקור רשמי שאינו בספרייה (חוק/צו/לוח אחר) — מסומן לאימות ידני, עם הפניה
+
+  python param_check.py              # דוח + sources/param_provenance.json; קוד יציאה 1 אם ערך לא נמצא בסעיפו
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = json.loads((ROOT / "scripts" / "tax_data.json").read_text())
+LAWS = ROOT / "sources" / "laws"
+OUT = ROOT / "sources" / "param_provenance.json"
+_cache: dict[str, dict] = {}
+
+
+def law(key: str) -> dict:
+    if key not in _cache:
+        _cache[key] = json.loads((LAWS / f"{key}.json").read_text())["sections"]
+    return _cache[key]
+
+
+def official_table(name: str) -> dict | None:
+    f = ROOT / "sources" / "official_tables" / {"btl": "btl_employees.json"}[name]
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+def get(path: str):
+    cur = DATA
+    for part in path.replace("]", "").replace("[", ".").split("."):
+        cur = cur[int(part)] if isinstance(cur, list) else cur[part]
+    return cur
+
+
+def amount(v) -> list[str]:
+    return [f"{int(v):,}"]
+
+
+def pct(v) -> list[str]:
+    p = round(v * 100, 2)
+    s = f"{p:g}"
+    return [f"{s}%", f"{s} %", f"{s}"]
+
+
+def pct_ctx(tpl: str):
+    """שיעור בהקשר המשפט שבנוסח (tpl עם {p}) — ולא '25' חשוף שמופיע בכל סעיף."""
+    return lambda v: [tpl.format(p=f"{round(v * 100, 2):g}")]
+
+
+def by_year(year: int):
+    """סכום בהקשר השנה כפי שמופיע בהערת התיאום שבנוסח: 'בשנת 2023, X ש״ח' / 'בשנים 2024–2027, X ש״ח'.
+    שנה בטווח 2024–2027 נבדקת מול אותו טווח — אם החוק יפצל את הטווח, הבדיקה תיכשל."""
+    if year == 2023:
+        return lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]
+    if 2024 <= year <= 2027:
+        return lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]
+    raise ValueError(year)
+
+
+_PR = "income_tax.passive_income_rates."
+_SW = "capital_markets.securities_withholding."
+_IR = "capital_markets.interest_relief_by_year."
+
+def yr(year: int, span: str, unit: str = "ש״ח", suffix: str = ""):
+    """מחרוזת חיפוש בהקשר שנה: span כלשונו בהערת העורך בנוסח ('בשנת 2023' / 'בשנים 2024 עד 2027').
+    חייב לכסות את השנה — אחרת שגיאה בעת טעינה (מונע שורת CHECKS שמאמתת שנה לא נכונה)."""
+    ys = [int(x) for x in re.findall(r"20\d\d", span)]
+    assert ys and min(ys) <= year <= max(ys), f"span {span!r} אינו מכסה את {year}"
+    return lambda v: [f"{span}, {int(v):,} {unit}{suffix}"]
+
+
+# (נתיב ב-tax_data, תיאור, סוג, חוק, סעיף, מעצב)
+CHECKS = [
+    ("income_tax.brackets_annual[0].up_to", "מדרגת 10%", "statute", "ordinance", "121", amount),
+    ("income_tax.brackets_annual[1].up_to", "מדרגת 14%", "statute", "ordinance", "121", amount),
+    ("income_tax.brackets_annual[2].up_to", "מדרגת 20%", "statute", "ordinance", "121", amount),
+    ("income_tax.brackets_annual[3].up_to", "מדרגת 31%", "statute", "ordinance", "121", amount),
+    ("income_tax.brackets_annual[4].up_to", "מדרגת 35%", "statute", "ordinance", "121", amount),
+    ("income_tax.credit_point_annual", "נקודת זיכוי שנתית", "statute", "ordinance", "33א", amount),
+    ("income_tax.surtax.threshold_annual", "סף מס יסף", "statute", "ordinance", "121ב", amount),
+    # ── D01-F04: מס הכנסה ליחיד — מדרגות, נקודת זיכוי, מס יסף, היסטוריה 2023–2027 (הערות התיאום בנוסח; הקפאה 120ב(ה))
+    ("income_tax.brackets_annual[0].rate", "שיעור מדרגה ראשונה", "statute", "ordinance", "121", pct),
+    ("income_tax.brackets_annual[1].rate", "שיעור מדרגה שנייה", "statute", "ordinance", "121", pct),
+    ("income_tax.brackets_annual[2].rate", "שיעור מדרגה שלישית", "statute", "ordinance", "121", pct),
+    ("income_tax.brackets_annual[3].rate", "שיעור מדרגה רביעית", "statute", "ordinance", "121", pct),
+    ("income_tax.brackets_annual[4].rate", "שיעור מדרגה חמישית", "statute", "ordinance", "121", pct),
+    ("income_tax.brackets_annual[5].rate", "שיעור מדרגה עליונה", "statute", "ordinance", "121", pct),
+    ("income_tax.credit_point_monthly", "נקודת קיצבה (נקודת זיכוי חודשית)", "statute", "ordinance", "33א", amount),
+    ("income_tax.surtax.rate_general", "מס יסף — שיעור כללי", "statute", "ordinance", "121ב", pct),
+    ("income_tax.surtax.rate_additional_capital", "מס יסף — תוספת הונית", "statute", "ordinance", "121ב", pct),
+    ("income_tax.credit_points.resident", "נקודות זיכוי תושב", "statute", "ordinance", "34", lambda v: ["שתי נקודות זיכוי"]),
+    ("income_tax.credit_points.travel", "זיכוי נסיעה", "statute", "ordinance", "36", lambda v: ["1\u20444 נקודת זיכוי"]),
+    ("income_tax.credit_points.woman", "זיכוי אישה", "statute", "ordinance", "36א", lambda v: ["1\u20442 נקודת זיכוי"]),
+    ("income_tax.credit_points.teen_40b", "נקודת זיכוי לנער", "statute", "ordinance", "40ב", lambda v: ["נקודת זיכוי"]),
+    ("income_tax.credit_points.disabled_child_45", "ילד עם מוגבלות", "statute", "ordinance", "45", lambda v: ["שתי נקודות זיכוי"]),
+    ("income_tax.donations.credit_rate_individual", "זיכוי תרומות — יחיד", "statute", "ordinance", "46", pct),
+    ("income_tax.donations.cap_pct_of_taxable", "תקרת תרומות באחוז מההכנסה", "statute", "ordinance", "46", pct),
+    ("income_tax.donations.combined_rnd_cap_pct_46a", "תקרה משולבת תרומות+מו\"פ", "statute", "ordinance", "46א", pct),
+    ("income_tax.donations.min_annual_by_year.2023", "סף תרומה מזכה 2023", "statute", "ordinance", "46", amount),
+    ("income_tax.donations.min_annual_by_year.2024", "סף תרומה מזכה 2024–2027", "statute", "ordinance", "46", amount),
+    ("income_tax.donations.cap_amount_by_year.2023", "תקרת תרומות 2023", "statute", "ordinance", "46", amount),
+    ("income_tax.donations.cap_amount_by_year.2024", "תקרת תרומות 2024–2027", "statute", "ordinance", "46", amount),
+    ("income_tax.severance_exemption_by_year.2023", "פטור פרישה לשנה — 2023", "statute", "ordinance", "9(7א)", amount),
+    ("income_tax.severance_exemption_by_year.2024", "פטור פרישה לשנה — 2024–2027", "statute", "ordinance", "9(7א)", amount),
+    # היסטוריה — מדרגות (הערכים מופיעים בלוח 121 לשנה שלהם; 2024–2025 זהה, 2026–2027 זהה)
+    ("income_tax.history.2023.brackets_annual[0].up_to", "2023 — מדרגת 10%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2023.brackets_annual[1].up_to", "2023 — מדרגת 14%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2023.brackets_annual[2].up_to", "2023 — מדרגת 20%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2023.brackets_annual[3].up_to", "2023 — מדרגת 31%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2023.brackets_annual[4].up_to", "2023 — מדרגת 35%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2023.credit_point_annual", "2023 — נקודת זיכוי", "statute", "ordinance", "33א", amount),
+    ("income_tax.history.2023.surtax_threshold", "2023 — סף מס יסף", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2024.brackets_annual[2].up_to", "2024 — מדרגת 20%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2024.brackets_annual[3].up_to", "2024 — מדרגת 31%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2024.brackets_annual[4].up_to", "2024 — מדרגת 35%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2024.credit_point_annual", "2024 — נקודת זיכוי", "statute", "ordinance", "33א", amount),
+    ("income_tax.history.2024.surtax_threshold", "2024 — סף מס יסף", "statute", "ordinance", "121ב", amount),
+    ("income_tax.history.2025.brackets_annual[2].up_to", "2025 — מדרגת 20% (הקפאה 120ב(ה))", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2025.brackets_annual[3].up_to", "2025 — מדרגת 31% (הקפאה 120ב(ה))", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2025.credit_point_annual", "2025 — נקודת זיכוי (הקפאה 120ב(ה))", "statute", "ordinance", "33א", amount),
+    ("income_tax.history.2025.surtax_threshold", "2025 — סף מס יסף (הקפאה 120ב(ה))", "statute", "ordinance", "121ב", amount),
+    ("income_tax.history.2027.brackets_annual[0].up_to", "2027 — מדרגת 10%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2027.brackets_annual[1].up_to", "2027 — מדרגת 14%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2027.brackets_annual[2].up_to", "2027 — מדרגת 20%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2027.brackets_annual[3].up_to", "2027 — מדרגת 31%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2027.brackets_annual[4].up_to", "2027 — מדרגת 35%", "statute", "ordinance", "121", amount),
+    ("income_tax.history.2027.credit_point_annual", "2027 — נקודת זיכוי", "statute", "ordinance", "33א", amount),
+    ("income_tax.history.2027.surtax_threshold", "2027 — סף מס יסף", "statute", "ordinance", "121ב", amount),
+    ("income_tax.severance_exemption_per_year", "פטור מענק פרישה לשנה", "statute", "ordinance", "9(7א)", amount),
+    ("corporate.corporate_tax_rate", "מס חברות", "statute", "ordinance", "126", pct),
+    ("corporate.retained_profits_tax.rate", "תוספת רווחים כלואים", "statute", "ordinance", "81ב", pct_ctx("בשיעור של {p}% מסכום הרווחים העודפים")),
+    ("corporate.retained_profits_tax.base_threshold", "רצפת 750 אלף", "statute", "ordinance", "81ג", lambda v: ["750 אלף שקלים חדשים"] if v == 750_000 else ["?"]),
+    # ── D09-F04: רווחים כלואים — 81א, 81ג (פרמטרים נוספים)
+    ("corporate.retained_profits_tax.exempt_accumulated_lookback_years", "81א — רווחים נצברים פטורים (חלופה 2): שבע שנות המס שקדמו", "statute", "ordinance", "81א",
+     lambda v: ["שהופקו בשבע שנות המס שקדמו לשנת המס"] if v == 7 else ["?"]),
+    ("corporate.retained_profits_tax.held_entity_min_pct", "81ג(א)(3) — חבר בני אדם מוחזק: 10% לפחות מהזכות לרווחים", "statute", "ordinance", "81ג",
+     pct_ctx("בשיעור של {p}% לפחות מהזכות לרווחים בו")),
+    ("retirement.qualifying_pension_ceiling_monthly", "תקרת קצבה מזכה", "statute", "ordinance", "9א", amount),
+    ("pension.employee_insured_salary_cap_monthly", "הכנסה מזכה (47) — חודשי", "derived", "ordinance", "47",
+     lambda v: [f"{int(v * 12):,}"]),
+    ("pension.self_employed_qualifying_income_cap_annual", "תקרת הכנסה לעמית עצמאי", "derived", "ordinance", "47",
+     lambda v: [f"{int(v / 2):,}"]),
+    # ── D05-F04: פרישה — פטור פיצויים 9(7א), קצבה מזכה 9א, פנסיית עצמאי 47/45א, קרן השתלמות 17(5א)/9(16ב); בדיקה בהקשר שנה
+    # (הערות התיאום בנוסח: "בשנת 2023, X; בשנים 2024–2027, Y" — המחרוזת כוללת את הקשר השנה, לא מספר חשוף)
+    ("income_tax.severance_exemption_by_year.2023", "9(7א)(א)(2) — פטור לשנת עבודה — 2023 (בהקשר שנה)", "statute", "ordinance", "9(7א)", lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]),
+    ("income_tax.severance_exemption_by_year.2024", "9(7א)(א)(2) — פטור לשנת עבודה — 2024 (בהקשר שנה)", "statute", "ordinance", "9(7א)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("income_tax.severance_exemption_by_year.2025", "9(7א)(א)(2) — פטור לשנת עבודה — 2025 (בהקשר שנה)", "statute", "ordinance", "9(7א)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("income_tax.severance_exemption_by_year.2026", "9(7א)(א)(2) — פטור לשנת עבודה — 2026 (בהקשר שנה)", "statute", "ordinance", "9(7א)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("income_tax.severance_exemption_by_year.2027", "9(7א)(א)(2) — פטור לשנת עבודה — 2027 (בהקשר שנה)", "statute", "ordinance", "9(7א)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("income_tax.severance_exemption_per_year", "9(7א)(א)(2) — פטור לשנת עבודה — שנת הנתונים (בהקשר שנה)", "statute", "ordinance", "9(7א)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("retirement.qualifying_pension_ceiling_by_year.2012", "9א(א) — תקרת קצבה מזכה — הסכום הנקוב (2012)", "statute", "ordinance", "9א",
+     lambda v: [f"{int(v):,} שקלים חדשים ((נקוב לשנת 2012"]),
+    ("retirement.qualifying_pension_ceiling_by_year.2023", "9א(א) — תקרת קצבה מזכה — 2023 (בהקשר שנה)", "statute", "ordinance", "9א", lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]),
+    ("retirement.qualifying_pension_ceiling_by_year.2024", "9א(א) — תקרת קצבה מזכה — 2024 (בהקשר שנה)", "statute", "ordinance", "9א", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("retirement.qualifying_pension_ceiling_by_year.2025", "9א(א) — תקרת קצבה מזכה — 2025 (בהקשר שנה)", "statute", "ordinance", "9א", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("retirement.qualifying_pension_ceiling_by_year.2026", "9א(א) — תקרת קצבה מזכה — 2026 (בהקשר שנה)", "statute", "ordinance", "9א", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("retirement.qualifying_pension_ceiling_by_year.2027", "9א(א) — תקרת קצבה מזכה — 2027 (בהקשר שנה)", "statute", "ordinance", "9א", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("retirement.qualifying_pension_ceiling_monthly", "9א(א) — תקרת קצבה מזכה — שנת הנתונים (בהקשר שנה)", "statute", "ordinance", "9א", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("retirement.exempt_rate.2025", "9א(ז)(4) — שיעור פטור לקצבה מזכה 2025", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס 2025 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("retirement.exempt_rate.2026", "9א(ז)(5) — שיעור פטור לקצבה מזכה 2026", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס 2026 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("retirement.exempt_rate.2027", "9א(ז)(6) — שיעור פטור לקצבה מזכה 2027", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס 2027 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("retirement.exempt_rate.2028", "9א(ב) — שיעור פטור לקצבה מזכה מ-2028", "statute", "ordinance", "9א", lambda v: [f"{round(v * 100, 2):g}% ((החל משנת 2028"]),
+    ("retirement.exempt_rate_by_year_ranges.0.rate", "9א(ז)(1) — שיעור פטור 2012–2015", "statute", "ordinance", "9א", lambda v: [f"לגבי שנות המס 2012 עד 2015 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("retirement.exempt_rate_by_year_ranges.1.rate", "9א(ז)(2) — שיעור פטור 2016–2019", "statute", "ordinance", "9א", lambda v: [f"לגבי שנות המס 2016 עד 2019 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("retirement.exempt_rate_by_year_ranges.2.rate", "9א(ז)(3) — שיעור פטור 2020–2024", "statute", "ordinance", "9א", lambda v: [f"לגבי שנות המס 2020 עד 2024 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("retirement.exempt_rate_by_year_ranges.3.rate", "9א(ז)(4) — שיעור פטור 2025", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס 2025 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("retirement.exempt_rate_by_year_ranges.4.rate", "9א(ז)(5) — שיעור פטור 2026", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס 2026 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("retirement.exempt_rate_by_year_ranges.5.rate", "9א(ז)(6) — שיעור פטור 2027", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס 2027 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("retirement.exempt_rate_by_year_ranges.6.rate", "9א(ב) — שיעור פטור מ-2028", "statute", "ordinance", "9א", lambda v: [f"{round(v * 100, 2):g}% ((החל משנת 2028"]),
+    ("retirement.exempt_rate_by_year_ranges.0.to", "9א(ז)(1) — סוף טווח 2012–2015", "statute", "ordinance", "9א", lambda v: [f"לגבי שנות המס 2012 עד {v} – בכל מקום, במקום ”67%“ יקראו ”43.5%“"]),
+    ("retirement.exempt_rate_by_year_ranges.1.from", "9א(ז)(2) — תחילת טווח 2016–2019", "statute", "ordinance", "9א", lambda v: [f"לגבי שנות המס {v} עד 2019 – בכל מקום, במקום ”67%“ יקראו ”49%“"]),
+    ("retirement.exempt_rate_by_year_ranges.1.to", "9א(ז)(2) — סוף טווח 2016–2019", "statute", "ordinance", "9א", lambda v: [f"לגבי שנות המס 2016 עד {v} – בכל מקום, במקום ”67%“ יקראו ”49%“"]),
+    ("retirement.exempt_rate_by_year_ranges.2.from", "9א(ז)(3) — תחילת טווח 2020–2024", "statute", "ordinance", "9א", lambda v: [f"לגבי שנות המס {v} עד 2024 – בכל מקום, במקום ”67%“ יקראו ”52%“"]),
+    ("retirement.exempt_rate_by_year_ranges.2.to", "9א(ז)(3) — סוף טווח 2020–2024", "statute", "ordinance", "9א", lambda v: [f"לגבי שנות המס 2020 עד {v} – בכל מקום, במקום ”67%“ יקראו ”52%“"]),
+    # ── D04-F04: ערכי from/to שנותרו ללא בדיקה בטווחי שיעור הפטור 9א(ז)
+    ("retirement.exempt_rate_by_year_ranges.0.from", "9א(ז)(1) — תחילת טווח 2012–2015", "statute", "ordinance", "9א", lambda v: [f"לגבי שנות המס {v} עד 2015 – בכל מקום, במקום ”67%“ יקראו ”43.5%“"]),
+    ("retirement.exempt_rate_by_year_ranges.3.from", "9א(ז)(4) — תחילת טווח 2025", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס {v} – בכל מקום, במקום ”67%“ יקראו ”57%“"]),
+    ("retirement.exempt_rate_by_year_ranges.3.to", "9א(ז)(4) — סוף טווח 2025", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס {v} – בכל מקום, במקום ”67%“ יקראו ”57%“"]),
+    ("retirement.exempt_rate_by_year_ranges.4.from", "9א(ז)(5) — תחילת טווח 2026", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס {v} – בכל מקום, במקום ”67%“ יקראו ”57.5%“"]),
+    ("retirement.exempt_rate_by_year_ranges.4.to", "9א(ז)(5) — סוף טווח 2026", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס {v} – בכל מקום, במקום ”67%“ יקראו ”57.5%“"]),
+    ("retirement.exempt_rate_by_year_ranges.5.from", "9א(ז)(6) — תחילת טווח 2027", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס {v} – בכל מקום, במקום ”67%“ יקראו ”62.5%“"]),
+    ("retirement.exempt_rate_by_year_ranges.5.to", "9א(ז)(6) — סוף טווח 2027", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס {v} – בכל מקום, במקום ”67%“ יקראו ”62.5%“"]),
+    ("retirement.exempt_rate_by_year_ranges.6.from", "9א(ב) — תחילת שיעור 67% (מ-2028)", "statute", "ordinance", "9א", lambda v: [f"((החל משנת {v};"]),
+    ("income_tax.pension_exempt_share.2025", "9א(ז)(4) — שיעור פטור 2025 (income_tax.pension_exempt_share)", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס 2025 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("income_tax.pension_exempt_share.2026", "9א(ז)(5) — שיעור פטור 2026 (income_tax.pension_exempt_share)", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס 2026 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("income_tax.pension_exempt_share.2027", "9א(ז)(6) — שיעור פטור 2027 (income_tax.pension_exempt_share)", "statute", "ordinance", "9א", lambda v: [f"לגבי שנת המס 2027 – בכל מקום, במקום ”67%“ יקראו ”{round(v * 100, 2):g}%“"]),
+    ("income_tax.pension_exempt_share.2028_plus", "9א(ב) — שיעור פטור מ-2028 (income_tax.pension_exempt_share)", "statute", "ordinance", "9א", lambda v: [f"{round(v * 100, 2):g}% ((החל משנת 2028"]),
+    ("retirement.basket_multiplier", "9א(א) — מכפיל ההמרה להון", "statute", "ordinance", "9א", lambda v: [f"”מכפיל ההמרה להון“ – {int(v)}"]),
+    ("retirement.grant_lookback_years", "9א(ג)(1) — מענקים פטורים: עד 32 שנות עבודה", "statute", "ordinance", "9א", lambda v: [f"ולא יותר מ־{int(v)} שנות עבודה"]),
+    ("retirement.grant_reduction_factor", "9א(ג)(1)(ב) — מקדם = 35% × תקרה × 180 ÷ (13,750 × 32) (נגזר; מעוגל ל-2 ספרות)", "derived", "ordinance", "9א",
+     lambda v: (["35% מתקרת הקצבה המזכה כשהוא מוכפל במכפיל ההמרה להון ומחולק בסכום המתקבל מהכפלת הסכום הפטור המרבי לכל שנת עבודה כאמור בסעיף 9(7א)(א)(2) ב־32"]
+                if abs(0.35 * DATA["retirement"]["qualifying_pension_ceiling_monthly"] * DATA["retirement"]["basket_multiplier"]
+                       / (DATA["income_tax"]["severance_exemption_per_year"] * DATA["retirement"]["grant_lookback_years"]) - v) < 0.005 else ["?"])),
+    ("retirement.min_pension_for_commutation_monthly", "סכום קצבה מזערי (חוק קופות גמל 23) — 2026", "statute", "provident_funds_law", "23",
+     lambda v: [f"3,850 שקלים חדשים ((מתואם לשנת 2008; בשנת 2026, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_labor_annual", "47(א)(1)(1) — הכנסה מזכה (הכנסת עבודה בלבד) — 2024–2027 (בהקשר שנה)", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_no_labor_annual", "47(א)(1)(2) — הכנסה מזכה (ללא הכנסת עבודה) — 2024–2027 (בהקשר שנה)", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.employee_insured_salary_cap_monthly", "47(א)(1)(1) — הכנסה מזכה חודשית ×12 (בהקשר שנה)", "derived", "ordinance", "47",
+     lambda v: [f"בשנים 2024–2027, {int(v * 12):,} ש״ח"]),
+    ("pension.self_employed_qualifying_income_cap_annual", "45א(ה)(2)(ב)(1) — פעמיים הכנסה מזכה (בהקשר שנה)", "derived", "ordinance", "47",
+     lambda v: [f"בשנים 2024–2027, {int(v / 2):,} ש״ח"]),
+    ("pension.additional_income_multiplier", "47(א)(5)(2) — שתי פעמים וחצי הכנסה מזכה", "statute", "ordinance", "47", lambda v: ["שתי פעמים וחצי"] if v == 2.5 else ["?"]),
+    ("pension.credit_floor_amount", "45א(ד)(1),(ה)(1) — רצפת זיכוי 2024–2027 (בהקשר שנה)", "statute", "ordinance", "45א", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.average_wage_monthly_2026", "47(א)(7) — השכר הממוצע במשק 2026 (הערת עורך)", "statute", "ordinance", "47", lambda v: [f"בשנת 2026, {int(v):,} ש״ח"]),
+    ("pension.mutav_threshold_annual_by_year.2023", "47(א)(7) — 16% מהשכר הממוצע 2023", "statute", "ordinance", "47", lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]),
+    ("pension.mutav_threshold_annual_by_year.2024", "47(א)(7) — 16% מהשכר הממוצע 2024", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2025, {int(v):,} ש״ח"]),
+    ("pension.mutav_threshold_annual_by_year.2025", "47(א)(7) — 16% מהשכר הממוצע 2025", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2025, {int(v):,} ש״ח"]),
+    ("pension.mutav_threshold_annual_by_year.2026", "47(א)(7) — 16% מהשכר הממוצע 2026", "statute", "ordinance", "47", lambda v: [f"בשנת 2026, {int(v):,} ש״ח"]),
+    ("pension.mutav_threshold_pct", "47(א)(7) — עמית מוטב: 16% מהשכר הממוצע", "statute", "ordinance", "47", lambda v: [f"לא פחת מ־{round(v * 100, 2):g}% מסך כל השכר הממוצע"]),
+    ("pension.self_deduction_rate", "47(ב1)(1) — ניכוי 11% מההכנסה לעמית עצמאי", "statute", "ordinance", "47", lambda v: [f"{round(v * 100, 2):g}% מההכנסה לעמית עצמאי"]),
+    ("pension.mutav_l1_rate", "47(ב1)(1) — ניכוי שכבה 1 (עמית מוטב)", "statute", "ordinance", "47", lambda v: [f"{round(v * 100, 2):g}% מההכנסה לעמית עצמאי"]),
+    ("pension.l2_base_rate", "47(ב1)(2) — 7% מההכנסה הנוספת", "statute", "ordinance", "47", lambda v: [f"{round(v * 100, 2):g}% מההכנסה הנוספת"]),
+    ("pension.l2_extra_rate", "47(ב1)(2) — עד 4% נוספים מההכנסה הנוספת", "statute", "ordinance", "47", lambda v: [f"שלא יעלה על {round(v * 100, 2):g}% מההכנסה הנוספת"]),
+    ("pension.l2_extra_trigger", "47(ב1)(2) — החלק העולה על 12%", "statute", "ordinance", "47", lambda v: [f"עולים על {round(v * 100, 2):g}% מהכנסתו הנוספת"]),
+    ("pension.non_mutav_rate", "47(ב)(1) — לא-מוטב: 7% מהכנסה מזכה שאינה הכנסת עבודה", "statute", "ordinance", "47", lambda v: [f"{round(v * 100, 2):g}% מהכנסתו המזכה שאיננה הכנסת עבודה"]),
+    ("pension.non_mutav_extra_rate", "47(ב)(1) — לא-מוטב: 4% נוספים", "statute", "ordinance", "47", lambda v: [f"ניכוי נוסף עד ל־{round(v * 100, 2):g}% מאותה הכנסה"]),
+    ("pension.non_mutav_extra_trigger", "47(ב)(1) — לא-מוטב: החלק העולה על 12%", "statute", "ordinance", "47", lambda v: [f"סכום העולה על {round(v * 100, 2):g}% מהכנסתו"]),
+    ("pension.credit_pct", "45א(ב) — זיכוי 35% על הפקדה לקופת גמל לקצבה", "statute", "ordinance", "45א", lambda v: [f"יזוכה ממס ב־{round(v * 100, 2):g}% מן הסכומים ששילמו הוא או בן זוגו בשנת המס לקופת גמל לקיצבה"]),
+    ("pension.credit_base_rate_self", "45א(ה)(2)(ב)(1) — 5% מההכנסה החייבת", "statute", "ordinance", "45א", lambda v: [f"שלא היתה לו בשנת המס הכנסה מבוטחת – {round(v * 100, 2):g}% מהכנסתו החייבת"]),
+    ("pension.credit_extra_45f_rate", "45א(ו) — 0.5% נוספים", "statute", "ordinance", "45א", lambda v: [f"עד לשיעור של {round(v * 100, 2):g}% מהכנסתו מעסק או ממשלח יד"]),
+    ("pension.self_credit_rate", "45א(ה)(2)(ב)(1)+(ו) — 5% + 0.5% (נגזר)", "derived", "ordinance", "45א",
+     lambda v: (["עד לשיעור של 0.5% מהכנסתו מעסק או ממשלח יד"]
+                if abs(v - DATA["pension"]["credit_base_rate_self"] - DATA["pension"]["credit_extra_45f_rate"]) < 1e-9 else ["?"])),
+    ("savings.study_fund_self_employed_deductible_rate", "17(5א) — ניכוי קרן השתלמות עצמאי 4.5%", "statute", "ordinance", "17(5א)", lambda v: [f"לא יעלו על {round(v * 100, 2):g}% מהכנסתו הקובעת"]),
+    ("savings.study_fund_self_employed_income_cap", "17(5א) — הכנסה קובעת 2024–2027 (בהקשר שנה)", "statute", "ordinance", "17(5א)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_income_cap", "3(ה2) — תקרת הסכום 2024–2027 (בהקשר שנה)", "statute", "ordinance", "3(ה2)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_deductible_cap", "17(5א) — 4.5% × הכנסה קובעת (נגזר; מעוגל לשקל)", "derived", "ordinance", "17(5א)",
+     lambda v: ([f"בשנים 2024–2027, {int(DATA['savings']['study_fund_self_employed_income_cap']):,} ש״ח"]
+                if round(DATA["savings"]["study_fund_self_employed_deductible_rate"] * DATA["savings"]["study_fund_self_employed_income_cap"]) == v else ["?"])),
+    ("savings.study_fund_self_employed_cg_exempt_deposit_cap", "9(16ב)(א) — ההפקדה המוטבת 2025–2026 (2027 — לא בנוסח)", "statute", "ordinance", "9(16ב)",
+     lambda v: [f"בשנים 2025 ו־2026, {int(v):,} ש״ח"]),
+    ("savings.study_fund_employee_salary_cap_monthly", "3(ה) — משכורת קובעת: כפל התקרה (הערת עורך; יחידת 'לחודש' לא בהערה — לאמת)", "statute", "ordinance", "3(ה)",
+     lambda v: [f"החל ממרץ 2004, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_labor_by_year.2023", "47(א)(1)(1) — הכנסה מזכה (הכנסת עבודה) — 2023", "statute", "ordinance", "47", lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_labor_by_year.2024", "47(א)(1)(1) — הכנסה מזכה (הכנסת עבודה) — 2024", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_labor_by_year.2025", "47(א)(1)(1) — הכנסה מזכה (הכנסת עבודה) — 2025", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_labor_by_year.2026", "47(א)(1)(1) — הכנסה מזכה (הכנסת עבודה) — 2026", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_labor_by_year.2027", "47(א)(1)(1) — הכנסה מזכה (הכנסת עבודה) — 2027", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_no_labor_by_year.2023", "47(א)(1)(2) — הכנסה מזכה (ללא הכנסת עבודה) — 2023", "statute", "ordinance", "47", lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_no_labor_by_year.2024", "47(א)(1)(2) — הכנסה מזכה (ללא הכנסת עבודה) — 2024", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_no_labor_by_year.2025", "47(א)(1)(2) — הכנסה מזכה (ללא הכנסת עבודה) — 2025", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_no_labor_by_year.2026", "47(א)(1)(2) — הכנסה מזכה (ללא הכנסת עבודה) — 2026", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.qualifying_income_no_labor_by_year.2027", "47(א)(1)(2) — הכנסה מזכה (ללא הכנסת עבודה) — 2027", "statute", "ordinance", "47", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.credit_floor_by_year.2023", "45א(ד)(1),(ה)(1) — רצפת זיכוי — 2023", "statute", "ordinance", "45א", lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]),
+    ("pension.credit_floor_by_year.2024", "45א(ד)(1),(ה)(1) — רצפת זיכוי — 2024", "statute", "ordinance", "45א", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.credit_floor_by_year.2025", "45א(ד)(1),(ה)(1) — רצפת זיכוי — 2025", "statute", "ordinance", "45א", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.credit_floor_by_year.2026", "45א(ד)(1),(ה)(1) — רצפת זיכוי — 2026", "statute", "ordinance", "45א", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("pension.credit_floor_by_year.2027", "45א(ד)(1),(ה)(1) — רצפת זיכוי — 2027", "statute", "ordinance", "45א", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_income_cap_by_year.2023", "17(5א) — הכנסה קובעת לקרן השתלמות עצמאי — 2023", "statute", "ordinance", "17(5א)", lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_income_cap_by_year.2024", "17(5א) — הכנסה קובעת לקרן השתלמות עצמאי — 2024", "statute", "ordinance", "17(5א)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_income_cap_by_year.2025", "17(5א) — הכנסה קובעת לקרן השתלמות עצמאי — 2025", "statute", "ordinance", "17(5א)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_income_cap_by_year.2026", "17(5א) — הכנסה קובעת לקרן השתלמות עצמאי — 2026", "statute", "ordinance", "17(5א)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_income_cap_by_year.2027", "17(5א) — הכנסה קובעת לקרן השתלמות עצמאי — 2027", "statute", "ordinance", "17(5א)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_cg_exempt_deposit_cap_by_year.2023", "9(16ב)(א) — ההפקדה המוטבת — 2023", "statute", "ordinance", "9(16ב)", lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_cg_exempt_deposit_cap_by_year.2024", "9(16ב)(א) — ההפקדה המוטבת — 2024", "statute", "ordinance", "9(16ב)", lambda v: [f"בשנת 2024, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_cg_exempt_deposit_cap_by_year.2025", "9(16ב)(א) — ההפקדה המוטבת — 2025", "statute", "ordinance", "9(16ב)", lambda v: [f"בשנים 2025 ו־2026, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_cg_exempt_deposit_cap_by_year.2026", "9(16ב)(א) — ההפקדה המוטבת — 2026", "statute", "ordinance", "9(16ב)", lambda v: [f"בשנים 2025 ו־2026, {int(v):,} ש״ח"]),
+    ("national_insurance.reduced_threshold_monthly", "סף השיעור המופחת", "statute", "ni", "334", amount),
+    ("national_insurance.self_employed.full.ni", "עצמאי — שיעור מלא", "statute", "ni", "?#8", pct),
+    ("national_insurance.self_employed.reduced.ni", "עצמאי — שיעור מופחת", "statute", "ni", "?#8", pct),
+    ("national_insurance.employee.reduced.ni", "שכיר — שיעור מופחת", "statute", "ni", "?#8", pct),
+    ("vat.rate", "שיעור מע\"מ", "statute", "vat", "2", pct),
+    ("national_insurance.history.2027.employee.reduced.ni", "2027 — ניכוי עובד מופחת (נוסח קבוע)", "statute", "ni", "?#8", pct),
+    ("national_insurance.history.2027.self_employed.reduced.ni", "2027 — עצמאי מופחת (נוסח קבוע)", "statute", "ni", "?#8", pct),
+    ("vat.rate_effective_from", "תחילת שיעור 18% (1.1.2025) — צו שיעור המס", "external",
+     "", "צו שינוי שיעור המס (2024) — נוסחו לא בספרייה (🟡); סעיף 2 מזכיר רק את צו 2005 (18%)", None),
+    ("vat.exempt_dealer_ceiling_annual", "תקרת עוסק פטור", "statute", "vat", "1", amount),
+    ("vat.invoice_allocation_threshold.from_2026_06", "מספר הקצאה 38(א1) — מיוני 2026", "statute", "vat", "38",
+     lambda v: [f"עולה על {int(v):,} שקלים"]),
+    ("vat.invoice_allocation_threshold.2026_jan_may", "מספר הקצאה 38(א1) — ינואר–מאי 2026", "statute", "vat", "38",
+     lambda v: [f"מינואר 2026 ועד מאי 2026: {int(v):,}"]),
+    ("vat.invoice_allocation_threshold.2025", "מספר הקצאה 38(א1) — 2025 (הוראת מעבר, לא בנוסח)", "external",
+     "", "סעיף 38(א1) — הוראות מעבר/צו (לא בנוסח המשולב) — verify:false", None),
+    ("vat.invoice_allocation_threshold.2024", "מספר הקצאה 38(א1) — 2024 (הוראת מעבר, לא בנוסח)", "external",
+     "", "סעיף 38(א1) — הוראות מעבר/צו (לא בנוסח המשולב) — verify:false", None),
+    ("vat.bimonthly_reporting_turnover_ceiling", "תקרת מחזור לדיווח דו-חודשי", "statute", "vat", "67", amount),
+    ("vat.nonprofit_wage_exemption_ceiling_2026", "תקרת שכר מלכ\"ר פטור ממס שכר (2026)", "statute", "vat", "35", amount),
+    ("vat.purchase_documentation_47a_from_2026_07.lower", "47א(א) — סף תחתון (מיולי 2026)", "statute", "vat", "47א", lambda v: [f"{int(v)} ש״ח"]),
+    ("vat.purchase_documentation_47a_from_2026_07.upper", "47א(א),(ב) — סף עליון (מיולי 2026)", "statute", "vat", "47א", amount),
+    ("vat.refund_report_surplus_threshold_reg23c_from_2026_07", "תקנה 23(ג) — עודף תשומות לדוח החזר", "statute", "vat_regs", "23", amount),
+    ("procedures.vat_objection_days", "השגה מע\"מ — ימים", "statute", "vat", "82", lambda v: ["שלושים יום"] if v == 30 else ["?"]),
+    ("procedures.vat_assessment_limitation_years", "התיישנות שומת מע\"מ — שנים", "statute", "vat", "77", lambda v: ["חמש שנים"] if v == 5 else ["?"]),
+    ("procedures.vat_appeal_days", "ערעור מע\"מ — ימים", "statute", "vat_appeal_regs", "2", lambda v: ["שישים ימים"] if v == 60 else ["?"]),
+    ("real_estate.shevach_single_apartment_exemption_ceiling", "תקרת פטור דירה יחידה", "statute", "realestate", "49א", amount),
+    ("real_estate.purchase_tax_single_apartment[0].up_to", "מס רכישה — דירה יחידה 0%", "statute", "realestate", "9", amount),
+    ("real_estate.purchase_tax_additional_apartment[0].up_to", "מס רכישה — דירה נוספת 8%", "statute", "realestate", "9", amount),
+    ("real_estate.purchase_tax_additional_apartment_permanent[0].up_to", "מס רכישה — סקאלה קבועה 5%", "statute", "realestate", "9", amount),
+    ("real_estate.rent_residential_exemption_ceiling_monthly.value", "תקרת פטור שכירות", "statute", "rent_exemption", "2", amount),
+    # ── לוח רשמי של המוסד לביטוח לאומי (official_tables.py → sources/official_tables/btl_employees.json)
+    ("national_insurance.max_insurable_monthly", "תקרת ההכנסה המבוטחת", "official", "btl", "max_insurable_monthly", None),
+    ("national_insurance.reduced_threshold_monthly", "סף השיעור המופחת (ב\"ל)", "official", "btl", "reduced_threshold_monthly", None),
+    ("national_insurance.employee.reduced.health", "בריאות — שיעור מופחת", "official", "btl", "health.reduced.employee", None),
+    ("national_insurance.employee.full.health", "בריאות — שיעור מלא", "official", "btl", "health.full.employee", None),
+    ("national_insurance.employee.full.ni", "שכיר — שיעור מלא", "official", "btl", "ni.full.employee", None),
+    ("national_insurance.employer.reduced", "מעסיק — שיעור מופחת", "official", "btl", "ni.reduced.employer", None),
+    ("national_insurance.employer.full", "מעסיק — שיעור מלא", "official", "btl", "ni.full.employer", None),
+    ("national_insurance.controlling_shareholder.employer.full", "בעל שליטה — מעסיק מלא", "official", "btl", "columns.controlling_shareholder.full_employer", None),
+    ("national_insurance.controlling_shareholder.employer.reduced", "בעל שליטה — מעסיק מופחת", "official", "btl", "columns.controlling_shareholder.reduced_employer", None),
+    # ── D02-F04: שכירים — שווי רכב / הטבות. הבדיקה מתאימה מחרוזת בתוך הסעיף, לכן המחרוזות כוללות את הקשר השנה / התקנה
+    ("car_benefit.price_cap_2026", "תקרת מחיר לשווי רכב — 2026", "statute", "car_benefit_regs", "1",
+     lambda v: [f"בשנת 2026, {int(v):,}"]),
+    ("car_benefit.price_cap_by_year.2024", "תקרת מחיר לשווי רכב — 2024", "statute", "car_benefit_regs", "1",
+     lambda v: [f"בשנת 2024, {int(v):,}"]),
+    ("car_benefit.price_cap_by_year.2025", "תקרת מחיר לשווי רכב — 2025", "statute", "car_benefit_regs", "1",
+     lambda v: [f"בשנת 2025, {int(v):,}"]),
+    ("car_benefit.price_cap_by_year.2026", "תקרת מחיר לשווי רכב — 2026 (טבלת שנים)", "statute", "car_benefit_regs", "1",
+     lambda v: [f"בשנת 2026, {int(v):,}"]),
+    ("car_benefit.rate", "שיעור שווי שימוש 2.48% — מדרגה (7) בתקנה 2(א) (בחירת המדרגה לפי נתון סטטיסטי חיצוני — לאמת)", "statute",
+     "car_benefit_regs", "2", lambda v: [f"136,000 שקלים חדשים – {round(v * 100, 2):g}%"]),
+    ("car_benefit.motorcycle_monthly_by_year.2024", "שווי אופנוע L3 — 2024", "statute", "car_benefit_regs", "2",
+     lambda v: [f"בשנת 2024, {int(v):,} ש״ח"]),
+    ("car_benefit.motorcycle_monthly_by_year.2025", "שווי אופנוע L3 — 2025", "statute", "car_benefit_regs", "2",
+     lambda v: [f"בשנת 2025, {int(v):,} ש״ח"]),
+    ("car_benefit.motorcycle_monthly_by_year.2026", "שווי אופנוע L3 — 2026", "statute", "car_benefit_regs", "2",
+     lambda v: [f"בשנת 2026, {int(v):,} ש״ח"]),
+    # הפחתות רכב ירוק (הוראת שעה 1.1.2022–31.12.2028): המחרוזת כוללת את סכום הבסיס, ולכן מבדילה בין תקנות משנה (ג1)/(ד1)/(ד2)
+    ("car_benefit.monthly_reduction_2026.electric", "הפחתת שווי — רכב חשמלי (1(ד2), בסיס 1,200 ₪ — 2026)", "statute",
+     "car_benefit_temp_regs", "1", lambda v: [f"בהפחתת 1,200 שקלים חדשים“ ((מתואם לשנת 2022; בשנת 2026, {int(v):,}"]),
+    ("car_benefit.monthly_reduction_2026.plugin", "הפחתת שווי — פלאג-אין (1(ד1), בסיס 1,000 ₪ — 2026)", "statute",
+     "car_benefit_temp_regs", "1", lambda v: [f"בהפחתת 1,000 שקלים חדשים“ ((מתואם לשנת 2022; בשנת 2026, {int(v):,}"]),
+    ("car_benefit.monthly_reduction_2026.hybrid", "הפחתת שווי — היברידי שנרשם מ-1.1.2010 (1(ג1), בסיס 500 ₪ — 2026)", "statute",
+     "car_benefit_temp_regs", "1", lambda v: [f"בהפחתת 500 שקלים חדשים“ ((מתואם לשנת 2022; בשנת 2026, {int(v):,}"]),
+    ("car_benefit.hybrid_registered_before_2010_reduction_by_year.2024",
+     "הפחתת שווי — היברידי שנרשם לפני 1.1.2010 (1(ב1), בסיס 500 ₪ — 2024; ל-2026 הנוסח אינו מציין סכום)", "statute",
+     "car_benefit_temp_regs", "1", lambda v: [f"((מתואם לשנת 2022; בשנת 2024, {int(v):,} ש״ח))"]),
+    ("employment_benefits.mobile_phone_benefit_cap_monthly", "שווי רדיו טלפון נייד — תקרה חודשית 2023–2027", "statute",
+     "ordinance", "2(2)", lambda v: [f"בשנים 2023–2027, {int(v)} ש״ח"]),
+    ("employment_benefits.loan_benefit_ceiling_by_year.2023", "תקרת הלוואה (3(ט)) — 2023", "statute", "ordinance", "3(ט)",
+     lambda v: [f"בשנת 2023, {int(v):,} ש״ח"]),
+    ("employment_benefits.loan_benefit_ceiling_by_year.2024", "תקרת הלוואה (3(ט)) — 2024", "statute", "ordinance", "3(ט)",
+     lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("employment_benefits.loan_benefit_ceiling_by_year.2025", "תקרת הלוואה (3(ט)) — 2025", "statute", "ordinance", "3(ט)",
+     lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("employment_benefits.loan_benefit_ceiling_by_year.2026", "תקרת הלוואה (3(ט)) — 2026", "statute", "ordinance", "3(ט)",
+     lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("employment_benefits.loan_benefit_ceiling_by_year.2027", "תקרת הלוואה (3(ט)) — 2027", "statute", "ordinance", "3(ט)",
+     lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("employment_benefits.loan_benefit_max_interest_by_year.2023", "ריבית מקסימלית להלוואת עובד — 2023", "statute", "ordinance", "3(ט)",
+     lambda v: [f"בשנת 2023, {round(v * 100, 2):g}%"]),
+    ("employment_benefits.loan_benefit_max_interest_by_year.2024", "ריבית מקסימלית להלוואת עובד — 2024", "statute", "ordinance", "3(ט)",
+     lambda v: [f"בשנת 2024, {round(v * 100, 2):g}%"]),
+    ("employment_benefits.loan_benefit_max_interest_by_year.2025", "ריבית מקסימלית להלוואת עובד — 2025", "statute", "ordinance", "3(ט)",
+     lambda v: [f"בשנת 2025, {round(v * 100, 2):g}%"]),
+    ("employment_benefits.loan_benefit_max_interest_by_year.2026", "ריבית מקסימלית להלוואת עובד — 2026", "statute", "ordinance", "3(ט)",
+     lambda v: [f"בשנת 2026, {round(v * 100, 2):g}%"]),
+    ("employment_benefits.employer_pension_component_cap_3e3_by_year.2023", "3(ה3)(1) תקרת הסכום — 2023", "statute", "ordinance", "3(ה3)",
+     lambda v: [f"תקרת הסכום: בשנת 2023, {int(v):,} ש״ח"]),
+    ("employment_benefits.employer_pension_component_cap_3e3_by_year.2024", "3(ה3)(1) תקרת הסכום — 2024", "statute", "ordinance", "3(ה3)",
+     lambda v: [f"בשנת 2024, {int(v):,} ש״ח"]),
+    ("employment_benefits.employer_pension_component_cap_3e3_by_year.2025", "3(ה3)(1) תקרת הסכום — 2025", "statute", "ordinance", "3(ה3)",
+     lambda v: [f"בשנת 2025, {int(v):,} ש״ח"]),
+    ("employment_benefits.employer_pension_component_cap_3e3_by_year.2026", "3(ה3)(1) תקרת הסכום — 2026", "statute", "ordinance", "3(ה3)",
+     lambda v: [f"בשנת 2026, {int(v):,} ש״ח.)"]),
+    ("employment_benefits.employer_severance_component_cap_3e3_by_year.2023", "3(ה3) תקרת הפיצויים/ההפקדה — 2023", "statute", "ordinance", "3(ה3)",
+     lambda v: [f"תקרת ההפקדה: בשנת 2023, {int(v):,} ש״ח"]),
+    ("employment_benefits.employer_severance_component_cap_3e3_by_year.2024", "3(ה3) תקרת הפיצויים/ההפקדה — 2024", "statute", "ordinance", "3(ה3)",
+     lambda v: [f"תקרת ההפקדה: בשנת 2023, 39,300 ש״ח; בשנת 2024, {int(v):,} ש״ח"]),
+    ("employment_benefits.employer_severance_component_cap_3e3_by_year.2025", "3(ה3) תקרת הפיצויים/ההפקדה — 2025", "statute", "ordinance", "3(ה3)",
+     lambda v: [f"בשנת 2024, 41,500 ש״ח; בשנת 2025, {int(v):,} ש״ח"]),
+    ("employment_benefits.employer_severance_component_cap_3e3_by_year.2026", "3(ה3) תקרת הפיצויים/ההפקדה — 2026", "statute", "ordinance", "3(ה3)",
+     lambda v: [f"בשנת 2025, 44,100 ש״ח; בשנת 2026, {int(v):,} ש״ח"]),
+    ("savings.study_fund_employee_salary_cap_monthly", "משכורת קובעת — קרן השתלמות שכיר (3(ה), הערת עורך \"החל ממרץ 2004\")", "statute",
+     "ordinance", "3(ה)", lambda v: [f"החל ממרץ 2004, {int(v):,} ש״ח"]),
+    ("savings.study_fund_self_employed_income_cap", "תקרת הכנסה קובעת — קרן השתלמות עצמאי (3(ה2)) 2024–2027", "statute",
+     "ordinance", "3(ה2)", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    # ── D06-F04: שוק ההון — רווח הון, דיבידנד, ריבית, ניכוי במקור (שיעורים בהקשר המשפט; סכומים בהקשר השנה)
+    (_PR + "dividend_regular", "דיבידנד ליחיד", "statute", "ordinance", "125ב", pct_ctx("(1) דיבידנד בידי יחיד – {p}%")),
+    (_PR + "dividend_significant_shareholder", "דיבידנד ליחיד בעל מניות מהותי", "statute", "ordinance", "125ב",
+     pct_ctx("בחבר־בני־אדם ששילם את הדיבידנד – {p}%")),
+    (_PR + "capital_gain_real_regular", "רווח הון ריאלי ליחיד — תקרה", "statute", "ordinance", "91",
+     pct_ctx("כאמור בסעיף 121, בשיעור שלא יעלה על {p}%, ויראו")),
+    (_PR + "capital_gain_real_significant_shareholder", "רווח הון ריאלי — בעל מניות מהותי", "statute", "ordinance", "91",
+     pct_ctx("יחויב במס בשיעור שלא יעלה על {p}%.")),
+    (_PR + "capital_gain_unlinked_bond_regular", "אג\"ח/מילווה/הלוואה לא צמודים", "statute", "ordinance", "91",
+     pct_ctx("שלא יעלה על {p}%, או של")),
+    (_PR + "capital_gain_unlinked_bond_significant_shareholder", "אג\"ח לא צמודה — בעל מניות מהותי", "statute", "ordinance", "91",
+     pct_ctx("או של {p}% לענין בעל מניות מהותי")),
+    (_PR + "capital_gain_leveraged_101a", "רווח הון במימון ממונף (101א(ב))", "statute", "ordinance", "101א",
+     pct_ctx("ניירות ערך במס בשיעור של {p}%")),
+    (_PR + "capital_gain_options_102_capital_track", "102 — מסלול רווח הון עם נאמן", "statute", "ordinance", "102",
+     pct_ctx("והוא יחויב עליו במס בשיעור של {p}%")),
+    (_PR + "mutual_fund_exempt_distribution_125b1", "חלוקה מקרן נאמנות פטורה", "statute", "ordinance", "125ב1",
+     pct_ctx("חייבים במס בשיעור של {p}%")),
+    (_PR + "inflationary_amount_91c", "סכום אינפלציוני חייב", "statute", "ordinance", "91",
+     pct_ctx("הסכום האינפלציוני החייב יהיה {p}%")),
+    (_PR + "interest_unlinked_deposits", "ריבית על נכס לא צמוד", "statute", "ordinance", "125ג",
+     pct_ctx("מריבית במס בשיעור של {p}%")),
+    (_PR + "interest_regular", "ריבית — תקרה כללית", "statute", "ordinance", "125ג",
+     pct_ctx("הכנסה מריבית בשיעור שלא יעלה על {p}%")),
+    (_PR + "rent_residential_10pct_track", "שכירות מגורים — מסלול 10%", "statute", "ordinance", "122",
+     pct_ctx("מס בשיעור של {p}% ממנה")),
+    (_PR + "significant_shareholder_threshold", "בעל מניות מהותי — סף החזקה", "statute", "ordinance", "88",
+     pct_ctx("ב־{p}% לפחות באחד או יותר")),
+    (_PR + "significant_shareholder_lookback_months", "בעל מניות מהותי — 12 חודשים אחורה (125ב(2))", "statute", "ordinance", "125ב",
+     lambda v: ["בשנים עשר החודשים שקדמו לו"] if v == 12 else ["?"]),
+    (_PR + "significant_shareholder_lookback_months", "בעל מניות מהותי — 12 חודשים אחורה (91(ב)(2))", "statute", "ordinance", "91",
+     lambda v: ["ב־12 החודשים שקדמו למכירה"] if v == 12 else ["?"]),
+    (_SW + "sale_real_gain_individual", "ניכוי במקור — מכירת ני\"ע ליחיד", "statute", "securities_wht_regs", "2",
+     pct_ctx("ינכה מס בשיעור של {p}% מרווח ההון הריאלי")),
+    (_SW + "sale_unlinked_individual", "ניכוי במקור — ני\"ע לא צמוד", "statute", "securities_wht_regs", "2",
+     pct_ctx("שאינו צמוד למדד, ינכה מס בשיעור של {p}% מרווח ההון")),
+    (_SW + "mutual_fund_exempt_unit_individual", "ניכוי במקור — קרן נאמנות פטורה", "statute", "securities_wht_regs", "3א",
+     pct_ctx("ינכה ממנו מס בשיעור של {p}%")),
+    (_SW + "dividend_individual_significant_shareholder", "ניכוי במקור מדיבידנד — בעל מניות מהותי", "statute",
+     "interest_dividend_wht_regs", "2", pct_ctx("שקדמו לתשלום – {p}%")),
+    (_SW + "dividend_individual_regular", "ניכוי במקור מדיבידנד — יחיד", "statute", "interest_dividend_wht_regs", "2",
+     pct_ctx("שאינו כמפורט בפסקה (1) – {p}%")),
+    (_SW + "bank_interest_individual", "ניכוי במקור — ריבית מתאגיד בנקאי", "statute", "interest_dividend_wht_regs", "4",
+     pct_ctx("ינכה ממנה מס בשיעור של {p}%, ואולם")),
+    (_SW + "bank_interest_unlinked_individual", "ניכוי במקור — ריבית בנקאית על נכס לא צמוד", "statute", "interest_dividend_wht_regs", "4",
+     pct_ctx("שאינו צמוד למדד, ינכה מס בשיעור של {p}%")),
+    # סכומים לפי שנה — בהקשר הערת התיאום ("בשנת 2023" / "בשנים 2024–2027")
+    *[(f"{_IR}{key}.{y}", f"{label} — {y}", "statute", "ordinance", sec, by_year(y))
+      for key, label, sec in (("ceiling_125d", "125ד — התקרה המוטבת", "125ד"),
+                              ("deduction_125d_b", "125ד(ב) — ניכוי מריבית", "125ד"),
+                              ("deduction_125d_c1", "125ד(ג)(1) — ניכוי בגיל פרישה", "125ד"),
+                              ("deduction_125d_c2", "125ד(ג)(2) — ניכוי בני זוג בגיל פרישה", "125ד"),
+                              ("max_exempt_125e", "125ה — פטור מרבי 35%", "125ה"))
+      for y in (2023, 2024, 2025, 2026, 2027)],
+    ("capital_markets.rd_loss_recognition_92a.max_investment", "92א(ב) — תקרת השקעה מזכה", "statute", "ordinance", "92א",
+     lambda v: ["עד לגובה של 5 מיליון שקלים חדשים"] if v == 5000000 else ["?"]),
+    ("capital_markets.rd_loss_recognition_92a.qualifying_period_end", "92א — סוף 'התקופה הקובעת'", "statute", "ordinance", "92א",
+     lambda v: ["(31 בדצמבר 2026)"] if v == "2026-12-31" else ["?"]),
+    ("capital_markets.rd_loss_recognition_92a.provision_sunset", "92א — סוף הוראת השעה", "statute", "ordinance", "92א",
+     lambda v: ["עד יום 31.12.2028"] if v == "2028-12-31" else ["?"]),
+    ("capital_markets.loss_offset_inflationary_ratio_92", "92(א)(1) — קיזוז מול סכום אינפלציוני", "statute", "ordinance", "92",
+     lambda v: ["כנגד שלושה וחצי שקלים חדשים"] if v == 3.5 else ["?"]),
+    # ── D07-F04: נכסים דיגיטליים/קריפטו — חלוקה לינארית (91(ב1)), מועדי הגדרה (88), דוח ומקדמה (91(ד))
+    ("capital_markets.linear_split_91b1.rate_fixed_to_change_date_regular", "91(ב1)(1)(א)(2) — שיעור בין המועד הקובע למועד השינוי", "statute", "ordinance", "91",
+     pct_ctx("כאמור בסעיף 121 בשיעור שלא יעלה על {p}%, ואולם")),
+    ("capital_markets.linear_split_91b1.rate_fixed_to_change_date_significant_shareholder", "91(ב1)(1)(א)(2) — כנ\"ל, בעל מניות מהותי", "statute", "ordinance", "91",
+     pct_ctx("(ב)(2) – בשיעור שלא יעלה על {p}%, ובהתקיים")),
+    ("capital_markets.linear_split_91b1.fixed_date", "88 — 'מועד קובע'", "statute", "ordinance", "88",
+     lambda v: ["(1 בינואר 2003)"] if v == "2003-01-01" else ["?"]),
+    ("capital_markets.linear_split_91b1.change_date", "88 — 'מועד השינוי'", "statute", "ordinance", "88",
+     lambda v: ["(1 בינואר 2012)"] if v == "2012-01-01" else ["?"]),
+    ("capital_markets.report_and_advance_91d.days_after_sale", "91(ד)(1) — דוח ומקדמה בתוך 30 יום", "statute", "ordinance", "91",
+     lambda v: [f"בתוך {int(v)} ימים מיום המכירה"]),
+    ("capital_markets.report_and_advance_91d.semiannual_report_months_days", "91(ד)(2ג)(ב) — דוח חצי-שנתי", "statute", "ordinance", "91",
+     lambda v: ["ביום 31 ביולי וביום 31 בינואר"] if v == ["07-31", "01-31"] else ["?"]),
+    # מס יסף — סכום הסף בהקשר השנה (השלמה ל-D01: הערכים הקיימים נבדקים רק כמחרוזת חשופה)
+    ("income_tax.history.2023.surtax_threshold", "121ב(א) — סף 2023 בהקשר השנה", "statute", "ordinance", "121ב", by_year(2023)),
+    ("income_tax.history.2024.surtax_threshold", "121ב(א) — סף 2024 בהקשר השנה", "statute", "ordinance", "121ב", by_year(2024)),
+    ("income_tax.history.2025.surtax_threshold", "121ב(א) — סף 2025 בהקשר השנה", "statute", "ordinance", "121ב", by_year(2025)),
+    ("income_tax.surtax.threshold_annual", "121ב(א) — סף 2026 בהקשר השנה", "statute", "ordinance", "121ב", by_year(2026)),
+    ("income_tax.history.2027.surtax_threshold", "121ב(א) — סף 2027 בהקשר השנה", "statute", "ordinance", "121ב", by_year(2027)),
+    # ── D03-F04: עצמאים — הוצאות מוכרות, קרן השתלמות, ניהול פנקסים, הגשת דוח, מקדמות וקנסות (בהקשר שנה: yr())
+    ("self_employed.expenses.light_refreshment_pct", "כיבוד קל — 80% (תקנה 2(1))", "statute", "expenses_regs", "2(1)", lambda v: [f"{int(round(v * 100))}% מההוצאות שהוצאו לכיבוד קל"]),
+    ("self_employed.expenses.clothing_pct", "ביגוד עבודה — 80% (תקנה 2(6))", "statute", "expenses_regs", "2(6)", lambda v: [f"{int(round(v * 100))}% מההוצאות שהוציא נישום לרכישת ביגוד"]),
+    ("self_employed.expenses.gifts_il_per_person_by_year.2023", "מתנות בישראל — 2023 (לאדם לשנה; הקפאה 120ב(ה))", "statute", "expenses_regs", "2(4)", yr(2023, "בשנת 2023", suffix=" לשנה לאדם")),
+    ("self_employed.expenses.gifts_il_per_person_by_year.2024", "מתנות בישראל — 2024 (לאדם לשנה; הקפאה 120ב(ה))", "statute", "expenses_regs", "2(4)", yr(2024, "בשנים 2024 עד 2027", suffix=" לשנה לאדם")),
+    ("self_employed.expenses.gifts_il_per_person_by_year.2025", "מתנות בישראל — 2025 (לאדם לשנה; הקפאה 120ב(ה))", "statute", "expenses_regs", "2(4)", yr(2025, "בשנים 2024 עד 2027", suffix=" לשנה לאדם")),
+    ("self_employed.expenses.gifts_il_per_person_by_year.2026", "מתנות בישראל — 2026 (לאדם לשנה; הקפאה 120ב(ה))", "statute", "expenses_regs", "2(4)", yr(2026, "בשנים 2024 עד 2027", suffix=" לשנה לאדם")),
+    ("self_employed.expenses.gifts_il_per_person_by_year.2027", "מתנות בישראל — 2027 (לאדם לשנה; הקפאה 120ב(ה))", "statute", "expenses_regs", "2(4)", yr(2027, "בשנים 2024 עד 2027", suffix=" לשנה לאדם")),
+    ("self_employed.expenses.gifts_abroad_usd_per_person", "מתנות מחוץ לישראל — 15$ לאדם לשנה (נקוב, ללא תיאום בנוסח)", "statute", "expenses_regs", "2(4)", lambda v: [f"{int(v)} דולר של ארצות הברית לשנה לאדם"]),
+    ("self_employed.expenses.mobile_phone_nondeductible_cap_by_year.2023", "טלפון נייד — סכום שאינו מותר (הנמוך עם מחצית) 2023", "statute", "expenses_regs", "2ב", yr(2023, "בשנים 2023 עד 2027")),
+    ("self_employed.expenses.mobile_phone_nondeductible_cap_by_year.2024", "טלפון נייד — סכום שאינו מותר (הנמוך עם מחצית) 2024", "statute", "expenses_regs", "2ב", yr(2024, "בשנים 2023 עד 2027")),
+    ("self_employed.expenses.mobile_phone_nondeductible_cap_by_year.2025", "טלפון נייד — סכום שאינו מותר (הנמוך עם מחצית) 2025", "statute", "expenses_regs", "2ב", yr(2025, "בשנים 2023 עד 2027")),
+    ("self_employed.expenses.mobile_phone_nondeductible_cap_by_year.2026", "טלפון נייד — סכום שאינו מותר (הנמוך עם מחצית) 2026", "statute", "expenses_regs", "2ב", yr(2026, "בשנים 2023 עד 2027")),
+    ("self_employed.expenses.mobile_phone_nondeductible_cap_by_year.2027", "טלפון נייד — סכום שאינו מותר (הנמוך עם מחצית) 2027", "statute", "expenses_regs", "2ב", yr(2027, "בשנים 2023 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2023.threshold", "טלפון קווי בבית — סף 2023 (תקנה 2ב(א)(1); ב-(א)(2) הערת העורך 2024–2025 בלבד)", "statute", "expenses_regs", "2ב", yr(2023, "בשנת 2023")),
+    ("self_employed.expenses.landline_home_office_by_year.2023.floor_up_to_threshold", "טלפון קווי בבית — החלק העולה על ... עד הסף 2023", "statute", "expenses_regs", "2ב", yr(2023, "בשנת 2023")),
+    ("self_employed.expenses.landline_home_office_by_year.2023.floor_above_threshold", "טלפון קווי בבית — החלק העולה על ... מעל הסף 2023", "statute", "expenses_regs", "2ב", yr(2023, "בשנת 2023")),
+    ("self_employed.expenses.landline_home_office_by_year.2024.threshold", "טלפון קווי בבית — סף 2024 (תקנה 2ב(א)(1); ב-(א)(2) הערת העורך 2024–2025 בלבד)", "statute", "expenses_regs", "2ב", yr(2024, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2024.floor_up_to_threshold", "טלפון קווי בבית — החלק העולה על ... עד הסף 2024", "statute", "expenses_regs", "2ב", yr(2024, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2024.floor_above_threshold", "טלפון קווי בבית — החלק העולה על ... מעל הסף 2024", "statute", "expenses_regs", "2ב", yr(2024, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2025.threshold", "טלפון קווי בבית — סף 2025 (תקנה 2ב(א)(1); ב-(א)(2) הערת העורך 2024–2025 בלבד)", "statute", "expenses_regs", "2ב", yr(2025, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2025.floor_up_to_threshold", "טלפון קווי בבית — החלק העולה על ... עד הסף 2025", "statute", "expenses_regs", "2ב", yr(2025, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2025.floor_above_threshold", "טלפון קווי בבית — החלק העולה על ... מעל הסף 2025", "statute", "expenses_regs", "2ב", yr(2025, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2026.threshold", "טלפון קווי בבית — סף 2026 (תקנה 2ב(א)(1); ב-(א)(2) הערת העורך 2024–2025 בלבד)", "statute", "expenses_regs", "2ב", yr(2026, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2026.floor_up_to_threshold", "טלפון קווי בבית — החלק העולה על ... עד הסף 2026", "statute", "expenses_regs", "2ב", yr(2026, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2026.floor_above_threshold", "טלפון קווי בבית — החלק העולה על ... מעל הסף 2026", "statute", "expenses_regs", "2ב", yr(2026, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2027.threshold", "טלפון קווי בבית — סף 2027 (תקנה 2ב(א)(1); ב-(א)(2) הערת העורך 2024–2025 בלבד)", "statute", "expenses_regs", "2ב", yr(2027, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2027.floor_up_to_threshold", "טלפון קווי בבית — החלק העולה על ... עד הסף 2027", "statute", "expenses_regs", "2ב", yr(2027, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_by_year.2027.floor_above_threshold", "טלפון קווי בבית — החלק העולה על ... מעל הסף 2027", "statute", "expenses_regs", "2ב", yr(2027, "בשנים 2024 עד 2027")),
+    ("self_employed.expenses.landline_home_office_pct", "טלפון קווי בבית — 80% (2ב(א)(1))", "statute", "expenses_regs", "2ב", lambda v: [f"הסכום בגובה {int(round(v * 100))}% מהוצאות החזקת הטלפון"]),
+    ("self_employed.expenses.dev_area_rent_monthly_cap_by_year.2023", "שכירות דירה באזור פיתוח 17(13) — 2023 (לחודש)", "statute", "ordinance", "17(13)", yr(2023, "בשנת 2023")),
+    ("self_employed.expenses.dev_area_rent_monthly_cap_by_year.2024", "שכירות דירה באזור פיתוח 17(13) — 2024 (לחודש)", "statute", "ordinance", "17(13)", yr(2024, "בשנים 2024–2027")),
+    ("self_employed.expenses.dev_area_rent_monthly_cap_by_year.2025", "שכירות דירה באזור פיתוח 17(13) — 2025 (לחודש)", "statute", "ordinance", "17(13)", yr(2025, "בשנים 2024–2027")),
+    ("self_employed.expenses.dev_area_rent_monthly_cap_by_year.2026", "שכירות דירה באזור פיתוח 17(13) — 2026 (לחודש)", "statute", "ordinance", "17(13)", yr(2026, "בשנים 2024–2027")),
+    ("self_employed.expenses.dev_area_rent_monthly_cap_by_year.2027", "שכירות דירה באזור פיתוח 17(13) — 2027 (לחודש)", "statute", "ordinance", "17(13)", yr(2027, "בשנים 2024–2027")),
+    ("self_employed.expenses.abroad_travel_2_2.lodging_threshold_usd.2024", "נסיעה לחו\"ל 2(2) — לינה — סף 70$ נקוב — 2024", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2024, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.lodging_threshold_usd.2025", "נסיעה לחו\"ל 2(2) — לינה — סף 70$ נקוב — 2025", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2025, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.lodging_threshold_usd.2026", "נסיעה לחו\"ל 2(2) — לינה — סף 70$ נקוב — 2026", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2026, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.recognized_lodging_cap_usd.2024", "נסיעה לחו\"ל 2(2) — לינה מוכרת — תקרה 160$ נקוב — 2024", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2024, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.recognized_lodging_cap_usd.2025", "נסיעה לחו\"ל 2(2) — לינה מוכרת — תקרה 160$ נקוב — 2025", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2025, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.recognized_lodging_cap_usd.2026", "נסיעה לחו\"ל 2(2) — לינה מוכרת — תקרה 160$ נקוב — 2026", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2026, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.daily_other_with_lodging_usd.2024", "נסיעה לחו\"ל 2(2) — הוצאות אחרות ליום עם לינה (45$ נקוב) — 2024", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2024, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.daily_other_with_lodging_usd.2025", "נסיעה לחו\"ל 2(2) — הוצאות אחרות ליום עם לינה (45$ נקוב) — 2025", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2025, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.daily_other_with_lodging_usd.2026", "נסיעה לחו\"ל 2(2) — הוצאות אחרות ליום עם לינה (45$ נקוב) — 2026", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2026, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.daily_other_no_lodging_usd.2024", "נסיעה לחו\"ל 2(2) — הוצאות אחרות ליום בלי לינה (75$ נקוב) — 2024", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2024, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.daily_other_no_lodging_usd.2025", "נסיעה לחו\"ל 2(2) — הוצאות אחרות ליום בלי לינה (75$ נקוב) — 2025", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2025, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.daily_other_no_lodging_usd.2026", "נסיעה לחו\"ל 2(2) — הוצאות אחרות ליום בלי לינה (75$ נקוב) — 2026", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2026, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.car_rental_daily_usd.2024", "נסיעה לחו\"ל 2(2) — שכירת רכב ליום (35$ נקוב) — 2024", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2024, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.car_rental_daily_usd.2025", "נסיעה לחו\"ל 2(2) — שכירת רכב ליום (35$ נקוב) — 2025", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2025, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.car_rental_daily_usd.2026", "נסיעה לחו\"ל 2(2) — שכירת רכב ליום (35$ נקוב) — 2026", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2026, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.education_monthly_per_child_usd.2024", "נסיעה לחו\"ל 2(2) — חינוך ילד לחודש (400$ נקוב) — 2024", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2024, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.education_monthly_per_child_usd.2025", "נסיעה לחו\"ל 2(2) — חינוך ילד לחודש (400$ נקוב) — 2025", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2025, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.education_monthly_per_child_usd.2026", "נסיעה לחו\"ל 2(2) — חינוך ילד לחודש (400$ נקוב) — 2026", "statute", "expenses_regs", "2(2)", lambda v: ["בשנת 2026, " + f"{int(v)}$"]),
+    ("self_employed.expenses.abroad_travel_2_2.over_threshold_lodging_pct", "לינה מעל הסף — 75% (2(2)(ב)(1)(ב)(2))", "statute", "expenses_regs", "2(2)", lambda v: [f"{int(round(v * 100))}% מהוצאות הלינה המוכרות"]),
+    ("self_employed.expenses.abroad_travel_2_2.listed_places_max_pct", "מקומות ברשימה — עד 125% (2(2)(ה))", "statute", "expenses_regs", "2(2)", lambda v: [f"עד {int(round(v * 100))}% מסכומי ההוצאות"]),
+    ("self_employed.car_expenses.general_pct", "הוצאות רכב — רכב כללי (נקוב; ללא שנה)", "statute", "car_expenses_regs", "2", lambda v: [(lambda p: f"בגובה {p}% מהוצאות החזקת הרכב")(f"{v * 100:g}")]),
+    ("self_employed.car_expenses.motorcycle_l3_pct", "הוצאות רכב — אופנוע L3 (1א) (נקוב; ללא שנה)", "statute", "car_expenses_regs", "2", lambda v: [(lambda p: f"בגובה {p}% מהוצאות החזקת הרכב")(f"{v * 100:g}")]),
+    ("self_employed.car_expenses.taxi_bus_m1_pct", "הוצאות רכב — מונית/אוטובוס M1 (1ב) (נקוב; ללא שנה)", "statute", "car_expenses_regs", "2", lambda v: [(lambda p: f"בגובה {p}% מהוצאת החזקת הרכב")(f"{v * 100:g}")]),
+    ("self_employed.car_expenses.patrol_desert_m1_pct", "הוצאות רכב — רכב סיור/מדברי M1 (1ג) (נקוב; ללא שנה)", "statute", "car_expenses_regs", "2", lambda v: [(lambda p: f"בגובה {p}% מהוצאות החזקת הרכב")(f"{v * 100:g}")]),
+    ("self_employed.car_expenses.driving_instruction_pct", "הוצאות רכב — רכב להוראת נהיגה (1ד) (נקוב; ללא שנה)", "statute", "car_expenses_regs", "2", lambda v: [(lambda p: f"בגובה {p}% מהוצאות החזקת הרכב")(f"{v * 100:g}")]),
+    ("self_employed.car_expenses.driving_instruction_two_cars_pct", "הוצאות רכב — הוראת נהיגה — שני כלי רכב, אחד אוטומטי (1ד) (נקוב; ללא שנה)", "statute", "car_expenses_regs", "2", lambda v: [(lambda p: f"במקום ”77.5%“ יקראו ”{p}%“")(f"{v * 100:g}")]),
+    ("self_employed.study_fund.income_cap_by_year.2023", "קרן השתלמות עצמאי — הכנסה קובעת 2023 (17(5א))", "statute", "ordinance", "17(5א)", yr(2023, "בשנת 2023")),
+    ("self_employed.study_fund.income_cap_by_year.2024", "קרן השתלמות עצמאי — הכנסה קובעת 2024 (17(5א))", "statute", "ordinance", "17(5א)", yr(2024, "בשנים 2024–2027")),
+    ("self_employed.study_fund.income_cap_by_year.2025", "קרן השתלמות עצמאי — הכנסה קובעת 2025 (17(5א))", "statute", "ordinance", "17(5א)", yr(2025, "בשנים 2024–2027")),
+    ("self_employed.study_fund.income_cap_by_year.2026", "קרן השתלמות עצמאי — הכנסה קובעת 2026 (17(5א))", "statute", "ordinance", "17(5א)", yr(2026, "בשנים 2024–2027")),
+    ("self_employed.study_fund.income_cap_by_year.2027", "קרן השתלמות עצמאי — הכנסה קובעת 2027 (17(5א))", "statute", "ordinance", "17(5א)", yr(2027, "בשנים 2024–2027")),
+    ("savings.study_fund_self_employed_income_cap", "קרן השתלמות עצמאי — הכנסה קובעת (שנת 2026)", "statute", "ordinance", "17(5א)", yr(2026, "בשנים 2024–2027")),
+    ("savings.study_fund_self_employed_deductible_rate", "קרן השתלמות עצמאי — 4.5% מההכנסה הקובעת", "statute", "ordinance", "17(5א)", lambda v: [f"{round(v * 100, 2):g}% מהכנסתו הקובעת"]),
+    ("savings.study_fund_self_employed_deductible_cap", "קרן השתלמות עצמאי — תקרת ניכוי (4.5% × הכנסה קובעת, מעוגל)", "derived", "ordinance", "17(5א)", lambda v: [f"{int(get('savings.study_fund_self_employed_income_cap')):,}"] if abs(v - get("savings.study_fund_self_employed_deductible_rate") * get("savings.study_fund_self_employed_income_cap")) < 1 else ["?"]),
+    ("self_employed.study_fund.exempt_deposit_9_16b_by_year.2023", "קרן השתלמות עצמאי — ההפקדה המוטבת לפטור במשיכה 2023 (9(16ב))", "statute", "ordinance", "9(16ב)", yr(2023, "בשנת 2023")),
+    ("self_employed.study_fund.exempt_deposit_9_16b_by_year.2024", "קרן השתלמות עצמאי — ההפקדה המוטבת לפטור במשיכה 2024 (9(16ב))", "statute", "ordinance", "9(16ב)", yr(2024, "בשנת 2024")),
+    ("self_employed.study_fund.exempt_deposit_9_16b_by_year.2025", "קרן השתלמות עצמאי — ההפקדה המוטבת לפטור במשיכה 2025 (9(16ב))", "statute", "ordinance", "9(16ב)", yr(2025, "בשנים 2025 ו־2026")),
+    ("self_employed.study_fund.exempt_deposit_9_16b_by_year.2026", "קרן השתלמות עצמאי — ההפקדה המוטבת לפטור במשיכה 2026 (9(16ב))", "statute", "ordinance", "9(16ב)", yr(2026, "בשנים 2025 ו־2026")),
+    ("savings.study_fund_self_employed_cg_exempt_deposit_cap", "ההפקדה המוטבת 9(16ב) — 2026 (שם המפתח 'cg_exempt' מטעה: זהו פטור על משיכה, לא רווח הון)", "statute", "ordinance", "9(16ב)", yr(2026, "בשנים 2025 ו־2026")),
+    ("self_employed.ni_deduction_47a_pct", "ניכוי 52% מדמי ביטוח לאומי של עצמאי (47א(א))", "statute", "ordinance", "47א", lambda v: [f"ניכוי של {int(round(v * 100))}% מהסכום ששילם"]),
+    ("self_employed.bookkeeping.thresholds_no_year.service_provider.double_entry_turnover_above", "פנקסים — נותן שירות — חשבונאות כפולה מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#20", lambda v: [f"נותן שירות שמחזור עסקו עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.service_provider.mid_tier_turnover_above", "פנקסים — נותן שירות — דרגה בינונית מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#20", lambda v: [f"נותן שירות שמחזור עסקו עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.service_provider.mid_tier_employees_min", "פנקסים — נותן שירות — מועסקים (דרגה בינונית) (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#20", lambda v: [f"אך בעסקו {int(v):,} מועסקים או יותר"]),
+    ("self_employed.bookkeeping.thresholds_no_year.service_provider.inventory_material_value", "פנקסים — מלאי מהותי — ערך מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#20", lambda v: [f"ערך המלאי עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.retailer.double_entry_turnover_above", "פנקסים — קמעונאי — חשבונאות כפולה מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#12", lambda v: [f"קמעונאי שמחזור עסקו עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.retailer.mid_tier_turnover_above", "פנקסים — קמעונאי — דרגה ב' מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#12", lambda v: [f"קמעונאי שמחזור עסקו עולה על {int(v):,} שקלים חדשים ואינו עולה על 3,800,000"]),
+    ("self_employed.bookkeeping.thresholds_no_year.retailer.low_tier_turnover_above", "פנקסים — קמעונאי — דרגה ג' מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#12", lambda v: [f"קמעונאי שמחזור עסקו עולה על {int(v):,} שקלים חדשים ואינו עולה על 2,150,000"]),
+    ("self_employed.bookkeeping.thresholds_no_year.wholesaler.double_entry_turnover_above", "פנקסים — סיטונאי — חשבונאות כפולה מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#11", lambda v: [f"סיטונאי שמחזור עסקו עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.wholesaler.mid_tier_turnover_above", "פנקסים — סיטונאי — דרגה ב' מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#11", lambda v: [f"סיטונאי שמחזור עסקו עולה על {int(v):,} שקלים חדשים אך אינו עולה על 10,100,000"]),
+    ("self_employed.bookkeeping.thresholds_no_year.manufacturer.double_entry_turnover_above", "פנקסים — יצרן — חשבונאות כפולה מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#10", lambda v: [f"יצרן שמחזור עסקו עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.manufacturer.tier_b_turnover_above", "פנקסים — יצרן — דרגה ב' מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#10", lambda v: [f"יצרן שמחזור עסקו עולה על {int(v):,} שקלים חדשים אך אינו עולה על 10,100,000"]),
+    ("self_employed.bookkeeping.thresholds_no_year.manufacturer.tier_c_turnover_above", "פנקסים — יצרן — דרגה ג' מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#10", lambda v: [f"יצרן שמחזור עסקו עולה על {int(v):,} שקלים חדשים אך אינו עולה על 3,800,000"]),
+    ("self_employed.bookkeeping.thresholds_no_year.contractor.double_entry_turnover_above", "פנקסים — קבלן — חשבונאות כפולה מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#13", lambda v: [f"קבלן שעלות הבניה בעסקו או מחזור עסקו עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.contractor.mid_tier_turnover_above", "פנקסים — קבלן — דרגה ב' מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#13", lambda v: [f"עולה על {int(v):,} שקלים חדשים ואינה עולה על 3,800,000 שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.contractor.work_account_unit_price_above", "פנקסים — קבלן — חשבון עבודה ליחידת בניה מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#13", lambda v: [f"לכל יחידת בניה שמחירה נקבע בסכום העולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.real_estate_dealer.double_entry_turnover_above", "פנקסים — סוחר מקרקעין — חשבונאות כפולה מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#18", lambda v: [f"סוחר מקרקעין שמחזור עסקו בתוספת עלות המלאי לסוף השנה הקובעת, עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.real_estate_broker.double_entry_annual_commission_above", "פנקסים — מתווך מקרקעין — עמלה שנתית מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#18", lambda v: [f"מתווך מקרקעין שעמלתו השנתית עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.car_dealer.double_entry_turnover_above", "פנקסים — סוחר רכב — חשבונאות כפולה מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#19", lambda v: [f"סוחר רכב שמחזור עסקו עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.car_broker.double_entry_annual_commission_above", "פנקסים — מתווך רכב — עמלה שנתית מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#19", lambda v: [f"מתווך רכב שעמלתו השנתית עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.farmer.double_entry_turnover_above", "פנקסים — חקלאי — חשבונאות כפולה מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#21", lambda v: [f"חקלאי שמחזורו בחקלאות עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.farmer.mid_tier_turnover_above", "פנקסים — חקלאי — דרגה ב' מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "2#21", lambda v: [f"חקלאי שמחזורו בחקלאות עולה על {int(v):,} שקלים חדשים אך אינו עולה על 5,100,000"]),
+    ("self_employed.bookkeeping.thresholds_no_year.garage.tier_a_turnover_above", "פנקסים — מוסך — דרגה א' מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "5#12", lambda v: [f"כשמחזור עסקו עולה על {int(v):,} שקלים חדשים"]),
+    ("self_employed.bookkeeping.thresholds_no_year.garage.tier_b_turnover_above", "פנקסים — מוסך — דרגה ב' מעל (ללא הערת תיאום/שנה בנוסח)", "statute", "bookkeeping_regs", "5#12", lambda v: [f"כשמחזור עסקו עולה על {int(v):,} שקלים חדשים ואינו עולה על 2,950,000"]),
+    ("self_employed.bookkeeping.reg2_exempt_if_withheld_pct", "תקנה 2(א)(1) — פטור מניהול מערכת חשבונות אם נוכה ≥40%", "statute", "bookkeeping_regs", "2", lambda v: [f"בשיעור שאינו נמוך מ{chr(0x5be)}{int(round(v * 100))}%"]),
+    ("self_employed.bookkeeping.reg2_exempt_if_withheld_pct_with_assessor_approval", "תקנה 2(א)(1) — באישור פקיד שומה ≥30%", "statute", "bookkeeping_regs", "2", lambda v: [f"בשיעור שאינו נמוך מ{chr(0x5be)}{int(round(v * 100))}%"]),
+    ("self_employed.bookkeeping.retention_years_from_tax_year_end", "תקנה 25(ג) — שמירה 7 שנים מתום שנת המס (או 6 מהגשה, המאוחר)", "statute", "bookkeeping_regs", "25", lambda v: ["במשך שבע שנים מתום שנת המס"] if v == 7 else ["?"]),
+    ("self_employed.bookkeeping.retention_years_from_filing", "תקנה 25(ג) — 6 שנים מיום הגשת הדוח", "statute", "bookkeeping_regs", "25", lambda v: ["במשך שש שנים מיום הגשת הדו״ח"] if v == 6 else ["?"]),
+    ("self_employed.bookkeeping.retention_years_ancillary_docs", "תקנה 25(ד) — מסמכים נלווים 3 שנים מהגשה", "statute", "bookkeeping_regs", "25", lambda v: ["יישמרו במשך שלוש שנים לפחות"] if v == 3 else ["?"]),
+    ("self_employed.bookkeeping.books_committee_appeal_days_130d", "130(ד)(1) — ערר לוועדה לקבילות פנקסים: 30 יום", "statute", "ordinance", "130", lambda v: [f"תוך {int(v)} יום מיום קבלת ההודעה"]),
+    ("self_employed.bookkeeping.books_committee_request_months_130a2", "130(א)(2) — ערר על דחיית בקשה לשינוי הוראות: שלושה חדשים", "statute", "ordinance", "130", lambda v: ["תוך שלושה חדשים"] if v == 3 else ["?"]),
+    ("self_employed.bookkeeping.inadmissible_books_review_request_days_130i2", "130(יא)(2) — בקשה לעיון חוזר: 30 ימים", "statute", "ordinance", "130", lambda v: [f"בתוך {int(v)} ימים מיום קבלת ההחלטה"]),
+    ("self_employed.bookkeeping.inadmissible_books_appeal_days_130i2", "130(יא)(2) — ערעור: 60 ימים", "statute", "ordinance", "130", lambda v: [f"יהיה {int(v)} ימים מיום מתן החלטתו"]),
+    ("self_employed.filing.tiny_business_turnover_ceiling_by_year.2024", "עסק זעיר 87ב(1) = תקרת עוסק פטור (חוק מע\"מ 1) — 2024", "statute", "vat", "1", yr(2024, "בשנים 2024 ו־2025")),
+    ("self_employed.filing.tiny_business_turnover_ceiling_by_year.2025", "עסק זעיר 87ב(1) = תקרת עוסק פטור (חוק מע\"מ 1) — 2025", "statute", "vat", "1", yr(2025, "בשנים 2024 ו־2025")),
+    ("self_employed.filing.tiny_business_turnover_ceiling_by_year.2026", "עסק זעיר 87ב(1) = תקרת עוסק פטור (חוק מע\"מ 1) — 2026", "statute", "vat", "1", yr(2026, "בשנת 2026")),
+    ("self_employed.filing.tiny_business_deduction_pct_87d", "בעל עסק זעיר — ניכוי 30% ממחזור (87ד(א))", "statute", "ordinance", "87ד", lambda v: [f"{int(round(v * 100))}% ממחזור העסקאות"]),
+    ("self_employed.filing.online_report_exemption_income_by_year.2023.single", "פטור מדוח עצמאי מקוון — יחיד 2023 (131(ב2) הערה)", "statute", "ordinance", "131", lambda v: [f"בשנת 2023, " + f"{int(v):,} ש״ח ליחיד"]),
+    ("self_employed.filing.online_report_exemption_income_by_year.2023.couple", "פטור מדוח עצמאי מקוון — זוג 2023 (131(ב2) הערה)", "statute", "ordinance", "131", lambda v: [f"בשנת 2023, " + f"{int(get('self_employed.filing.online_report_exemption_income_by_year.2023.single')):,} ש״ח ליחיד, {int(v):,} ש״ח לזוג"]),
+    ("self_employed.filing.online_report_exemption_income_by_year.2024.single", "פטור מדוח עצמאי מקוון — יחיד 2024 (131(ב2) הערה)", "statute", "ordinance", "131", lambda v: [f"בשנת 2024, " + f"{int(v):,} ש״ח ליחיד"]),
+    ("self_employed.filing.online_report_exemption_income_by_year.2024.couple", "פטור מדוח עצמאי מקוון — זוג 2024 (131(ב2) הערה)", "statute", "ordinance", "131", lambda v: [f"בשנת 2024, " + f"{int(get('self_employed.filing.online_report_exemption_income_by_year.2024.single')):,} ש״ח ליחיד, {int(v):,} ש״ח לזוג"]),
+    ("self_employed.filing.online_report_exemption_income_by_year.2025.single", "פטור מדוח עצמאי מקוון — יחיד 2025 (131(ב2) הערה)", "statute", "ordinance", "131", lambda v: [f"בשנת 2025, " + f"{int(v):,} ש״ח ליחיד"]),
+    ("self_employed.filing.online_report_exemption_income_by_year.2025.couple", "פטור מדוח עצמאי מקוון — זוג 2025 (131(ב2) הערה)", "statute", "ordinance", "131", lambda v: [f"בשנת 2025, " + f"{int(get('self_employed.filing.online_report_exemption_income_by_year.2025.single')):,} ש״ח ליחיד, {int(v):,} ש״ח לזוג"]),
+    ("self_employed.filing.exemption_regs_tables_2023_2026.table_1_salary_like", "תקנות פטור מדוח — טבלה 1 בנספחים (משכורת, תוספת א׳ — זיהוי לפי סדר; לאמת) 2023–2026", "statute", "filing_exemption_regs", "?", lambda v: [f"בשנים 2023–2026, {int(v):,} ש״ח"]),
+    ("self_employed.filing.exemption_regs_tables_2023_2026.table_2_rent_like", "תקנות פטור מדוח — טבלה 2 בנספחים (הכנסה נוספת/שכירות — זיהוי לפי סדר; לאמת) 2023–2026", "statute", "filing_exemption_regs", "?#2", lambda v: [f"בשנים 2023–2026, {int(v):,} ש״ח"]),
+    ("self_employed.filing.exemption_regs_tables_2023_2026.table_3a_unlabelled", "תקנות פטור מדוח — טבלה 3א בנספחים (זיהוי לפי סדר; לאמת) 2023–2026", "statute", "filing_exemption_regs", "?#3", lambda v: [f"בשנים 2023–2026, {int(v):,} ש״ח"]),
+    ("self_employed.filing.exemption_regs_tables_2023_2026.table_3b_unlabelled", "תקנות פטור מדוח — טבלה 3ב בנספחים (זיהוי לפי סדר; לאמת) 2023–2026", "statute", "filing_exemption_regs", "?#3", lambda v: [f"בשנים 2023–2026, {int(v):,} ש״ח"]),
+    ("self_employed.filing.exemption_regs_3a6b_foreign_assets_2023_2026", "תקנה 3(א)(6)(ב) — נכסי חוץ מעל (2023–2026)", "statute", "filing_exemption_regs", "3", lambda v: [f"בשנים 2023–2026, {int(v):,} ש״ח"]),
+    ("self_employed.filing.exemption_regs_3a8_surtax_2024_2027", "תקנה 3(א)(8) — מס נוסף 121ב (2024–2027)", "statute", "filing_exemption_regs", "3", lambda v: [f"בשנים 2024–2027, {int(v):,} ש״ח"]),
+    ("self_employed.filing.deadline_regular_132a", "132(א) — מועד הגשה: 30 באפריל", "statute", "ordinance", "132", lambda v: ["30 באפריל"] if v == "04-30" else ["?"]),
+    ("self_employed.filing.deadline_double_entry_or_online_132b", "132(ב)(1),(1א) — חשבונאות כפולה / דוח עצמאי מקוון: 31 במאי", "statute", "ordinance", "132", lambda v: ["31 במאי"] if v == "05-31" else ["?"]),
+    ("self_employed.advances.monthly_pct_of_prior_year_tax", "מקדמות 175(א) — 10% מהמס לשנה הקובעת", "statute", "ordinance", "175", lambda v: [f"מקדמה של {int(round(v * 100))}% מסכום המס"]),
+    ("self_employed.advances.installments_feb_to_nov", "מקדמות 175(א) — עשרה תשלומים פברואר–נובמבר", "statute", "ordinance", "175", lambda v: ["עשרת החדשים פברואר עד נובמבר"] if v == 10 else ["?"]),
+    ("self_employed.advances.payment_day_of_month", "מקדמות 175(א) — ב-15 בחודש", "statute", "ordinance", "175", lambda v: ["ביום החמישה עשר"] if v == 15 else ["?"]),
+    # ── D11-F04: חברה משפחתית / שקופה / חברת בית — 125ב(3)
+    (_PR + "dividend_family_company_125b3", "דיבידנד בידי חברה משפחתית — 125ב(3)", "statute", "ordinance", "125ב",
+     pct_ctx("(3) דיבידנד בידי חברה משפחתית – {p}%")),
+    (_PR + "dividend_family_company_significant_125b3", "דיבידנד בידי חברה משפחתית, נישום בעל מניות מהותי — 125ב(3)", "statute", "ordinance", "125ב",
+     pct_ctx("בחברה ששילמה את הדיבידנד – {p}%")),
+    ("self_employed.advances.family_company_dividend_addition_pct_175e", "מקדמות 175(ה) — חברה משפחתית שקיבלה דיבידנד: +25% מהדיבידנד", "statute", "ordinance", "175", lambda v: [f"בשיעור של {int(round(v * 100))}% מסכום הדיבידנד"]),
+    ("self_employed.penalties.late_filing_monthly_base_2016_188a", "188(א) — קנס איחור בהגשת דוח לחודש (נקוב נכון ל-2016; תיאום לשנה לא בנוסח)", "statute", "ordinance", "188", lambda v: [f"קנס של {int(v)} שקלים חדשים ((נכון לשנת 2016))"]),
+    ("self_employed.penalties.withholding_report_monthly_base_2016_188cd", "188(ג),(ד) — דוחות ניכוי/נוספים לחודש (נקוב נכון ל-2016)", "statute", "ordinance", "188", lambda v: [f"קנס של {int(v)} שקלים חדשים ((נכון לשנת 2016))"]),
+    ("self_employed.penalties.missing_withholding_form_per_person_base_2016_188f", "188(ו) — אי-מסירת טופס ניכוי לכל אדם (נקוב נכון ל-2016)", "statute", "ordinance", "188", lambda v: [f"בסכום של {int(v)} ש״ח ((נכון לשנת 2016))"]),
+    ("self_employed.penalties.deficit_fine_pct_191b", "191(ב) — קנס גרעון 15%", "statute", "ordinance", "191", lambda v: [f"בקנס בשיעור של {int(round(v * 100))}% מסכום הגרעון"]),
+    ("self_employed.penalties.deficit_threshold_pct_of_tax_191b", "191(ב) — גרעון העולה על 50% מהמס", "statute", "ordinance", "191", lambda v: [f"גרעון העולה על {int(round(v * 100))}% מהמס"]),
+    ("self_employed.penalties.deficit_fine_pct_191g1", "191(ג1) — קנס 30% (עמדה חייבת בדיווח וכו')", "statute", "ordinance", "191", lambda v: [f"קנס בשיעור של {int(round(v * 100))}% מסכום הגירעון"]),
+    ("self_employed.penalties.deficit_threshold_191g1", "191(ג1) — גירעון מעל 500 אלף ₪", "statute", "ordinance", "191", lambda v: [f"בסכום העולה על {int(v // 1000)} אלף שקלים חדשים"]),
+    # ── D08-F04: בעלי שליטה — 62א, 3(ט), 3(ט1), 3(י), 77, 81ב; בנוסף: רכיבי ב"ל של בעל שליטה ושיעורי מס משולבים
+    ("national_insurance.controlling_shareholder.employee.reduced.health", "בעל שליטה — בריאות שכיר מופחת", "official", "btl", "health.reduced.employee", None),
+    ("national_insurance.controlling_shareholder.employee.full.health", "בעל שליטה — בריאות שכיר מלא", "official", "btl", "health.full.employee", None),
+    ("national_insurance.controlling_shareholder.employee.reduced.ni", "בעל שליטה — ב\"ל שכיר מופחת (סה\"כ שכיר פחות בריאות)", "official", "btl",
+     "columns.controlling_shareholder.reduced_total_employee-health.reduced.employee", None),
+    ("national_insurance.controlling_shareholder.employee.full.ni", "בעל שליטה — ב\"ל שכיר מלא (סה\"כ שכיר פחות בריאות)", "official", "btl",
+     "columns.controlling_shareholder.full_total_employee-health.full.employee", None),
+    ("corporate.combined_23_30", "מס משולב: חברה 23% + דיבידנד 30% (1-(1-0.23)(1-0.30))", "derived", "ordinance", "125ב",
+     lambda v: (["בחבר־בני־אדם ששילם את הדיבידנד – 30%"]
+                if abs(1 - (1 - DATA["corporate"]["corporate_tax_rate"]) * (1 - DATA["income_tax"]["passive_income_rates"]["dividend_significant_shareholder"]) - v) < 0.0005 else ["?"])),
+    ("corporate.combined_23_30_with_surtax_5", "מס משולב כולל מס יסף 3%+2% (1-(1-0.23)(1-0.30-0.05))", "derived", "ordinance", "125ב",
+     lambda v: (["בחבר־בני־אדם ששילם את הדיבידנד – 30%"]
+                if abs(1 - (1 - DATA["corporate"]["corporate_tax_rate"]) * (1 - DATA["income_tax"]["passive_income_rates"]["dividend_significant_shareholder"]
+                                                                          - DATA["income_tax"]["surtax"]["rate_general"] - DATA["income_tax"]["surtax"]["rate_additional_capital"]) - v) < 0.0005 else ["?"])),
+    ("corporate.controlling_shareholders.loan_3t_controlling_pct", "3(ט)(1)(ג) — בעל שליטה: 5% מההון המונפק", "statute", "ordinance", "3(ט)",
+     pct_ctx("{p}% לפחות מהון המניות שהוצא")),
+    ("corporate.controlling_shareholders.withdrawal_3t1_cumulative_threshold", "3(ט1)(1) — סף משיכות מצטבר (100,000 ₪; כתוב במילים)", "statute", "ordinance", "3(ט1)",
+     lambda v: ["על מאה אלף שקלים חדשים"] if v == 100000 else ["?"]),
+    ("corporate.controlling_shareholders.interest_3i_by_year.2023", "תקנה 2(א) לתקנות שיעור ריבית 3(י) — 2023", "statute", "interest_3i_regs", "2",
+     lambda v: [f"בשנת 2023, {round(v * 100, 2):g}%"]),
+    ("corporate.controlling_shareholders.interest_3i_by_year.2024", "תקנה 2(א) לתקנות שיעור ריבית 3(י) — 2024", "statute", "interest_3i_regs", "2",
+     lambda v: [f"בשנת 2024, {v * 100:.2f}%"]),
+    ("corporate.controlling_shareholders.interest_3i_by_year.2025", "תקנה 2(א) לתקנות שיעור ריבית 3(י) — 2025", "statute", "interest_3i_regs", "2",
+     lambda v: [f"בשנת 2025, {v * 100:.2f}%"]),
+    ("corporate.controlling_shareholders.interest_3i_by_year.2026", "תקנה 2(א) לתקנות שיעור ריבית 3(י) — 2026", "statute", "interest_3i_regs", "2",
+     lambda v: [f"בשנת 2026, {v * 100:.2f}%"]),
+    ("corporate.controlling_shareholders.deemed_dividend_77.min_distribution_pct", "77(א) — חלוקה מינימלית 50% מהרווחים", "statute", "ordinance", "77",
+     pct_ctx("בשיעור של {p}% לפחות מתוך רווחיה")),
+    ("corporate.controlling_shareholders.deemed_dividend_77.years", "77(א) — חמש שנים לחלוקה", "statute", "ordinance", "77",
+     lambda v: ["עד תום חמש שנים"] if v == 5 else ["?"]),
+    ("corporate.controlling_shareholders.deemed_dividend_77.accumulated_floor", "77(א) — רווחים נצברים מעל 10 מיליון ₪ (במילים)", "statute", "ordinance", "77",
+     lambda v: ["עולים על עשרה מיליון שקלים חדשים"] if v == 10_000_000 else ["?"]),
+    ("corporate.controlling_shareholders.deemed_dividend_77.post_instruction_floor", "77(א) — רצפת רווחים נצברים אחרי הוראה: 6 מיליון ₪ (במילים)", "statute", "ordinance", "77",
+     lambda v: ["משישה מיליון שקלים חדשים"] if v == 6_000_000 else ["?"]),
+    ("corporate.controlling_shareholders.deemed_dividend_77.max_deemed_pct", "77(א) — עד 50% מהרווחים רואים כמחולקים", "statute", "ordinance", "77",
+     pct_ctx("בחלק של עד {p}% מרווחיה")),
+    ("corporate.controlling_shareholders.retained_profits_exemptions_81b.loss_pct_of_accumulated", "81ב(ב)(1) — הפסד מעל 10% מהרווחים הנצברים", "statute", "ordinance", "81ב",
+     pct_ctx("עולה על {p}% מסכום הרווחים הנצברים")),
+    ("corporate.controlling_shareholders.retained_profits_exemptions_81b.dividend_pct_of_excess", "81ב(ב)(2) — דיבידנד מעל 50% מהרווחים העודפים", "statute", "ordinance", "81ב",
+     pct_ctx("עולה על {p}% מסכום הרווחים העודפים")),
+    ("corporate.controlling_shareholders.retained_profits_exemptions_81b.dividend_pct_of_accumulated", "81ב(ב)(3) — דיבידנד 6% או יותר מהרווחים הנצברים", "statute", "ordinance", "81ב",
+     pct_ctx("הוא בשיעור של {p}% או יותר")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.officer_exception_holding_pct", "62א(א)(1) — חריג נושא משרה: 25% באחר", "statute", "ordinance", "62א",
+     pct_ctx("ב־{p}% או יותר באחד מאמצעי השליטה")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.employee_test_income_pct", "62א(א)(3) — מבחן 70% מההכנסה", "statute", "ordinance", "62א",
+     pct_ctx("אם מקורן של {p}% או יותר")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.employee_test_min_employees", "62א(א)(5) — ארבעה מועסקים (פטור ממבחן 70%)", "statute", "ordinance", "62א",
+     lambda v: ["המעסיקה ארבעה מועסקים או יותר"] if v == 4 else ["?"]),
+    ("corporate.controlling_shareholders.personal_exertion_62a.material_holder_pct", "62א(א1)(2)(ג) — מחזיק מהותי 30%", "statute", "ordinance", "62א",
+     pct_ctx("ב־{p}% לפחות מסוג כלשהו של אמצעי השליטה")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.high_labor_turnover_cap_per_controller", "62א(א1)(1)(א) — 30 מיליון ₪ לכל בעל שליטה", "statute", "ordinance", "62א",
+     lambda v: ["30 מיליון שקלים חדשים"] if v == 30_000_000 else ["?"]),
+    ("corporate.controlling_shareholders.personal_exertion_62a.profitability_threshold", "62א(א1)(1)(ב) — שיעור רווחיות מעל 25%", "statute", "ordinance", "62א",
+     pct_ctx("שיעור הרווחיות של חברת המעטים עלה על {p}%")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.high_labor_deduction_share", "62א(א1)(1) — הפחתת 25% מההפרש", "statute", "ordinance", "62א",
+     pct_ctx("בהפחתת סכום השווה למכפלה של {p}%")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.deemed_share_a2_a3", "62א(א3) — 55% מהדיבידנד שחולק לחברת מעטים", "statute", "ordinance", "62א",
+     pct_ctx("{p}% מסכום הדיבידנד שחולק לחברת מעטים")),
+    ("corporate.controlling_shareholders.personal_exertion_62a.accumulated_profits_ceiling", "62א(א1)(2)(ג)(2) — רווחים נצברים עד 750 אלף ₪", "statute", "ordinance", "62א",
+     lambda v: ["750 אלף שקלים חדשים"] if v == 750_000 else ["?"]),
+    # ── D10-F04: חברות — שיעורי מס חברות מועדפים (חוק לעידוד השקעות הון) ו-Pillar Two
+    ("corporate.preferred_enterprise_rate", "51טז(2) — חברה מועדפת, מחוץ לאזור פיתוח א׳: 16%", "statute", "encouragement", "51טז",
+     pct_ctx("באזור שאינו אזור פיתוח א׳ – {p}%")),
+    ("corporate.preferred_enterprise_dev_zone_a", "51טז(1) — חברה מועדפת, אזור פיתוח א׳: 7.5%", "statute", "encouragement", "51טז",
+     pct_ctx("(1) נמצא המפעל המועדף באזור פיתוח א׳ – {p}%")),
+    ("corporate.preferred_tech_enterprise_rate", "51כה(1) — מפעל טכנולוגי מועדף: 12%", "statute", "encouragement", "51כה",
+     pct_ctx("(1) על הכנסה טכנולוגית מועדפת חייבת של חברה מועדפת בעלת מפעל טכנולוגי מועדף, יוטל מס חברות בשיעור של {p}%")),
+    ("corporate.special_preferred_tech_rate", "51כה(3) — מפעל טכנולוגי מועדף מיוחד: 6%", "statute", "encouragement", "51כה",
+     pct_ctx("בעלת מפעל טכנולוגי מועדף מיוחד, יוטל מס חברות בשיעור של {p}%")),
+    ("corporate.pillar_two_qdmtt", "מס משלים מקומי (QDMTT) 15% — הדין אינו בספרייה", "external",
+     "", "מס משלים מקומי מוכר (Pillar Two) — הדין אינו בספרייה (🟡); לאמת מול רשומות / מאגר החקיקה הלאומי", None),
+    # ── D12-F04: נאמנויות (75ג–75יח; 131(א)(5ב))
+    ("trusts.close_relatives_distribution_rate", "75ח1(ד)(2) — נאמנות קרובים: חלוקה מהכנסות חו\"ל 30%", "statute", "ordinance", "75ח1",
+     pct_ctx("תחויב במס בשיעור של {p}%")),
+    ("trusts.close_relatives_election_rate", "75ח1(ד)(3) — נאמנות קרובים: בחירה למסות את ההכנסה המיועדת 25%", "statute", "ordinance", "75ח1",
+     pct_ctx("ויחול עליה מס בשיעור של {p}%")),
+    ("trusts.close_relatives_notice_days", "75ח1(ד)(1) — הודעה על נאמנות קרובים תוך 60 ימים", "statute", "ordinance", "75ח1",
+     lambda v: [f"בתוך {int(v)} ימים מיום הקמתה"]),
+    ("trusts.close_relatives_election_notice_days", "75ח1(ד)(3) — הודעת בחירה תוך 60 ימים מהקמה/הפיכה (המאוחר)", "statute", "ordinance", "75ח1",
+     lambda v: [f"בתוך {int(v)} ימים מיום הקמת הנאמנות"]),
+    ("trusts.creator_notice_days", "75טז1(א) — הודעת יוצר תוך 90 ימים מיצירה/הקניה", "statute", "ordinance", "75טז1",
+     lambda v: [f"בתוך {int(v)} ימים מיום יצירת הנאמנות"]),
+    ("trusts.trustee_testamentary_notice_days", "75טז2(א)(1) — הודעת נאמן על כינון נאמנות לפי צוואה תוך 90 ימים", "statute", "ordinance", "75טז2",
+     lambda v: [f"בתוך {int(v)} ימים ממועד התקיימות"]),
+    ("trusts.trustee_controllers_notice_days", "75טז2(ג)(1) — הודעת נאמן תושב ישראל על בעלי שליטה תוך 90 ימים", "statute", "ordinance", "75טז2",
+     lambda v: [f"בתוך {int(v)} ימים ממועד יצירת הנאמנות"]),
+    ("trusts.holding_company_notice_days", "75ג (הגדרת חברה להחזקת נכסי נאמנות)(2) — הודעה תוך 90 ימים מהתאגדות", "statute", "ordinance", "75ג",
+     lambda v: [f"בתוך {int(v)} ימים מיום ההתאגדות"]),
+    ("trusts.notice_deadline_day", "75טז1(ג)(1), 75טז2(א)(2)-(3) — מועד הודעה: 30 באפריל בשנת המס שלאחר", "statute", "ordinance", "75טז1",
+     lambda v: [f"עד יום {v} בשנת המס"]),
+    ("trusts.minor_child_age", "75ג (נאמנות הדירה)(3) — ילד היוצר שטרם מלאו לו 18", "statute", "ordinance", "75ג",
+     lambda v: [f"טרם מלאו לו {int(v)} שנים"]),
+    ("trusts.held_corporation_control_pct", "75ג (נאמנות הדירה)(4) — חבר-בני-אדם מוחזק: 10% או יותר מאמצעי השליטה", "statute", "ordinance", "75ג",
+     pct_ctx("ש־{p}% או יותר מסוג כלשהו של אמצעי השליטה")),
+    ("trusts.creator_notice_exemption_years", "75טז1(א1) — פטור עשר שנים מהודעה (עולה/תושב חוזר ותיק; בוטל למי שהפך לתושב מ-2026)", "statute", "ordinance", "75טז1",
+     lambda v: ["במשך עשר שנים מהמועד שהיה לתושב ישראל"] if v == 10 else ["?"]),
+    ("trusts.designated_distribution_months", "75ז(ז)(1) — חלוקה עד שישה חודשים מסוף שנת המס", "statute", "ordinance", "75ז",
+     lambda v: ["לפני תום שישה חודשים מסוף שנת המס"] if v == 6 else ["?"]),
+    ("trusts.beneficiary_report_age", "131(א)(5ב)(7) — נהנה תושב ישראל בן 25 ומעלה מדווח", "statute", "ordinance", "131",
+     lambda v: [f"נהנה תושב ישראל שמלאו לו {int(v)} שנים"]),
+    ("trusts.beneficiary_report_assets_threshold", "131(א)(5ב)(7) — שווי נכסי נאמנות לפחות 500,000 ₪ (נקוב, ללא הערת תיאום)", "statute", "ordinance", "131",
+     lambda v: [f"פחות מ־{int(v):,} שקלים חדשים"]),
+]
+
+
+def run() -> dict:
+    rows = []
+    for path, label, kind, key, section, fmt in CHECKS:
+        v = get(path)
+        rec = {"path": path, "label": label, "value": v, "kind": kind, "law": key, "section": section}
+        if kind == "official":
+            tbl = official_table(key)
+            if tbl is None:
+                rec.update(found=None, status="🟡 הלוח הרשמי לא נשלף (הרץ official_tables.py)")
+            else:
+                def _dig(path):
+                    o = tbl["data"]
+                    for part in path.split("."):
+                        o = o.get(part) if isinstance(o, dict) else None
+                    return o
+                # "a-b" = הפרש בין שני ערכי לוח (למשל סה"כ שכיר פחות בריאות = ב"ל)
+                if "-" in section:
+                    a, b = (_dig(x) for x in section.split("-", 1))
+                    ov = None if a is None or b is None else round(float(a) - float(b), 6)
+                else:
+                    ov = _dig(section)
+                ok = ov is not None and abs(float(ov) - float(v)) < 1e-6
+                rec.update(found=ok, official_value=ov, fetched_at=tbl["fetched_at"], source_url=tbl["url"],
+                           section_display="לוח רשמי — ביטוח לאומי",
+                           status=(f"✅ תואם ללוח הרשמי של ביטוח לאומי (נשלף {tbl['fetched_at'][:10]})" if ok
+                                   else f"🔴 בלוח הרשמי: {ov} — לעדכן את tax_data.json"))
+        elif kind == "external":
+            rec.update(found=None, status="🟡 מקור רשמי מחוץ לספרייה — לאמת ידנית")
+        else:
+            secs = law(key)
+            text = "\n".join(t["text"] for k, t in secs.items() if k == section or k.startswith(section + "("))
+            needles = fmt(v)
+            hit = next((n for n in needles if n in text), None)
+            shown = "טבלת השיעורים שבחוק (לוח)" if section.startswith("?#") else f"סעיף {section}"
+            rec["section_display"] = shown
+            rec.update(found=bool(hit), needle=hit or needles[0],
+                       status=(f"✅ מופיע ב{shown}" + (" (רכיב הנוסחה)" if kind == "derived" else "")) if hit
+                       else f"🔴 לא נמצא ב{shown} — ייתכן שהחוק תוקן; לעדכן את tax_data.json")
+        rows.append(rec)
+    status = {}
+    sp = ROOT / "sources" / "official_status.json"
+    if sp.exists():
+        st = json.loads(sp.read_text())
+        status = {k: {"checked_at": st.get("checked_at"), "status": r.get("status"),
+                      "official_latest_publication": r.get("official_latest_publication")}
+                  for k, r in st["laws"].items()}
+    return {"checked_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "tax_year": DATA["_meta"]["tax_year"], "params": rows, "laws_official_status": status}
+
+
+def report(r: dict) -> str:
+    ok = sum(1 for p in r["params"] if p["found"])
+    bad = [p for p in r["params"] if p["found"] is False]
+    ext = [p for p in r["params"] if p["found"] is None]
+    lines = [f"# מקור לכל פרמטר — שנת המס {r['tax_year']}", "",
+             f"נבדק {r['checked_at']}: {ok} ערכים נמצאו בנוסח הסעיף, {len(bad)} לא נמצאו, {len(ext)} ממקור רשמי מחוץ לספרייה.", "",
+             "| פרמטר | ערך | מקור | מצב |", "|---|---|---|---|"]
+    for p in r["params"]:
+        src = ("ביטוח לאומי — לוח רשמי" if p["kind"] == "official" else f"{p['law']} {p['section']}") if p["law"] else p["section"]
+        lines.append(f"| {p['label']} | {p['value']} | {src} | {p['status']} |")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    r = run()
+    OUT.write_text(json.dumps(r, ensure_ascii=False, indent=1))
+    print(report(r))
+    sys.exit(1 if any(p["found"] is False for p in r["params"]) else 0)
+
+
+if __name__ == "__main__":
+    main()

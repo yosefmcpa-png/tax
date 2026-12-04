@@ -1,6 +1,12 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // ספריית החקיקה והמאמת של הסקיל נקראים מהדיסק בזמן ריצה — לכלול אותם בפריסה
+  outputFileTracingIncludes: {
+    '/api/statute': ['./skills/israeli-tax-solver/sources/laws/**'],
+    '/api/agent/**': ['./skills/israeli-tax-solver/sources/laws/**'],
+    '/api/verify': ['./skills/israeli-tax-solver/scripts/**', './skills/israeli-tax-solver/sources/**'],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '10mb',

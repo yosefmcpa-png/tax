@@ -101,6 +101,36 @@ export async function callClaude(params: {
   return { text, sources, inputTokens, outputTokens }
 }
 
+// ---- חילוץ מובנה: tool_use בכפייה, הפלט תמיד JSON לפי הסכמה ----
+export const EXTRACT_SCHEMA = {
+  type: 'object',
+  properties: {
+    document_type:          { type: 'string', description: 'סוג המסמך (שומה, החלטה, מכתב וכד׳)' },
+    document_date:          { type: 'string', description: 'תאריך המסמך ב-ISO 8601, או מחרוזת ריקה אם לא צוין' },
+    deadlines:              { type: 'array', items: { type: 'string' }, description: 'מועדים ותאריכי יעד כפי שכתובים במסמך' },
+    involved_parties:       { type: 'array', items: { type: 'string' } },
+    disputed_amounts:       { type: 'array', items: { type: 'object', properties: { amount: { type: 'number' }, currency: { type: 'string' } }, required: ['amount', 'currency'] } },
+    mentioned_law_sections: { type: 'array', items: { type: 'string' }, description: 'ציטוטי סעיפים כפי שמופיעים במסמך' },
+  },
+  required: ['document_type', 'document_date', 'deadlines', 'involved_parties', 'disputed_amounts', 'mentioned_law_sections'],
+} as const
+
+export async function callClaudeExtract(doc: string): Promise<{ data: Record<string, unknown>; inputTokens: number; outputTokens: number }> {
+  const response = await withRetry(() =>
+    anthropic.messages.create({
+      model:      CLAUDE_MODEL,
+      max_tokens: 4000,
+      system:     'אתה עוזר משפטי המחלץ נתונים ממסמכים. חלץ רק מה שכתוב במסמך. שדה שלא מופיע: מחרוזת ריקה או רשימה ריקה. אל תנחש.',
+      messages:   [{ role: 'user', content: `חלץ נתונים מהמסמך:\n\n${doc}` }],
+      tools:      [{ name: 'record_document_data', description: 'שומר את הנתונים שחולצו מהמסמך', input_schema: EXTRACT_SCHEMA as never }],
+      tool_choice:{ type: 'tool', name: 'record_document_data' },
+    } as Anthropic.MessageCreateParamsNonStreaming)
+  )
+  const block = response.content.find(b => b.type === 'tool_use')
+  if (!block || block.type !== 'tool_use') throw new Error('החילוץ לא החזיר נתונים')
+  return { data: block.input as Record<string, unknown>, inputTokens: response.usage?.input_tokens ?? 0, outputTokens: response.usage?.output_tokens ?? 0 }
+}
+
 // ---- Streaming — מחזיר AsyncGenerator לשימוש ב-SSE ----
 export interface StreamChunk {
   text?:         string
