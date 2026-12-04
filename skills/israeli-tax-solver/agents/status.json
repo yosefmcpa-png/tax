@@ -827,8 +827,9 @@
  "D12-F10": {
   "wave": 2,
   "card": "roles/D12-F10-trusts-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-04T11:29:53Z"
+  "state": "done",
+  "running_at": "2026-12-04T11:29:53Z",
+  "done_at": "2026-12-04T11:33:49Z"
  },
  "D12-F11": {
   "wave": 8,
