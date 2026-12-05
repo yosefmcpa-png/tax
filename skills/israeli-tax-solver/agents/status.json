@@ -1176,7 +1176,8 @@
  "D17-F10": {
   "wave": 2,
   "card": "roles/D17-F10-vat-core-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:32:10Z"
  },
  "D17-F11": {
   "wave": 8,
@@ -1212,7 +1213,8 @@
  "D18-F04": {
   "wave": 2,
   "card": "roles/D18-F04-vat-special-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:32:10Z"
  },
  "D18-F05": {
   "wave": 4,
@@ -1242,7 +1244,8 @@
  "D18-F10": {
   "wave": 2,
   "card": "roles/D18-F10-vat-special-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:32:10Z"
  },
  "D18-F11": {
   "wave": 8,
@@ -1278,7 +1281,8 @@
  "D19-F04": {
   "wave": 2,
   "card": "roles/D19-F04-real-estate-tax-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:32:10Z"
  },
  "D19-F05": {
   "wave": 4,
