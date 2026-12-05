@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-05T23:40:08Z",
+ "checked_at": "2026-12-05T23:45:42Z",
  "tax_year": 2026,
  "params": [
   {
@@ -2499,6 +2499,90 @@
    "found": true,
    "needle": "שישים ימים",
    "status": "✅ מופיע בסעיף 2"
+  },
+  {
+   "path": "procedures.income_tax_objection_days",
+   "label": "150(א) — השגה על שומה: 30 יום מהמצאת הודעת השומה",
+   "value": 30,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "150",
+   "section_display": "סעיף 150",
+   "found": true,
+   "needle": "תוך שלושים יום מיום המצאת הודעת השומה",
+   "status": "✅ מופיע בסעיף 150"
+  },
+  {
+   "path": "procedures.income_tax_assessor_decision_on_objection_years",
+   "label": "152(ג) — השגה שלא הוכרעה בתום שנה מהגשתה = התקבלה",
+   "value": 1,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "152",
+   "section_display": "סעיף 152",
+   "found": true,
+   "needle": "בתום שנה מיום שהוגשה השגה",
+   "status": "✅ מופיע בסעיף 152"
+  },
+  {
+   "path": "procedures.income_tax_appeal_days",
+   "label": "תקנה 2 (ערעורים בעניני מס הכנסה) — ערעור: 30 יום מהמצאת השומה",
+   "value": 30,
+   "kind": "statute",
+   "law": "it_appeal_regs",
+   "section": "2",
+   "section_display": "סעיף 2",
+   "found": true,
+   "needle": "תוך שלושים יום מהיום שבו נמסרה השומה למערער",
+   "status": "✅ מופיע בסעיף 2"
+  },
+  {
+   "path": "procedures.income_tax_assessment_limitation_years",
+   "label": "145(א)(2) — 4 שנים מתום שנת המס שבה נמסר הדוח",
+   "value": 4,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "145",
+   "section_display": "סעיף 145",
+   "found": true,
+   "needle": "תוך ארבע שנים מתום שנת המס שבה נמסר לו הדו״ח",
+   "status": "✅ מופיע בסעיף 145"
+  },
+  {
+   "path": "procedures.real_estate_report_days",
+   "label": "73(א) — הצהרת מוכר: 30 ימים מיום המכירה",
+   "value": 30,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "73",
+   "section_display": "סעיף 73",
+   "found": true,
+   "needle": "בתוך 30 ימים מיום המכירה",
+   "status": "✅ מופיע בסעיף 73"
+  },
+  {
+   "path": "procedures.real_estate_objection_days",
+   "label": "87(א) — השגה (מקרקעין): 30 ימים מהמצאת הודעת השומה",
+   "value": 30,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "87",
+   "section_display": "סעיף 87",
+   "found": true,
+   "needle": "ותוגש בתוך 30 ימים מיום שנמסרה לו הודעת השומה",
+   "status": "✅ מופיע בסעיף 87"
+  },
+  {
+   "path": "procedures.real_estate_appeal_committee_days",
+   "label": "88 — ערר לוועדת ערר: 30 יום מהמצאת ההחלטה",
+   "value": 30,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "88",
+   "section_display": "סעיף 88",
+   "found": true,
+   "needle": "תוך שלושים יום מיום שנמסרה לו ההחלטה",
+   "status": "✅ מופיע בסעיף 88"
   },
   {
    "path": "real_estate.shevach_single_apartment_exemption_ceiling",
