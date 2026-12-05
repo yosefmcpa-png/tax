@@ -1386,8 +1386,9 @@
  "D20-F10": {
   "wave": 2,
   "card": "roles/D20-F10-real-estate-exemptions-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:37:00Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:37:00Z",
+  "done_at": "2026-12-05T23:43:54Z"
  },
  "D20-F11": {
   "wave": 8,
