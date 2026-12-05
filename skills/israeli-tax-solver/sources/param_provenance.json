@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-05T23:29:39Z",
+ "checked_at": "2026-12-05T23:33:55Z",
  "tax_year": 2026,
  "params": [
   {
@@ -2143,6 +2143,110 @@
    "found": true,
    "needle": "21,718",
    "status": "✅ מופיע בסעיף 23"
+  },
+  {
+   "path": "eilat_law.credit_rate",
+   "label": "אילת 11(א) — שיעור הזיכוי ממס הכנסה",
+   "value": 0.1,
+   "kind": "statute",
+   "law": "eilat_law",
+   "section": "11",
+   "section_display": "סעיף 11",
+   "found": true,
+   "needle": "בשיעור 10%",
+   "status": "✅ מופיע בסעיף 11"
+  },
+  {
+   "path": "eilat_law.credit_ceiling_by_year.2023",
+   "label": "אילת 11(א) — תקרת הכנסה לזיכוי 2023",
+   "value": 259800,
+   "kind": "statute",
+   "law": "eilat_law",
+   "section": "11",
+   "section_display": "סעיף 11",
+   "found": true,
+   "needle": "בשנת 2023, 259,800 ש״ח",
+   "status": "✅ מופיע בסעיף 11"
+  },
+  {
+   "path": "eilat_law.credit_ceiling_by_year.2024",
+   "label": "אילת 11(א) — תקרת הכנסה לזיכוי 2024",
+   "value": 268560,
+   "kind": "statute",
+   "law": "eilat_law",
+   "section": "11",
+   "section_display": "סעיף 11",
+   "found": true,
+   "needle": "בשנים 2024-2027, 268,560 ש״ח",
+   "status": "✅ מופיע בסעיף 11"
+  },
+  {
+   "path": "eilat_law.credit_ceiling_by_year.2025",
+   "label": "אילת 11(א) — תקרת הכנסה לזיכוי 2025",
+   "value": 268560,
+   "kind": "statute",
+   "law": "eilat_law",
+   "section": "11",
+   "section_display": "סעיף 11",
+   "found": true,
+   "needle": "בשנים 2024-2027, 268,560 ש״ח",
+   "status": "✅ מופיע בסעיף 11"
+  },
+  {
+   "path": "eilat_law.credit_ceiling_by_year.2026",
+   "label": "אילת 11(א) — תקרת הכנסה לזיכוי 2026",
+   "value": 268560,
+   "kind": "statute",
+   "law": "eilat_law",
+   "section": "11",
+   "section_display": "סעיף 11",
+   "found": true,
+   "needle": "בשנים 2024-2027, 268,560 ש״ח",
+   "status": "✅ מופיע בסעיף 11"
+  },
+  {
+   "path": "eilat_law.credit_ceiling_by_year.2027",
+   "label": "אילת 11(א) — תקרת הכנסה לזיכוי 2027",
+   "value": 268560,
+   "kind": "statute",
+   "law": "eilat_law",
+   "section": "11",
+   "section_display": "סעיף 11",
+   "found": true,
+   "needle": "בשנים 2024-2027, 268,560 ש״ח",
+   "status": "✅ מופיע בסעיף 11"
+  },
+  {
+   "path": "income_tax.history.2025.vat",
+   "label": "שיעור מע\"מ 2025 — סעיף 2 (צו 2005: 18%)",
+   "value": 0.18,
+   "kind": "statute",
+   "law": "vat",
+   "section": "2",
+   "section_display": "סעיף 2",
+   "found": true,
+   "needle": "18%",
+   "status": "✅ מופיע בסעיף 2"
+  },
+  {
+   "path": "income_tax.history.2024.vat",
+   "label": "שיעור מע\"מ 2024 (17% עד 31.12.2024) — צו שיעור המס",
+   "value": 0.17,
+   "kind": "external",
+   "law": "",
+   "section": "צו מס ערך מוסף (שיעור המס) — נוסח הצו 17% אינו בספרייה (🟡 לאמת ברשומות)",
+   "found": null,
+   "status": "🟡 מקור רשמי מחוץ לספרייה — לאמת ידנית"
+  },
+  {
+   "path": "income_tax.history.2023.vat",
+   "label": "שיעור מע\"מ 2023 (17% עד 31.12.2024) — צו שיעור המס",
+   "value": 0.17,
+   "kind": "external",
+   "law": "",
+   "section": "צו מס ערך מוסף (שיעור המס) — נוסח הצו 17% אינו בספרייה (🟡 לאמת ברשומות)",
+   "found": null,
+   "status": "🟡 מקור רשמי מחוץ לספרייה — לאמת ידנית"
   },
   {
    "path": "procedures.vat_objection_days",

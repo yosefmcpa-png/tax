@@ -1213,8 +1213,9 @@
  "D18-F04": {
   "wave": 2,
   "card": "roles/D18-F04-vat-special-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:32:10Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:32:10Z",
+  "done_at": "2026-12-05T23:34:08Z"
  },
  "D18-F05": {
   "wave": 4,
