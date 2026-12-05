@@ -1283,8 +1283,9 @@
  "D19-F04": {
   "wave": 2,
   "card": "roles/D19-F04-real-estate-tax-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:32:10Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:32:10Z",
+  "done_at": "2026-12-05T23:36:30Z"
  },
  "D19-F05": {
   "wave": 4,
