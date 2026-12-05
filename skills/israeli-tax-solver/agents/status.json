@@ -1176,8 +1176,9 @@
  "D17-F10": {
   "wave": 2,
   "card": "roles/D17-F10-vat-core-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:32:10Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:32:10Z",
+  "done_at": "2026-12-05T23:36:51Z"
  },
  "D17-F11": {
   "wave": 8,
