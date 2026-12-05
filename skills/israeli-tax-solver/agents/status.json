@@ -1455,7 +1455,8 @@
  "D21-F10": {
   "wave": 2,
   "card": "roles/D21-F10-national-insurance-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:44:01Z"
  },
  "D21-F11": {
   "wave": 8,
@@ -1490,7 +1491,8 @@
  "D22-F04": {
   "wave": 2,
   "card": "roles/D22-F04-procedures-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:44:01Z"
  },
  "D22-F05": {
   "wave": 4,
@@ -1520,7 +1522,8 @@
  "D22-F10": {
   "wave": 2,
   "card": "roles/D22-F10-procedures-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:44:01Z"
  },
  "D22-F11": {
   "wave": 8,
@@ -1555,7 +1558,8 @@
  "D23-F04": {
   "wave": 2,
   "card": "roles/D23-F04-penalties-refunds-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:44:01Z"
  },
  "D23-F05": {
   "wave": 4,
