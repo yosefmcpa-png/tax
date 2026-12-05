@@ -1593,8 +1593,9 @@
  "D23-F10": {
   "wave": 2,
   "card": "roles/D23-F10-penalties-refunds-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:48:42Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:48:42Z",
+  "done_at": "2026-12-05T23:51:32Z"
  },
  "D23-F11": {
   "wave": 8,
