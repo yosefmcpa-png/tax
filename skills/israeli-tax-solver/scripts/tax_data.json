@@ -1160,5 +1160,15 @@
     "fpc_controllers_hold_min": 0.50,
     "fpc_controllers_entity_hold_min": 0.50,
     "fpc_deemed_dividend_rate_126a": 0.23
+  },
+  "foreign_tax_credit": {
+    "_note": "D15-F04: פרמטרי זיכוי ממס זר (סימן ב' לפרק י', סעיפים 199-210) וזיכוי עקיף (126(ג)-(ה)). ספרים/מונחים נקובים בנוסח, ללא הערות תיאום לפי שנה — אחידים לשנות 2023-2027 (נוסח משולב נוכחי; תחולת תיקונים - לאמת ברשומות). calc.py (ftc_indirect_calc) מקודד כיום 0.25 ידנית; ערך זה הוא מקור האמת לבדיקה.",
+    "carryforward_years": 5,
+    "indirect_min_holding": 0.25,
+    "indirect_second_tier_min_holding": 0.5,
+    "payment_window_months": 24,
+    "amendment_window_years": 2,
+    "cfl_credit_block_years_before": 2,
+    "cfl_credit_block_years_after": 5
   }
 }

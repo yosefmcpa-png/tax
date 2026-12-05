@@ -142,7 +142,7 @@ CHECKS = [
     ("income_tax.history.2027.credit_point_annual", "2027 — נקודת זיכוי", "statute", "ordinance", "33א", amount),
     ("income_tax.history.2027.surtax_threshold", "2027 — סף מס יסף", "statute", "ordinance", "121ב", amount),
     ("income_tax.severance_exemption_per_year", "פטור מענק פרישה לשנה", "statute", "ordinance", "9(7א)", amount),
-    ("corporate.corporate_tax_rate", "מס חברות", "statute", "ordinance", "126", pct),
+    ("corporate.corporate_tax_rate", "מס חברות", "statute", "ordinance", "126", lambda v: [f"בשיעור {round(v * 100):g}%"]),
     ("corporate.retained_profits_tax.rate", "תוספת רווחים כלואים", "statute", "ordinance", "81ב", pct_ctx("בשיעור של {p}% מסכום הרווחים העודפים")),
     ("corporate.retained_profits_tax.base_threshold", "רצפת 750 אלף", "statute", "ordinance", "81ג", lambda v: ["750 אלף שקלים חדשים"] if v == 750_000 else ["?"]),
     # ── D09-F04: רווחים כלואים — 81א, 81ג (פרמטרים נוספים)
@@ -730,6 +730,21 @@ CHECKS = [
     (_FE + "fpc_deemed_dividend_rate_126a", "75ב1(ד)(1) — FPC: דיבידנד רעיוני בשיעור 126(א) (= מס חברות)", "derived", "ordinance", "75ב1",
      lambda v: (["ויחול עליו שיעור המס הקובע בסעיף 126(א)"]
                 if abs(v - DATA["corporate"]["corporate_tax_rate"]) < 1e-9 else ["?"])),
+    # ── D15-F04: זיכוי ממס זר (199-210) וזיכוי עקיף (126(ג)-(ה)) — מונחים נקובים בנוסח, אחידים 2023-2027
+    ("foreign_tax_credit.carryforward_years", "205א(א) — העברת עודף זיכוי: חמש השנים הבאות", "statute", "ordinance", "205א",
+     lambda v: ["בחמש השנים הבאות בזו אחר זו"] if v == 5 else ["?"]),
+    ("foreign_tax_credit.indirect_min_holding", "126(ג) — 'החברה הנישומה': החזקה 25% לפחות באמצעי השליטה", "statute", "ordinance", "126",
+     lambda v: [f"ב־{round(v * 100):g}% או יותר מאמצעי השליטה"]),
+    ("foreign_tax_credit.indirect_second_tier_min_holding", "126(ג) — שכבה שנייה: החזקה ישירה 50% לפחות", "statute", "ordinance", "126",
+     lambda v: [f"בשיעור של {round(v * 100):g}% לפחות"]),
+    ("foreign_tax_credit.payment_window_months", "207ב — מס זר בר זיכוי בשנת ההכנסה אם שולם עד 24 חודשים מתום שנת המס", "statute", "ordinance", "207ב",
+     lambda v: ["לא יאוחר מעשרים וארבעה חודשים מתום אותה שנת מס"] if v == 24 else ["?"]),
+    ("foreign_tax_credit.amendment_window_years", "210 — תיקון זיכוי על אף ההתיישנות: שנתיים", "statute", "ordinance", "210",
+     lambda v: ["לא יאוחר מתום שנתיים לאחר"] if v == 2 else ["?"]),
+    ("foreign_tax_credit.cfl_credit_block_years_before", "207ד — חסימת זיכוי: שנתיים שקדמו לשנת קיזוז ההפסד", "statute", "ordinance", "207ד",
+     lambda v: ["בשנתיים שקדמו לשנת המס שבה קוזז ההפסד"] if v == 2 else ["?"]),
+    ("foreign_tax_credit.cfl_credit_block_years_after", "207ד — חסימת זיכוי: חמש השנים שלאחריה", "statute", "ordinance", "207ד",
+     lambda v: ["ובחמש השנים שלאחריה"] if v == 5 else ["?"]),
     # ── D13-F04: תושבות / עולים / תושבים חוזרים — 35(א),(ד) נקודות זיכוי לעולה ותושב חוזר; 34+36+36א תושב; 9(ג1ג) מס רכישה (דירה יחידה — 4(ב) כוללת עולה/תושב חוזר ותיק שבתוך שנתיים)
     ('income_tax.credit_points.oleh_schedule_from_2022[0][1]', '35(א) — עולה 2022+ שלב א: נקודת זיכוי לחודש', 'statute', 'ordinance', '35', lambda v: ["1⁄12 נקודת זיכוי לכל חודש משנים־עשר החודשים הראשונים מעלייתו לישראל"] if abs(v - 1 / 12) < 1e-9 else ["?"]),
     ('income_tax.credit_points.oleh_schedule_from_2022[0][0]', '35(א) — עולה 2022+ שלב א: מספר החודשים בשלב', 'statute', 'ordinance', '35', lambda v: ["1⁄12 נקודת זיכוי לכל חודש משנים־עשר החודשים הראשונים מעלייתו לישראל"] if v == 12 else ["?"]),

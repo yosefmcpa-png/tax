@@ -1004,8 +1004,9 @@
  "D15-F04": {
   "wave": 2,
   "card": "roles/D15-F04-treaties-ftc-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:26:29Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:26:29Z",
+  "done_at": "2026-12-05T23:29:19Z"
  },
  "D15-F05": {
   "wave": 4,
