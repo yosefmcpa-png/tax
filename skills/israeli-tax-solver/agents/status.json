@@ -1455,8 +1455,9 @@
  "D21-F10": {
   "wave": 2,
   "card": "roles/D21-F10-national-insurance-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:44:01Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:44:01Z",
+  "done_at": "2026-12-05T23:48:34Z"
  },
  "D21-F11": {
   "wave": 8,
