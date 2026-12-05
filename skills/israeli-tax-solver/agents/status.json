@@ -963,8 +963,9 @@
  "D14-F10": {
   "wave": 2,
   "card": "roles/D14-F10-foreign-entities-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:21:26Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:21:26Z",
+  "done_at": "2026-12-05T23:23:04Z"
  },
  "D14-F11": {
   "wave": 8,
