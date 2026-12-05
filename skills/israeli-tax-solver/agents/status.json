@@ -1700,8 +1700,9 @@
  "D25-F04": {
   "wave": 2,
   "card": "roles/D25-F04-family-wealth-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:48:42Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:48:42Z",
+  "done_at": "2026-12-05T23:51:52Z"
  },
  "D25-F05": {
   "wave": 4,
