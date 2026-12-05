@@ -592,6 +592,20 @@
       "source": "סעיף 2(א) לחוק פטור שכירות — 5,654 ₪ לשנים 2024–2027",
       "note": "כולל הכנסת בן זוג וילדים עד 18. מעל התקרה: פטור עד 'התקרה המתואמת' = תקרה − העודף (סעיף 2(ב),(ג)); מעל כפל התקרה — אין פטור."
     },
+    "exemptions_49": {
+      "_note": "פרמטרים נקובים של פטורי פרק חמישי 1 (49א–49ו). הסכומים הנקובים הם כהערת התיאום בנוסח ('מתואם לשנת 2025'); 49ה(א2), 49ז(א)(5), 49א(א1) — אין תיאום בשנות המס 2025–2027; ערכי 2023–2024 אינם מופיעים בנוסח המשולב (הערת התיאום מחליפה את הקודמת) — לא להזין שנים קודמות בלי לוח רשמי.",
+      "one_time_49e_joint_value_ceiling": 2252000,
+      "one_time_49e_partial_joint_value_ceiling": 3746000,
+      "one_time_49e_months_to_sell_additional": 12,
+      "one_time_49e_replacement_share_min": 0.75,
+      "building_rights_49z_value_ceiling": 2428100,
+      "building_rights_49z_min_total_exemption_pre_1997": 607000,
+      "single_apartment_49b2_ownership_months": 18,
+      "single_apartment_49b2_cooling_months": 18,
+      "gift_49v_years_not_resident": 4,
+      "gift_49v_years_resident": 3,
+      "gift_49v_min_share_of_price": 0.5
+    },
     "purchase_tax_additional_apartment_temp_until": "2026-12-31",
     "purchase_tax_additional_apartment_permanent": [
       {

@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-05T23:36:16Z",
+ "checked_at": "2026-12-05T23:39:18Z",
  "tax_year": 2026,
  "params": [
   {
@@ -7110,6 +7110,150 @@
    "found": true,
    "needle": "בשיעור של 0.5% ועל חלק השווי העולה על סכום כאמור בשיעור של 5%",
    "status": "✅ מופיע בסעיף 12"
+  },
+  {
+   "path": "real_estate.exemptions_49.one_time_49e_joint_value_ceiling",
+   "label": "49ה(א)(3) — תקרת שווי משותף (מתואם 2025, קפוא 2025–2027)",
+   "value": 2252000,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ה",
+   "section_display": "סעיף 49ה",
+   "found": true,
+   "needle": "לא עלה על 2,252,000 שקלים חדשים ((מתואם לשנת 2025))",
+   "status": "✅ מופיע בסעיף 49ה"
+  },
+  {
+   "path": "real_estate.exemptions_49.one_time_49e_partial_joint_value_ceiling",
+   "label": "49ה(א1) — תקרת פטור חלקי (מתואם 2025)",
+   "value": 3746000,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ה",
+   "section_display": "סעיף 49ה",
+   "found": true,
+   "needle": "לא עלה על 3,746,000 שקלים חדשים ((מתואם לשנת 2025))",
+   "status": "✅ מופיע בסעיף 49ה"
+  },
+  {
+   "path": "real_estate.exemptions_49.one_time_49e_joint_value_ceiling",
+   "label": "49ה(א1) — ההפרש מחושב מול 2,252,000 (אותה תקרה כמו (א)(3))",
+   "value": 2252000,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ה",
+   "section_display": "סעיף 49ה",
+   "found": true,
+   "needle": "להפרש שבין 2,252,000 שקלים חדשים ((מתואם לשנת 2025))",
+   "status": "✅ מופיע בסעיף 49ה"
+  },
+  {
+   "path": "real_estate.exemptions_49.one_time_49e_months_to_sell_additional",
+   "label": "49ה(א)(2) — מכירת הדירה הנוספת בתוך 12 חודשים",
+   "value": 12,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ה",
+   "section_display": "סעיף 49ה",
+   "found": true,
+   "needle": "בתוך 12 חודשים מיום מכירת הדירה הראשונה",
+   "status": "✅ מופיע בסעיף 49ה"
+  },
+  {
+   "path": "real_estate.exemptions_49.one_time_49e_replacement_share_min",
+   "label": "49ה(א)(4) — דירה חלופית: שלושה רבעים לפחות",
+   "value": 0.75,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ה",
+   "section_display": "סעיף 49ה",
+   "found": true,
+   "needle": "בסכום השווה לשלושה רבעים לפחות משווי הדירות",
+   "status": "✅ מופיע בסעיף 49ה"
+  },
+  {
+   "path": "real_estate.exemptions_49.building_rights_49z_value_ceiling",
+   "label": "49ז(א)(2) — תקרת פטור נוסף בשל זכויות בנייה (מתואם 2025)",
+   "value": 2428100,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ז",
+   "section_display": "סעיף 49ז",
+   "found": true,
+   "needle": "נמוך מ־2,428,100 שקלים חדשים ((מתואם לשנת 2025))",
+   "status": "✅ מופיע בסעיף 49ז"
+  },
+  {
+   "path": "real_estate.exemptions_49.building_rights_49z_min_total_exemption_pre_1997",
+   "label": "49ז(א)(3) — פטור כולל מזערי לדירה שנרכשה לפני 1.4.1997 (מתואם 2025)",
+   "value": 607000,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ז",
+   "section_display": "סעיף 49ז",
+   "found": true,
+   "needle": "לא יפחת מ־607,000 שקלים חדשים ((מתואם לשנת 2025))",
+   "status": "✅ מופיע בסעיף 49ז"
+  },
+  {
+   "path": "real_estate.exemptions_49.single_apartment_49b2_ownership_months",
+   "label": "49ב(2) — בעלות 18 חודשים לפחות",
+   "value": 18,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ב",
+   "section_display": "סעיף 49ב",
+   "found": true,
+   "needle": "במשך 18 חודשים לפחות מיום שהיתה לדירת מגורים",
+   "status": "✅ מופיע בסעיף 49ב"
+  },
+  {
+   "path": "real_estate.exemptions_49.single_apartment_49b2_cooling_months",
+   "label": "49ב(2) — לא מכר דירה בפטור ב-18 החודשים שקדמו",
+   "value": 18,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ב",
+   "section_display": "סעיף 49ב",
+   "found": true,
+   "needle": "במשך שמונה עשר החודשים שקדמו",
+   "status": "✅ מופיע בסעיף 49ב"
+  },
+  {
+   "path": "real_estate.exemptions_49.gift_49v_years_not_resident",
+   "label": "49ו(א)(1) — מתנה: 4 שנים (לא שימשה למגורים)",
+   "value": 4,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ו",
+   "section_display": "סעיף 49ו",
+   "found": true,
+   "needle": "עד שיחלפו ארבע שנים מיום שנעשה בעלה",
+   "status": "✅ מופיע בסעיף 49ו"
+  },
+  {
+   "path": "real_estate.exemptions_49.gift_49v_years_resident",
+   "label": "49ו(א)(2) — מתנה: 3 שנים (שימשה למגורים)",
+   "value": 3,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ו",
+   "section_display": "סעיף 49ו",
+   "found": true,
+   "needle": "שלוש שנים",
+   "status": "✅ מופיע בסעיף 49ו"
+  },
+  {
+   "path": "real_estate.exemptions_49.gift_49v_min_share_of_price",
+   "label": "49ו(ג)(1) — קבלת 50% ממחיר הדירה = מתנה",
+   "value": 0.5,
+   "kind": "statute",
+   "law": "realestate",
+   "section": "49ו",
+   "section_display": "סעיף 49ו",
+   "found": true,
+   "needle": "קבלת 50% לפחות ממחיר הדירה במתנה",
+   "status": "✅ מופיע בסעיף 49ו"
   }
  ],
  "laws_official_status": {

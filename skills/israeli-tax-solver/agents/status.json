@@ -1353,8 +1353,9 @@
  "D20-F04": {
   "wave": 2,
   "card": "roles/D20-F04-real-estate-exemptions-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:37:00Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:37:00Z",
+  "done_at": "2026-12-05T23:39:32Z"
  },
  "D20-F05": {
   "wave": 4,
