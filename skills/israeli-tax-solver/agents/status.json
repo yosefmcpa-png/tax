@@ -1523,8 +1523,9 @@
  "D22-F10": {
   "wave": 2,
   "card": "roles/D22-F10-procedures-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:44:01Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:44:01Z",
+  "done_at": "2026-12-05T23:47:18Z"
  },
  "D22-F11": {
   "wave": 8,
