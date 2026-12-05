@@ -1245,8 +1245,9 @@
  "D18-F10": {
   "wave": 2,
   "card": "roles/D18-F10-vat-special-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:32:10Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:32:10Z",
+  "done_at": "2026-12-05T23:36:01Z"
  },
  "D18-F11": {
   "wave": 8,
