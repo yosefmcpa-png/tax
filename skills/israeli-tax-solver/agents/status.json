@@ -1105,8 +1105,9 @@
  "D16-F10": {
   "wave": 2,
   "card": "roles/D16-F10-withholding-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:26:29Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:26:29Z",
+  "done_at": "2026-12-05T23:32:03Z"
  },
  "D16-F11": {
   "wave": 8,
