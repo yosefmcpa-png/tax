@@ -1421,8 +1421,9 @@
  "D21-F04": {
   "wave": 2,
   "card": "roles/D21-F04-national-insurance-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:37:00Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:37:00Z",
+  "done_at": "2026-12-05T23:40:22Z"
  },
  "D21-F05": {
   "wave": 4,

@@ -84,6 +84,40 @@ def yr(year: int, span: str, unit: str = "ש״ח", suffix: str = ""):
     return lambda v: [f"{span}, {int(v):,} {unit}{suffix}"]
 
 
+def _p2(v) -> str:
+    """אחוז בשתי ספרות אחרי הנקודה, כבשורות 'סך הכל' בלוח י' (7.00, 14.60)."""
+    return f"{round(v * 100, 2):.2f}"
+
+
+_NI = "national_insurance."
+_HK = "((הוראת שעה בשנים 2024 עד 2027: "
+
+
+def ni_total_row_2026(_v=None) -> list[str]:
+    """שורת 'סך הכל' בלוח י' — נוסח הוראת השעה 2025–2026 (טורים: עובד/עצמאי/לא-עובד על החלק העליון,
+    עובד/עצמאי/לא-עובד על המופחת, ניכוי עובד עליון/מופחת, הקצבת אוצר). הרכיבים הנבדקים נלקחים מ-tax_data;
+    14.50 (בסיס), 7.00 (לא-עובד עליון) ו-6.92 (לא-עובד מופחת) קבועים — אין להם שדה ב-tax_data (ראו F04-params.md)."""
+    g = lambda p: get(_NI + p)
+    full_tot = g("employee.full.ni") + g("employer.full")
+    red_tot = g("employee.reduced.ni") + g("employer.reduced")
+    return [f"סך הכל14.50 {_HK}{_p2(full_tot)}))"
+            f"{_p2(g('self_employed.full.ni'))}7.00"
+            f"{_p2(red_tot)}{_p2(g('self_employed.reduced.ni'))}6.92"
+            f"{_p2(g('employee.full.ni'))}{_p2(g('employee.reduced.ni'))}0.67"]
+
+
+def ni_total_row_2027(_v=None) -> list[str]:
+    """שורת 'סך הכל' בלוח י' — 'הנוסח הקבוע' (חל מ-2027), עם הוראת השעה לנפגעי עבודה 2024–2027."""
+    h = get(_NI + "history.2027")
+    full_tot = h["employee"]["full"]["ni"] + h["employer"]["full"]
+    red_tot = h["employee"]["reduced"]["ni"] + h["employer"]["reduced"]
+    return [f"סך הכל14.50 {_HK}{_p2(full_tot)}))"
+            f"{_p2(h['self_employed']['full']['ni'])}{_p2(h['non_worker']['full'])}"
+            f"3.85 {_HK}{_p2(red_tot)}))"
+            f"{_p2(h['self_employed']['reduced']['ni'])}{_p2(h['non_worker']['reduced'])}"
+            f"{_p2(h['employee']['full']['ni'])}{_p2(h['employee']['reduced']['ni'])}0.67"]
+
+
 # (נתיב ב-tax_data, תיאור, סוג, חוק, סעיף, מעצב)
 CHECKS = [
     ("income_tax.brackets_annual[0].up_to", "מדרגת 10%", "statute", "ordinance", "121", amount),
@@ -274,6 +308,33 @@ CHECKS = [
     ("national_insurance.self_employed.full.ni", "עצמאי — שיעור מלא", "statute", "ni", "?#8", pct),
     ("national_insurance.self_employed.reduced.ni", "עצמאי — שיעור מופחת", "statute", "ni", "?#8", pct),
     ("national_insurance.employee.reduced.ni", "שכיר — שיעור מופחת", "statute", "ni", "?#8", pct),
+    # ── D21-F04: ביטוח לאומי ובריאות — הידוק בדיקות (שורת "סך הכל" בהקשרה, לא מספר חשוף) + כיסוי חסר
+    ("national_insurance.reduced_threshold_monthly", "334(א) — מדרגת הגבייה המופחתת 2026 (בהקשר שנה)", "statute", "ni", "334",
+     lambda v: [f"בשנת 2026, {int(v):,} ש״ח"]),
+    ("national_insurance.max_insurable_monthly", "תקרה = 5 × הסכום הבסיסי 2026 (סעיף 1, פסקה (3) + לוח י\"א פרט 1)", "derived", "ni", "1",
+     lambda v: [f"בשנת 2026, {int(round(v / 5)):,} ש״ח"]),
+    ("national_insurance.employee.full.ni", "לוח י' (2025–2026) — שכיר: סך הכל על החלק העליון (שורה בהקשרה)", "statute", "ni", "?#8", ni_total_row_2026),
+    ("national_insurance.employer.full", "לוח י' (2025–2026) — מעסיק מלא = סך הכל עליון − ניכוי עובד (שורה בהקשרה)", "derived", "ni", "?#8", ni_total_row_2026),
+    ("national_insurance.employer.reduced", "לוח י' (2025–2026) — מעסיק מופחת = סך הכל מופחת − ניכוי עובד (שורה בהקשרה)", "derived", "ni", "?#8", ni_total_row_2026),
+    ("national_insurance.self_employed.full.ni", "לוח י' (2025–2026) — עצמאי עליון (שורה בהקשרה)", "statute", "ni", "?#8", ni_total_row_2026),
+    ("national_insurance.self_employed.reduced.ni", "לוח י' (2025–2026) — עצמאי מופחת (שורה בהקשרה)", "statute", "ni", "?#8", ni_total_row_2026),
+    ("national_insurance.history.2027.employee.full.ni", "2027 — ניכוי עובד מלא (הנוסח הקבוע, שורה בהקשרה)", "statute", "ni", "?#8", ni_total_row_2027),
+    ("national_insurance.history.2027.employer.reduced", "2027 — מעסיק מופחת = 3.95 − 0.40 (שורה בהקשרה)", "derived", "ni", "?#8", ni_total_row_2027),
+    ("national_insurance.history.2027.employer.full", "2027 — מעסיק מלא = 14.60 − 7.00 (שורה בהקשרה)", "derived", "ni", "?#8", ni_total_row_2027),
+    ("national_insurance.history.2027.self_employed.full.ni", "2027 — עצמאי עליון (שורה בהקשרה)", "statute", "ni", "?#8", ni_total_row_2027),
+    ("national_insurance.history.2027.non_worker.reduced", "2027 — לא עובד ולא עצמאי, מופחת (שורה בהקשרה)", "statute", "ni", "?#8", ni_total_row_2027),
+    ("national_insurance.history.2027.non_worker.full", "2027 — לא עובד ולא עצמאי, עליון (שורה בהקשרה)", "statute", "ni", "?#8", ni_total_row_2027),
+    # בריאות — חוק ביטוח בריאות 14 (הלוח הרשמי של ב"ל כבר מאמת שכיר/בעל שליטה; כאן — הנוסח עצמו + עצמאי)
+    ("national_insurance.employee.full.health", "14(ב)(1) — דמי בריאות שכיר: 5.17%", "statute", "health_insurance", "14",
+     lambda v: [f"בשיעור של {round(v * 100, 2):g}% ((עד ועד בכלל 2024, 5%; בינואר 2025, 5.16%)) מהכנסת העובד"]),
+    ("national_insurance.self_employed.full.health", "14(ג)(1) — דמי בריאות עצמאי: 5.17%", "statute", "health_insurance", "14",
+     lambda v: [f"דמי ביטוח לאומי בעד עצמו, חייב לשלם למוסד דמי ביטוח בריאות בשיעור של {round(v * 100, 2):g}%"]),
+    ("national_insurance.employee.reduced.health", "14(ו1) — דמי בריאות על החלק המופחת (שכיר): 3.23%", "statute", "health_insurance", "14",
+     lambda v: [f"סעיף 341 לחוק הביטוח הלאומי, דמי ביטוח בריאות בשיעור של {round(v * 100, 2):g}%"]),
+    ("national_insurance.self_employed.reduced.health", "14(ו1) — דמי בריאות על החלק המופחת (עצמאי): 3.23%", "statute", "health_insurance", "14",
+     lambda v: [f"עובד עצמאי החייב בתשלום דמי ביטוח בריאות לפי אותם סעיפים קטנים, ישלמו על החלק מההכנסה שאינו עולה על הסכום המופחת שנקבע לפי סעיף 341 לחוק הביטוח הלאומי, דמי ביטוח בריאות בשיעור של {round(v * 100, 2):g}%"]),
+    ("national_insurance.controlling_shareholder.employee.full.health", "14(ב)(1) — דמי בריאות בעל שליטה (שכיר): 5.17%", "statute", "health_insurance", "14",
+     lambda v: [f"בשיעור של {round(v * 100, 2):g}% ((עד ועד בכלל 2024, 5%; בינואר 2025, 5.16%)) מהכנסת העובד"]),
     ("vat.rate", "שיעור מע\"מ", "statute", "vat", "2", pct),
     ("national_insurance.history.2027.employee.reduced.ni", "2027 — ניכוי עובד מופחת (נוסח קבוע)", "statute", "ni", "?#8", pct),
     ("national_insurance.history.2027.self_employed.reduced.ni", "2027 — עצמאי מופחת (נוסח קבוע)", "statute", "ni", "?#8", pct),
