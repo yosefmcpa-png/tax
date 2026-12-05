@@ -1593,7 +1593,8 @@
  "D23-F10": {
   "wave": 2,
   "card": "roles/D23-F10-penalties-refunds-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:48:42Z"
  },
  "D23-F11": {
   "wave": 8,
@@ -1629,7 +1630,8 @@
  "D24-F04": {
   "wave": 2,
   "card": "roles/D24-F04-incentives-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:48:42Z"
  },
  "D24-F05": {
   "wave": 4,
@@ -1659,7 +1661,8 @@
  "D24-F10": {
   "wave": 2,
   "card": "roles/D24-F10-incentives-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:48:42Z"
  },
  "D24-F11": {
   "wave": 8,
@@ -1695,7 +1698,8 @@
  "D25-F04": {
   "wave": 2,
   "card": "roles/D25-F04-family-wealth-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:48:42Z"
  },
  "D25-F05": {
   "wave": 4,
