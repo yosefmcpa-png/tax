@@ -897,8 +897,9 @@
  "D13-F10": {
   "wave": 2,
   "card": "roles/D13-F10-residency-olim-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:21:26Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:21:26Z",
+  "done_at": "2026-12-05T23:26:22Z"
  },
  "D13-F11": {
   "wave": 8,
