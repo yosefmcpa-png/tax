@@ -1316,7 +1316,8 @@
  "D19-F10": {
   "wave": 2,
   "card": "roles/D19-F10-real-estate-tax-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:37:00Z"
  },
  "D19-F11": {
   "wave": 8,
@@ -1352,7 +1353,8 @@
  "D20-F04": {
   "wave": 2,
   "card": "roles/D20-F04-real-estate-exemptions-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:37:00Z"
  },
  "D20-F05": {
   "wave": 4,
@@ -1382,7 +1384,8 @@
  "D20-F10": {
   "wave": 2,
   "card": "roles/D20-F10-real-estate-exemptions-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:37:00Z"
  },
  "D20-F11": {
   "wave": 8,
@@ -1417,7 +1420,8 @@
  "D21-F04": {
   "wave": 2,
   "card": "roles/D21-F04-national-insurance-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:37:00Z"
  },
  "D21-F05": {
   "wave": 4,
