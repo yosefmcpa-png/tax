@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-04T11:32:18Z",
+ "checked_at": "2026-12-05T23:23:36Z",
  "tax_year": 2026,
  "params": [
   {
@@ -5746,6 +5746,162 @@
    "found": true,
    "needle": "פחות מ־500,000 שקלים חדשים",
    "status": "✅ מופיע בסעיף 131"
+  },
+  {
+   "path": "foreign_entities.cfc_public_float_below",
+   "label": "75ב(א)(1)(א) — CFC: פחות מ-30% הונפקו לציבור/נרשמו",
+   "value": 0.3,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב",
+   "section_display": "סעיף 75ב",
+   "found": true,
+   "needle": "פחות מ־30% מהמניות",
+   "status": "✅ מופיע בסעיף 75ב"
+  },
+  {
+   "path": "foreign_entities.cfc_foreign_tax_max_rate",
+   "label": "75ב(א)(1)(ג) — CFC: מס זר על הכנסה פסיבית עד 15%",
+   "value": 0.15,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב",
+   "section_display": "סעיף 75ב",
+   "found": true,
+   "needle": "אינו עולה על 15%",
+   "status": "✅ מופיע בסעיף 75ב"
+  },
+  {
+   "path": "foreign_entities.cfc_israeli_control_over",
+   "label": "75ב(א)(1)(ד) — CFC: למעלה מ-50% בידי תושבי ישראל",
+   "value": 0.5,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב",
+   "section_display": "סעיף 75ב",
+   "found": true,
+   "needle": "למעלה מ־50% באחד או יותר מאמצעי השליטה בו מוחזקים, במישרין או בעקיפין, בידי תושבי ישראל",
+   "status": "✅ מופיע בסעיף 75ב"
+  },
+  {
+   "path": "foreign_entities.cfc_israeli_control_with_relatives_over",
+   "label": "75ב(א)(1)(ד) — CFC: למעלה מ-40% (ויחד עם קרוב תושב חוץ מעל 50%)",
+   "value": 0.4,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב",
+   "section_display": "סעיף 75ב",
+   "found": true,
+   "needle": "או שלמעלה מ־40% באחד או יותר מאמצעי השליטה בו מוחזקים בידי תושבי ישראל",
+   "status": "✅ מופיע בסעיף 75ב"
+  },
+  {
+   "path": "foreign_entities.cfc_controlling_holder_min",
+   "label": "75ב(א)(3) — CFC: בעל שליטה = 10% לפחות",
+   "value": 0.1,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב",
+   "section_display": "סעיף 75ב",
+   "found": true,
+   "needle": "ב־10% לפחות באחד מאמצעי השליטה",
+   "status": "✅ מופיע בסעיף 75ב"
+  },
+  {
+   "path": "foreign_entities.cfc_dividend_foreign_tax_over",
+   "label": "75ב(א)(5)(א)(2) — דיבידנד שאינו פסיבי: מס זר מעל 15%",
+   "value": 0.15,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב",
+   "section_display": "סעיף 75ב",
+   "found": true,
+   "needle": "מס זר בשיעור העולה על 15%",
+   "status": "✅ מופיע בסעיף 75ב"
+  },
+  {
+   "path": "foreign_entities.cfc_dividend_holding_listed_abroad_min",
+   "label": "75ב(א)(5)(א)(2) — החזקה 5% לפחות בחברה הנסחרת בחו\"ל",
+   "value": 0.05,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב",
+   "section_display": "סעיף 75ב",
+   "found": true,
+   "needle": "5% לפחות בחברה הנסחרת בבורסה מחוץ לישראל",
+   "status": "✅ מופיע בסעיף 75ב"
+  },
+  {
+   "path": "foreign_entities.cfc_dividend_holding_other_min",
+   "label": "75ב(א)(5)(א)(2) — החזקה 10% לפחות בחברה אחרת",
+   "value": 0.1,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב",
+   "section_display": "סעיף 75ב",
+   "found": true,
+   "needle": "10% לפחות בחברה אחרת",
+   "status": "✅ מופיע בסעיף 75ב"
+  },
+  {
+   "path": "foreign_entities.cfc_new_resident_years",
+   "label": "75ב(א)(15) — עולה/תושב חוזר ותיק: עד עשר שנים",
+   "value": 10,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב",
+   "section_display": "סעיף 75ב",
+   "found": true,
+   "needle": "וטרם חלפו עשר שנים מהמועד שהיה לתושב ישראל",
+   "status": "✅ מופיע בסעיף 75ב"
+  },
+  {
+   "path": "foreign_entities.fpc_israeli_individuals_min",
+   "label": "75ב1(א)(2) — FPC: 75% או יותר בידי יחידים תושבי ישראל",
+   "value": 0.75,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב1",
+   "section_display": "סעיף 75ב1",
+   "found": true,
+   "needle": "75% או יותר באחד או יותר מאמצעי השליטה בו מוחזקים",
+   "status": "✅ מופיע בסעיף 75ב1"
+  },
+  {
+   "path": "foreign_entities.fpc_controllers_hold_min",
+   "label": "75ב1(א)(3) — FPC: בעלי השליטה/קרוביהם מחזיקים 50% או יותר",
+   "value": 0.5,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב1",
+   "section_display": "סעיף 75ב1",
+   "found": true,
+   "needle": "ב־50% או יותר באחד או יותר מאמצעי השליטה",
+   "status": "✅ מופיע בסעיף 75ב1"
+  },
+  {
+   "path": "foreign_entities.fpc_controllers_entity_hold_min",
+   "label": "75ב1(א)(3) — FPC: עיסוק דרך חברה המוחזקת בשיעור 50% לפחות",
+   "value": 0.5,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "75ב1",
+   "section_display": "סעיף 75ב1",
+   "found": true,
+   "needle": "בשיעור של 50% לפחות",
+   "status": "✅ מופיע בסעיף 75ב1"
+  },
+  {
+   "path": "foreign_entities.fpc_deemed_dividend_rate_126a",
+   "label": "75ב1(ד)(1) — FPC: דיבידנד רעיוני בשיעור 126(א) (= מס חברות)",
+   "value": 0.23,
+   "kind": "derived",
+   "law": "ordinance",
+   "section": "75ב1",
+   "section_display": "סעיף 75ב1",
+   "found": true,
+   "needle": "ויחול עליו שיעור המס הקובע בסעיף 126(א)",
+   "status": "✅ מופיע בסעיף 75ב1 (רכיב הנוסחה)"
   }
  ],
  "laws_official_status": {

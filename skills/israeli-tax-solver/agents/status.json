@@ -932,8 +932,9 @@
  "D14-F04": {
   "wave": 2,
   "card": "roles/D14-F04-foreign-entities-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:21:26Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:21:26Z",
+  "done_at": "2026-12-05T23:23:50Z"
  },
  "D14-F05": {
   "wave": 4,

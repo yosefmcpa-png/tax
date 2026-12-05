@@ -74,6 +74,7 @@ def by_year(year: int):
 _PR = "income_tax.passive_income_rates."
 _SW = "capital_markets.securities_withholding."
 _IR = "capital_markets.interest_relief_by_year."
+_FE = "foreign_entities."
 
 def yr(year: int, span: str, unit: str = "ש״ח", suffix: str = ""):
     """מחרוזת חיפוש בהקשר שנה: span כלשונו בהערת העורך בנוסח ('בשנת 2023' / 'בשנים 2024 עד 2027').
@@ -701,6 +702,34 @@ CHECKS = [
      lambda v: [f"נהנה תושב ישראל שמלאו לו {int(v)} שנים"]),
     ("trusts.beneficiary_report_assets_threshold", "131(א)(5ב)(7) — שווי נכסי נאמנות לפחות 500,000 ₪ (נקוב, ללא הערת תיאום)", "statute", "ordinance", "131",
      lambda v: [f"פחות מ־{int(v):,} שקלים חדשים"]),
+    # ── D14-F04: חברה נשלטת זרה (75ב) וחברת משלח יד זרה (75ב1) — ספים; אין הערות תיאום לפי שנה (2023–2027 אחיד)
+    (_FE + "cfc_public_float_below", "75ב(א)(1)(א) — CFC: פחות מ-30% הונפקו לציבור/נרשמו", "statute", "ordinance", "75ב",
+     lambda v: [f"פחות מ־{round(v * 100):g}% מהמניות"]),
+    (_FE + "cfc_foreign_tax_max_rate", "75ב(א)(1)(ג) — CFC: מס זר על הכנסה פסיבית עד 15%", "statute", "ordinance", "75ב",
+     lambda v: [f"אינו עולה על {round(v * 100):g}%"]),
+    (_FE + "cfc_israeli_control_over", "75ב(א)(1)(ד) — CFC: למעלה מ-50% בידי תושבי ישראל", "statute", "ordinance", "75ב",
+     lambda v: [f"למעלה מ־{round(v * 100):g}% באחד או יותר מאמצעי השליטה בו מוחזקים, במישרין או בעקיפין, בידי תושבי ישראל"]),
+    (_FE + "cfc_israeli_control_with_relatives_over", "75ב(א)(1)(ד) — CFC: למעלה מ-40% (ויחד עם קרוב תושב חוץ מעל 50%)", "statute", "ordinance", "75ב",
+     lambda v: [f"או שלמעלה מ־{round(v * 100):g}% באחד או יותר מאמצעי השליטה בו מוחזקים בידי תושבי ישראל"]),
+    (_FE + "cfc_controlling_holder_min", "75ב(א)(3) — CFC: בעל שליטה = 10% לפחות", "statute", "ordinance", "75ב",
+     lambda v: [f"ב־{round(v * 100):g}% לפחות באחד מאמצעי השליטה"]),
+    (_FE + "cfc_dividend_foreign_tax_over", "75ב(א)(5)(א)(2) — דיבידנד שאינו פסיבי: מס זר מעל 15%", "statute", "ordinance", "75ב",
+     lambda v: [f"מס זר בשיעור העולה על {round(v * 100):g}%"]),
+    (_FE + "cfc_dividend_holding_listed_abroad_min", "75ב(א)(5)(א)(2) — החזקה 5% לפחות בחברה הנסחרת בחו\"ל", "statute", "ordinance", "75ב",
+     lambda v: [f"{round(v * 100):g}% לפחות בחברה הנסחרת בבורסה מחוץ לישראל"]),
+    (_FE + "cfc_dividend_holding_other_min", "75ב(א)(5)(א)(2) — החזקה 10% לפחות בחברה אחרת", "statute", "ordinance", "75ב",
+     lambda v: [f"{round(v * 100):g}% לפחות בחברה אחרת"]),
+    (_FE + "cfc_new_resident_years", "75ב(א)(15) — עולה/תושב חוזר ותיק: עד עשר שנים", "statute", "ordinance", "75ב",
+     lambda v: ["וטרם חלפו עשר שנים מהמועד שהיה לתושב ישראל"] if v == 10 else ["?"]),
+    (_FE + "fpc_israeli_individuals_min", "75ב1(א)(2) — FPC: 75% או יותר בידי יחידים תושבי ישראל", "statute", "ordinance", "75ב1",
+     lambda v: [f"{round(v * 100):g}% או יותר באחד או יותר מאמצעי השליטה בו מוחזקים"]),
+    (_FE + "fpc_controllers_hold_min", "75ב1(א)(3) — FPC: בעלי השליטה/קרוביהם מחזיקים 50% או יותר", "statute", "ordinance", "75ב1",
+     lambda v: [f"ב־{round(v * 100):g}% או יותר באחד או יותר מאמצעי השליטה"]),
+    (_FE + "fpc_controllers_entity_hold_min", "75ב1(א)(3) — FPC: עיסוק דרך חברה המוחזקת בשיעור 50% לפחות", "statute", "ordinance", "75ב1",
+     lambda v: [f"בשיעור של {round(v * 100):g}% לפחות"]),
+    (_FE + "fpc_deemed_dividend_rate_126a", "75ב1(ד)(1) — FPC: דיבידנד רעיוני בשיעור 126(א) (= מס חברות)", "derived", "ordinance", "75ב1",
+     lambda v: (["ויחול עליו שיעור המס הקובע בסעיף 126(א)"]
+                if abs(v - DATA["corporate"]["corporate_tax_rate"]) < 1e-9 else ["?"])),
 ]
 
 
