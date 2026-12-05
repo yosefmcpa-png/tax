@@ -865,7 +865,8 @@
  "D13-F04": {
   "wave": 2,
   "card": "roles/D13-F04-residency-olim-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:21:26Z"
  },
  "D13-F05": {
   "wave": 4,
@@ -895,7 +896,8 @@
  "D13-F10": {
   "wave": 2,
   "card": "roles/D13-F10-residency-olim-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:21:26Z"
  },
  "D13-F11": {
   "wave": 8,
@@ -930,7 +932,8 @@
  "D14-F04": {
   "wave": 2,
   "card": "roles/D14-F04-foreign-entities-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:21:26Z"
  },
  "D14-F05": {
   "wave": 4,
@@ -960,7 +963,8 @@
  "D14-F10": {
   "wave": 2,
   "card": "roles/D14-F10-foreign-entities-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:21:26Z"
  },
  "D14-F11": {
   "wave": 8,
