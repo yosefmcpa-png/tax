@@ -1004,7 +1004,8 @@
  "D15-F04": {
   "wave": 2,
   "card": "roles/D15-F04-treaties-ftc-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:26:29Z"
  },
  "D15-F05": {
   "wave": 4,
@@ -1034,7 +1035,8 @@
  "D15-F10": {
   "wave": 2,
   "card": "roles/D15-F10-treaties-ftc-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:26:29Z"
  },
  "D15-F11": {
   "wave": 8,
@@ -1069,7 +1071,8 @@
  "D16-F04": {
   "wave": 2,
   "card": "roles/D16-F04-withholding-parameter-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:26:29Z"
  },
  "D16-F05": {
   "wave": 4,
@@ -1099,7 +1102,8 @@
  "D16-F10": {
   "wave": 2,
   "card": "roles/D16-F10-withholding-amendment-tracker.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-05T23:26:29Z"
  },
  "D16-F11": {
   "wave": 8,
