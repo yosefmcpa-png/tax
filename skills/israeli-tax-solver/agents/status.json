@@ -1560,8 +1560,9 @@
  "D23-F04": {
   "wave": 2,
   "card": "roles/D23-F04-penalties-refunds-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:44:01Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:44:01Z",
+  "done_at": "2026-12-05T23:47:37Z"
  },
  "D23-F05": {
   "wave": 4,
