@@ -1126,5 +1126,49 @@
     "credit_floor_by_year": {"2023": 2196, "2024": 2268, "2025": 2268, "2026": 2268, "2027": 2268},
     "by_year_source": "47(א)(1)(1),(2): \"בשנת 2023, 112,800 ש״ח; בשנים 2024–2027, 116,400 ש״ח\" / \"בשנת 2023, 159,600 ש״ח; בשנים 2024–2027, 164,400 ש״ח\"; 45א(ד)(1): \"בשנת 2023, 2,196 ש״ח; בשנים 2024–2027, 2,268 ש״ח\" (D05-F04). qualifying_income_*_annual ו-credit_floor_amount נשארים כערכי שנת הנתונים; calc.py pension בוחר לפי --year.",
     "layers_source": "47(ב1)(1): 11% מההכנסה לעמית עצמאי; 47(ב1)(2): 7% מההכנסה הנוספת ועוד עד 4% בשל החלק העולה על 12% — \"ובלבד שלא יינתן ניכוי לפי פסקה זו בשל סכומים ... שסכומם אינו עולה על 16% מהשכר הממוצע במשק\"; 47(ב)(1): לא-מוטב — 7% מהכנסה מזכה שאינה הכנסת עבודה + 4% מעל 12%; 45א(ה)(2)(ב)(1): 5% מההכנסה החייבת עד פעמיים 116,400; 45א(ד)(1)/(ה)(1): \"1,632 ... בשנים 2024–2027, 2,268 ש״ח\"; 45א(ו): 0.5% מהכנסה מעסק עד פעמיים 116,400 בניכוי הכנסה מבוטחת — אם לא נוכה ביטוח אובדן כושר לפי 32(14)(ב); 47(ג): סכום שנוכה לא יובא בחשבון ל-45א"
+  },
+  "trusts": {
+    "_note": "D12-F04: נאמנויות (פקודה 75ג–75יח; 131(א)(5ב)). ספי ימים/גיל/סכום/שיעור כלשונם בנוסח — כל ערך מקושר לסעיף ב-param_check.py. לא נמצאו סכומים מתואמים (אינפלציוניים) בפרק; שיעור ברירת המחדל על הכנסת הנאמן (75ו(ד)) = השיעור המרבי שב-121 ונבדק תחת income_tax.brackets_annual[5].rate.",
+    "close_relatives_distribution_rate": 0.30,
+    "close_relatives_election_rate": 0.25,
+    "close_relatives_notice_days": 60,
+    "close_relatives_election_notice_days": 60,
+    "creator_notice_days": 90,
+    "trustee_testamentary_notice_days": 90,
+    "trustee_controllers_notice_days": 90,
+    "holding_company_notice_days": 90,
+    "notice_deadline_day": "30 באפריל",
+    "minor_child_age": 18,
+    "held_corporation_control_pct": 0.10,
+    "creator_notice_exemption_years": 10,
+    "designated_distribution_months": 6,
+    "beneficiary_report_age": 25,
+    "beneficiary_report_assets_threshold": 500000
+  },
+  "foreign_entities": {
+    "_note": "D14-F04: ספי חברה נשלטת זרה (CFC, 75ב) וחברת משלח יד זרה (FPC, 75ב1) — כל ערך מקושר לסעיף ב-param_check.py. 75ב/75ב1 אינם כוללים הערות תיאום לפי שנה: הספים אחידים לשנות 2023–2027 (נוסח משולב נוכחי; תחולת התיקונים — לאמת ברשומות). 75ב אינו קובע שיעור מס לדיבידנד הרעיוני של CFC; ב-FPC השיעור הוא 126(א) (נבדק תחת corporate.corporate_tax_rate).",
+    "cfc_public_float_below": 0.30,
+    "cfc_foreign_tax_max_rate": 0.15,
+    "cfc_israeli_control_over": 0.50,
+    "cfc_israeli_control_with_relatives_over": 0.40,
+    "cfc_controlling_holder_min": 0.10,
+    "cfc_dividend_foreign_tax_over": 0.15,
+    "cfc_dividend_holding_listed_abroad_min": 0.05,
+    "cfc_dividend_holding_other_min": 0.10,
+    "cfc_new_resident_years": 10,
+    "fpc_israeli_individuals_min": 0.75,
+    "fpc_controllers_hold_min": 0.50,
+    "fpc_controllers_entity_hold_min": 0.50,
+    "fpc_deemed_dividend_rate_126a": 0.23
+  },
+  "foreign_tax_credit": {
+    "_note": "D15-F04: פרמטרי זיכוי ממס זר (סימן ב' לפרק י', סעיפים 199-210) וזיכוי עקיף (126(ג)-(ה)). ספרים/מונחים נקובים בנוסח, ללא הערות תיאום לפי שנה — אחידים לשנות 2023-2027 (נוסח משולב נוכחי; תחולת תיקונים - לאמת ברשומות). calc.py (ftc_indirect_calc) מקודד כיום 0.25 ידנית; ערך זה הוא מקור האמת לבדיקה.",
+    "carryforward_years": 5,
+    "indirect_min_holding": 0.25,
+    "indirect_second_tier_min_holding": 0.5,
+    "payment_window_months": 24,
+    "amendment_window_years": 2,
+    "cfl_credit_block_years_before": 2,
+    "cfl_credit_block_years_after": 5
   }
 }

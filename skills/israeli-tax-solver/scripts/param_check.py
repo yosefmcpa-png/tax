@@ -831,6 +831,24 @@ CHECKS = [
      lambda v: [f"למעט בשנות המס {v} עד {get('real_estate.purchase_tax_frozen_years.to')}"]),
     ('real_estate.purchase_tax_frozen_years.to', '9(ג2) — סוף הקפאת התיאום (2027)', 'statute', 'realestate', '9',
      lambda v: [f"למעט בשנות המס {get('real_estate.purchase_tax_frozen_years.from')} עד {v}"]),
+    # ── D16-F04: ניכוי במקור — שירותים/נכסים, תושב חוץ, דיבידנד לתושב חוץ, קנס 191א, תקרת פטור הימורים (הערת תיאום ב-164)
+    ("withholding_at_source.services_or_assets_regs_2a", "ניכוי משירותים/נכסים — שיעור רגיל (תקנה 2(א))", "statute", "services_wht_regs", "2",
+     pct_ctx("ינכה מתשלומים אלה מס בשיעור של {p}%.")),
+    ("withholding_at_source.services_or_assets_regs_2b_no_books_or_approval", "ניכוי משירותים/נכסים — מקבל ללא פנקסים/אישור (תקנה 2(ב))", "statute", "services_wht_regs", "2",
+     pct_ctx("ינוכה מס בשיעור של {p}%.")),
+    ("withholding_at_source.foreign_resident_individual_170a", "170(א) — ניכוי מיחיד תושב חוץ: 25 אגורות לכל לירה", "derived", "ordinance", "170",
+     lambda v: ["מס של 25 אגורות לכל לירה אם מקבל התשלום הוא יחיד"] if v == 0.25 else ["?"]),
+    ("withholding_at_source.foreign_resident_dividend_significant_regs_2b1", "ניכוי מדיבידנד לתושב חוץ — בעל מניות מהותי (תקנה 2(ב)(1))", "statute", "interest_dividend_wht_regs", "2",
+     lambda v: [f"שולם הדיבדנד לתושב חוץ שהיה בעל מניות מהותי באותו חבר־בני־אדם במועד קבלת הדיבידנד או במועד כלשהו בשנים עשר החודשים שקדמו לתשלום – {round(v * 100, 2):g}%"]),
+    ("withholding_at_source.foreign_resident_dividend_regular_regs_2b2", "ניכוי מדיבידנד לתושב חוץ — אחר (תקנה 2(ב)(2))", "statute", "interest_dividend_wht_regs", "2",
+     pct_ctx("שולם הדיבידנד לתושב חוץ שאינו כמפורט בפסקה (1) – {p}%")),
+    ("withholding_at_source.non_withholding_fine_191a", "191א — קנס על אי-ניכוי 15%", "statute", "ordinance", "191א",
+     pct_ctx("יהיה חייב בקנס בשיעור של {p}% מן הסכומים שלא ניכה")),
+    ("withholding_at_source.gambling_exempt_ceiling_base_2019", "164 (הערת עורך) — תקרת פטור הימורים, נקוב 2019", "statute", "ordinance", "164",
+     lambda v: [f"עד תקרת פטור של {int(v):,} שקלים חדשים (נקוב לשנת 2019"]),
+    ("withholding_at_source.gambling_exempt_ceiling_by_year.2023", "164 (הערת עורך) — תקרת פטור הימורים 2023", "statute", "ordinance", "164", by_year(2023)),
+    *[(f"withholding_at_source.gambling_exempt_ceiling_by_year.{y}", f"164 (הערת עורך) — תקרת פטור הימורים {y}", "statute", "ordinance", "164", by_year(y))
+      for y in (2024, 2025, 2026, 2027)],
 ]
 
 

@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-05T23:25:10Z",
+ "checked_at": "2026-12-05T23:29:39Z",
  "tax_year": 2026,
  "params": [
   {
@@ -659,7 +659,7 @@
    "section": "126",
    "section_display": "סעיף 126",
    "found": true,
-   "needle": "23%",
+   "needle": "בשיעור 23%",
    "status": "✅ מופיע בסעיף 126"
   },
   {
@@ -5904,6 +5904,90 @@
    "status": "✅ מופיע בסעיף 75ב1 (רכיב הנוסחה)"
   },
   {
+   "path": "foreign_tax_credit.carryforward_years",
+   "label": "205א(א) — העברת עודף זיכוי: חמש השנים הבאות",
+   "value": 5,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "205א",
+   "section_display": "סעיף 205א",
+   "found": true,
+   "needle": "בחמש השנים הבאות בזו אחר זו",
+   "status": "✅ מופיע בסעיף 205א"
+  },
+  {
+   "path": "foreign_tax_credit.indirect_min_holding",
+   "label": "126(ג) — 'החברה הנישומה': החזקה 25% לפחות באמצעי השליטה",
+   "value": 0.25,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "126",
+   "section_display": "סעיף 126",
+   "found": true,
+   "needle": "ב־25% או יותר מאמצעי השליטה",
+   "status": "✅ מופיע בסעיף 126"
+  },
+  {
+   "path": "foreign_tax_credit.indirect_second_tier_min_holding",
+   "label": "126(ג) — שכבה שנייה: החזקה ישירה 50% לפחות",
+   "value": 0.5,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "126",
+   "section_display": "סעיף 126",
+   "found": true,
+   "needle": "בשיעור של 50% לפחות",
+   "status": "✅ מופיע בסעיף 126"
+  },
+  {
+   "path": "foreign_tax_credit.payment_window_months",
+   "label": "207ב — מס זר בר זיכוי בשנת ההכנסה אם שולם עד 24 חודשים מתום שנת המס",
+   "value": 24,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "207ב",
+   "section_display": "סעיף 207ב",
+   "found": true,
+   "needle": "לא יאוחר מעשרים וארבעה חודשים מתום אותה שנת מס",
+   "status": "✅ מופיע בסעיף 207ב"
+  },
+  {
+   "path": "foreign_tax_credit.amendment_window_years",
+   "label": "210 — תיקון זיכוי על אף ההתיישנות: שנתיים",
+   "value": 2,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "210",
+   "section_display": "סעיף 210",
+   "found": true,
+   "needle": "לא יאוחר מתום שנתיים לאחר",
+   "status": "✅ מופיע בסעיף 210"
+  },
+  {
+   "path": "foreign_tax_credit.cfl_credit_block_years_before",
+   "label": "207ד — חסימת זיכוי: שנתיים שקדמו לשנת קיזוז ההפסד",
+   "value": 2,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "207ד",
+   "section_display": "סעיף 207ד",
+   "found": true,
+   "needle": "בשנתיים שקדמו לשנת המס שבה קוזז ההפסד",
+   "status": "✅ מופיע בסעיף 207ד"
+  },
+  {
+   "path": "foreign_tax_credit.cfl_credit_block_years_after",
+   "label": "207ד — חסימת זיכוי: חמש השנים שלאחריה",
+   "value": 5,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "207ד",
+   "section_display": "סעיף 207ד",
+   "found": true,
+   "needle": "ובחמש השנים שלאחריה",
+   "status": "✅ מופיע בסעיף 207ד"
+  },
+  {
    "path": "income_tax.credit_points.oleh_schedule_from_2022[0][1]",
    "label": "35(א) — עולה 2022+ שלב א: נקודת זיכוי לחודש",
    "value": 0.08333333333333333,
@@ -6514,6 +6598,150 @@
    "found": true,
    "needle": "למעט בשנות המס 2025 עד 2027",
    "status": "✅ מופיע בסעיף 9"
+  },
+  {
+   "path": "withholding_at_source.services_or_assets_regs_2a",
+   "label": "ניכוי משירותים/נכסים — שיעור רגיל (תקנה 2(א))",
+   "value": 0.2,
+   "kind": "statute",
+   "law": "services_wht_regs",
+   "section": "2",
+   "section_display": "סעיף 2",
+   "found": true,
+   "needle": "ינכה מתשלומים אלה מס בשיעור של 20%.",
+   "status": "✅ מופיע בסעיף 2"
+  },
+  {
+   "path": "withholding_at_source.services_or_assets_regs_2b_no_books_or_approval",
+   "label": "ניכוי משירותים/נכסים — מקבל ללא פנקסים/אישור (תקנה 2(ב))",
+   "value": 0.3,
+   "kind": "statute",
+   "law": "services_wht_regs",
+   "section": "2",
+   "section_display": "סעיף 2",
+   "found": true,
+   "needle": "ינוכה מס בשיעור של 30%.",
+   "status": "✅ מופיע בסעיף 2"
+  },
+  {
+   "path": "withholding_at_source.foreign_resident_individual_170a",
+   "label": "170(א) — ניכוי מיחיד תושב חוץ: 25 אגורות לכל לירה",
+   "value": 0.25,
+   "kind": "derived",
+   "law": "ordinance",
+   "section": "170",
+   "section_display": "סעיף 170",
+   "found": true,
+   "needle": "מס של 25 אגורות לכל לירה אם מקבל התשלום הוא יחיד",
+   "status": "✅ מופיע בסעיף 170 (רכיב הנוסחה)"
+  },
+  {
+   "path": "withholding_at_source.foreign_resident_dividend_significant_regs_2b1",
+   "label": "ניכוי מדיבידנד לתושב חוץ — בעל מניות מהותי (תקנה 2(ב)(1))",
+   "value": 0.3,
+   "kind": "statute",
+   "law": "interest_dividend_wht_regs",
+   "section": "2",
+   "section_display": "סעיף 2",
+   "found": true,
+   "needle": "שולם הדיבדנד לתושב חוץ שהיה בעל מניות מהותי באותו חבר־בני־אדם במועד קבלת הדיבידנד או במועד כלשהו בשנים עשר החודשים שקדמו לתשלום – 30%",
+   "status": "✅ מופיע בסעיף 2"
+  },
+  {
+   "path": "withholding_at_source.foreign_resident_dividend_regular_regs_2b2",
+   "label": "ניכוי מדיבידנד לתושב חוץ — אחר (תקנה 2(ב)(2))",
+   "value": 0.25,
+   "kind": "statute",
+   "law": "interest_dividend_wht_regs",
+   "section": "2",
+   "section_display": "סעיף 2",
+   "found": true,
+   "needle": "שולם הדיבידנד לתושב חוץ שאינו כמפורט בפסקה (1) – 25%",
+   "status": "✅ מופיע בסעיף 2"
+  },
+  {
+   "path": "withholding_at_source.non_withholding_fine_191a",
+   "label": "191א — קנס על אי-ניכוי 15%",
+   "value": 0.15,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "191א",
+   "section_display": "סעיף 191א",
+   "found": true,
+   "needle": "יהיה חייב בקנס בשיעור של 15% מן הסכומים שלא ניכה",
+   "status": "✅ מופיע בסעיף 191א"
+  },
+  {
+   "path": "withholding_at_source.gambling_exempt_ceiling_base_2019",
+   "label": "164 (הערת עורך) — תקרת פטור הימורים, נקוב 2019",
+   "value": 30500,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "164",
+   "section_display": "סעיף 164",
+   "found": true,
+   "needle": "עד תקרת פטור של 30,500 שקלים חדשים (נקוב לשנת 2019",
+   "status": "✅ מופיע בסעיף 164"
+  },
+  {
+   "path": "withholding_at_source.gambling_exempt_ceiling_by_year.2023",
+   "label": "164 (הערת עורך) — תקרת פטור הימורים 2023",
+   "value": 32760,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "164",
+   "section_display": "סעיף 164",
+   "found": true,
+   "needle": "בשנת 2023, 32,760 ש״ח",
+   "status": "✅ מופיע בסעיף 164"
+  },
+  {
+   "path": "withholding_at_source.gambling_exempt_ceiling_by_year.2024",
+   "label": "164 (הערת עורך) — תקרת פטור הימורים 2024",
+   "value": 33840,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "164",
+   "section_display": "סעיף 164",
+   "found": true,
+   "needle": "בשנים 2024–2027, 33,840 ש״ח",
+   "status": "✅ מופיע בסעיף 164"
+  },
+  {
+   "path": "withholding_at_source.gambling_exempt_ceiling_by_year.2025",
+   "label": "164 (הערת עורך) — תקרת פטור הימורים 2025",
+   "value": 33840,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "164",
+   "section_display": "סעיף 164",
+   "found": true,
+   "needle": "בשנים 2024–2027, 33,840 ש״ח",
+   "status": "✅ מופיע בסעיף 164"
+  },
+  {
+   "path": "withholding_at_source.gambling_exempt_ceiling_by_year.2026",
+   "label": "164 (הערת עורך) — תקרת פטור הימורים 2026",
+   "value": 33840,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "164",
+   "section_display": "סעיף 164",
+   "found": true,
+   "needle": "בשנים 2024–2027, 33,840 ש״ח",
+   "status": "✅ מופיע בסעיף 164"
+  },
+  {
+   "path": "withholding_at_source.gambling_exempt_ceiling_by_year.2027",
+   "label": "164 (הערת עורך) — תקרת פטור הימורים 2027",
+   "value": 33840,
+   "kind": "statute",
+   "law": "ordinance",
+   "section": "164",
+   "section_display": "סעיף 164",
+   "found": true,
+   "needle": "בשנים 2024–2027, 33,840 ש״ח",
+   "status": "✅ מופיע בסעיף 164"
   }
  ],
  "laws_official_status": {

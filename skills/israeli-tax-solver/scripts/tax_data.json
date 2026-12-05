@@ -1161,6 +1161,17 @@
     "fpc_controllers_entity_hold_min": 0.50,
     "fpc_deemed_dividend_rate_126a": 0.23
   },
+  "withholding_at_source": {
+    "_note": "D16-F04: שיעורי ניכוי במקור שאינם בתחום שוק ההון (שירותים/נכסים, תושב חוץ, דיבידנד לתושב חוץ), קנס אי-ניכוי והתקרה לפטור מהימורים. מקור: נוסח התקנות/הסעיף בספרייה; חקיקת משנה ללא מעקב רשמי — לאמת מול רשומות לפני ציטוט בכתב טענות. השיעורים אינם תלויי שנה (תקנות 1977/2012 ללא הערות תיאום 2023–2027); סכומי 188 מתואמים מדי שנה ואינם בנוסח (ראו self_employed.penalties).",
+    "services_or_assets_regs_2a": 0.20,
+    "services_or_assets_regs_2b_no_books_or_approval": 0.30,
+    "foreign_resident_individual_170a": 0.25,
+    "foreign_resident_dividend_significant_regs_2b1": 0.30,
+    "foreign_resident_dividend_regular_regs_2b2": 0.25,
+    "non_withholding_fine_191a": 0.15,
+    "gambling_exempt_ceiling_by_year": {"2023": 32760, "2024": 33840, "2025": 33840, "2026": 33840, "2027": 33840},
+    "gambling_exempt_ceiling_base_2019": 30500
+  },
   "foreign_tax_credit": {
     "_note": "D15-F04: פרמטרי זיכוי ממס זר (סימן ב' לפרק י', סעיפים 199-210) וזיכוי עקיף (126(ג)-(ה)). ספרים/מונחים נקובים בנוסח, ללא הערות תיאום לפי שנה — אחידים לשנות 2023-2027 (נוסח משולב נוכחי; תחולת תיקונים - לאמת ברשומות). calc.py (ftc_indirect_calc) מקודד כיום 0.25 ידנית; ערך זה הוא מקור האמת לבדיקה.",
     "carryforward_years": 5,
