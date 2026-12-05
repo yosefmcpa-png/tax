@@ -71,6 +71,35 @@ def by_year(year: int):
     raise ValueError(year)
 
 
+def _sanction_base_year(key: str) -> int:
+    return max(int(y) for y in DATA["penalties_interest_refunds"][key] if int(y) < 2023)
+
+
+def sanction_base(key: str):
+    """סכום עיצום נקוב: 'X שקלים חדשים ((נקוב לשנת B' (195ב/195י)."""
+    by = _sanction_base_year(key)
+    return lambda v: [f"{int(v):,} שקלים חדשים ((נקוב לשנת {by}"] 
+
+
+def sanction_chain(key: str, y: int):
+    """עיצום לפי שנה בהערת העורך: '... נקוב לשנת B; בשנת 2023, X ש״ח; בשנת 2024, Y ש״ח ...'.
+    כל שנה נבדקת כזוג עוקב (השנה הקודמת; הנוכחית) — שינוי בכל אחד מהם בנוסח ייכשל."""
+    def f(v):
+        tbl = DATA["penalties_interest_refunds"][key]
+        prev = f"נקוב לשנת {_sanction_base_year(key)}; " if y == 2023 else f"בשנת {y - 1}, {int(tbl[str(y - 1)]):,} ש״ח; "
+        return [prev + f"בשנת {y}, {int(v):,} ש״ח"]
+    return f
+
+
+_SANCTIONS = (
+    ("online_filing_sanction_195b_a", "195ב(א)", "עיצום על אי-הגשת דוח מקוון, לחודש מלא", "195ב"),
+    ("currency_exchanger_sanction_195b_b", "195ב(ב)", "עיצום על חלפן כספים, לחודש מלא", "195ב"),
+    ("financial_institution_sanction_195i_b", "195י(ב)", "עיצום על מוסד פיננסי — אי-דרישת מידע", "195י"),
+    ("financial_institution_sanction_195i_c", "195י(ג)", "עיצום על מוסד פיננסי — מבקש להיות בעל חשבון", "195י"),
+    ("financial_institution_sanction_195i_d", "195י(ד)", "עיצום על מוסד פיננסי — אי-העברת מידע", "195י"),
+)
+
+
 _PR = "income_tax.passive_income_rates."
 _SW = "capital_markets.securities_withholding."
 _IR = "capital_markets.interest_relief_by_year."
@@ -923,6 +952,56 @@ CHECKS = [
      lambda v: [f"למעט בשנות המס {v} עד {get('real_estate.purchase_tax_frozen_years.to')}"]),
     ('real_estate.purchase_tax_frozen_years.to', '9(ג2) — סוף הקפאת התיאום (2027)', 'statute', 'realestate', '9',
      lambda v: [f"למעט בשנות המס {get('real_estate.purchase_tax_frozen_years.from')} עד {v}"]),
+    # ── D23-F04: קנסות, ריבית והפרשי הצמדה, החזרי מס יתר — 159א, 160, 185, 187, 188, 190, 190א, 191ב, 191ג, 192א, 195ב-195ד, 195י
+    ("penalties_interest_refunds.linkage_interest_rate_159a", "159א(א) — ריבית על הפרשי הצמדה וריבית: 4% לשנה", "statute", "ordinance", "159א",
+     pct_ctx("בתוספת ריבית בשיעור של {p}% לשנה")),
+    ("penalties_interest_refunds.refund_after_report_days_159a_b", "159א(ב) — החזר לפי דוח: 90 יום מהגשה", "statute", "ordinance", "159א",
+     lambda v: [f"תוך {int(v)} יום מיום שהגיש את הדו״ח"]),
+    ("penalties_interest_refunds.refund_after_report_date_159a_b", "159א(ב) — החזר לפי דוח: או 31 ביולי (המאוחר)", "statute", "ordinance", "159א",
+     lambda v: ["או ביום 31 ביולי בשנת המס שלאחר שנת המס"] if v == "07-31" else ["?"]),
+    ("penalties_interest_refunds.refund_hold_max_days_159a_b1", "159א(ב1) — עיכוב החזר עד 90 ימים", "statute", "ordinance", "159א",
+     lambda v: [f"לתקופה שלא תעלה על {int(v)} ימים מיום שיוגשו"]),
+    ("penalties_interest_refunds.refund_assessment_report_max_years_160a", "160(א) — דוח הוגש עד תום 6 שנים", "statute", "ordinance", "160",
+     lambda v: ["לא יאוחר מתום שש שנים אחריה"] if v == 6 else ["?"]),
+    ("penalties_interest_refunds.refund_after_assessment_years_160a", "160(א) — החזר תוך שנה מהשומה", "statute", "ordinance", "160",
+     lambda v: ["תוך שנה מיום שנערכה השומה"] if v == 1 else ["?"]),
+    ("penalties_interest_refunds.refund_after_tax_year_end_years_160a", "160(א) — או שנתיים מתום שנת המס (המאוחר)", "statute", "ordinance", "160",
+     lambda v: ["או תוך שנתיים לאחר תום שנת המס שבה שולם המס"] if v == 2 else ["?"]),
+    ("penalties_interest_refunds.judgment_underpayment_days_185_2", "185(2) — השלמת חוסר אחרי פסק דין: 15 יום", "statute", "ordinance", "185",
+     lambda v: [f"תשולם היתרה תוך {int(v)} יום מיום מסירת ההחלטה"]),
+    ("penalties_interest_refunds.withholding_interest_start_day_187c", "187(ג)(1) — הפרשים על ניכוי: מיום ה-14 לחודש שקדם", "statute", "ordinance", "187",
+     lambda v: [f"המתחילה ביום ה־{int(v)} לחודש שקדם ליום שבו היה חייב להעביר"]),
+    ("penalties_interest_refunds.advance_late_days_190a1", "190(א)(1)(א) — קנס פיגור במקדמה: יותר מ-7 ימים", "statute", "ordinance", "190",
+     lambda v: ["פיגר אדם יותר משבעה ימים בתשלום מקדמה"] if v == 7 else ["?"]),
+    ("penalties_interest_refunds.offset_withholding_multiplier_190a", "190א — קיזוז ניכוי שלא כדין: פי 3", "statute", "ordinance", "190א",
+     lambda v: ["קנס בסכום של פי שלושה מסכום הניכוי"] if v == 3 else ["?"]),
+    ("penalties_interest_refunds.no_books_addition_first_year_191b", "191ב(א) — אי-ניהול פנקסים: 10% מההכנסה החייבת", "statute", "ordinance", "191ב",
+     lambda v: [f"ייווסף למס שהוא חייב בו לאותה שנה {round(v * 100):g}% מההכנסה החייבת"]),
+    ("penalties_interest_refunds.no_books_addition_following_years_191b", "191ב(א) — שנים לאחר מכן: 20%", "statute", "ordinance", "191ב",
+     lambda v: [f"ייווספו {round(v * 100):g}% מהכנסה כאמור"]),
+    ("penalties_interest_refunds.no_books_advances_increase_if_10_191b_b", "191ב(ב) — הגדלת מקדמות 20% (תוספת 10%)", "statute", "ordinance", "191ב",
+     lambda v: [f"ב־{round(v * 100):g}% אם התוספת למס היתה 10%"]),
+    ("penalties_interest_refunds.no_books_advances_increase_if_20_191b_b", "191ב(ב) — הגדלת מקדמות 40% (תוספת 20%)", "statute", "ordinance", "191ב",
+     lambda v: [f"וב־{round(v * 100):g}% אם התוספת למס היתה 20%"]),
+    ("penalties_interest_refunds.deficit_fine_intentional_pct_191c", "191(ג) — כפל הקנס (2 × 15%) = 30% במזיד", "derived", "ordinance", "191",
+     lambda v: ["יווסף לסכום המס שאותו נישום חייב בו, כפל הקנסות הנקובים בסעיף קטן (ב)"]
+     if abs(v - 2 * DATA["self_employed"]["penalties"]["deficit_fine_pct_191b"]) < 1e-9 else ["?"]),
+    ("penalties_interest_refunds.payment_days_192a", "192א — מועד תשלום ריבית/קנס: 30 יום מההודעה", "statute", "ordinance", "192א",
+     lambda v: [f"תוך {'שלושים' if v == 30 else '?'} ימים מיום משלוח ההודעה על החיוב"]),
+    ("penalties_interest_refunds.late_filing_unreported_action_monthly_base_2016_188a1", "188(א1) — אי-פירוט פעולה חייבת בדיווח (נקוב 2016)", "statute", "ordinance", "188",
+     lambda v: [f"רשאי פקיד השומה להטיל עליו קנס של {int(v)} שקלים חדשים ((נכון לשנת 2016))"]),
+    ("penalties_interest_refunds.late_filing_135_1_monthly_188g", "188(ז) — דוח לפי 135(1): 200 ₪ לחודש (ללא הערת 2016 בנוסח)", "statute", "ordinance", "188",
+     lambda v: [f"יוטל עליו, בעד כל חודש של פיגור, קנס של {int(v)} שקלים חדשים; אולם"]),
+    ("penalties_interest_refunds.late_filing_135_1_after_extension_monthly_base_2016_188g", "188(ז) — אחרי המועד המאוחר: 400 ₪ לחודש (נקוב 2016)", "statute", "ordinance", "188",
+     lambda v: [f"יוטל עליו קנס של {int(v)} שקלים חדשים ((נכון לשנת 2016))"]),
+    ("penalties_interest_refunds.sanction_payment_days_195c", "195ג — תשלום עיצום: 30 יום ממשלוח הודעת החיוב", "statute", "ordinance", "195ג",
+     lambda v: [f"בתוך {int(v)} ימים מיום משלוח הודעת החיוב"]),
+    ("penalties_interest_refunds.statement_of_claims_days_195d", "195ד(א) — כתב טענות: 30 יום", "statute", "ordinance", "195ד",
+     lambda v: [f"בתוך {int(v)} ימים מיום משלוח ההודעה כאמור"]),
+    *[(f"penalties_interest_refunds.{k}.{y}", f"{sec} — {lbl} — {y}", "statute", "ordinance", sk, sanction_chain(k, y))
+      for k, sec, lbl, sk in _SANCTIONS for y in (2023, 2024, 2025, 2026)],
+    *[(f"penalties_interest_refunds.{k}.{_sanction_base_year(k)}", f"{sec} — {lbl} — סכום נקוב", "statute", "ordinance", sk, sanction_base(k))
+      for k, sec, lbl, sk in _SANCTIONS],
     # ── D16-F04: ניכוי במקור — שירותים/נכסים, תושב חוץ, דיבידנד לתושב חוץ, קנס 191א, תקרת פטור הימורים (הערת תיאום ב-164)
     ("withholding_at_source.services_or_assets_regs_2a", "ניכוי משירותים/נכסים — שיעור רגיל (תקנה 2(א))", "statute", "services_wht_regs", "2",
      pct_ctx("ינכה מתשלומים אלה מס בשיעור של {p}%.")),
@@ -1007,6 +1086,21 @@ CHECKS = [
      lambda v: ["שלוש שנים"] if v == 3 else ["?"]),
     ('real_estate.exemptions_49.gift_49v_min_share_of_price', '49ו(ג)(1) — קבלת 50% ממחיר הדירה = מתנה', 'statute', 'realestate', '49ו',
      lambda v: [f"קבלת {round(v * 100):g}% לפחות ממחיר הדירה במתנה"]),
+    # --- D25-F04: משפחה ועושר — מתנות, בני זוג וקרובים (מס רכישה על מתנה, 49א(א1), 49ו, נקודת זיכוי 37) ---
+    ('real_estate.gift_purchase_tax', 'תקנה 20 (מס רכישה) — מכירה ללא תמורה מיחיד לקרובו: שליש ממס הרכישה הרגיל', 'statute', 'purchase_tax_regs', '20',
+     lambda v: ["במכירת זכות במקרקעין ללא תמורה מיחיד לקרובו, יהיה מס הרכישה שליש ממס הרכישה הרגיל"]),
+    ('real_estate.gift_purchase_tax', 'תקנה 21 (מס רכישה) — דירת מגורים ללא תמורה לבן זוג המתגורר עמו: פטור', 'statute', 'purchase_tax_regs', '21',
+     lambda v: ["ללא תמורה לבן־זוג המתגורר יחד אתו בדירה, פטורה ממס רכישה"]),
+    ('real_estate.gift_purchase_tax', 'תקנה 1 (מס רכישה) — "קרוב": הורה, צאצא, בן זוגו של צאצא, אח ואחות (הורי הורה אינם ברשימה)', 'statute', 'purchase_tax_regs', '1',
+     lambda v: ["”קרוב“ – בן זוג, לרבות מי שהיה בן זוג במשך ששה חדשים שקדמו למכירת זכות במקרקעין, הורה, צאצא, בן־זוגו של צאצא, אח ואחות;"]),
+    ('real_estate.shevach_single_apartment_exemption_ceiling', '49א(א1) — תקרת פטור דירה יחידה בהקשר ההערה (מתואם 2025)', 'statute', 'realestate', '49א',
+     lambda v: [f"עלה סכום שווי המכירה על {int(v):,} שקלים חדשים ((מתואם לשנת 2025))"]),
+    ('real_estate.exemptions_49.gift_49v_years_resident', '49ו(א)(2) — מתנה ששימשה למגורים: שלוש שנים מיום תחילת המגורים כבעלים', 'statute', 'realestate', '49ו',
+     lambda v: ["מיום שהחל לגור בה דרך קבע בהיותו בעלה – שלוש שנים"] if v == 3 else ["?"]),
+    ('income_tax.credit_points.spouse_support_37', '37 — נקודת זיכוי אחת ליחיד מוטב שכלכלת בן זוגו עליו', 'statute', 'ordinance', '37',
+     lambda v: ["תובא בחשבון נקודת זיכוי אחת"] if v == 1.0 else ["?"]),
+    ('income_tax.credit_points.spouse_support_37_separate', '66(ג)(2) — חישוב נפרד: 1⁄2 נקודת זיכוי לפי 37', 'statute', 'ordinance', '66',
+     lambda v: ["לענין זכאות לפי סעיף 37 של יחיד מוטב, כהגדרתו באותו סעיף, תובא בחשבון 1\u20442 נקודת זיכוי בלבד"] if v == 0.5 else ["?"]),
 ]
 
 

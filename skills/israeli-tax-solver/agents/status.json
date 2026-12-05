@@ -1634,8 +1634,9 @@
  "D24-F04": {
   "wave": 2,
   "card": "roles/D24-F04-incentives-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:48:42Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:48:42Z",
+  "done_at": "2026-12-05T23:52:51Z"
  },
  "D24-F05": {
   "wave": 4,
