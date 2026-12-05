@@ -865,8 +865,9 @@
  "D13-F04": {
   "wave": 2,
   "card": "roles/D13-F04-residency-olim-parameter-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:21:26Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:21:26Z",
+  "done_at": "2026-12-05T23:25:25Z"
  },
  "D13-F05": {
   "wave": 4,
