@@ -1316,8 +1316,9 @@
  "D19-F10": {
   "wave": 2,
   "card": "roles/D19-F10-real-estate-tax-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:37:00Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:37:00Z",
+  "done_at": "2026-12-05T23:41:31Z"
  },
  "D19-F11": {
   "wave": 8,
