@@ -42,6 +42,7 @@
   python calc.py residency-days --days-year 190 [--days-prev1 .. --days-prev2 ..]   (1 "תושב ישראל")
   python calc.py olim --status oleh --arrival-date 2026-03-15 [--purchase-date .. --sale-date .. --real-gain ..]   (14, 97(ב), 350א)
   python calc.py wht-payment --kind services|foreign|foreign-dividend --amount 100000 [--books-ok|--no-books-ok --recipient individual --significant-12m]   (164, 170, 191א; תקנות 2)
+  python calc.py family-transfer --asset real-estate|other --mode gift|inherit --relation child --date 2026-06-01 --value 3000000 [--donor-cost .. --donor-acq-date .. --apt-type single --no-consideration ..]   (97(א)(5), 88; 62, 4, 4א, 26, 29, 37, 46, 49ו; תקנות מס רכישה 1, 20, 21)
   (shevach: --by-months — חלוקה לינארית לפי חודשים במקום ימים)
 
 תאריכים: YYYY-MM-DD או DD.MM.YYYY (כל פורמט אחר — שגיאה).
@@ -5293,6 +5294,283 @@ def zero_service_calc(nonres, abroad, il_activity, dual, customs_value, il_prope
         elif customs_value is None:
             missing.append("`--customs-value` — האם תמורת השירות מהווה חלק מערך הטובין לפי סעיפים 129–133ט לפקודת המכס?")
     # נכס בישראל (תקנה 12א(א)) — חריגים: ערך מכס / 12א(ב)(1)–(3)
+# ── D25-F05: מתנות וירושות במשפחה — סיווג קרבה, פטורים, רציפות מחיר/יום רכישה (97(א)(5), 88; 62, 4, 4א, 26, 29, 37, 46, 49ו; תקנות מס רכישה 1, 20, 21) ──
+# טבלת קרבה. לכל יחס: (תווית, קרוב לעניין 97 לפקודה = פסקאות (1)-(2) להגדרה "קרוב" בסעיף 88,
+#                        קרוב לעניין 62 לחוק מיסוי מקרקעין = פסקאות (1)-(2) להגדרה בסעיף 1 [True/False/"sibling" = בתנאי 62(א) סיפא],
+#                        קרוב לעניין תקנות מס רכישה (תקנה 1) [True/False/"ex" = בן זוג לשעבר — רק אם היה בן זוג ב-6 החודשים שקדמו]).
+FAMILY_RELATIONS = {
+    "spouse":             ("בן זוג", True, True, True),
+    "ex-spouse":          ("בן זוג לשעבר (גרוש/ה)", False, False, "ex"),               # 88 (1) "בן זוג"; תקנה 1: "לרבות מי שהיה בן זוג במשך ששה חדשים שקדמו"
+    "parent":             ("הורה", True, True, True),
+    "parent-spouse":      ("בן זוג של הורה (הורה חורג)", True, True, False),           # 88(1) "ובן זוגו של כל אחד מאלה"; 1(2) "ובני־זוגם"; תקנה 1 — אינו ברשימה
+    "grandparent":        ("הורה של הורה (סב/סבתא)", True, True, False),               # 88(1) "הורה הורה"; 1(2) "הורי הורה"; תקנה 1 — אינם ברשימה
+    "grandparent-spouse": ("בן זוג של סב/סבתא", True, True, False),
+    "great-grandparent":  ("הורה של סב/סבתא", False, False, False),                    # הנוסח מגביל ל"הורה הורה" (שתי דרגות) — ראו הערה בפלט
+    "child":              ("ילד", True, True, True),
+    "descendant":         ("נכד/נינים וכל צאצא אחר", True, True, True),                # "צאצא" — ללא הגבלת דרגה
+    "child-spouse":       ("בן/בת זוג של צאצא (כלה/חתן)", True, True, True),           # תקנה 1 "בן־זוגו של צאצא"
+    "stepchild":          ("צאצא של בן הזוג (ילד חורג)", True, True, False),
+    "stepchild-spouse":   ("בן זוג של צאצא של בן הזוג", True, True, False),
+    "sibling":            ("אח/אחות", True, "sibling", True),
+    "sibling-spouse":     ("בן/בת זוג של אח/אחות", True, False, False),                # 88(1) כן; 1(3) "ובני־זוגם" — מחוץ ל-(1)-(2) ולכן לא ל-62
+    "nephew":             ("אחיין/אחיינית (צאצא של אח/אחות)", True, False, False),     # 88(2) כן — חל גם על 97; לחוק מיסוי מקרקעין — לא
+    "uncle-aunt":         ("דוד/דודה (אח/אחות של הורה)", True, False, False),
+    "other":              ("אדם אחר / שאינו קרוב", False, False, False),
+}
+ESTATE_CUTOFF = date(1981, 3, 31)      # 88 "מחיר מקורי" (4), "יום הרכישה" (2): "אחרי 31 במרס 1981" = 26(א)(2): 1.4.1981 או לאחר מכן
+GIFT_1968 = date(1968, 4, 1)           # 88 "מחיר מקורי" (3)(ג): "מיום 1 באפריל 1968 ואילך"
+
+
+def _tri_word(v) -> str:
+    return "לא ידוע" if v is None else ("כן" if v else "לא")
+
+
+def family_transfer_calc(asset: str, mode: str, relation: str, transfer_date: date | None = None, value: float | None = None,
+                         donor_cost: float | None = None, donor_acq_date: date | None = None,
+                         donor_individual: bool | None = None, sibling_source: bool | None = None, former_spouse_6m: bool | None = None,
+                         recipient_nonresident: bool | None = None, good_faith: bool | None = None, consideration: bool | None = None,
+                         divorce_judgment: bool | None = None, apt_type: str | None = None, spouse_cohabiting: bool | None = None,
+                         recipient_birth: date | None = None, lived_since: date | None = None) -> dict:
+    """asset: real-estate | other (נכס הון שאינו מקרקעין). mode: gift | inherit.
+    אין ניחוש: עובדה שלא נמסרה (None) — נרשמת ב-missing_facts והמסקנה התלויה בה נשארת None."""
+    if relation not in FAMILY_RELATIONS:
+        raise SystemExit(f"--relation לא מוכר: {relation}")
+    label, k_ord, k_land, k_regs = FAMILY_RELATIONS[relation]
+    steps, notes, warns, missing = [], [], [], []
+    r = {"asset": asset, "mode": mode, "relation": relation, "relation_label": label, "kin_ordinance_97": k_ord,
+         "kin_land_62": None, "kin_purchase_tax_regs": None, "income_tax_exempt": None, "shevach_exempt": None,
+         "purchase_tax": None, "purchase_tax_regular": None, "purchase_tax_basis": None,
+         "recipient_cost": None, "recipient_acq_date": None, "recipient_cost_note": None, "earliest_49u_date": None}
+
+    # ── קרבה ──
+    if k_land == "sibling":
+        r["kin_land_62"] = sibling_source          # 62(א) סיפא: אח/אחות — רק לגבי זכות שקיבלו מהורה/מהורי הורה בלא תמורה או בירושה
+    else:
+        r["kin_land_62"] = k_land
+    r["kin_purchase_tax_regs"] = former_spouse_6m if k_regs == "ex" else k_regs
+    steps.append(("קרוב לעניין 97 לפקודה (88 'קרוב' (1)-(2))", _tri_word(r["kin_ordinance_97"])))
+    steps.append(("קרוב לעניין 62 לחוק מיסוי מקרקעין (1 'קרוב' (1)-(2) + 62(א) סיפא)", _tri_word(r["kin_land_62"])))
+    steps.append(("קרוב לעניין מס רכישה (תקנה 1)", _tri_word(r["kin_purchase_tax_regs"])))
+    if relation == "great-grandparent":
+        notes.append("88 'קרוב' (1): 'הורה הורה' — שתי דרגות בלבד; הורה של סב אינו מנוי. הצאצא ('נין') כן 'צאצא'. הפרשנות — יש לאמת.")
+    if relation == "ex-spouse":
+        notes.append("88 'קרוב' (1) — 'בן זוג'; גרוש אינו בן זוג. בתקנה 1 לתקנות מס רכישה — 'לרבות מי שהיה בן זוג במשך ששה חדשים שקדמו למכירה'.")
+    if k_land == "sibling" and sibling_source is None:
+        missing.append("אח/אחות כנותן: האם הזכות במקרקעין התקבלה אצל הנותן מהורה או מהורי הורה בלא תמורה או בירושה? (62(א) סיפא; --sibling-source)")
+    if k_regs == "ex" and former_spouse_6m is None:
+        missing.append("האם היה בן זוג במשך ששת החודשים שקדמו למכירה? (תקנה 1 לתקנות מס רכישה; --former-spouse-6m)")
+    if relation in ("nephew", "uncle-aunt") and asset == "real-estate":
+        notes.append("אחיין/דוד הם 'קרוב' לעניין 97 לפקודה (88(2)) אך לא לעניין 62 — מתנת מקרקעין אליהם אינה פטורה משבח.")
+
+    # ── נתוני בסיס לבדיקות עקביות ──
+    if transfer_date is not None:
+        if transfer_date < GIFT_1968 and mode == "gift":
+            warns.append("מתנה לפני 1.4.1968 — כללי מחיר מקורי/יום רכישה שונים (88 'מחיר מקורי' (3)(א)-(ב); חוק מיסוי מקרקעין 35, 37(2)) — לא מחושב כאן.")
+    else:
+        missing.append("מועד המתנה/הפטירה (--date) — קובע תקופת הסכומים במס רכישה, כללי 1968/1981 ומניין 49ו")
+    if mode == "gift" and consideration is True:
+        warns.append("העברה בתמורה (כולל נטילת משכנתה/חוב) אינה 'מתנה' מלאה — יש לפצל: החלק בתמורה הוא מכירה רגילה (re-exemption / shevach / capital-gain); המסקנות להלן חלות רק על החלק ללא תמורה.")
+    elif mode == "gift" and consideration is None:
+        missing.append("האם יש תמורה כלשהי — כסף, נטילת משכנתה/חוב, איזון? (מתנה = העברה ללא תמורה; --consideration/--no-consideration)")
+
+    # ══ ירושה ══
+    if mode == "inherit":
+        r["income_tax_exempt"] = True if asset == "other" else None
+        r["shevach_exempt"] = True if asset == "real-estate" else None
+        r["purchase_tax"] = 0.0 if asset == "real-estate" else None
+        if asset == "real-estate":
+            steps.append(("הורשה אינה 'מכירה' (4 לחוק מיסוי מקרקעין) — אין מס שבח ואין מס רכישה בעת הירושה", "0 ₪"))
+        else:
+            steps.append(("הורשה אינה 'מכירה' (88 'מכירה': '...אך למעט הורשה') — אין מס הכנסה על ההורשה", "0 ₪"))
+        notes.append("בירושה הקרבה אינה רלוונטית לפטור — ההורשה אינה מכירה גם ל'מי שאינו קרוב'. הקרבה חשובה רק למתנה.")
+        if transfer_date is None:
+            pass
+        elif transfer_date > ESTATE_CUTOFF:
+            r["recipient_cost"], r["recipient_acq_date"] = donor_cost, donor_acq_date
+            cite = "26(א)(2), 37(1)(ז)" if asset == "real-estate" else "88 'מחיר מקורי' (4), 'יום הרכישה' (2)"
+            r["recipient_cost_note"] = (f"פטירה אחרי 31.3.1981 — רציפות: היורש נכנס לנעלי המוריש (מחיר/שווי רכישה ויום רכישה שהיו נקבעים אילו מכר המוריש) [{cite}]")
+            if donor_cost is None or donor_acq_date is None:
+                missing.append("עלות/שווי הרכישה ויום הרכישה של המוריש (--donor-cost, --donor-acq-date) — לפי הנוסח היורש ממשיך אותם")
+        else:
+            r["recipient_cost"], r["recipient_acq_date"] = value, transfer_date
+            cite = "26(א)(1), 37(1)(ו)" if asset == "real-estate" else "88 'מחיר מקורי' (4)"
+            r["recipient_cost_note"] = f"פטירה עד 31.3.1981 — שווי ביום הפטירה (או שווי לצורך מס עזבון) [{cite}]; חוק מס עזבון אינו בספרייה — יש לאמת"
+            if value is None:
+                missing.append("שווי הנכס ביום הפטירה (--value)")
+            if asset == "other":
+                notes.append("88 'יום הרכישה' — לפטירה עד 31.3.1981 אין הוראה מיוחדת; כלל 'היום שבו הגיע הנכס לידי הנישום או שנעשה זכאי לו, לפי המוקדם' — יש לאמת (מועד פטירה/צו ירושה).")
+        if asset == "real-estate":
+            notes.append("דירה בירושה — פטור בעת מכירה: 49ב(5)/(6) (`re-exemption --route inherit`); הוצאות העברה אינן כאן. ויתור על ירושה לטובת אחר — חוק הירושה אינו בספרייה; יש לאמת.")
+            missing.append("האם מדובר בצו ירושה/קיום צוואה סופי, ומי היורשים בפועל (חוק הירושה, התשכ\"ה–1965 — אינו בספרייה)?")
+        r.update(steps=steps, notes=notes, warnings=warns, missing_facts=missing)
+        return r
+
+    # ══ מתנה — מקרקעין ══
+    if asset == "real-estate":
+        dwelling = apt_type in ("single", "additional")
+        if divorce_judgment:
+            r["shevach_exempt"], r["purchase_tax"] = True, 0.0
+            steps.append(("העברה לפי פסק דין אגב גירושין — 'אינה מכירה' (4א) — אין שבח ואין מס רכישה", "0 ₪"))
+            r["recipient_cost_note"] = "4א: שווי הרכישה ויום הרכישה — של המעביר (רציפות, כולל לעניין 7א)"
+            r["recipient_cost"], r["recipient_acq_date"] = donor_cost, donor_acq_date
+            if donor_cost is None or donor_acq_date is None:
+                missing.append("שווי רכישה ויום רכישה של המעביר (--donor-cost, --donor-acq-date)")
+            notes.append("4א חל רק על העברה 'על פי פסק דין שניתן אגב הליכי גירושין' (גם מהם לילדיהם). הסכם גירושין/ממון ללא פסק דין — 62(א) ותקנות 20–21 (בדוק ללא '--divorce-judgment').")
+            r.update(steps=steps, notes=notes, warnings=warns, missing_facts=missing)
+            return r
+        if divorce_judgment is None and relation in ("spouse", "ex-spouse", "child", "descendant"):
+            missing.append("האם ההעברה נעשית על פי פסק דין שניתן אגב הליכי גירושין? (4א; --divorce-judgment/--no-divorce-judgment)")
+        # שבח
+        if donor_individual is None:
+            missing.append("האם הנותן יחיד (לא חברה/איגוד)? 62(א): 'מיחיד לקרובו'")
+        if donor_individual is False:
+            r["shevach_exempt"] = False
+            steps.append(("מס שבח — הנותן אינו יחיד: 62 אינו חל", "חייב"))
+        elif r["kin_land_62"] is False:
+            r["shevach_exempt"] = False
+            steps.append(("מס שבח — המקבל אינו 'קרוב' לעניין 62(א)", "חייב"))
+        elif r["kin_land_62"] is True and donor_individual is True:
+            r["shevach_exempt"] = True
+            steps.append(("מס שבח — פטור: מכירה ללא תמורה מיחיד לקרובו (62(א))", "0 ₪"))
+        if r["shevach_exempt"] is False:
+            notes.append("מתנה חייבת בשבח: שווי המכירה = שווי שוק (1 'תמורה'/ פרק 3); חישוב: `shevach` / `re-exemption` (דירת מגורים) עם שווי המתנה כ'תמורה'.")
+        # שווי רכישה / יום רכישה אצל המקבל
+        if r["shevach_exempt"] is True:
+            r["recipient_cost"], r["recipient_acq_date"] = donor_cost, donor_acq_date
+            r["recipient_cost_note"] = ("מתנה פטורה לפי 62 — המקבל נכנס לנעלי הנותן: שווי הרכישה = השווי שהיה נקבע אילו מכר הנותן (29 סיפא), "
+                                        "יום הרכישה = יום הרכישה של הנותן (37(1)(א))")
+            if donor_cost is None or donor_acq_date is None:
+                missing.append("שווי הרכישה (מתואם לפי הפרק השלישי) ויום הרכישה של הנותן (--donor-cost, --donor-acq-date)")
+        elif r["shevach_exempt"] is False:
+            r["recipient_cost"], r["recipient_acq_date"] = value, transfer_date
+            r["recipient_cost_note"] = "מתנה שאינה פטורה — שווי הרכישה = שווי ביום קבלתה (29 רישא); יום הרכישה = יום קבלת המתנה (37(1)(א),(ד)) — יש לאמת מול הנוסח"
+            if value is None:
+                missing.append("שווי השוק של הזכות ביום המתנה (--value)")
+        notes.append("46(א): הוצאות עסקת המתנה אינן ניכוי בשבח של המקבל במכירה הבאה — חוץ מאגרת העברת מקרקעין ששולמה בעת המכירה הבאה.")
+        # מס רכישה
+        k = r["kin_purchase_tax_regs"]
+        if value is None:
+            missing.append("שווי הזכות (--value) — בסיס מס הרכישה")
+        if apt_type is None:
+            missing.append("סיווג הנכס אצל המקבל: דירה יחידה / נוספת / לא למגורים (--apt-type) — המס הרגיל תלוי בו (9(ג1ג)(2),(4))")
+        if spouse_cohabiting is None and relation == "spouse" and dwelling:
+            missing.append("האם בן הזוג מתגורר יחד עם המוכר בדירה? (תקנה 21; --spouse-cohabiting)")
+        if value is not None and apt_type is not None and transfer_date is not None:
+            if k is True:
+                pt = purchase_tax_special_calc("gift", value, transfer_date, apt_type, False, bool(spouse_cohabiting and relation == "spouse"))
+                r["purchase_tax"] = pt["tax"]
+                r["purchase_tax_basis"] = "תקנה 21 — פטור" if pt["tax"] == 0 else "תקנה 20 — שליש ממס הרכישה הרגיל"
+                r["purchase_tax_regular"] = (pt["tax"] * 3) if pt["tax"] else None
+                warns += pt["warnings"]
+                steps.append((r["purchase_tax_basis"], ils(pt["tax"])))
+            elif k is False:
+                if apt_type in ("single", "additional"):
+                    rr = purchase_tax_rule(apt_type, transfer_date)
+                    reg, _ = bracketed(value, rr["brackets"])
+                    warns += rr["warnings"]
+                else:
+                    reg = value * RE["purchase_tax_non_residential"]
+                r["purchase_tax"] = r["purchase_tax_regular"] = reg
+                r["purchase_tax_basis"] = "המקבל אינו 'קרוב' לפי תקנה 1 — מס רכישה רגיל (תקנה 20 אינה חלה)"
+                steps.append((r["purchase_tax_basis"], ils(reg)))
+                notes.append("מס רכישה על מתנה שאינה לקרוב לפי תקנה 1 חושב על שווי הזכות במחיר השוק — בסיס המס כשאין תמורה: יש לאמת מול 9 לחוק.")
+        if k is False and r["kin_land_62"] is True:
+            notes.append("אי-התאמה בין הרשימות: הקרוב לעניין 62 (פטור משבח) רחב מהקרוב לפי תקנה 1 (שליש מס רכישה): "
+                         "הורי הורה, בן זוג של הורה, צאצא של בן הזוג — פטורים משבח אך במס רכישה מלא.")
+        if relation != "spouse" and spouse_cohabiting:
+            notes.append("--spouse-cohabiting לא הוחל: תקנה 21 היא לבן זוג בלבד.")
+        # 49ו
+        if dwelling:
+            if transfer_date is not None:
+                start = transfer_date
+                if recipient_birth is not None:
+                    b18 = _add_years(recipient_birth, 18)
+                    if b18 > transfer_date:
+                        start = b18
+                        notes.append("49ו(ב): המקבל קטין בעת המתנה — מניין השנים מיום שמלאו לו 18.")
+                else:
+                    missing.append("תאריך לידה של המקבל (--recipient-birth) — אם קיבל לפני גיל 18, מניין 49ו מתחיל בגיל 18 (49ו(ב))")
+                if lived_since is not None:
+                    st = max(start, lived_since)
+                    r["earliest_49u_date"] = _add_years(st, 3)
+                    steps.append(("49ו(א)(2): דירה ששימשה למגורי המקבל — פטור בכפוף לחלוף 3 שנים מתחילת המגורים", r["earliest_49u_date"].strftime("%d.%m.%Y")))
+                else:
+                    r["earliest_49u_date"] = _add_years(start, 4)
+                    steps.append(("49ו(א)(1): דירה שלא שימשה למגורים — פטור בכפוף לחלוף 4 שנים מיום שנעשה בעלה", r["earliest_49u_date"].strftime("%d.%m.%Y")))
+                    missing.append("האם המקבל מתגורר בדירה דרך קבע, ומאימתי? (--lived-since) — אם כן, התקופה 3 שנים מתחילת המגורים (49ו(א)(2))")
+            notes.append("49ו חל על מכירת דירה שהמוכר קיבל במתנה (גם מתנה פטורה לפי 62) — זהו סייג לפטורי דירה בעת המכירה הבאה, אינו מס בעת המתנה; "
+                         "בקבלת 50% לפחות ממחיר דירה במתנה בתוך 3 שנים שקדמו לרכישה — כמתנה (49ו(ג)(1)); בבעלות משותפת לבני זוג — גיל המבוגר (49ו(ג)(2)).")
+        r.update(steps=steps, notes=notes, warnings=warns, missing_facts=missing)
+        return r
+
+    # ══ מתנה — נכס הון שאינו מקרקעין ══
+    if recipient_nonresident is None:
+        missing.append("האם המקבל תושב חוץ? 97(א)(5) סיפא: פטור רק ובלבד שמקבל המתנה אינו תושב חוץ (--recipient-nonresident)")
+    if good_faith is None and not k_ord:
+        missing.append("מקבל שאינו 'קרוב' לעניין 97: האם פקיד השומה שוכנע שהמתנה ניתנה בתום לב (ליחיד)? (97(א)(5); --good-faith)")
+    if recipient_nonresident is True:
+        r["income_tax_exempt"] = False
+        steps.append(("מתנה לתושב חוץ — אין פטור לפי 97(א)(5); 'מכירה' (88) חייבת בשווי שוק ('תמורה')", "חייב"))
+    elif k_ord:
+        if recipient_nonresident is False:
+            r["income_tax_exempt"] = True
+            steps.append(("מתנה לקרוב (88 'קרוב' (1)-(2)) ולא לתושב חוץ — פטורה מרווח הון (97(א)(5))", "0 ₪"))
+        notes.append("ניסוח 97(א)(5): 'מתנה לקרוב וכן מתנה ליחיד אחר, אם שוכנע פקיד השומה...' — חלות דרישת 'תום הלב' גם על קרוב אינה חד-משמעית בנוסח; כאן נקרא כמתייחס ליחיד אחר בלבד — יש לאמת.")
+    else:
+        if good_faith is True and recipient_nonresident is False:
+            r["income_tax_exempt"] = True
+            steps.append(("מתנה ליחיד אחר שפקיד השומה שוכנע בתום לבה, לא לתושב חוץ — פטורה (97(א)(5))", "0 ₪"))
+        elif good_faith is False:
+            r["income_tax_exempt"] = False
+            steps.append(("מתנה למי שאינו קרוב ללא שכנוע בתום לב — אין פטור", "חייב"))
+    if r["income_tax_exempt"] is True:
+        r["recipient_cost"], r["recipient_acq_date"] = donor_cost, donor_acq_date
+        r["recipient_cost_note"] = ("מתנה פטורה לפי 97(א)(5) — רציפות: מחיר מקורי = יתרת המחיר המקורי של הרוכש האחרון שרכש שלא במתנה פטורה (88 'מחיר מקורי' (3)(ג)(II)); "
+                                    "יום רכישה = יום הרכישה שלו (88 'יום הרכישה' (1))")
+        if donor_cost is None or donor_acq_date is None:
+            missing.append("יתרת המחיר המקורי ויום הרכישה של הנותן (--donor-cost, --donor-acq-date)")
+        notes.append("97(ב)(1): נכס שהתקבל במתנה פטורה לפי 97(א)(5) מ-1.1.2007 אינו 'נכס' לפטור 10 השנים של עולה/תושב חוזר ותיק.")
+        if not k_ord:
+            notes.append("ניסוח (3)(ג)(I) ('שלא מקרוב' — תמורה ביום המכירה) ו-(II) ('פטורה לפי 97(א)(5)' — רציפות) חופפים במתנה פטורה ליחיד שאינו קרוב — היחס ביניהם יש לאמת.")
+    elif r["income_tax_exempt"] is False:
+        r["recipient_cost"], r["recipient_acq_date"] = value, transfer_date
+        r["recipient_cost_note"] = ("מתנה שאינה פטורה — לנותן 'מכירה' חייבת בשווי שוק; "
+                                    "המקבל: אם לא מקרוב — מחיר מקורי = התמורה ביום המכירה (88 'מחיר מקורי' (3)(ג)(I)); "
+                                    "מתנה מקרוב שאינה פטורה (מקבל תושב חוץ) אינה מוסדרת במפורש ב-(3)(ג) — יש לאמת")
+        if value is None:
+            missing.append("שווי השוק של הנכס ביום המתנה (--value)")
+        notes.append("רווח ההון של הנותן: `capital-gain` / `securities-sale` עם שווי השוק כתמורה. ")
+    notes.append("נכס = לא כולל מטלטלין לשימוש אישי/משפחתי ודירת מגורים (88 'נכס'); מקרקעין — לפי חוק מיסוי מקרקעין (`--asset real-estate`).")
+    r.update(steps=steps, notes=notes, warnings=warns, missing_facts=missing)
+    return r
+
+
+def cmd_family_transfer(a) -> dict:
+    d = parse_date(a.date) if a.date else None
+    r = family_transfer_calc(
+        a.asset, a.mode, a.relation, d, a.value, a.donor_cost, parse_date(a.donor_acq_date) if a.donor_acq_date else None,
+        a.donor_individual, a.sibling_source, a.former_spouse_6m, a.recipient_nonresident, a.good_faith, a.consideration,
+        a.divorce_judgment, a.apt_type, a.spouse_cohabiting,
+        parse_date(a.recipient_birth) if a.recipient_birth else None, parse_date(a.lived_since) if a.lived_since else None)
+    rows = [("סוג הנכס", "מקרקעין" if a.asset == "real-estate" else "נכס הון שאינו מקרקעין"),
+            ("סוג ההעברה", "מתנה" if a.mode == "gift" else "ירושה"), ("יחס הקרבה (מקבל מול נותן/מוריש)", r["relation_label"]), *r["steps"]]
+    if r["purchase_tax"] is not None and a.mode == "gift":
+        rows.append(("**מס רכישה (מקבל)**", f"**{ils(r['purchase_tax'])}**"))
+    if r["recipient_cost_note"]:
+        rows.append(("שווי/מחיר רכישה אצל המקבל", ils(r["recipient_cost"]) if r["recipient_cost"] is not None else "—"))
+        rows.append(("יום רכישה אצל המקבל", r["recipient_acq_date"].strftime("%d.%m.%Y") if r["recipient_acq_date"] else "—"))
+    md = table(rows, "מתנה/ירושה במשפחה — פטורים ורציפות")
+    if r["recipient_cost_note"]:
+        md += "\n\n**בסיס אצל המקבל:** " + r["recipient_cost_note"]
+    if r["warnings"]:
+        md += "\n\n" + "\n".join(f"**⚠️ {w}**" for w in r["warnings"])
+    if r["notes"]:
+        md += "\n\n**הערות:**\n" + "\n".join(f"- {n}" for n in r["notes"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות חסרות — יש לשאול את הלקוח (אין לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    return {"result": r, "markdown": md}
+
+
     if il_property is True and customs_value is not True:
         if reg12a_b is True:
             pass
@@ -6554,6 +6832,25 @@ def main(argv: list[str]) -> None:
     p.add_argument("--g1-imposed", action="store_true", help="deficit-fine: פקיד השומה הטיל קנס לפי 191(ג1)")
     p.add_argument("--indicted", action=TRIP, default=None, help="deficit-fine: הוגש כתב אישום בשל אותו מעשה (191(ג3))")
     p.set_defaults(fn=cmd_penalties)
+
+    p = sub.add_parser("family-transfer", help="מתנה/ירושה במשפחה: סיווג קרבה (97, 88, 62, תקנה 1), פטור מס הכנסה/שבח, מס רכישה (20–21), רציפות מחיר ויום רכישה, 49ו")
+    TRIF = argparse.BooleanOptionalAction
+    p.add_argument("--asset", choices=["real-estate", "other"], required=True, help="real-estate = מקרקעין (חוק מיסוי מקרקעין); other = נכס הון אחר (פקודה)")
+    p.add_argument("--mode", choices=["gift", "inherit"], required=True)
+    p.add_argument("--relation", choices=sorted(FAMILY_RELATIONS), required=True, help="קרבת המקבל לנותן/למוריש")
+    p.add_argument("--date", default=None, help="יום המתנה / יום פטירת המוריש")
+    p.add_argument("--value", type=NONNEG, default=None, help="שווי שוק ביום המתנה/הפטירה")
+    p.add_argument("--donor-cost", type=NONNEG, default=None, help="שווי/מחיר מקורי (יתרה) אצל הנותן/המוריש — לרציפות")
+    p.add_argument("--donor-acq-date", default=None, help="יום הרכישה אצל הנותן/המוריש")
+    p.add_argument("--apt-type", choices=["single", "additional", "non-residential"], default=None, help="real-estate: סיווג הנכס אצל המקבל")
+    p.add_argument("--recipient-birth", default=None, help="real-estate דירה: תאריך לידה של המקבל (49ו(ב))")
+    p.add_argument("--lived-since", default=None, help="real-estate דירה: מאימתי המקבל מתגורר בה דרך קבע (49ו(א)(2))")
+    for f_, h_ in (("donor-individual", "real-estate: הנותן יחיד (62(א))"), ("sibling-source", "הנותן אח/אחות: הזכות התקבלה מהורה/מהורי הורה בלא תמורה או בירושה (62(א))"),
+                   ("former-spouse-6m", "בן זוג לשעבר: היה בן זוג ב-6 החודשים שקדמו למכירה (תקנה 1)"), ("recipient-nonresident", "other: המקבל תושב חוץ (97(א)(5))"),
+                   ("good-faith", "other: מקבל שאינו קרוב — פקיד השומה שוכנע בתום לב (97(א)(5))"), ("consideration", "קיימת תמורה כלשהי (כולל משכנתה/איזון)"),
+                   ("divorce-judgment", "real-estate: ההעברה לפי פסק דין אגב גירושין (4א)"), ("spouse-cohabiting", "real-estate: דירת מגורים לבן זוג המתגורר עמו (תקנה 21)")):
+        p.add_argument("--" + f_, action=TRIF, default=None, help=h_)
+    p.set_defaults(fn=cmd_family_transfer)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:

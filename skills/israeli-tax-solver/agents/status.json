@@ -1852,13 +1852,15 @@
  "D25-F05": {
   "wave": 4,
   "card": "roles/D25-F05-family-wealth-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:13:45Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:13:45Z",
+  "done_at": "2026-12-06T22:23:54Z"
  },
  "D25-F06": {
   "wave": 4,
   "card": "roles/D25-F06-family-wealth-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:23:54Z"
  },
  "D25-F07": {
   "wave": 5,
