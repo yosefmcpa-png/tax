@@ -692,6 +692,107 @@ def cmd_capital_gain(a) -> dict:
     return {"result": {"tax": base, "surtax": st, "total": total, "loss": loss}, "markdown": md}
 
 
+# ── crypto / digital assets: real gain, CPI split, loss offset, 30-day report (D07-F05) ─────────────
+_CRYPTO_CUTOFF = date(1994, 1, 1)      # 88 "סכום אינפלציוני חייב" (2): נכס שנרכש לפני 31.12.1993 — לא מטופל כאן
+_CRYPTO_FIXED = date(2003, 1, 1)       # 88 "מועד קובע": 1 בינואר 2003
+_CRYPTO_CHANGE = date(2012, 1, 1)      # 88 "מועד השינוי": 1 בינואר 2012
+_CRYPTO_PRE_CHANGE_RATE = 0.20         # 91(ב1)(1)(א)(2): "בשיעור שלא יעלה על 20%" — רווח ריאלי עד מועד השינוי
+
+
+def _parse_crypto_lot(s: str) -> dict:
+    """--lot COST:PROCEEDS:BUY_DATE:SELL_DATE  (מחיר מקורי כולל עמלות; תמורה נטו מהוצאות מכירה — 88 "תמורה", "מחיר מקורי")."""
+    parts = str(s).split(":")
+    if len(parts) != 4:
+        raise SystemExit(f"--lot '{s}' — פורמט נדרש COST:PROCEEDS:BUY_DATE:SELL_DATE (למשל 100000:250000:2020-03-20:2026-03-20)")
+    try:
+        cost, proceeds = float(parts[0]), float(parts[1])
+    except ValueError:
+        raise SystemExit(f"--lot '{s}' — סכומים חייבים להיות מספרים")
+    if cost < 0 or proceeds < 0:
+        raise SystemExit(f"--lot '{s}' — סכומים אינם יכולים להיות שליליים")
+    buy, sell = parse_date(parts[2]), parse_date(parts[3])
+    if sell < buy:
+        raise SystemExit(f"--lot '{s}' — תאריך המכירה מוקדם מתאריך הרכישה")
+    if buy < _CRYPTO_FIXED:
+        raise SystemExit(f"--lot '{s}' — רכישה לפני 1.1.2003 (המועד הקובע): חלוקה לשלוש תקופות לפי 91(ב1)(1)(א) ושיעור 121 על החלק הראשון — לא מומש כאן, לחשב ידנית")
+    return {"cost": cost, "proceeds": proceeds, "buy": buy, "sell": sell}
+
+
+def cmd_crypto_gain(a) -> dict:
+    """מכירה/המרה של נכס דיגיטלי (מטבע מבוזר) שאינו מלאי עסקי — רווח הון ריאלי לפי 88/91/92.
+    ריווח הון = תמורה − יתרת מחיר מקורי (88); סכום אינפלציוני = חלק הריווח השווה לעליית יתרת המחיר המקורי המתואם (88, 'סכום אינפלציוני');
+    ריווח הון ריאלי = ריווח הון − סכום אינפלציוני (88). נכס שנרכש אחרי 31.12.1993 — הסכום האינפלציוני אינו 'חייב' (88 'סכום אינפלציוני חייב' (2)) ולכן פטור.
+    המס: 91(ב)(1) עד 25%; לנכס שנרכש לפני מועד השינוי — החלק היחסי (ימי החזקה) עד 31.12.2011 עד 20% (91(ב1)(1)(ב), 88 'רווח הון ריאלי לאחר המועד הקובע ועד למועד השינוי')."""
+    if not a.lot:
+        raise SystemExit("נדרש לפחות --lot אחד")
+    yp = year_params(getattr(a, "year", None))
+    rate_post = IT["passive_income_rates"]["capital_gain_real_regular"]      # 91(ב)(1)
+    lots, tot_B, tot_C, tot_loss, warns = [], 0.0, 0.0, 0.0, []
+    for raw in a.lot:
+        L = _parse_crypto_lot(raw)
+        if L["buy"] < _CRYPTO_CUTOFF:
+            raise SystemExit(f"--lot '{raw}' — רכישה לפני 1.1.1994: 'סכום אינפלציוני חייב' (88) — לא מומש כאן")
+        gain = L["proceeds"] - L["cost"]                                    # 88 "ריווח הון" / "הפסד הון"
+        kb, ib = known_cpi(L["buy"]); ks, i_s = known_cpi(L["sell"])
+        adj = L["cost"] * i_s / ib                                          # 88 "יתרת המחיר המקורי המתואם" (ללא השבחה/פחת)
+        infl = min(max(gain, 0.0), max(0.0, adj - L["cost"]))              # 88 "סכום אינפלציוני" — לא יותר מהריווח
+        real = max(gain, 0.0) - infl                                        # 88 "ריווח הון ריאלי"
+        days = (L["sell"] - L["buy"]).days
+        pre = max(0, (min(_CRYPTO_CHANGE, L["sell"]) - max(L["buy"], _CRYPTO_FIXED)).days)
+        frac_pre = (pre / days) if days else 0.0                            # 88 "רווח הון ריאלי לאחר המועד הקובע ועד למועד השינוי"
+        B = real * frac_pre if L["buy"] < _CRYPTO_CHANGE else 0.0
+        C = real - B
+        tot_B += B; tot_C += C; tot_loss += max(-gain, 0.0)
+        due = L["sell"] + timedelta(days=30)                                # 91(ד)(1): 30 ימים מיום המכירה
+        lots.append({"cost": L["cost"], "proceeds": L["proceeds"], "buy": str(L["buy"]), "sell": str(L["sell"]),
+                     "gain": gain, "cpi_buy": ib, "cpi_sell": i_s, "inflationary": infl, "real_gain": real,
+                     "real_pre_2012": B, "real_post_2012": C, "report_due": str(due)})
+        if L["sell"].year != yp["year"]:
+            warns.append(f"מכירה ב-{L['sell']} אינה בשנת המס {yp['year']} — הפסדים/רווחים מקוזזים רק באותה שנת מס (92(א)); הזן --year מתאים או הפרד שנות מס")
+    loss_pool = tot_loss + a.carry_loss
+    off_C = min(tot_C, loss_pool); loss_pool -= off_C                       # 92(א)(1): הפסד מקוזז תחילה כנגד רווח הון ריאלי (סדר בין שיעורים — הנחה, ראו הערות)
+    off_B = min(tot_B, loss_pool); loss_pool -= off_B
+    net_B, net_C = tot_B - off_B, tot_C - off_C
+    tax = net_B * _CRYPTO_PRE_CHANGE_RATE + net_C * rate_post
+    net_real = net_B + net_C
+    st = surtax(a.other_income + net_real, net_real, yp["surtax"], additional_capital=yp["year"] >= 2025)   # 121ב(ה): ללא סכום אינפלציוני
+    total = tax + st["total"]
+    rows = [("סה\"כ רווח הון ריאלי (לפני קיזוז)", ils(tot_B + tot_C)),
+            ("  מזה עד 31.12.2011 (91(ב1)) — עד 20%", ils(tot_B)),
+            ("הפסדי הון השנה (סעיף 92(א)(1))", ils(tot_loss)),
+            ("הפסד מועבר מדוח שהוגש (92(ב))", ils(a.carry_loss)),
+            ("רווח ריאלי חייב לאחר קיזוז", ils(net_real)),
+            ("מס בסיסי", ils(tax)),
+            ("מס יסף 3%", ils(st["general"])),
+            ("מס יסף נוסף 2% (הוני)", ils(st["capital_extra"])),
+            ("**סה\"כ מס**", f"**{ils(total)}**"),
+            ("יתרת הפסד להעברה (92(ב), בכפוף להגשת דוח)", ils(loss_pool))]
+    md = [table(rows, f"שנת מס {yp['year']} — נכס דיגיטלי: רווח הון ריאלי"), "", "**פירוט לפי מכירה:**", "",
+          "| רווח/הפסד נומינלי | סכום אינפלציוני (פטור) | רווח ריאלי | דוח + מקדמה עד (91(ד)(1)) |", "|---|---|---|---|"]
+    md += [f"| {ils(l['gain'])} | {ils(l['inflationary'])} | {ils(l['real_gain'])} | {l['report_due']} |" for l in lots]
+    md += ["", "**הנחות ומגבלות:**",
+           "- הסיווג כהוני (לא עסקי/מלאי עסקי — 85(ג), 89(ג)) הוא קלט, לא תוצאה; מבחני עסק פסיקתיים — לאמת.",
+           "- מחיר מקורי ותמורה בש\"ח: המרת מטבע חוץ לש\"ח ביום הרכישה/המכירה; כלל 'שער המטבע כמדד' ב-88 מוגבל לנייר ערך — לא חל על מטבע מבוזר (קריאת הנוסח; לאמת).",
+           "- מדד ידוע (15 לחודש) לפי cpi_series.json; ללא הוצאות השבחה/החזקה (88 'מחיר מקורי'). זיהוי יחידות (FIFO/ממוצע) — אין הוראה בפקודה; יש לקבוע ולתעד.",
+           "- 91(ב)(1) קובע **תקרה** (שלב הגבוה בסולם); בן 60+ עם הכנסה נמוכה — המס בפועל עשוי להיות נמוך (ראו `capital-gain --age60`).",
+           "- סדר קיזוז הפסדים בין רווח עד/אחרי 2012 אינו מוגדר בחוק — המחושב מקזז תחילה מול החלק ב-25% (לטובת הנישום); לאמת.",
+           "- מקדמה (91(ד)(1)): תשולם עם הדוח בגובה המס על הרווח; המסלול החצי-שנתי 91(ד)(2ג)(ב) לניירות ערך בלבד. על הכנסה החייבת במס יסף לא חלות הוראות 91(ד) לעניין מקדמות (121ב(ב)).",
+           "- הפסד שלא דווח לא יועבר לשנים הבאות (92(ב)). הפסד מעסקה עתידית על קריפטו הוא הפסד מני\"ע (88) — 92(א)(4) עשוי לחול; לא מחושב."] + [f"- {w}" for w in warns]
+    missing = []
+    if a.other_income == 0:
+        missing.append("הכנסה חייבת אחרת בשנה (משפיעה על מס יסף) — 0 הוזנה")
+    if a.carry_loss == 0:
+        missing.append("הפסדי הון מועברים משנים קודמות שדווחו (92(ב)) — 0 הוזנו")
+    missing += ["האם הסוחר נחשב עוסק (תדירות/היקף/מימון) או משקיע — לא ניחשנו",
+                "האם העמלות/עלויות רכישה ומכירה נכללו במחיר המקורי ובתמורה",
+                "האם כל ההמרות קריפטו-לקריפטו נכללו כמכירות נפרדות (88 'מכירה' — חליפין)"]
+    md += ["", "**עובדות חסרות — שאל את המשתמש (לא לנחש):**"] + [f"- {m}" for m in missing]
+    return {"result": {"year": yp["year"], "lots": lots, "real_pre_2012": tot_B, "real_post_2012": tot_C,
+                       "losses_current": tot_loss, "loss_carried_in": a.carry_loss, "offset_post_2012": off_C, "offset_pre_2012": off_B,
+                       "net_real_gain": net_real, "tax": tax, "surtax": st, "total": total, "loss_remaining": loss_pool},
+            "markdown": "\n".join(md)}
+
+
 # ── CPI linkage ─────────────────────────────────────────────────────────
 def cmd_cpi(a) -> dict:
     f, t = parse_date(a.from_date), parse_date(a.to_date)
@@ -2763,6 +2864,13 @@ def main(argv: list[str]) -> None:
     p.add_argument("--age60", action="store_true", help="יחיד בן 60+ — מדרגות 121(ב)(1) על רווח ההון כשלב הגבוה, עד התקרה (91(ב)(1))")
     year_arg(p, "סף מס יסף 2023–2027")
     p.set_defaults(fn=cmd_capital_gain)
+
+    p = sub.add_parser("crypto-gain", help="נכס דיגיטלי/קריפטו: רווח ריאלי, סכום אינפלציוני, חלוקה לפני 2012, קיזוז הפסדים, מועד דוח 30 יום (88, 91, 92)")
+    p.add_argument("--lot", action="append", required=True, help="COST:PROCEEDS:BUY_DATE:SELL_DATE (חוזר; הפסד = תמורה < עלות)")
+    p.add_argument("--carry-loss", type=NONNEG, default=0.0, help="הפסד הון מועבר משנים קודמות שדווח (92(ב))")
+    p.add_argument("--other-income", type=NONNEG, default=0.0, help="הכנסה חייבת אחרת באותה שנה (למס יסף)")
+    year_arg(p, "סף מס יסף 2023–2027")
+    p.set_defaults(fn=cmd_crypto_gain)
 
     p = sub.add_parser("cpi"); p.add_argument("--amount", type=NONNEG, required=True)
     p.add_argument("--from-date", required=True); p.add_argument("--to-date", required=True)

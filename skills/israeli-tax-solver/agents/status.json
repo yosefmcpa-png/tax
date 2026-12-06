@@ -490,13 +490,15 @@
  "D07-F05": {
   "wave": 4,
   "card": "roles/D07-F05-digital-assets-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:05:25Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:05:25Z",
+  "done_at": "2026-12-06T17:13:57Z"
  },
  "D07-F06": {
   "wave": 4,
   "card": "roles/D07-F06-digital-assets-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:13:57Z"
  },
  "D07-F07": {
   "wave": 5,
