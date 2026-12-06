@@ -228,8 +228,9 @@
  "D04-F02": {
   "wave": 3,
   "card": "roles/D04-F02-pension-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T08:54:17Z"
+  "state": "done",
+  "running_at": "2026-12-06T08:54:17Z",
+  "done_at": "2026-12-06T08:58:29Z"
  },
  "D04-F03": {
   "wave": 2,
