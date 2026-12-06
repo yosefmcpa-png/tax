@@ -1737,8 +1737,9 @@
  "D25-F10": {
   "wave": 2,
   "card": "roles/D25-F10-family-wealth-amendment-tracker.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:52:04Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:52:04Z",
+  "done_at": "2026-12-06T08:52:20Z"
  },
  "D25-F11": {
   "wave": 8,
