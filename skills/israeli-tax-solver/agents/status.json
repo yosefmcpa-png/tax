@@ -1090,7 +1090,8 @@
  "D15-F05": {
   "wave": 4,
   "card": "roles/D15-F05-treaties-ftc-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:30:25Z"
  },
  "D15-F06": {
   "wave": 4,
