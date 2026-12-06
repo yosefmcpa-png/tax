@@ -643,8 +643,9 @@
  "D09-F05": {
   "wave": 4,
   "card": "roles/D09-F05-retained-profits-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:15:25Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:15:25Z",
+  "done_at": "2026-12-06T17:24:37Z"
  },
  "D09-F06": {
   "wave": 4,

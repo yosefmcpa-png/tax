@@ -1204,6 +1204,71 @@ def cmd_retained(a) -> dict:
     return {"result": r, "markdown": md}
 
 
+# ── D09-F05: רצפת הנכסים (81ג(א)(3)) והשוואת חלופות "רווחים נצברים פטורים" (81א) ──────
+def retained_assets_calc(assets_cost: float, special_assets_cost: float = 0.0, equity: float = 0.0,
+                         related_loan: float = 0.0, held_entities_cost: float = 0.0) -> dict:
+    """81ג(א)(3): עלות נכסי החברה, בהפחתת עלות נכסים מיוחדים, הון עצמי ויתרת הלוואה מצד קשור (103),
+    ובתוספת עלות חבר בני אדם מוחזק (10%+ מהזכות לרווחים) — והכול בתום שנת המס.
+    assets_cost = עלות כלל הנכסים (מזומן, מלאי, יתרת מחיר מקורי/שווי רכישה בתוספת הפחת — "עלות" ב-81ג(א)(3));
+    equity = הון מניות/פרמיה בלבד (עודפים אינם הון עצמי)."""
+    net = assets_cost - special_assets_cost - equity - related_loan + held_entities_cost
+    return {"net_assets": net, "negative": net < 0,
+            "parts": {"עלות נכסי החברה": assets_cost, "נכסים מיוחדים (הפחתה)": special_assets_cost,
+                      "הון עצמי (הפחתה)": equity, "הלוואה מצד קשור (הפחתה)": related_loan,
+                      "חבר בני אדם מוחזק (תוספת)": held_entities_cost}}
+
+
+def cmd_retained_assets(a) -> dict:
+    r = retained_assets_calc(a.assets_cost, a.special_assets, a.equity, a.related_loan, a.held_cost)
+    rows = [("עלות נכסי החברה בתום שנת המס", ils(a.assets_cost)),
+            ("בהפחתת: עלות נכסים מיוחדים", f"({ils(a.special_assets)})"),
+            ("בהפחתת: הון עצמי (מניות/פרמיה בלבד)", f"({ils(a.equity)})"),
+            ("בהפחתת: יתרת הלוואה מצד קשור (103)", f"({ils(a.related_loan)})"),
+            ("בתוספת: עלות חבר בני אדם מוחזק (10%+)", ils(a.held_cost)),
+            ("**עלות נכסים נטו — רצפה 81ג(א)(3)**", f"**{ils(r['net_assets'])}**")]
+    md = table(rows, "רצפת הנכסים — 81ג(א)(3)")
+    if r["negative"]:
+        md += "\n\n**התוצאה שלילית — הרצפה אינה מכריעה (הגבוה מבין 750 אלף / הוצאות / נכסים נטו).**"
+    md += ("\n\n_הזן את התוצאה ב-`retained --net-assets`. עובדות שיש לברר ולא לנחש: אילו מהנכסים 'מיוחדים' ואיזה חריג חל "
+           "(81ג(א)(3) 'נכסים מיוחדים' (1)–(6)); אישור רו\"ח לליווי פיננסי; האם החברה נדרשת להון עצמי לפי דין; "
+           "האם 'עלות' כוללת הוספת הפחת; האם החזקה ב-10%+ בחבר בני אדם שרוב שוויו אינו נכסים מיוחדים. "
+           "`lookup.py ordinance 81ג`._")
+    return {"result": r, "markdown": md}
+
+
+def retained_exempt_compare(accumulated, opt1_profits=0.0, special_assets_cost=0.0, opt2_profits=0.0, **kw) -> dict:
+    """81א "רווחים נצברים פטורים" — בחירת הנישום בין חלופה (1) לחלופה (2):
+    (1) רווחים מהסוגים (א)–(ד) בהפחתת עלות נכסים מיוחדים; בחירתה מסירה את רצפת הנכסים (81ג(ג));
+    (2) רווחים מאותם סוגים שהופקו בשבע שנות המס שקדמו (כלשון הסעיף — ללא הפחתת נכסים מיוחדים; יש לאמת).
+    kw — שאר פרמטרי retained_calc (expenses, avg_expenses, net_assets, companies, waivers, dividends ...)."""
+    e1 = max(0.0, opt1_profits - special_assets_cost)
+    runs = {"ללא פטור": retained_calc(accumulated, exempt_profits=0.0, **kw),
+            "חלופה (1)": retained_calc(accumulated, exempt_profits=e1, exempt_option1=True, **kw),
+            "חלופה (2)": retained_calc(accumulated, exempt_profits=opt2_profits, exempt_option1=False, **kw)}
+    best = min(runs.items(), key=lambda kv: (kv[1]["tax"], kv[1]["excess"]))[0]
+    return {"exempt_option1": e1, "exempt_option2": opt2_profits, "runs": runs, "best": best}
+
+
+def cmd_retained_exempt(a) -> dict:
+    kw = dict(expenses=a.expenses, avg_expenses=a.avg_expenses or 0.0, net_assets=a.net_assets, companies=a.companies,
+              waivers=a.waivers, dividends=a.dividends, taxed_dividends=a.taxed_dividends, losses=a.losses,
+              prev_excess=a.prev_excess)
+    r = retained_exempt_compare(a.accumulated, a.opt1_profits, a.special_assets, a.opt2_profits, **kw)
+    rows = [("רווחים נצברים (תום השנה הקודמת)", ils(a.accumulated)),
+            ("פטורים — חלופה (1): רווחים בהפחתת נכסים מיוחדים", ils(r["exempt_option1"])),
+            ("פטורים — חלופה (2): רווחי 7 שנים", ils(r["exempt_option2"]))]
+    for k, v in r["runs"].items():
+        rows.append((f"{k}: רווחים עודפים / תוספת 2%", f"{ils(v['excess'])} / {ils(v['tax'])}"
+                     + (" — פטור 81ב(ב)" if v["exempt"] else "")))
+    rows.append(("**החלופה המטיבה (לפי החישוב)**", f"**{r['best']}**"))
+    md = table(rows, "השוואת חלופות רווחים נצברים פטורים — 81א, 81ג(ג)")
+    md += ("\n\n_הבחירה בין החלופות היא של הנישום (81א). בחלופה (1) אין רצפת נכסים (81ג(ג)). "
+           "סכום חלופה (2) לפי לשון הסעיף ('כל הרווחים הנצברים בפסקה (1) שהופקו בשבע שנות המס שקדמו') — "
+           "ללא הפחתת נכסים מיוחדים; יש לאמת מול נוסח רשומות/הנחיות רשות המסים. "
+           "הוראות המעבר של תיקון תשפ\"ה־3 אינן בספרייה (יש לאמת)._")
+    return {"result": r, "markdown": md}
+
+
 # ── מס יציאה (100א) ─────────────────────────────────────────────────────
 def cmd_exit(a) -> dict:
     acq, dep, sale = (parse_date(x) for x in (a.purchase_date, a.departure_date, a.sale_date))
@@ -2716,7 +2781,8 @@ def pc62a_calc(total_income: float = 0.0, service_income: float = 0.0, months: i
                attributed_income: float = 0.0, other_income: float = 0.0, activity_income: float = 0.0,
                activity_taxable: float = 0.0, related_payments: float = 0.0, controllers: int = 1,
                profit_share: float = 1.0, prev_accumulated: float | None = None, other_company: bool | None = None,
-               has_material_holder: bool | None = None, year: int | None = None) -> dict:
+               has_material_holder: bool | None = None, year: int | None = None,
+               already_attributed_a: float = 0.0, partnership_share: float | None = None) -> dict:
     """סעיף 62א: (א)(3)+(5) חזקת עובד; (א1) ייחוס מפעילות עתירת יגיעה אישית."""
     res: dict = {"missing_facts": []}
     # (א)(3): 70% מההכנסה, 22 חודשים מתוך 36; (א)(5): 4 מועסקים ומעלה — פסקה (3) לא חלה
@@ -2739,6 +2805,7 @@ def pc62a_calc(total_income: float = 0.0, service_income: float = 0.0, months: i
         small_ok = activity_income < 30_000_000 * controllers   # (א1)(1)(א)
         prof_ok = prof > 0.25                                    # (א1)(1)(ב) "עלה על 25%"
         base = max(0.0, activity_taxable - 0.25 * (activity_income - related_payments))   # (א1)(1)
+        base = max(0.0, base - already_attributed_a)   # (א1)(2)(א): חלק שיוחס לפי (א) מופחת — מניעת כפל
         a1 = {"profitability": prof, "income_below_cap": small_ok, "cap": 30_000_000 * controllers,
               "profitability_gt_25": prof_ok, "attribution_before_share": base, "attributed": base * profit_share if small_ok and prof_ok else 0.0}
         exempt = None
@@ -2750,6 +2817,10 @@ def pc62a_calc(total_income: float = 0.0, service_income: float = 0.0, months: i
         elif has_material_holder is None:
             res["missing_facts"].append("האם יש 'מחזיק מהותי' (30%+ יחיד תושב) — תנאי לפטור (א1)(2)(ג)")
         a1["exempt_2c"] = exempt
+        if partnership_share is not None and partnership_share < 0.10:
+            a1["attributed"] = 0.0   # (א1)(2)(ב)(2): חלק שותפות < 10% — (א1)(1) לא חל, חל (א2)
+            a1["partnership_lt_10"] = True
+            res["missing_facts"].append("חלק החברה בשותפות < 10% — (א1)(1) אינו חל; יש לבחון 55% לפי 62א(א2)")
         if exempt:
             a1["attributed"] = 0.0
         if a1["attributed"] > 0:
@@ -2762,7 +2833,8 @@ def pc62a_calc(total_income: float = 0.0, service_income: float = 0.0, months: i
 def cmd_pc62a(a) -> dict:
     r = pc62a_calc(a.total_income, a.service_income, a.months, a.employees, a.attributed_income, a.other_income,
                    a.activity_income, a.activity_taxable, a.related_payments, a.controllers, a.profit_share,
-                   a.prev_accumulated, a.other_company, a.material_holder, a.year)
+                   a.prev_accumulated, a.other_company, a.material_holder, a.year,
+                   getattr(a, 'already_attributed_a', 0.0), getattr(a, 'partnership_share', None))
     rows = []
     p = r.get("presumption")
     if p:
@@ -3033,6 +3105,26 @@ def main(argv: list[str]) -> None:
     year_arg(p, "נתוני 2026 בלבד — שנה אחרת מדפיסה אזהרה")
     p.set_defaults(fn=cmd_retained)
 
+    p = sub.add_parser("retained-assets", help="81ג(א)(3): חישוב עלות הנכסים נטו (רצפת הנכסים)")
+    p.add_argument("--assets-cost", type=NONNEG, required=True, help="עלות כלל נכסי החברה בתום השנה (כולל הוספת הפחת)")
+    p.add_argument("--special-assets", type=NONNEG, default=0.0, help="עלות נכסים מיוחדים (ני\"ע, נכס פיננסי, מקרקעין, הלוואות/פיקדונות/מזומן — למעט החריגים)")
+    p.add_argument("--equity", type=NONNEG, default=0.0, help="הון עצמי — הון מניות או פרמיה בלבד")
+    p.add_argument("--related-loan", type=NONNEG, default=0.0, help="יתרת הלוואה מצד קשור (103)")
+    p.add_argument("--held-cost", type=NONNEG, default=0.0, help="עלות חבר בני אדם מוחזק (10%%+)")
+    p.set_defaults(fn=cmd_retained_assets)
+
+    p = sub.add_parser("retained-exempt", help="81א: השוואת חלופות (1)/(2) של רווחים נצברים פטורים והשפעה על התוספת")
+    p.add_argument("--accumulated", type=NONNEG, required=True)
+    p.add_argument("--opt1-profits", type=NONNEG, default=0.0, help="חלופה (1): רווחים נצברים מהסוגים (א)–(ד) לפני הפחתת נכסים מיוחדים")
+    p.add_argument("--special-assets", type=NONNEG, default=0.0, help="חלופה (1): עלות נכסים מיוחדים להפחתה")
+    p.add_argument("--opt2-profits", type=NONNEG, default=0.0, help="חלופה (2): אותם רווחים שהופקו בשבע שנות המס שקדמו")
+    p.add_argument("--expenses", type=NONNEG, default=0.0); p.add_argument("--avg-expenses", type=NONNEG, default=0.0)
+    p.add_argument("--net-assets", type=NONNEG, default=0.0)
+    p.add_argument("--dividends", type=NONNEG, default=0.0); p.add_argument("--taxed-dividends", type=NONNEG, default=None)
+    p.add_argument("--losses", type=NONNEG, default=0.0); p.add_argument("--companies", type=int, default=1)
+    p.add_argument("--waivers", type=int, default=0); p.add_argument("--prev-excess", type=NONNEG, default=None)
+    p.set_defaults(fn=cmd_retained_exempt)
+
     p = sub.add_parser("exit-tax", help="מס יציאה 100א — חלוקה לינארית")
     for f in ("cost", "sale-price"):
         p.add_argument(f"--{f}", type=NONNEG, required=True)
@@ -3264,6 +3356,8 @@ def main(argv: list[str]) -> None:
     p.add_argument("--prev-accumulated", type=NONNEG, default=None)
     p.add_argument("--other-company", action=argparse.BooleanOptionalAction, default=None)
     p.add_argument("--material-holder", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument("--already-attributed-a", type=NONNEG, default=0.0, help="חלק שכבר יוחס לפי 62א(א) — מופחת לפי (א1)(2)(א)")
+    p.add_argument("--partnership-share", type=RATE, default=None, help="חלק החברה בהכנסות שותפות; מתחת ל-10%% — (א1)(1) לא חל (א1)(2)(ב)(2)")
     year_arg(p, "מדרגות 121")
     p.set_defaults(fn=cmd_pc62a)
 
