@@ -803,7 +803,8 @@
  "D12-F02": {
   "wave": 3,
   "card": "roles/D12-F02-trusts-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:02:02Z"
  },
  "D12-F03": {
   "wave": 2,
@@ -873,7 +874,8 @@
  "D13-F02": {
   "wave": 3,
   "card": "roles/D13-F02-residency-olim-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:02:02Z"
  },
  "D13-F03": {
   "wave": 2,
@@ -942,7 +944,8 @@
  "D14-F02": {
   "wave": 3,
   "card": "roles/D14-F02-foreign-entities-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:02:02Z"
  },
  "D14-F03": {
   "wave": 2,
