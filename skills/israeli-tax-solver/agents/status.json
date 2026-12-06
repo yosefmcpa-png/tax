@@ -1102,8 +1102,9 @@
  "D15-F06": {
   "wave": 4,
   "card": "roles/D15-F06-treaties-ftc-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:36:26Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:36:26Z",
+  "done_at": "2026-12-06T17:40:55Z"
  },
  "D15-F07": {
   "wave": 5,

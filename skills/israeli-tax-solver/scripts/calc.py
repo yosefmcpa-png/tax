@@ -1532,7 +1532,7 @@ def ftc_indirect_calc(dividend: float, withholding: float, underlying_tax: float
 
 def cmd_ftc(a) -> dict:
     if a.mode == "company-indirect":
-        if a.dividend is None:
+        if a.dividend is None or a.holding is None:
             raise SystemExit("--mode company-indirect דורש --dividend (ברוטו), --holding, ו---underlying-tax או --sub-profit + --sub-tax")
         und = a.underlying_tax
         if und is None:
