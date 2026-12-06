@@ -1591,7 +1591,8 @@
  "D23-F02": {
   "wave": 3,
   "card": "roles/D23-F02-penalties-refunds-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:11:47Z"
  },
  "D23-F03": {
   "wave": 2,
@@ -1661,7 +1662,8 @@
  "D24-F02": {
   "wave": 3,
   "card": "roles/D24-F02-incentives-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:11:47Z"
  },
  "D24-F03": {
   "wave": 2,
@@ -1731,7 +1733,8 @@
  "D25-F02": {
   "wave": 3,
   "card": "roles/D25-F02-family-wealth-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:11:47Z"
  },
  "D25-F03": {
   "wave": 2,
