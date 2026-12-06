@@ -228,7 +228,8 @@
  "D04-F02": {
   "wave": 3,
   "card": "roles/D04-F02-pension-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T08:54:17Z"
  },
  "D04-F03": {
   "wave": 2,
@@ -298,7 +299,8 @@
  "D05-F02": {
   "wave": 3,
   "card": "roles/D05-F02-retirement-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T08:54:17Z"
  },
  "D05-F03": {
   "wave": 2,
@@ -369,7 +371,8 @@
  "D06-F02": {
   "wave": 3,
   "card": "roles/D06-F02-capital-markets-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T08:54:17Z"
  },
  "D06-F03": {
   "wave": 2,
@@ -440,7 +443,8 @@
  "D07-F02": {
   "wave": 3,
   "card": "roles/D07-F02-digital-assets-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T08:54:17Z"
  },
  "D07-F03": {
   "wave": 2,
