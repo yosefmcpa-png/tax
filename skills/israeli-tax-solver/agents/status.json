@@ -1700,7 +1700,8 @@
  "D23-F05": {
   "wave": 4,
   "card": "roles/D23-F05-penalties-refunds-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:12:21Z"
  },
  "D23-F06": {
   "wave": 4,
@@ -1772,7 +1773,8 @@
  "D24-F05": {
   "wave": 4,
   "card": "roles/D24-F05-incentives-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:12:21Z"
  },
  "D24-F06": {
   "wave": 4,
