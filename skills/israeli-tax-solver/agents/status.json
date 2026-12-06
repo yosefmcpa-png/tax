@@ -517,8 +517,9 @@
  "D08-F02": {
   "wave": 3,
   "card": "roles/D08-F02-controlling-shareholders-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T08:58:36Z"
+  "state": "done",
+  "running_at": "2026-12-06T08:58:36Z",
+  "done_at": "2026-12-06T09:03:07Z"
  },
  "D08-F03": {
   "wave": 2,
