@@ -1028,8 +1028,9 @@
  "D14-F06": {
   "wave": 4,
   "card": "roles/D14-F06-foreign-entities-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:37:49Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:37:49Z",
+  "done_at": "2026-12-06T17:41:45Z"
  },
  "D14-F07": {
   "wave": 5,
