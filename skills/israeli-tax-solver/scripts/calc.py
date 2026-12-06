@@ -3680,6 +3680,230 @@ def cmd_olim(a) -> dict:
     return {"result": r, "markdown": md}
 
 
+# ── חברה נשלטת זרה (75ב) וחברת משלח יד זרה (75ב1) ───────────────────────
+def _tri_all(vals: list) -> bool | None:
+    """True אם כולם True; False אם לפחות אחד False; None אם יש חסר ואין False."""
+    if any(v is False for v in vals):
+        return False
+    return True if all(v is True for v in vals) else None
+
+
+def cfc_calc(passive_profit: float = 0.0, foreign_tax: float = 0.0, current_loss: float = 0.0, carried_loss: float = 0.0,
+             distributed: float = 0.0, share: float | None = None, held_fraction: float = 1.0, rate: float | None = None,
+             oleh_10y: bool = False, public_pct: float | None = None, passive_majority: bool | None = None,
+             passive_foreign_rate: float | None = None, il_holding: float | None = None, il_with_relatives: float | None = None,
+             veto: bool | None = None, control_moment: bool | None = None, controller_holding: float | None = None,
+             prior_notional: float | None = None, prior_tax_paid: bool | None = None, index_ratio: float = 1.0,
+             actual_dividend: float | None = None, sale_proceeds: float | None = None,
+             foreign_tax_on_div: float | None = None, credit_cap_126: float | None = None,
+             tax_on_foreign_income: float = 0.0, tax_on_il_income: float = 0.0, notional_tax_paid: float | None = None) -> dict:
+    """CFC — 75ב. מחשבון עובדות-חסרות: אינו מנחש; כל נתון חסר מופיע ב-missing_facts."""
+    miss, notes = [], []
+    # 75ב(א)(1)(א): "פחות מ־30%" הונפקו לציבור
+    t_public = None if public_pct is None else public_pct < 0.30
+    # 75ב(א)(1)(ב): רוב ההכנסה או רוב הרווחים פסיביים
+    t_passive = passive_majority
+    # 75ב(א)(1)(ג): שיעור המס הזר "אינו עולה על 15%"
+    t_tax = None if passive_foreign_rate is None else passive_foreign_rate <= 0.15
+    # 75ב(א)(1)(ד): "למעלה מ־50%"; או "למעלה מ־40%" ויחד עם קרוב תושב חוץ "למעלה מ־50%"; או זכות מניעה
+    if il_holding is None:
+        t_ctrl = None
+    elif veto is True or il_holding > 0.50:
+        t_ctrl = True
+    elif il_holding > 0.40:
+        t_ctrl = True if (il_with_relatives or 0.0) > 0.50 else (False if il_with_relatives is not None and veto is False else None)
+    else:
+        t_ctrl = False if veto is False else None
+    # (ד)(1)(א)/(ב): המועדים שבהם נבדקת השליטה
+    t_moment = control_moment
+    status = _tri_all([t_public, t_passive, t_tax, t_ctrl, t_moment])
+    for name, v in [("75ב(א)(1)(א) שיעור שהונפק לציבור (--public-pct)", t_public),
+                    ("75ב(א)(1)(ב) רוב הכנסה/רווחים פסיביים (--passive-majority)", t_passive),
+                    ("75ב(א)(1)(ג) שיעור המס הזר האפקטיבי על ההכנסה הפסיבית (--passive-foreign-rate)", t_tax),
+                    ("75ב(א)(1)(ד) החזקת תושבי ישראל (--il-holding, --il-with-relatives, --veto)", t_ctrl),
+                    ("75ב(א)(1)(ד)(1)(א)-(ב) מועד בדיקת השליטה (--control-moment)", t_moment)]:
+        if v is None:
+            miss.append(name)
+    # 75ב(א)(3): בעל שליטה — תושב ישראל המחזיק ב-10% לפחות
+    is_controller = None if controller_holding is None else controller_holding >= 0.10
+    if is_controller is None:
+        miss.append("75ב(א)(3) שיעור ההחזקה של הנישום באמצעי השליטה (--controller-holding; נדרש 10% לפחות)")
+    # 75ב(א)(12): רווחים שלא שולמו = רווחי הכנסה פסיבית, בניכוי מסים והפסדים, שלא שולמו באותה שנה
+    base = passive_profit - foreign_tax - current_loss - carried_loss
+    undistributed = max(0.0, base - distributed)
+    # 75ב(ב)(1)-(2): חלקו היחסי; רכישה במהלך השנה — לפי תקופת ההחזקה היחסית
+    notional = tax = None
+    if share is None:
+        miss.append("75ב(א)(8) שיעור הזכות ברווחים ביום האחרון של שנת המס של החברה (--share)")
+    else:
+        notional = undistributed * share * held_fraction
+        if oleh_10y:
+            notional = 0.0
+            notes.append("75ב(א)(15): מי שהיה לתושב ישראל לראשונה/תושב חוזר ותיק וטרם חלפו 10 שנים אינו \"תושב ישראל\" — אינו בעל שליטה, ולא נוצר דיבידנד רעיוני.")
+        if rate is None:
+            miss.append("שיעור המס על הדיבידנד הרעיוני — סעיף 75ב עצמו אינו קובע שיעור (--rate); יש לאמת מקור השיעור לפני חישוב המס")
+        else:
+            tax = notional * rate
+    if held_fraction != 1.0:
+        notes.append("held-fraction: 75ב(ב)(2) \"לפי תקופת ההחזקה היחסית\" — שיטת חישוב היחס (ימים/חודשים) אינה מפורטת בנוסח; יש לאמת.")
+    if status is not True:
+        notes.append("הדיבידנד הרעיוני מחושב בהנחה שהחברה היא CFC; החיוב מותנה בקיום כל התנאים ב-75ב(א)(1).")
+    # 75ב(ד)(1): דיבידנד בפועל — הפחתת הדיבידנד הרעיוני (מתואם), ובלבד ששולם המס
+    div = None
+    if actual_dividend is not None:
+        if prior_notional is None:
+            miss.append("75ב(ד)(1) דיבידנד רעיוני שנתחייב בשנים קודמות (--prior-notional)")
+        elif prior_tax_paid is None:
+            miss.append("75ב(ד)(1) האם שולם המס בשל הדיבידנד הרעיוני (--prior-tax-paid; קיזוז הפסד/ניכוי הוצאה נחשב כתשלום — 75ב(ד)(2))")
+        else:
+            idx = prior_notional * index_ratio
+            off = min(actual_dividend, idx) if prior_tax_paid else 0.0
+            div = {"indexed_notional": idx, "offset": off, "taxable_actual": actual_dividend - off}
+    # 75ב(ה)(1): מכירת אמצעי שליטה
+    sale = None
+    if sale_proceeds is not None:
+        if prior_notional is None or prior_tax_paid is None:
+            miss.append("75ב(ה)(1) סכום הדיבידנד הרעיוני שטרם חולק ואם שולם עליו המס (--prior-notional, --prior-tax-paid)")
+        else:
+            red = prior_notional * index_ratio if prior_tax_paid else 0.0
+            sale = {"reduction": red, "taxable_proceeds": sale_proceeds - red}
+            if sale["taxable_proceeds"] < 0:
+                notes.append("75ב(ה)(1): הדיבידנד הרעיוני המתואם עולה על התמורה — הנוסח אינו מפרט; יש לאמת.")
+    # 75ב(ד1): מס זר על הדיבידנד בפועל — הסדר (1)→(2)→(3) והתקרות (4)
+    fcredit = None
+    if foreign_tax_on_div is not None:
+        if credit_cap_126 is None:
+            miss.append("75ב(ד1)(4) תקרת הזיכוי לפי 126(ג)+(ה) (או חלק י' פרק ג' סימן ב') — --credit-cap-126; בלעדיה התוצאה היא חסם עליון")
+        if notional_tax_paid is None:
+            miss.append("75ב(ד1)(4) המס ששולם בפועל על הדיבידנד הרעיוני, בלי קיזוז הפסד/הוצאה, מתואם למדד (--notional-tax-paid); בלעדיו התוצאה היא חסם עליון")
+        cap = min([foreign_tax_on_div] + [c for c in (credit_cap_126, notional_tax_paid) if c is not None])
+        c1 = min(cap, tax_on_foreign_income)                         # (ד1)(1)
+        c2 = min(cap - c1, tax_on_il_income)                         # (ד1)(2)
+        c3 = cap - c1 - c2                                           # (ד1)(3) — משולם לבעל המניות
+        fcredit = {"cap": cap, "against_foreign_income": c1, "against_il_income": c2, "paid_to_shareholder": c3,
+                   "residual_part_J": foreign_tax_on_div - cap, "upper_bound": credit_cap_126 is None or notional_tax_paid is None}
+    return {"cfc_status": status, "tests": {"public_lt_30": t_public, "passive_majority": t_passive, "foreign_tax_le_15": t_tax,
+            "israeli_control": t_ctrl, "control_moment": t_moment}, "controller": is_controller,
+            "profits_base": base, "undistributed": undistributed, "notional_dividend": notional, "rate": rate, "tax": tax,
+            "actual_dividend": div, "sale": sale, "foreign_credit": fcredit, "notes": notes, "missing_facts": miss}
+
+
+def fpc_calc(profit: float | None = None, addbacks: float = 0.0, reciprocal: bool | None = None, share: float | None = None,
+             foreign_tax: float = 0.0, controlling: bool | None = None, oleh_10y: bool = False,
+             few_owners: bool | None = None, il_individuals: float | None = None, controllers_engaged: bool | None = None,
+             majority_special: bool | None = None, in_decree: bool | None = None,
+             actual_dividend: float | None = None, recipient: str | None = None, material: bool | None = None,
+             tax_paid_net: float | None = None) -> dict:
+    """FPC — 75ב1. שיעור הדיבידנד הרעיוני = 126(א) (tax_data.json: corporate_tax_rate)."""
+    miss, notes = [], []
+    rate = DATA["corporate"]["corporate_tax_rate"]                   # 75ב1(ד)(1) → 126(א)
+    t_75 = None if il_individuals is None else il_individuals >= 0.75  # 75ב1(א)(2): "75% או יותר"
+    status = _tri_all([few_owners, t_75, controllers_engaged, majority_special, in_decree])
+    for name, v in [("75ב1(א)(1) חברת מעטים לפי 76(א) (--few-owners)", few_owners),
+                    ("75ב1(א)(2) החזקת יחידים תושבי ישראל, ללא עולה/תושב חוזר ותיק בתוך 10 שנים (--il-individuals)", t_75),
+                    ("75ב1(א)(3) בעלי שליטה/קרוביהם (50%+) עוסקים עבור החברה במשלח יד מיוחד (--controllers-engaged)", controllers_engaged),
+                    ("75ב1(א)(4) מרבית ההכנסה/רווחים ממשלח יד מיוחד (--majority-special)", majority_special),
+                    ("הכללת המקצוע בצו משלח יד מיוחד (--in-decree)", in_decree)]:
+        if v is None:
+            miss.append(name)
+    notes.append("\"משלח יד מיוחד\" נקבע בצו שר האוצר (צו מס הכנסה (קביעת משלח יד מיוחד), התשס\"ג-2003) — הצו אינו בספרייה; יש לאמת מול הצו שהמקצוע כלול בו.")
+    if profit is None:
+        miss.append("75ב1(א),(ב) רווחי משלח היד המיוחד שהופקו מחוץ לישראל לפי דיני המס החלים (--profit)")
+    if share is None:
+        miss.append("75ב1(א) שיעור הזכות ברווחים ביום האחרון של שנת המס, במישרין ובעקיפין (--share)")
+    if controlling is None:
+        miss.append("האם בעל המניות הוא \"בעל שליטה\" (75ב(א)(3), 10%+) — --controlling/--no-controlling")
+    if addbacks and not reciprocal:
+        notes.append("75ב1(ג): תוספות (דיבידנד/רווח הון פטורים, ניכויים שאינם מוכרים חשבונאית) חלות על תושב מדינה גומלת (196) — לא נוספו כי --reciprocal לא הוצהר.")
+    adj = None if profit is None else profit + (addbacks if reciprocal else 0.0)
+    notional = tax_before = credit = net = excess = None
+    if adj is not None and share is not None:
+        notional = max(0.0, adj) * share
+        if oleh_10y:
+            notes.append("75ב1(ד)(4): תושב ישראל לראשונה/תושב חוזר ותיק בתוך 10 שנים — הטבות 14(א) על חלקו ברווחי חוץ; החישוב להלן מאופס.")
+            notional = 0.0
+        if controlling is False:
+            notes.append("75ב1(ד)(3): בעל מניות שאינו בעל שליטה — החיוב רק במועד התשלום בפועל; לא נוצר דיבידנד רעיוני כעת.")
+            tax_before = credit = net = excess = 0.0
+        elif controlling is True:
+            tax_before = notional * rate                              # 75ב1(ד)(1)
+            fz = foreign_tax * share                                  # 75ב1(ה)(1)
+            credit = min(fz, tax_before)                              # 75ב1(ה)(2)
+            excess = fz - credit if not oleh_10y else 0.0
+            net = tax_before - credit
+            if excess > 0:
+                notes.append("75ב1(ה)(2): הזיכוי מוגבל למס בישראל; עודף המס הזר — הנוסח אינו קובע העברה/החזר; יש לאמת (205א).")
+    div = None
+    if actual_dividend is not None:
+        if recipient != "individual":
+            notes.append("75ב1(ו)(1): בעל מניות חברה — יתרת הדיבידנד לפי 126(ב) + זיכוי 75ב1(ו)(1)(ב) — לא מחושב כאן (--recipient individual לחישוב ליחיד).")
+        elif net is None and tax_paid_net is None:
+            miss.append("75ב1(ו)(2) המס ששולם בפועל לפי (ד) לאחר זיכוי (ה) (--tax-paid-net)")
+        elif material is None:
+            miss.append("125ב: בעל מניות מהותי (10%+, 88) — --material/--no-material")
+        else:
+            paid = tax_paid_net if tax_paid_net is not None else net
+            red = min(actual_dividend, paid)                          # 75ב1(ו)(2): "יופחת מהדיבידנד המס ששולם"
+            r125 = IT["passive_income_rates"]["dividend_significant_shareholder" if material else "dividend_regular"]  # 125ב
+            div = {"reduction": red, "remaining": actual_dividend - red, "rate_125b": r125, "tax_125b": (actual_dividend - red) * r125}
+            notes.append("75ב1(ו)(2): לא חושבו זיכוי 204 ותקרת סך המס (שיעור 121 + 121ב) — יש לבדוק ידנית.")
+    return {"fpc_status": status, "rate_126a": rate, "profit_adjusted": adj, "notional_dividend": notional,
+            "tax_before_credit": tax_before, "foreign_credit": credit, "net_tax": net, "excess_foreign_tax": excess,
+            "actual_dividend": div, "notes": notes, "missing_facts": miss}
+
+
+def cmd_foreign_entities(a) -> dict:
+    yn = {True: "כן", False: "לא", None: "לא ידוע"}
+    if a.mode == "cfc":
+        r = cfc_calc(a.passive_profit, a.foreign_tax, a.current_loss, a.carried_loss, a.distributed, a.share, a.held_fraction,
+                     a.rate, a.oleh_10y, a.public_pct, a.passive_majority, a.passive_foreign_rate, a.il_holding,
+                     a.il_with_relatives, a.veto, a.control_moment, a.controller_holding, a.prior_notional, a.prior_tax_paid,
+                     a.index_ratio, a.actual_dividend, a.sale_proceeds, a.foreign_tax_on_div, a.credit_cap_126,
+                     a.tax_on_foreign_income, a.tax_on_il_income, a.notional_tax_paid)
+        rows = [("חברה נשלטת זרה (75ב(א)(1))", yn[r["cfc_status"]]), ("בעל שליטה (75ב(א)(3))", yn[r["controller"]]),
+                ("רווחים פסיביים אחרי מס והפסדים (75ב(א)(12))", ils(r["profits_base"])),
+                ("רווחים שלא שולמו", ils(r["undistributed"]))]
+        if r["notional_dividend"] is not None:
+            rows.append(("**דיבידנד רעיוני (75ב(ב))**", f"**{ils(r['notional_dividend'])}**"))
+        if r["tax"] is not None:
+            rows.append((f"מס בשיעור {pct(r['rate'])} (שיעור שהוזן)", f"**{ils(r['tax'])}**"))
+        if r["actual_dividend"]:
+            d = r["actual_dividend"]
+            rows += [("דיבידנד רעיוני מתואם (75ב(ד)(1))", ils(d["indexed_notional"])), ("הפחתה מהדיבידנד בפועל", ils(d["offset"])),
+                     ("דיבידנד בפועל החייב", ils(d["taxable_actual"]))]
+        if r["sale"]:
+            rows += [("הפחתה מהתמורה (75ב(ה)(1))", ils(r["sale"]["reduction"])), ("תמורה חייבת", ils(r["sale"]["taxable_proceeds"]))]
+        if r["foreign_credit"]:
+            f = r["foreign_credit"]
+            rows += [("זיכוי מס זר על הדיבידנד — תקרה (75ב(ד1)(4))" + (" [חסם עליון]" if f["upper_bound"] else ""), ils(f["cap"])),
+                     ("כנגד הכנסות חוץ (ד1)(1)", ils(f["against_foreign_income"])), ("כנגד הכנסות בישראל (ד1)(2)", ils(f["against_il_income"])),
+                     ("משולם לבעל המניות (ד1)(3)", ils(f["paid_to_shareholder"])), ("יתרה — חלק י' (ד1)(5)", ils(f["residual_part_J"]))]
+        title = "חברה נשלטת זרה — 75ב"
+        foot = "_`lookup.py ordinance 75ב|75ב(א)(12)|75ב(ד1)`. פרטי תחולה — לאמת מול רשומות._"
+    else:
+        r = fpc_calc(a.profit, a.addbacks, a.reciprocal, a.share, a.foreign_tax, a.controlling, a.oleh_10y, a.few_owners,
+                     a.il_individuals, a.controllers_engaged, a.majority_special, a.in_decree, a.actual_dividend,
+                     a.recipient, a.material, a.tax_paid_net)
+        rows = [("חברת משלח יד זרה (75ב1(א))", yn[r["fpc_status"]]), ("שיעור 126(א)", pct(r["rate_126a"]))]
+        if r["notional_dividend"] is not None:
+            rows.append(("**דיבידנד רעיוני (75ב1(ד)(1))**", f"**{ils(r['notional_dividend'])}**"))
+        if r["net_tax"] is not None:
+            rows += [("מס לפני זיכוי", ils(r["tax_before_credit"])), ("זיכוי מס חברות זר (75ב1(ה))", ils(r["foreign_credit"])),
+                     ("**מס לתשלום**", f"**{ils(r['net_tax'])}**"), ("עודף מס זר", ils(r["excess_foreign_tax"]))]
+        if r["actual_dividend"]:
+            d = r["actual_dividend"]
+            rows += [("הפחתה מהדיבידנד בפועל (75ב1(ו)(2))", ils(d["reduction"])), ("יתרה", ils(d["remaining"])),
+                     (f"מס 125ב ({pct(d['rate_125b'])})", ils(d["tax_125b"]))]
+        title = "חברת משלח יד זרה — 75ב1"
+        foot = "_`lookup.py ordinance 75ב1`. הצו הקובע משלח יד מיוחד אינו בספרייה._"
+    md = table(rows, title)
+    if r["notes"]:
+        md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות חסרות — יש לשאול את הלקוח (אין לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    return {"result": r, "markdown": md + "\n\n" + foot}
+
+
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
@@ -4197,6 +4421,49 @@ def main(argv: list[str]) -> None:
     p.add_argument("--gift-exempt", action=argparse.BooleanOptionalAction, default=None, help="נכס שהתקבל במתנה פטורה 97(א)(5)")
     p.add_argument("--israel-linked", action=argparse.BooleanOptionalAction, default=None, help="הנכס הוא זכות בנכס בישראל (97(ב)(2))")
     p.set_defaults(fn=cmd_olim)
+
+    p = sub.add_parser("foreign-entities", help="חברה נשלטת זרה CFC (75ב) / חברת משלח יד זרה FPC (75ב1): תנאים, דיבידנד רעיוני, הפחתה, זיכוי מס זר")
+    p.add_argument("--mode", choices=["cfc", "fpc"], required=True)
+    TRI = argparse.BooleanOptionalAction
+    p.add_argument("--share", type=RATE, default=None, help="שיעור הזכות ברווחים ביום האחרון של שנת המס (75ב(א)(8); 75ב1(א))")
+    p.add_argument("--oleh-10y", action="store_true", help="עולה/תושב חוזר ותיק בתוך 10 שנים (75ב(א)(15); 75ב1(ד)(4))")
+    p.add_argument("--foreign-tax", type=NONNEG, default=0.0, help="cfc: מס על ההכנסה הפסיבית; fpc: מס חברות זר ששולם בפועל על כל הרווחים")
+    # CFC
+    p.add_argument("--passive-profit", type=NONNEG, default=0.0, help="cfc: רווחי ההכנסה הפסיבית בשנה לפני מס והפסדים")
+    p.add_argument("--current-loss", type=NONNEG, default=0.0); p.add_argument("--carried-loss", type=NONNEG, default=0.0)
+    p.add_argument("--distributed", type=NONNEG, default=0.0, help="cfc: רווחים ששולמו לבעלי הזכויות באותה שנה")
+    p.add_argument("--held-fraction", type=RATE, default=1.0, help="cfc: תקופת ההחזקה היחסית בשנת הרכישה (75ב(ב)(2))")
+    p.add_argument("--rate", type=RATE, default=None, help="cfc: שיעור המס על הדיבידנד הרעיוני — 75ב אינו קובע; חובה לאמת")
+    p.add_argument("--public-pct", type=RATE, default=None, help="cfc: שיעור שהונפק/נרשם לציבור (75ב(א)(1)(א))")
+    p.add_argument("--passive-majority", action=TRI, default=None, help="cfc: רוב ההכנסה/הרווחים פסיביים (75ב(א)(1)(ב))")
+    p.add_argument("--passive-foreign-rate", type=RATE, default=None, help="cfc: שיעור המס הזר על ההכנסה הפסיבית (75ב(א)(1)(ג))")
+    p.add_argument("--il-holding", type=RATE, default=None, help="cfc: החזקת תושבי ישראל באמצעי שליטה (75ב(א)(1)(ד))")
+    p.add_argument("--il-with-relatives", type=RATE, default=None, help="cfc: החזקת תושבי ישראל יחד עם קרובים תושבי חוץ")
+    p.add_argument("--veto", action=TRI, default=None, help="cfc: זכות תושב ישראל למנוע החלטות ניהוליות מהותיות")
+    p.add_argument("--control-moment", action=TRI, default=None, help="cfc: השליטה התקיימה בתום השנה / ביום בשנה וביום בשנה שלאחריה")
+    p.add_argument("--controller-holding", type=RATE, default=None, help="cfc: החזקת הנישום באמצעי שליטה (בעל שליטה: 10%%+)")
+    p.add_argument("--prior-notional", type=NONNEG, default=None, help="cfc: דיבידנד רעיוני שנתחייב בשנים קודמות")
+    p.add_argument("--prior-tax-paid", action=TRI, default=None, help="cfc: שולם המס על הדיבידנד הרעיוני (כולל קיזוז הפסד/הוצאה)")
+    p.add_argument("--index-ratio", type=POS, default=1.0, help="cfc: מקדם עליית המדד מתום שנת הדיבידנד הרעיוני (ראו `cpi`)")
+    p.add_argument("--actual-dividend", type=NONNEG, default=None, help="דיבידנד בפועל (cfc 75ב(ד); fpc 75ב1(ו))")
+    p.add_argument("--sale-proceeds", type=NONNEG, default=None, help="cfc: תמורה ממכירת אמצעי שליטה (75ב(ה))")
+    p.add_argument("--foreign-tax-on-div", type=NONNEG, default=None, help="cfc: מס זר על הדיבידנד בפועל (75ב(ד1))")
+    p.add_argument("--credit-cap-126", type=NONNEG, default=None, help="cfc: תקרת זיכוי לפי 126(ג)+(ה)")
+    p.add_argument("--tax-on-foreign-income", type=NONNEG, default=0.0); p.add_argument("--tax-on-il-income", type=NONNEG, default=0.0)
+    p.add_argument("--notional-tax-paid", type=NONNEG, default=None, help="cfc: מס ששולם על הדיבידנד הרעיוני (ללא קיזוז), מתואם למדד")
+    # FPC
+    p.add_argument("--profit", type=NONNEG, default=None, help="fpc: רווחי משלח יד מיוחד שהופקו מחוץ לישראל לפי דיני המס החלים")
+    p.add_argument("--addbacks", type=NONNEG, default=0.0, help="fpc: תוספות 75ב1(ג) (מדינה גומלת בלבד)")
+    p.add_argument("--reciprocal", action=TRI, default=None, help="fpc: תושבת מדינה גומלת (196)")
+    p.add_argument("--controlling", action=TRI, default=None, help="fpc: בעל המניות הוא בעל שליטה")
+    p.add_argument("--few-owners", action=TRI, default=None, help="fpc: חברת מעטים (76(א))")
+    p.add_argument("--il-individuals", type=RATE, default=None, help="fpc: החזקת יחידים תושבי ישראל (75%%+)")
+    p.add_argument("--controllers-engaged", action=TRI, default=None); p.add_argument("--majority-special", action=TRI, default=None)
+    p.add_argument("--in-decree", action=TRI, default=None, help="fpc: המקצוע כלול בצו משלח יד מיוחד")
+    p.add_argument("--recipient", choices=["individual", "company"], default=None)
+    p.add_argument("--material", action=TRI, default=None, help="fpc: בעל מניות מהותי (125ב(2))")
+    p.add_argument("--tax-paid-net", type=NONNEG, default=None, help="fpc: המס ששולם על הדיבידנד הרעיוני לאחר זיכוי")
+    p.set_defaults(fn=cmd_foreign_entities)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:

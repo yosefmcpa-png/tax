@@ -1020,13 +1020,15 @@
  "D14-F05": {
   "wave": 4,
   "card": "roles/D14-F05-foreign-entities-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:29:36Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:29:36Z",
+  "done_at": "2026-12-06T17:37:49Z"
  },
  "D14-F06": {
   "wave": 4,
   "card": "roles/D14-F06-foreign-entities-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:37:49Z"
  },
  "D14-F07": {
   "wave": 5,
