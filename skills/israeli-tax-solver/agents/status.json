@@ -953,8 +953,9 @@
  "D13-F06": {
   "wave": 4,
   "card": "roles/D13-F06-residency-olim-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:37:02Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:37:02Z",
+  "done_at": "2026-12-06T17:41:07Z"
  },
  "D13-F07": {
   "wave": 5,
