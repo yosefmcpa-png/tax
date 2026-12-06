@@ -40,8 +40,9 @@
  "D01-F06": {
   "wave": 4,
   "card": "roles/D01-F06-individuals-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:14:59Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:14:59Z",
+  "done_at": "2026-12-06T16:55:14Z"
  },
  "D01-F07": {
   "wave": 5,

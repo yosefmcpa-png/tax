@@ -1390,7 +1390,7 @@ def donation_calc(donations: float, taxable_income: float, year: int | None = No
         raise SystemExit(f"אין סכומי סעיף 46 לשנת {y} ב-tax_data.json (נתמכות {min(D['min_annual_by_year'])}–{max(D['min_annual_by_year'])})")
     minimum, cap_amt = D["min_annual_by_year"][y], D["cap_amount_by_year"][y]
     rate = DATA["corporate"]["corporate_tax_rate"] if company else D["credit_rate_individual"]
-    cap = min(D["cap_pct_of_taxable"] * taxable_income, cap_amt)
+    cap = min(D["cap_pct_of_taxable"] * max(0.0, taxable_income), cap_amt)
     # 46א: תרומות + ניכוי מו"פ (20א) עד 50% מההכנסה החייבת לפני ניכוי המו"פ
     cap46a = max(0.0, D["combined_rnd_cap_pct_46a"] * taxable_income - rnd_deduction)
     cap = min(cap, cap46a)
