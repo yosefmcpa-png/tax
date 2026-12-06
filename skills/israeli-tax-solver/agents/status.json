@@ -33,12 +33,14 @@
  "D01-F05": {
   "wave": 4,
   "card": "roles/D01-F05-individuals-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:14:59Z"
  },
  "D01-F06": {
   "wave": 4,
   "card": "roles/D01-F06-individuals-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:14:59Z"
  },
  "D01-F07": {
   "wave": 5,
@@ -106,12 +108,14 @@
  "D02-F05": {
   "wave": 4,
   "card": "roles/D02-F05-employment-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:14:59Z"
  },
  "D02-F06": {
   "wave": 4,
   "card": "roles/D02-F06-employment-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:14:59Z"
  },
  "D02-F07": {
   "wave": 5,
