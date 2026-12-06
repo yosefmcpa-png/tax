@@ -1179,8 +1179,9 @@
  "D16-F06": {
   "wave": 4,
   "card": "roles/D16-F06-withholding-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T21:54:22Z"
+  "state": "done",
+  "running_at": "2026-12-06T21:54:22Z",
+  "done_at": "2026-12-06T21:57:52Z"
  },
  "D16-F07": {
   "wave": 5,
