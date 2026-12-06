@@ -25,6 +25,7 @@
   python calc.py advances --base-tax 80000 [--expected-tax 120000 --days-late 10]   (175/180)
   python calc.py expenses --refreshments 1000 --gift 300 --mobile 2000 [--landline 5000 --home-main-business] [--car-expenses 40000 --usage-value 12000]
   python calc.py pension --income 300000 --deposit 38412 [--insured-income 0 --employer-deposits 0 --disability-deducted]
+  python calc.py study-fund --mode employer|self-employed|withdrawal ...   (3(ה), 17(5א), 9(16א)/(16ב))
   (shevach: --by-months — חלוקה לינארית לפי חודשים במקום ימים)
 
 תאריכים: YYYY-MM-DD או DD.MM.YYYY (כל פורמט אחר — שגיאה).
@@ -1705,6 +1706,169 @@ def cmd_pension(a) -> dict:
                        "credit_first": credit_first}, "markdown": md}
 
 
+# ── קרן השתלמות — D04-F05: מגבלת הפקדת מעביד (3(ה)), ניכוי עצמאי (17(5א)), מועד משיכה פטורה (9(16א)/(16ב)) ──
+SF_EMPLOYER_RATE = 0.075          # 3(ה): "ולא יותר מ־7.5% מהמשכורת הקובעת לגבי כל עובד אחר"
+SF_EMPLOYER_RATE_TEACHER = 0.084  # 3(ה): "8.4% מהמשכורת הקובעת לגבי עובד הוראה"
+SF_EMPLOYEE_RATE = 0.025          # 9(16א)(ג) "הפקדה מוטבת" (2)(ב): 2.5% מהמשכורת הקובעת
+
+
+def _add_years(d: date, n: int) -> date:
+    try:
+        return d.replace(year=d.year + n)
+    except ValueError:        # 29 בפברואר
+        return d.replace(year=d.year + n, day=28)
+
+
+def _month_end(y: int, m: int) -> date:
+    return date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1)
+
+
+def sf_first_payment_date(paid: date, for_month: tuple[int, int] | None = None) -> tuple[date, date, date | None]:
+    """9(16א)(ג) "מועד התשלום הראשון": המוקדם מבין (1) סוף חודש התשלום, (2) סוף החודש שבעדו שולם — אך לא לפני
+    תחילת שנת המס שבה שולם. מחזיר (המועד, פסקה 1, פסקה 2)."""
+    c1 = _month_end(paid.year, paid.month)
+    if for_month is None:
+        return c1, c1, None
+    c2 = max(_month_end(*for_month), date(paid.year, 1, 1))
+    return min(c1, c2), c1, c2
+
+
+def study_fund_calc(mode: str, year: int | None = None, salary: float | None = None, employer_deposit: float | None = None,
+                    employee_deposit: float = 0.0, teacher: bool = False, agreement_rate: float | None = None,
+                    business_income: float | None = None, deposit: float | None = None,
+                    taxable_income: float | None = None, credit_points: float = 2.25,
+                    first_paid: date | None = None, for_month: tuple[int, int] | None = None,
+                    withdrawal: date | None = None, retirement_age: bool | None = None, for_study: bool | None = None,
+                    self_employed: bool = False, balance: float | None = None, withdrawn: float | None = None,
+                    prior_study_12m: bool | None = None) -> dict:
+    missing, warns, res = [], [], {"mode": mode}
+    if mode == "employer":
+        # 3(ה): סכום מעביד שאינו עולה על המגבלה — הכנסת עבודה בעת קבלתו; העודף — בעת ההפקדה לקרן
+        cap_m = float(DATA["savings"]["study_fund_employee_salary_cap_monthly"])     # "משכורת קובעת" — 15,712 מ-3/2004
+        rate = SF_EMPLOYER_RATE_TEACHER if teacher else SF_EMPLOYER_RATE
+        base = min(salary, cap_m)
+        stat = rate * base
+        limit = stat if agreement_rate is None else min(stat, agreement_rate * base)   # "בגבולות ההסכם הקיבוצי, אך לא יותר מ..."
+        if agreement_rate is None:
+            missing.append("שיעור ההפקדה בהסכם הקיבוצי החל על העובד (--agreement-rate) — ללא זה המגבלה היא התקרה בחוק בלבד")
+        excess = max(0.0, employer_deposit - limit)
+        # 9(16א)(ג)(2)(א),(ב): הפקדת עובד מוטבת — עד שליש מסכום המעביד (בשיעור 3(ה)) או 2.5% מהמשכורת הקובעת (הגבוה)
+        emp_q = min(employee_deposit, max(min(employer_deposit, stat) / 3, SF_EMPLOYEE_RATE * base))
+        res.update(base_salary=base, statutory_rate=rate, statutory_limit=stat, limit=limit,
+                   taxable_at_deposit=excess, taxable_on_receipt=employer_deposit - excess,
+                   employee_qualifying=emp_q, employee_nonqualifying=max(0.0, employee_deposit - emp_q))
+        if employee_deposit > emp_q:
+            warns.append("הפקדת עובד מעל 'הפקדה מוטבת' (9(16א)(ג)(2)) — הרווחים על העודף אינם פטורים; לא חושב. (ג) הסכם קיבוצי שאושר לפני 12.6.2002 לא נבדק")
+    elif mode == "self-employed":
+        y = str(year or DATA_YEAR)
+        S = DATA["savings"]
+        cap_by = S["study_fund_self_employed_income_cap_by_year"]
+        if y not in cap_by:
+            raise SystemExit(f"אין תקרת הכנסה קובעת (17(5א)) לשנת {y} ב-tax_data.json (נתמכות {', '.join(cap_by)})")
+        cap_inc = float(cap_by[y])
+        basis = min(business_income, cap_inc)
+        ded_cap = S["study_fund_self_employed_deductible_rate"] * basis                  # 17(5א): 4.5% מההכנסה הקובעת
+        ded = min(deposit, ded_cap)
+        ex_cap = S["study_fund_self_employed_cg_exempt_deposit_cap_by_year"].get(y)
+        if ex_cap is None:
+            missing.append(f"ההפקדה המוטבת (9(16ב)(א)) לשנת {y} אינה בנוסח — לא ניתן לקבוע את הפטור על רווחים")
+        res.update(year=int(y), income_cap=cap_inc, basis=basis, deduction_cap=ded_cap, deduction=ded,
+                   over_cap=max(0.0, deposit - ded_cap), exempt_deposit_cap=ex_cap,
+                   deposit_above_exempt_cap=None if ex_cap is None else max(0.0, deposit - ex_cap))
+        if ex_cap is not None and deposit > ex_cap:
+            warns.append("הפקדה מעל 'ההפקדה המוטבת' (9(16ב)(א)) — רווחים יחסיים על העודף אינם פטורים בעת משיכה; לא חושב")
+        if taxable_income is not None:
+            t0 = income_tax_calc(taxable_income, credit_points, year=year)["tax_after_credits"]
+            t1 = income_tax_calc(max(0.0, taxable_income - ded), credit_points, year=year)["tax_after_credits"]
+            res.update(tax_before=t0, tax_after=t1, saving=t0 - t1)
+        else:
+            missing.append("הכנסה חייבת כוללת (--taxable-income) — נדרשת לחישוב חיסכון המס")
+    else:  # withdrawal
+        fp, c1, c2 = sf_first_payment_date(first_paid, for_month)
+        if for_month is None:
+            missing.append("החודש שבעדו שולם התשלום הראשון (--first-paid-for YYYY-MM) — פסקה (2) עלולה להקדים את המועד")
+        if retirement_age is None:
+            missing.append("האם הגיע לגיל הפרישה (--retirement-age / --no-retirement-age)")
+        if for_study is None:
+            missing.append("האם הסכום שימש להשתלמות (--for-study / --not-for-study)")
+        years = 3 if (retirement_age or for_study) else 6          # 9(16א)(א)/(16ב)(א)
+        track = ("גיל פרישה" if retirement_age else "השתלמות") + " — 3 שנים" if years == 3 else "מסלול רגיל — 6 שנים"
+        exempt_from = _add_years(fp, years)
+        passed = withdrawal > exempt_from            # "חלפו" — בחירה שמרנית: ביום השנה עצמו עדיין לא חלפו (לאמת)
+        sec = "9(16ב)" if self_employed else "9(16א)"
+        res.update(first_payment_date=fp, cand1=c1, cand2=c2, years=years, track=track, exempt_from=exempt_from,
+                   exempt=passed, section=sec)
+        if not passed and years == 6 and (retirement_age is None or for_study is None):
+            warns.append("תוצאת 'לא פטור' מבוססת על מסלול 6 שנים — אם הגיע לגיל פרישה או הסכום שימש להשתלמות, ייתכן 3 שנים")
+        if for_study and balance and withdrawn is not None:
+            if prior_study_12m is None:
+                missing.append("האם בוצעה משיכה להשתלמות ב-12 החודשים שקדמו (--prior-study-12m / --no-prior-study-12m)")
+            res["closes_account"] = not (withdrawn <= balance / 3 and prior_study_12m is False)   # 9(16א)(ב)
+        if not passed:
+            warns.append("משיכה לפני המועד: סכומי מעביד — הכנסת עבודה בקבלה (3(ה)); רווחים — הכנסה מריבית/הפרשי הצמדה (3(ה4)(1)) — "
+                         "לא חושב (נדרש פירוק קרן/הצמדה/רווח)")
+    res["missing_facts"], res["warnings"] = missing, warns
+    return res
+
+
+def cmd_study_fund(a) -> dict:
+    mode = a.mode
+    kw = dict(mode=mode, year=a.year)
+    need = {"employer": ("salary", "employer_deposit"), "self-employed": ("business_income", "deposit"),
+            "withdrawal": ("first_paid", "withdrawal")}[mode]
+    for n in need:
+        if getattr(a, n) is None:
+            raise SystemExit(f"--{n.replace('_', '-')} נדרש במצב {mode}")
+    if mode == "employer":
+        kw.update(salary=a.salary, employer_deposit=a.employer_deposit, employee_deposit=a.employee_deposit,
+                  teacher=a.teacher, agreement_rate=a.agreement_rate)
+    elif mode == "self-employed":
+        kw.update(business_income=a.business_income, deposit=a.deposit, taxable_income=a.taxable_income,
+                  credit_points=a.credit_points)
+    else:
+        fm = None
+        if a.first_paid_for:
+            try:
+                yy, mm = a.first_paid_for.split("-")
+                fm = (int(yy), int(mm)); date(fm[0], fm[1], 1)
+            except ValueError:
+                raise SystemExit("--first-paid-for חייב להיות YYYY-MM")
+        kw.update(first_paid=parse_date(a.first_paid), for_month=fm, withdrawal=parse_date(a.withdrawal),
+                  retirement_age=a.retirement_age, for_study=a.for_study, self_employed=a.self_employed,
+                  balance=a.balance, withdrawn=a.withdrawn, prior_study_12m=a.prior_study_12m)
+    r = study_fund_calc(**kw)
+    if mode == "employer":
+        rows = [("משכורת קובעת (עד תקרת 3(ה))", ils(r["base_salary"])),
+                (f"תקרה סטטוטורית {pct(r['statutory_rate'])} — 3(ה)", ils(r["statutory_limit"])),
+                ("הגבול החל (הנמוך מהסכם קיבוצי ותקרה)", ils(r["limit"])),
+                ("הפקדת מעביד", ils(a.employer_deposit)),
+                ("**הכנסת עבודה בעת ההפקדה (העודף)**", f"**{ils(r['taxable_at_deposit'])}**"),
+                ("הכנסת עבודה בעת קבלה (עד הגבול)", ils(r["taxable_on_receipt"]))]
+        if a.employee_deposit:
+            rows += [("הפקדת עובד מוטבת — 9(16א)(ג)(2)", ils(r["employee_qualifying"]))]
+        md = table(rows, "קרן השתלמות — הפקדת מעביד (3(ה))")
+    elif mode == "self-employed":
+        rows = [("הכנסה קובעת (עד תקרה לשנה)", ils(r["basis"])), ("תקרת ניכוי 4.5% — 17(5א)", ils(r["deduction_cap"])),
+                ("הפקדה", ils(a.deposit)), ("**ניכוי מותר**", f"**{ils(r['deduction'])}**"),
+                ("הפקדה מעל תקרת הניכוי", ils(r["over_cap"]))]
+        if "saving" in r:
+            rows += [("מס לפני", ils(r["tax_before"])), ("מס אחרי", ils(r["tax_after"])), ("**חיסכון מס**", f"**{ils(r['saving'])}**")]
+        md = table(rows, "קרן השתלמות לעצמאי — ניכוי 17(5א)")
+    else:
+        rows = [("מועד התשלום הראשון — 9(16א)(ג)", str(r["first_payment_date"])), ("פסקה (1) סוף חודש התשלום", str(r["cand1"])),
+                ("פסקה (2) סוף חודש הזיכוי (לא לפני תחילת שנת המס)", str(r["cand2"]) if r["cand2"] else "לא הוזן"),
+                (f"מסלול: {r['track']}", f"{r['years']} שנים"), ("פטור מ-", str(r["exempt_from"])),
+                (f"**משיכה ב-{a.withdrawal}** ({r['section']})", "**פטורה**" if r["exempt"] else "**לפני המועד — לא פטורה**")]
+        if "closes_account" in r:
+            rows.append(("משיכה להשתלמות סוגרת חשבון? (9(16א)(ב))", "כן" if r["closes_account"] else "לא — עד שליש ללא משיכה ב-12 חודשים"))
+        md = table(rows, "קרן השתלמות — מועד משיכה פטורה")
+    for m in r["missing_facts"]:
+        md += f"\n**עובדה חסרה:** {m}"
+    for w in r["warnings"]:
+        md += f"\n**⚠️ {w}**"
+    return {"result": r, "markdown": md}
+
+
 # ── שכירים: שווי רכב מלא (תקנות שווי השימוש ברכב 1–2), משכורת בלתי קבועה (תקנה 4), כרטיס עובד (תקנה 2) ──
 def _round10(x: float) -> float:
     """עיגול לסכום הקרוב שהוא מכפלה של 10 ₪ — תקנה 2(א) (חצי כלפי מעלה, לא עיגול בנקאי)."""
@@ -2288,6 +2452,31 @@ def main(argv: list[str]) -> None:
     p.add_argument("--car-type", choices=list(CAR_RATES), default="regular")
     year_arg(p, "שנת מס (סכומים מתואמים 2024–2027)")
     p.set_defaults(fn=cmd_expenses)
+
+    p = sub.add_parser("study-fund", help="קרן השתלמות: הפקדת מעביד 3(ה) · ניכוי עצמאי 17(5א) · מועד משיכה פטורה 9(16א)/(16ב)")
+    p.add_argument("--mode", choices=["employer", "self-employed", "withdrawal"], required=True)
+    p.add_argument("--salary", type=NONNEG, default=None, help="employer: משכורת חודשית (הכנסת עבודה)")
+    p.add_argument("--employer-deposit", type=NONNEG, default=None, help="employer: הפקדת מעביד חודשית")
+    p.add_argument("--employee-deposit", type=NONNEG, default=0.0, help="employer: הפקדת עובד חודשית (בדיקת 'הפקדה מוטבת')")
+    p.add_argument("--teacher", action="store_true", help="employer: עובד הוראה (8.4%%)")
+    p.add_argument("--agreement-rate", type=RATE, default=None, help="employer: שיעור ההפקדה בהסכם הקיבוצי (שבר)")
+    p.add_argument("--business-income", type=NONNEG, default=None, help="self-employed: הכנסה חייבת מעסק/משלח יד לפני הניכוי")
+    p.add_argument("--deposit", type=NONNEG, default=None, help="self-employed: הפקדה שנתית")
+    p.add_argument("--taxable-income", type=NONNEG, default=None, help="self-employed: הכנסה חייבת כוללת לחישוב חיסכון")
+    p.add_argument("--credit-points", type=NONNEG, default=2.25)
+    p.add_argument("--first-paid", default=None, help="withdrawal: תאריך התשלום הראשון לחשבון")
+    p.add_argument("--first-paid-for", default=None, help="withdrawal: החודש שבעדו שולם (YYYY-MM)")
+    p.add_argument("--withdrawal", default=None, help="withdrawal: תאריך המשיכה")
+    p.add_argument("--retirement-age", dest="retirement_age", action="store_true", default=None)
+    p.add_argument("--no-retirement-age", dest="retirement_age", action="store_false")
+    p.add_argument("--for-study", dest="for_study", action="store_true", default=None)
+    p.add_argument("--not-for-study", dest="for_study", action="store_false")
+    p.add_argument("--self-employed", action="store_true", help="withdrawal: חשבון עצמאי — 9(16ב)")
+    p.add_argument("--balance", type=NONNEG, default=None); p.add_argument("--withdrawn", type=NONNEG, default=None)
+    p.add_argument("--prior-study-12m", dest="prior_study_12m", action="store_true", default=None)
+    p.add_argument("--no-prior-study-12m", dest="prior_study_12m", action="store_false")
+    year_arg(p, "self-employed: 2023–2027")
+    p.set_defaults(fn=cmd_study_fund)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:
