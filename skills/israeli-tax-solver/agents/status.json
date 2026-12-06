@@ -588,8 +588,9 @@
  "D09-F02": {
   "wave": 3,
   "card": "roles/D09-F02-retained-profits-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T08:58:36Z"
+  "state": "done",
+  "running_at": "2026-12-06T08:58:36Z",
+  "done_at": "2026-12-06T09:01:04Z"
  },
  "D09-F03": {
   "wave": 2,
