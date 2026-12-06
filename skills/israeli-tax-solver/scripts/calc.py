@@ -38,6 +38,7 @@
   python calc.py pc-62a --total-income 1000000 --service-income 800000 --months 24 --employees 2 [--activity-income .. --activity-taxable ..]   (62א)
   python calc.py residency-days --days-year 190 [--days-prev1 .. --days-prev2 ..]   (1 "תושב ישראל")
   python calc.py olim --status oleh --arrival-date 2026-03-15 [--purchase-date .. --sale-date .. --real-gain ..]   (14, 97(ב), 350א)
+  python calc.py wht-payment --kind services|foreign|foreign-dividend --amount 100000 [--books-ok|--no-books-ok --recipient individual --significant-12m]   (164, 170, 191א; תקנות 2)
   (shevach: --by-months — חלוקה לינארית לפי חודשים במקום ימים)
 
 תאריכים: YYYY-MM-DD או DD.MM.YYYY (כל פורמט אחר — שגיאה).
@@ -654,9 +655,11 @@ def cmd_shevach(a) -> dict:
     periods = []
     lin_warn = []
 
-    if a.linear_exempt:
-        if s <= D2014:
-            lin_warn.append("מכירה עד 1.1.2014 — ההגדרה \"שבח ריאלי עד יום המעבר\" חלה רק על מכירה לאחר יום המעבר; 48א(ב2) אינו חל.")
+    lin_exempt_eff = bool(a.linear_exempt)
+    if a.linear_exempt and s <= D2014:
+        lin_exempt_eff = False        # 47: "שבח ריאלי עד יום המעבר" חל רק על מכירה לאחר יום המעבר — חישוב רגיל
+        lin_warn.append("מכירה עד 1.1.2014 — ההגדרה \"שבח ריאלי עד יום המעבר\" חלה רק על מכירה לאחר יום המעבר; 48א(ב2) אינו חל — חושב בחישוב לינארי רגיל.")
+    if lin_exempt_eff:
         if p >= D2014:
             lin_warn.append("רכישה ביום המעבר או אחריו — 48א(ב2) חל רק על דירה \"שיום רכישתה היה לפני יום המעבר\"; אין חלק פטור.")
         exempt_days = unit(p, min(s, D2014))
@@ -679,7 +682,7 @@ def cmd_shevach(a) -> dict:
         tax += t
         rows.append({"period": label, "days": days, "gain": share, "rate": rate, "tax": t})
 
-    md = ["### חישוב מס שבח — חישוב לינארי" + (" מוטב (דירת מגורים)" if a.linear_exempt else ""), "",
+    md = ["### חישוב מס שבח — חישוב לינארי" + (" מוטב (דירת מגורים)" if lin_exempt_eff else ""), "",
           "| פריט | סכום |", "|---|---|",
           f"| שווי מכירה | {ils(a.sale_price)} |", f"| שווי רכישה | {ils(a.purchase_price)} |",
           f"| ניכויים והוצאות (סעיף 39) | {ils(a.deductions)} |", f"| שבח נומינלי | {ils(nominal)} |",
@@ -698,7 +701,7 @@ def cmd_shevach(a) -> dict:
     notes = ["הסכום האינפלציוני חושב על מחיר הרכישה בלבד; ניכויים (סעיף 39) מתואמים בנפרד לפי מועד הוצאתם — בחישוב סופי יש להצמיד כל הוצאה מיום הוצאתה (ראו פקודת cpi).",
              "סכום אינפלציוני שנצבר עד 31.12.1993 חייב ב-10% — לא כלול בחישוב.",
              "מס יסף: שבח מעל הסף השנתי חייב ב-3%+2% (הכנסה הונית) — לבדוק לפי סך הכנסות השנה."]
-    if not a.linear_exempt:
+    if not lin_exempt_eff:
         notes.insert(0, f"החלק שעד 7.11.2001 חויב ב-{pct(a.pre2001_rate)} — לפי 48א(ב1)(1)(א) זהו \"שיעור המס הגבוה ביותר הקבוע בסעיף 121 לפקודה\" (47% לפי 121(א)(3)), ולא שיעור שולי של המוכר; אם השיעור הגבוה ב-121 שונה — לעדכן --pre2001-rate.")
     else:
         notes.insert(0, RE["linear_exempt_note"])
@@ -4395,10 +4398,10 @@ def eilat_vat_calc(kind: str, f: dict) -> dict:
                  ("--zero-invoice-misuse", f.get("zero_invoice_misuse"), False, "הוצגה חשבונית אפס בכניסה לאילת בלי הטובין (5(ב), סיפת התנאי)", "האם תוצג/הוצגה חשבונית אפס בכניסה לאילת בלי שהטובין עם מציג החשבונית?")]
         if sched2 is True and f.get("taxi") is True:
             pass
+        elif sched2 is True:        # תוספת שנייה: חריג מונית (5(ב)) — אם לא ידוע, שואלים ולא פוסלים
+            conds.append(("--taxi", f.get("taxi"), True, "הטובין בתוספת השנייה והם אינם מונית (5(ב))", "האם הטובין מונית כמשמעותה בתקנות התעבורה?"))
         else:
             conds.append(("--second-schedule", sched2, False, "הטובין בתוספת השנייה (5(ב); חריג רק למונית)", "האם הטובין מפורטים בתוספת השנייה? (התוספת אינה בספרייה — יש לאמת)"))
-            if sched2 is True:
-                conds.append(("--taxi", f.get("taxi"), True, "הטובין בתוספת השנייה והם אינם מונית (5(ב))", "האם הטובין מונית כמשמעותה בתקנות התעבורה?"))
         res, ref = "zero", "5(ב)"
     elif kind == "sale-in-eilat":                              # 5(ג)
         conds = [("--seller-resident", f.get("seller_resident"), True, "המוכר אינו עוסק תושב אזור אילת (5(ג))", "האם המוכר עוסק תושב אזור אילת?"),
@@ -4550,6 +4553,182 @@ def cmd_vat_special(a) -> dict:
                "\n- מחוץ להיקף: 31א(ב1), (ב2), (ג) ו-31ב (תמ\"א 38 — הוראת שעה עד 31.12.2033).")
         res = r
     return {"result": res, "markdown": md}
+
+
+# ── D16-F05: ניכוי במקור — תשלום לשירותים/נכסים, לתושב חוץ, דיבידנד לתושב חוץ, קנס 191א ──
+def wht_payment_calc(kind, amount, in_kind_cost, books_ok, below_threshold, approved_rate, recipient,
+                     certificate, self_liable, significant_12m, nominee_listed, net_agreed,
+                     not_withheld, reasonable_excuse) -> dict:
+    """חישוב הניכוי במקור בתשלום אחד. השיעורים מ-tax_data.json (withholding_at_source) — כל אחד מקושר לסעיף:
+      services:         תקנה 2(א) לתקנות שירותים/נכסים — 20%; 2(ב) — 30% אם לא הוכח ניהול פנקסים והגשת דוחות ואין אישור; 2(ג) שווה כסף;
+                        תקנה 3 — הקטנה באישור פקיד שומה (רק הקטנה); חריג סף לפי חוק עסקאות גופים ציבוריים (הסכום אינו בספרייה).
+      foreign:          170(א) — יחיד 25 אגורות לכל לירה; חבר בני אדם — 126/127 (127 בוטל; 126(א)); 170(א) — שיעור אחר/פטור באישור; 170(ב).
+      foreign-dividend: תקנה 2(ב)(1) — 30% בעל מניות מהותי (במועד הדיבידנד או ב-12 החודשים שקדמו); 2(ב)(2) — 25%; 2(ג) — 25% מניות בחברת רישומים.
+      191א:             קנס 15% מן הסכומים שלא נוכו — רק אם לא היה צדק סביר."""
+    W = DATA["withholding_at_source"]
+    notes, missing = [], []
+    r = {"kind": kind, "amount": amount, "rate": None, "statutory_rate": None, "withholding": None, "base": None,
+         "net_paid_to_recipient": None, "gross_up": None, "scenarios": None, "fine_191a": None, "exempt_reason": None,
+         "notes": notes, "missing_facts": missing}
+
+    def finish(rate, base, statutory=None):
+        r["rate"], r["base"], r["statutory_rate"] = rate, base, statutory if statutory is not None else rate
+        if net_agreed:
+            # אריתמטיקה בלבד (לא הוראת חוק): המשלם נושא במס — הסכום ברוטו = נטו / (1 − שיעור)
+            if rate >= 1:
+                raise SystemExit("שיעור ניכוי 100% — אין גילום")
+            gross = base / (1 - rate)
+            r["gross_up"] = gross
+            r["base"] = gross
+            r["withholding"] = gross * rate
+            r["net_paid_to_recipient"] = base
+            notes.append("הסכום הוזן כנטו (המשלם נושא במס) — גילום: נטו ÷ (1 − שיעור). זו אריתמטיקה, לא הוראת חוק; "
+                         "יש לאמת אם ההסכם והדין מאפשרים גילום ומה בסיס החיוב אצל המקבל.")
+        else:
+            r["withholding"] = base * rate
+            r["net_paid_to_recipient"] = base - r["withholding"]
+
+    def apply_fine():
+        if not not_withheld or r["withholding"] is None:
+            return
+        if reasonable_excuse is None:
+            r["fine_191a"] = {"rate": W["non_withholding_fine_191a"], "amount_if_no_excuse": r["withholding"] * W["non_withholding_fine_191a"], "applies": None}
+            missing.append("191א: האם היה צדק סביר לאי-הניכוי? (הקנס חל על מי ש'בלי הצדק סביר' לא ניכה)")
+        elif reasonable_excuse:
+            r["fine_191a"] = {"rate": W["non_withholding_fine_191a"], "amount": 0.0, "applies": False}
+        else:
+            f = r["withholding"] * W["non_withholding_fine_191a"]
+            r["fine_191a"] = {"rate": W["non_withholding_fine_191a"], "amount": f, "applies": True}
+        notes.append("191א: 'הסכומים שלא ניכה' פורש כסכומי המס שלא נוכו (לא התשלום ברוטו) — יש לאמת; הקנס נוסף לחבות המס "
+                     "(שומה לפי 167), לריבית והפרשי הצמדה, ואינו מחליף אותם; המנהל רשאי להקטין (192).")
+
+    if kind == "services":
+        base_cash = amount + (in_kind_cost or 0.0)
+        r_2a, r_2b = W["services_or_assets_regs_2a"], W["services_or_assets_regs_2b_no_books_or_approval"]
+        if in_kind_cost:
+            notes.append("תקנה 2(ג): תשלום בשווה כסף — המשלם קובע את סכום התשלום 'כפי שעלה לו'; פקיד השומה רשאי להגדיל/להקטין.")
+        if below_threshold is True:
+            r["withholding"], r["exempt_reason"] = 0.0, "תקנה 2(א): תשלום שאינו עולה על הסכום בסעיף 2(ב) לחוק עסקאות גופים ציבוריים — אין ניכוי"
+            r["base"] = base_cash
+            return r
+        if below_threshold is None:
+            missing.append("האם התשלום (לנכס/שירות) אינו עולה על הסכום הקבוע בסעיף 2(ב) לחוק עסקאות גופים ציבוריים? הסכום אינו בספרייה — לאמת ברשומות")
+        if approved_rate is not None:
+            statutory = r_2a if books_ok else r_2b
+            if books_ok is None:
+                statutory = r_2b
+            eff = min(approved_rate, statutory)
+            if approved_rate > statutory:
+                notes.append(f"שיעור מאושר {pct(approved_rate)} גבוה מהשיעור בתקנה — תקנה 3 מתירה הקטנה בלבד; חושב {pct(eff)}.")
+            notes.append("תקנה 3: הקטנה רק באישור בכתב מפקיד השומה — יש לצרף את האישור לתיק; בלעדיו יש לנכות לפי 2(א)/(ב).")
+            finish(eff, base_cash, statutory)
+        elif books_ok is None:
+            r["scenarios"] = {pct(r_2a): base_cash * r_2a, pct(r_2b): base_cash * r_2b}
+            missing.append("האם המקבל הוכיח לפקיד השומה ניהול פנקסים קבילים והגשת כל הדוחות, או שיש בידך אישור בכתב על כך? "
+                           f"(כן → {pct(r_2a)} לפי 2(א); לא → {pct(r_2b)} לפי 2(ב))")
+            r["base"] = base_cash
+            r["statutory_rate"] = None
+        else:
+            finish(r_2a if books_ok else r_2b, base_cash)
+        if r["rate"] is not None:
+            notes.append("הבסיס לניכוי הוא הסכום שהוזן; האם מע\"מ נכלל בבסיס — לא נקבע בנוסח התקנה, יש לאמת בהוראות רשות המסים.")
+        missing.append("האם התשלום הוא 'בעד שירותים או נכסים' כמפורט בצו (תשל\"ז–1977, אינו בספרייה)? שכר עבודה/שכירות/בניה ועוד — תקנות נפרדות")
+        apply_fine()
+        return r
+
+    if kind == "foreign":
+        if self_liable is True:
+            r["withholding"], r["exempt_reason"] = 0.0, "170(ב): המשלם אחראי בעצמו לתשלום המס לפי 108–115 — 170(א) אינו חל"
+            return r
+        if self_liable is None:
+            missing.append("170(ב): האם המשלם אחראי בעצמו לתשלום המס על ההכנסה לפי סעיפים 108–115 (מייצג/סוכן)? אם כן — אין ניכוי לפי 170(א)")
+        if certificate == "exempt":
+            r["withholding"], r["exempt_reason"] = 0.0, "170(א)/תקנה 2(1)–(2): אישור פקיד שומה — מס שולם / פטור מניכוי"
+            r["base"] = amount
+            notes.append("יש להחזיק את האישור בכתב (תקנה 2(1)–(2) לתקנות תושב חוץ); בלעדיו — ניכוי מלא.")
+            return r
+        if recipient is None:
+            missing.append("האם מקבל התשלום יחיד או חבר בני אדם? (170(א): 25% ליחיד; חבר בני אדם — שיעור 126)")
+            r["base"] = amount
+            return r
+        if recipient == "individual":
+            stat = W["foreign_resident_individual_170a"]
+            notes.append("170(א): 'מס של 25 אגורות לכל לירה' — ההמרה ל-25% פרשנית.")
+        else:
+            stat = DATA["corporate"]["corporate_tax_rate"]
+            notes.append("170(א): חבר בני אדם — 'שיעור המוטל לפי 126 ו-127'; 127 בוטל (0% משנת 1992), לכן שיעור 126(א).")
+        rate = stat
+        if approved_rate is not None:
+            rate = approved_rate
+            notes.append("170(א): 'שיעור אחר שיקבע פקיד השומה בהודעה בכתב' — חובה בידך הודעה בכתב; אמנה לבדה אינה מחליפה אישור (יש לאמת מול תקנות תושב חוץ 2).")
+        notes.append("170(א) חל רק על הכנסה שלא נוכה ממנה מס לפי 161/164 — דיבידנד/ריבית/שכירות וכו' בכללי 164; דיבידנד: kind foreign-dividend.")
+        notes.append("170(א): 'משלם' כולל מוסד כספי שבאמצעותו משתלמת ההכנסה, אלא אם בידו אישור פקיד שומה הפוטר אותו.")
+        notes.append("170(ג): קרן להשקעות במקרקעין המעבירה הכנסה חייבת — שיעור 64א4; אינו מחושב כאן.")
+        finish(rate, amount, stat)
+        apply_fine()
+        return r
+
+    # foreign-dividend
+    if nominee_listed is True and significant_12m is True:   # 25% — כתוב בתקנה 2(ג) עצמה (אינו ב-tax_data)
+        rate, why = 0.25, "תקנה 2(ג): בעל מניות מהותי בחברה רשומה בבורסה, מניות בחברת רישומים — 25%"
+    elif significant_12m is True:
+        rate, why = W["foreign_resident_dividend_significant_regs_2b1"], "תקנה 2(ב)(1): בעל מניות מהותי"
+        if nominee_listed is None:
+            missing.append("תקנה 2(ג): האם החברה רשומה בבורסה והמניות רשומות ומוחזקות בחברת רישומים? (אז 25% במקום 30%)")
+    elif significant_12m is False:
+        rate, why = W["foreign_resident_dividend_regular_regs_2b2"], "תקנה 2(ב)(2): שאינו בעל מניות מהותי"
+    else:
+        rate, why = None, None
+        missing.append("האם המקבל היה בעל מניות מהותי בחברה במועד קבלת הדיבידנד או במועד כלשהו ב-12 החודשים שקדמו לתשלום? "
+                       "(כן → 30% לפי 2(ב)(1); לא → 25% לפי 2(ב)(2))")
+        r["scenarios"] = {pct(W["foreign_resident_dividend_significant_regs_2b1"]): amount * W["foreign_resident_dividend_significant_regs_2b1"],
+                          pct(W["foreign_resident_dividend_regular_regs_2b2"]): amount * W["foreign_resident_dividend_regular_regs_2b2"]}
+        r["base"] = amount
+    if rate is not None:
+        r["exempt_reason"] = None
+        if approved_rate is not None:
+            notes.append("שיעור מופחת (אמנה/אישור): נדרש אישור בכתב מפקיד השומה — בסיס הסמכות (תקנות אישור בדבר ניכוי במקור, התשמ\"א–1980) אינו בספרייה; יש לאמת. "
+                         "לא נקבע בתקנה 2(ב) סעיף מקביל ל-2(א)(3) (שיעור מוגבל) לתושב חוץ.")
+            r["note_applied_rate"] = why
+            rate_eff = approved_rate
+        else:
+            rate_eff = rate
+        notes.append(why)
+        finish(rate_eff, amount, rate)
+        apply_fine()
+    notes.append("'בעל מניות מהותי' — הגדרה בסעיף 88: 10% לפחות באמצעי שליטה, לבד או יחד עם אחר; יש לאמת בעובדות. הנוסח המשולב של תקנה 2(ב)(1) מכיל שגיאת כתיב ('הדיבדנד').")
+    notes.append("מס יסף (121ב) אינו חלק מהניכוי במקור לפי התקנות שנקראו; ניכוי המס ממקבל תושב חוץ אינו סוף הדרך — יש לבדוק אמנה ודיווח (0856).")
+    return r
+
+
+def cmd_wht_payment(a) -> dict:
+    r = wht_payment_calc(a.kind, a.amount, a.in_kind_cost, a.books_ok, a.below_threshold, a.approved_rate, a.recipient,
+                         a.certificate, a.self_liable, a.significant_12m, a.nominee_listed, a.net_agreed,
+                         a.not_withheld, a.reasonable_excuse)
+    titles = {"services": "ניכוי במקור — תשלום בעד שירותים/נכסים (תקנות 2–3)",
+              "foreign": "ניכוי במקור — תשלום לתושב חוץ (170)",
+              "foreign-dividend": "ניכוי במקור — דיבידנד לתושב חוץ (תקנה 2(ב))"}
+    rows = [("סכום התשלום שהוזן" + (" (נטו)" if a.net_agreed else ""), ils(r["amount"]))]
+    if r["exempt_reason"]:
+        rows.append(("**ניכוי**", f"**0 ₪ — {r['exempt_reason']}**"))
+    elif r["withholding"] is not None:
+        rows += [("בסיס לניכוי", ils(r["base"])), ("שיעור ניכוי", pct(r["rate"])), ("**מס לנכות**", f"**{ils(r['withholding'])}**"),
+                 ("סכום נטו למקבל", ils(r["net_paid_to_recipient"]))]
+        if r["statutory_rate"] is not None and r["statutory_rate"] != r["rate"]:
+            rows.append(("שיעור לפי הדין ללא אישור", pct(r["statutory_rate"])))
+    elif r["scenarios"]:
+        rows += [(f"אם ינוכה {k}", ils(v)) for k, v in r["scenarios"].items()]
+    if r["fine_191a"]:
+        f = r["fine_191a"]
+        rows.append(("קנס 191א (" + pct(f["rate"]) + " מהמס שלא נוכה)",
+                     ils(f["amount"]) if "amount" in f else f"{ils(f['amount_if_no_excuse'])} (אם לא היה צדק סביר)"))
+    md = table(rows, titles[a.kind])
+    if r["notes"]:
+        md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות חסרות — יש לשאול את הלקוח (אין לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    md += "\n\n_`lookup.py ordinance 164|170|191א` · `lookup.py services_wht_regs 2` · `lookup.py interest_dividend_wht_regs 2`. חקיקת משנה — לאמת מול רשומות. מועד העברה: ראו procedures-and-disputes.md._"
+    return {"result": r, "markdown": md}
 
 
 # ── CLI ──────────────────────────────────────────────────────────────────
@@ -5189,6 +5368,24 @@ def main(argv: list[str]) -> None:
     p.add_argument("--unit150-value", type=NONNEG, default=None, help="שווי דירה ב-150%% משטח הנמכרת (עד 200 מ\"ר)")
     p.add_argument("--ceiling-additions", type=NONNEG, default=0.0, help="תוספת שכירות והוצאות כרוכות (49כב(א)(1) סיפא)")
     p.set_defaults(fn=cmd_vat_special)
+
+    p = sub.add_parser("wht-payment", help="ניכוי במקור בתשלום: שירותים/נכסים (תקנה 2), תושב חוץ (170), דיבידנד לתושב חוץ (תקנה 2(ב)), קנס 191א")
+    p.add_argument("--kind", choices=["services", "foreign", "foreign-dividend"], required=True)
+    TRIW = argparse.BooleanOptionalAction
+    p.add_argument("--amount", type=NONNEG, required=True, help="סכום התשלום (בסיס הניכוי; עם --net-agreed — הסכום נטו)")
+    p.add_argument("--in-kind-cost", type=NONNEG, default=0.0, help="services: שווי שעלה למשלם בשווה כסף (2(ג)) — נוסף לבסיס")
+    p.add_argument("--books-ok", action=TRIW, default=None, help="services: המקבל הוכיח פנקסים קבילים והגשת דוחות / יש אישור בכתב (2(ב))")
+    p.add_argument("--below-threshold", action=TRIW, default=None, help="services: התשלום אינו עולה על הסף בסעיף 2(ב) לחוק עסקאות גופים ציבוריים")
+    p.add_argument("--approved-rate", type=RATE, default=None, help="שיעור שנקבע בכתב ע\"י פקיד השומה (services: הקטנה בלבד, תקנה 3; foreign: 170(א))")
+    p.add_argument("--recipient", choices=["individual", "company"], default=None, help="foreign: יחיד / חבר בני אדם")
+    p.add_argument("--certificate", choices=["exempt"], default=None, help="foreign: אישור בכתב — מס שולם / פטור מניכוי (תקנה 2(1)–(2))")
+    p.add_argument("--self-liable", action=TRIW, default=None, help="foreign: המשלם אחראי בעצמו לתשלום המס לפי 108–115 (170(ב))")
+    p.add_argument("--significant-12m", action=TRIW, default=None, help="foreign-dividend: בעל מניות מהותי במועד הדיבידנד או ב-12 החודשים שקדמו")
+    p.add_argument("--nominee-listed", action=TRIW, default=None, help="foreign-dividend: חברה רשומה בבורסה, מניות בחברת רישומים (2(ג))")
+    p.add_argument("--net-agreed", action="store_true", help="הסכום שהוזן נטו והמשלם נושא במס — גילום (אריתמטיקה, לא הוראת חוק)")
+    p.add_argument("--not-withheld", action="store_true", help="המס לא נוכה בפועל — חישוב קנס 191א")
+    p.add_argument("--reasonable-excuse", action=TRIW, default=None, help="היה צדק סביר לאי-הניכוי (191א)")
+    p.set_defaults(fn=cmd_wht_payment)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:

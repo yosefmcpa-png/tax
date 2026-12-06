@@ -1172,8 +1172,9 @@
  "D16-F05": {
   "wave": 4,
   "card": "roles/D16-F05-withholding-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:39:47Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:39:47Z",
+  "done_at": "2026-12-06T21:54:17Z"
  },
  "D16-F06": {
   "wave": 4,
@@ -1329,8 +1330,9 @@
  "D18-F06": {
   "wave": 4,
   "card": "roles/D18-F06-vat-special-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:48:12Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:48:12Z",
+  "done_at": "2026-12-06T21:54:17Z"
  },
  "D18-F07": {
   "wave": 5,
@@ -1404,8 +1406,9 @@
  "D19-F06": {
   "wave": 4,
   "card": "roles/D19-F06-real-estate-tax-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:49:27Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:49:27Z",
+  "done_at": "2026-12-06T21:54:17Z"
  },
  "D19-F07": {
   "wave": 5,
