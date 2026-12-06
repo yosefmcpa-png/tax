@@ -203,8 +203,9 @@
  "D03-F07": {
   "wave": 5,
   "card": "roles/D03-F07-self-employed-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:39:48Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:39:48Z",
+  "done_at": "2026-12-06T22:50:48Z"
  },
  "D03-F08": {
   "wave": 6,
