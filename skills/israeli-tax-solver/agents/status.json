@@ -1169,7 +1169,8 @@
  "D16-F05": {
   "wave": 4,
   "card": "roles/D16-F05-withholding-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:39:47Z"
  },
  "D16-F06": {
   "wave": 4,
