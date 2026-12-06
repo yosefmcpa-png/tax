@@ -650,8 +650,9 @@
  "D09-F06": {
   "wave": 4,
   "card": "roles/D09-F06-retained-profits-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:26:11Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:26:11Z",
+  "done_at": "2026-12-06T17:29:36Z"
  },
  "D09-F07": {
   "wave": 5,
@@ -943,7 +944,8 @@
  "D13-F05": {
   "wave": 4,
   "card": "roles/D13-F05-residency-olim-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:29:36Z"
  },
  "D13-F06": {
   "wave": 4,
@@ -1014,7 +1016,8 @@
  "D14-F05": {
   "wave": 4,
   "card": "roles/D14-F05-foreign-entities-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:29:36Z"
  },
  "D14-F06": {
   "wave": 4,
