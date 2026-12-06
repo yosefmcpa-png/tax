@@ -360,7 +360,8 @@
  "D05-F07": {
   "wave": 5,
   "card": "roles/D05-F07-retirement-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:51:19Z"
  },
  "D05-F08": {
   "wave": 6,
@@ -437,7 +438,8 @@
  "D06-F07": {
   "wave": 5,
   "card": "roles/D06-F07-capital-markets-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:51:19Z"
  },
  "D06-F08": {
   "wave": 6,
@@ -512,7 +514,8 @@
  "D07-F07": {
   "wave": 5,
   "card": "roles/D07-F07-digital-assets-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:51:19Z"
  },
  "D07-F08": {
   "wave": 6,
