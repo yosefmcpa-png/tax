@@ -346,7 +346,8 @@
  "D05-F06": {
   "wave": 4,
   "card": "roles/D05-F06-retirement-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:05:25Z"
  },
  "D05-F07": {
   "wave": 5,
@@ -414,7 +415,8 @@
  "D06-F05": {
   "wave": 4,
   "card": "roles/D06-F05-capital-markets-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:05:25Z"
  },
  "D06-F06": {
   "wave": 4,
@@ -485,7 +487,8 @@
  "D07-F05": {
   "wave": 4,
   "card": "roles/D07-F05-digital-assets-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:05:25Z"
  },
  "D07-F06": {
   "wave": 4,
@@ -557,7 +560,8 @@
  "D08-F05": {
   "wave": 4,
   "card": "roles/D08-F05-controlling-shareholders-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:05:26Z"
  },
  "D08-F06": {
   "wave": 4,
