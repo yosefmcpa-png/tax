@@ -1549,13 +1549,15 @@
  "D21-F05": {
   "wave": 4,
   "card": "roles/D21-F05-national-insurance-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T21:54:22Z"
+  "state": "done",
+  "running_at": "2026-12-06T21:54:22Z",
+  "done_at": "2026-12-06T22:07:02Z"
  },
  "D21-F06": {
   "wave": 4,
   "card": "roles/D21-F06-national-insurance-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:07:02Z"
  },
  "D21-F07": {
   "wave": 5,
@@ -1621,13 +1623,15 @@
  "D22-F05": {
   "wave": 4,
   "card": "roles/D22-F05-procedures-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T21:57:54Z"
+  "state": "done",
+  "running_at": "2026-12-06T21:57:54Z",
+  "done_at": "2026-12-06T22:07:02Z"
  },
  "D22-F06": {
   "wave": 4,
   "card": "roles/D22-F06-procedures-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:07:02Z"
  },
  "D22-F07": {
   "wave": 5,

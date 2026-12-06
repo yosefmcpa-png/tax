@@ -8,6 +8,7 @@
 שימוש:
   python calc.py income-tax --income 300000 --credit-points 2.25 [--capital-income 0] [--monthly]
   python calc.py ni --income 25000 --type employee|self-employed [--annual]
+  python calc.py ni-nonworker --income 10000 [--annual] [--status regular|retirement-age|old-age-pension|old-age-pension-supplement] [--spouse-pension --income-from-work --exempt-income N --average-wage N]   (345(א), 348(א1),(ב), 351; בריאות 14(ג)(2),(ה))
   python calc.py purchase-tax --price 2500000 --type single|additional [--date DD.MM.YYYY]  (ללא --date — היום, ומודפס הכלל)
   python calc.py purchase-tax-special --kind non-residential|oleh-business|oleh-apartment|gift --price P [--date D] [--apt-type ..] [--entry-date D]   (תקנות 2, 12, 12א, 20, 21)
   python calc.py re-objection --served D [--filed D --docs-complete D --sec82 --declaration D --decision-served D]   (87, 88)
@@ -316,6 +317,88 @@ def cmd_ni(a) -> dict:
              + ("שיעורי בעל שליטה (טור 2) — ערכי 2026." if a.type == "controlling" else ""))
     if w:
         md += "\n\n**" + w + "**"
+    return {"result": r, "markdown": md}
+
+
+def ni_nonworker_calc(monthly: float, status: str = "regular", spouse_pension: bool = False,
+                      income_from_work: bool = False, average_wage: float | None = None,
+                      year: int | None = None) -> dict:
+    """ב"ל ובריאות למי שאינו עובד ואינו עובד עצמאי ("מבוטח אחר"), לפי חודש.
+    - הכנסה: 345(א) לחוק ב"ל — כל מקורות סעיף 2 לפקודה; הכנסות פטורות לפי 350(א)(6)-(7) מוחרגות על-ידי הקורא.
+    - צוק 348(א1): הכנסה שאינה מעבודה ושאינה עולה על 25% מהשכר הממוצע — לא באה בחשבון (ואז 348(ב)).
+    - מינימום 348(ב) + לוח י"א פרט 4: 15% מהשכר הממוצע; מקסימום 348(א) + לוח י"א פרט 4→2: 5×הסכום הבסיסי.
+    - שיעורים: לוח י' (טור שאינו עובד); status≠regular: 351(ב)/(ג) — פטור מענפים 335(ב),(ה),(ז),(ח),(ט).
+    - בריאות: 14(ג)(2) — 5.17% ולא פחות מסכום המינימום; 14(ה)(2) — קצבת אזרח ותיק: סכום קבוע; 14(ה)(1) — עם השלמת הכנסה: סכום המינימום."""
+    W = NI["non_worker"]
+    aw = average_wage if average_wage is not None else DATA["pension"]["average_wage_monthly_2026"]
+    low, cap = NI["reduced_threshold_monthly"], NI["max_insurable_monthly"]
+    red_rate, full_rate = W["reduced_ni"], W["full_ni"]
+    if year and str(year) in NI.get("history", {}):          # 2027: הנוסח הקבוע (רק סך הכל — אין פירוט ענפים)
+        nw = NI["history"][str(year)]["non_worker"]
+        red_rate, full_rate = nw["reduced"], nw["full"]
+    exempt_branches = status != "regular"
+    if exempt_branches:
+        if year and str(year) in NI.get("history", {}):
+            raise SystemExit("פירוט ענפים (351(ב)/(ג)) זמין לשנת 2026 בלבד — לא ל-" + str(year))
+        keep = [k for k in W["branches"] if k not in W["branches_exempt_351_b"]]
+        red_rate = sum(W["branches"][k]["reduced"] for k in keep)
+        full_rate = sum(W["branches"][k]["full"] for k in keep)
+    cliff = W["cliff_pct_of_average_wage"] * aw
+    min_income = W["min_income_pct_of_average_wage"] * aw
+    cliff_applied = (not income_from_work) and 0 < monthly <= cliff
+    counted = 0.0 if cliff_applied else monthly                     # 348(א1)
+    base = min(max(counted, min_income), cap)                        # 348(ב), 348(א)
+    reduced = min(base, low)
+    full = max(0.0, base - low)
+    ni = reduced * red_rate + full * full_rate
+    if status == "old-age-pension":
+        health = W["old_age_health_with_spouse_monthly"] if spouse_pension else W["old_age_health_single_monthly"]   # 14(ה)(2)
+        health_rule = "14(ה)(2) — סכום קבוע"
+    elif status == "old-age-pension-supplement":
+        health, health_rule = W["health_minimum_monthly"], "14(ה)(1) — סכום המינימום"
+    else:
+        health = max(min(counted, cap) * W["health_rate"], W["health_minimum_monthly"])
+        health_rule = "14(ג)(2) — 5.17% ולא פחות מסכום המינימום"
+    return {"monthly_income": monthly, "status": status, "average_wage_used": aw, "cliff_threshold": cliff,
+            "cliff_applied": cliff_applied, "minimum_income": min_income, "counted_income": counted,
+            "insurable": base, "ni_rate_reduced": red_rate, "ni_rate_full": full_rate,
+            "ni": ni, "health": health, "health_rule": health_rule, "total": ni + health}
+
+
+def cmd_ni_nonworker(a) -> dict:
+    monthly = a.income / 12 if a.annual else a.income
+    r = ni_nonworker_calc(monthly, a.status, a.spouse_pension, a.income_from_work, a.average_wage, getattr(a, "year", None))
+    rows = [
+        ("הכנסה חודשית חייבת בדמי ביטוח (345(א), אחרי הוצאות ישירות)", ils(monthly)),
+        ("הכנסה פטורה לפי 350 (לא נכללה)", ils((a.exempt_income / 12) if a.annual else a.exempt_income)),
+        (f"סף 'צוק' 348(א1) — 25% מהשכר הממוצע ({ils(r['average_wage_used'])})", ils(r["cliff_threshold"])),
+        ("הוחל 'צוק' (ההכנסה לא באה בחשבון)", "כן" if r["cliff_applied"] else "לא"),
+        ("הכנסה מזערית — לוח י\"א פרט 4 (15% מהשכר הממוצע)", ils(r["minimum_income"])),
+        ("הכנסה מבוטחת (מזערית ≤ … ≤ תקרה)", ils(r["insurable"])),
+        ("שיעור ב\"ל — על החלק המופחת / העליון", f"{pct(r['ni_rate_reduced'])} / {pct(r['ni_rate_full'])}"),
+        ("דמי ביטוח לאומי", ils(r["ni"])),
+        (f"דמי ביטוח בריאות ({r['health_rule']})", ils(r["health"])),
+        ("**סה\"כ חודשי**", f"**{ils(r['total'])}**"),
+        ("סה\"כ שנתי", ils(r["total"] * 12)),
+    ]
+    md = table(rows, "ביטוח לאומי ובריאות — מי שאינו עובד ואינו עובד עצמאי")
+    missing = ["מעמד: האם הלקוח באמת אינו 'עובד' ואינו 'עובד עצמאי' (סעיף 1 לחוק ב\"ל: 20 שעות בשבוע, או הכנסה ≥ 50% מהשכר הממוצע, או 12 שעות + לוח א')?",
+               "גיל ומין (גיל פרישה / 70 / לוח א'1), האם משולמת קצבת אזרח ותיק ואם עם השלמת הכנסה, ובן/בת זוג מקבל/ת קצבה (351, 14(ה))",
+               "פירוט מקורות ההכנסה: אילו מהם פטורים לפי 350(א)(6)-(7) (דיבידנד 125ב, ריבית 125ג, שכירות 122/122א, פטורה ממס)? ההכנסה שהוזנה צריכה לכלול רק את החייבת",
+               "האם ההכנסה היא הכנסה מעבודה (אז 348(א1) לא חל) והאם קיימת עקרת בית/קטין/אחר הפטור מבריאות (14(ז))",
+               "האם ההכנסה שווה בין החודשים — 348(א1) אינו קובע אם הסף חודשי או שנתי; החישוב על ממוצע חודשי (שנתי÷12)"]
+    md += "\n\n**עובדות חסרות — יש לשאול את הלקוח (אין לנחש):**\n" + "\n".join(f"- {m}" for m in missing)
+    notes = ["השכר הממוצע לא מופיע בנוסח חוק הביטוח הלאומי שבספרייה; הערך 13,769 ₪ נלקח מהערת העורך לסעיף 47 לפקודה (tax_data pension) — לאמת מול הודעת ב\"ל; ניתן לעקוף ב-`--average-wage`.",
+             "שיעור בריאות מופחת (3.23%, 14(ו1)) לא הוחל: הסעיף אינו מנה את מי שאינו עובד ואינו עצמאי — לאמת.",
+             "סכומי הבריאות הקבועים (123 / 237 / 340 ₪) — הערות עורך (2026), מתעדכנים כקצבאות — לאמת."]
+    if a.status != "regular":
+        notes.append("351(ב)/(ג): פטור מענפי 335(ב),(ה),(ז),(ח),(ט) — נותר ענף תאונות (335(ד)); שיוך שורות לוח י' לסעיפי 335 הוא פרשנות — לאמת.")
+    w = only_data_year_warning(getattr(a, "year", None), "הסכומים והשכר הממוצע") if not (getattr(a, "year", None) and str(a.year) in NI.get("history", {})) else \
+        f"שנת {a.year}: שיעורי ב\"ל — הנוסח הקבוע (history); הסף, התקרה והשכר הממוצע — ערכי 2026 (לעדכן)."
+    if w:
+        notes.append(w)
+    md += "\n\n" + "\n".join(f"_{n}_" for n in notes)
+    r["missing_facts"], r["notes"] = missing, notes
     return {"result": r, "markdown": md}
 
 
@@ -1216,6 +1299,143 @@ def cmd_deadlines(a) -> dict:
            "חזקת המסירה בדואר רשום עלולה להקדים את יום ההמצאה. מועד שחל בשבת הועבר ליום ראשון לפי סעיף 10(ג) לחוק הפרשנות; "
            "**חג או שבתון על פי חיקוק בסוף התקופה — לא נבדק כאן (אין לוח חגים); לבדוק ידנית.** עדיף לא להסתמך על ההארכה."]
     return {"result": {"deadlines": out}, "markdown": "\n".join(md)}
+
+
+# ── D22-F05: ציר זמן שומה / השגה / ערעור / התיישנות (145, 147, 150, 152, 153, 238; תקנה 2; חוק ההתיישנות 5; חוק הפרשנות 10) ──
+def procedures_timeline_calc(filing_date: date | None = None, no_report: bool = False, assessment_date: date | None = None,
+                             served: date | None = None, mailed: date | None = None, objection_filed: date | None = None,
+                             order_served: date | None = None, order_mailed: date | None = None,
+                             conviction_date: date | None = None, officer_used_145a2: bool | None = None,
+                             cause_date: date | None = None, land: str | None = None) -> dict:
+    """מועדים בהליכי שומה לפי נוסח החוק. לא מנחש עובדות חסרות — מחזיר missing_facts.
+    הנחה (לאימות): שנת המס = שנה קלנדרית (הגדרת 'שנת מס' אינה בנוסח שבספרייה)."""
+    rows: list = []
+    missing: list = []
+    notes: list = []
+    warns: list = []
+
+    def add(key, rule, label, raw, rolled=True, note=""):
+        d = _rest_roll(raw) if rolled else raw
+        rows.append({"key": key, "rule": rule, "label": label, "date": d.isoformat(), "raw": raw.isoformat(), "note": note})
+        return d
+
+    # --- המצאה: 238(א) דואר רשום בישראל = יום הששי שלאחר יום המשלוח; 149: ביד או בדואר רשום
+    service = served
+    if mailed and not served:
+        service = mailed + timedelta(days=6)
+        notes.append("המצאה בדואר רשום (238(א)): נחשבת ביום הששי שלאחר יום המשלוח — החישוב בהנחה של נמען בישראל; המועד לפי 'יום' אינו כולל את יום המשלוח (10(א) לחוק הפרשנות).")
+    elif mailed and served:
+        warns.append("הוזנו גם מועד המצאה בפועל וגם מועד משלוח — חושב לפי המצאה בפועל; חזקת 238(א) עשויה להקדים — לבדוק את המועד המוקדם.")
+    # --- השגה 150(א): 30 יום מיום המצאת הודעת השומה
+    if service:
+        add("objection", "150(א)", "השגה בכתב לפקיד השומה — מועד אחרון", service + timedelta(days=30),
+            note="30 יום מהמצאת הודעת השומה; יום ההמצאה לא נמנה (10(א) לחוק הפרשנות); הארכה — רק בהוכחת מניעה (נעדר/חולה/סיבה סבירה) לפקיד השומה")
+        if objection_filed and objection_filed > date.fromisoformat(rows[-1]["date"]):
+            warns.append("ההשגה הוגשה אחרי 30 הימים — נדרשת בקשת הארכה מנומקת לפי 150(א) (סיפא).")
+    else:
+        missing.append("מתי הומצאה הודעת השומה לנישום ובאיזו דרך (ביד / דואר רשום — ואז מועד המשלוח)? (149, 238(א)) — הם קובעים את תחילת 30 יום ההשגה")
+
+    # --- שומה לפי 145(ב): לא הוגש דוח
+    if no_report:
+        if assessment_date:
+            add("manager_147_no_report", "147(א)(1)", "צו המנהל (עיון/חקירה) — מועד אחרון לשומה לפי 145(ב)",
+                _add_months(assessment_date, 72), note="שש שנים מיום שנעשתה השומה לפי 145(ב)")
+        else:
+            missing.append("באיזה יום נעשתה השומה לפי 145(ב)? (לצורך תקופת 6 השנים בסעיף 147(א)(1))")
+        notes.append("לא הוגש דוח: אין מגבלת זמן על פקיד השומה לפי 145(ב) בנוסח; רק דוח שהוגש נחשב השגה על שומה כזו (150(ב)); אין זכות טיעון/הנמקה לפי 158א(ג).")
+        if objection_filed:
+            add("deemed_accept_145b", "152(ג) (סיפא)", "השגה על שומה לפי 145(ב) — מתקבלת אם הפקיד לא פעל עד",
+                date(objection_filed.year + 5, 12, 31),
+                note="חמש שנים מתום שנת המס ש'הוגשה' בה ההשגה (הדוח) — קריאה מילולית; ⚠️ הנוסח אינו מפרש אם 'שבה הוגשה' מתייחס להשגה או לדוח — לאמת")
+        else:
+            missing.append("האם ומתי הוגש דוח (שהוא ההשגה לפי 150(ב)) על שומה לפי 145(ב)?")
+    else:
+        # --- 145(א)(2): ארבע שנים מתום שנת המס שבה נמסר הדוח
+        if filing_date:
+            fy = filing_date.year
+            end145 = date(fy + 4, 12, 31)
+            d145 = add("review_145a2", "145(א)(2)", "בדיקת הדוח / שומה לפי מיטב השפיטה — מועד אחרון", end145,
+                       note=f"ארבע שנים מתום שנת המס שבה נמסר הדוח (שנת ההגשה {fy}, לא שנת המס שבגינה)")
+            add("fix_145a2a", "145(א)(2א)", "תיקון טעות חשבונית בשומה לפי 145(א)(2)(ב) — מועד אחרון",
+                date(fy + 5, 12, 31), note="שנה מתום התקופה שבפסקה (2); רק טעות חשבונית בניכויים/זיכויים/פטורים")
+            add("fix_145a3", "145(א)(3)", "תיקון טעות חשבון בדוח / החלת דין על מי שלא ניהל פנקסים — מועד אחרון",
+                _add_months(filing_date, 6), note="שישה חודשים מיום קבלת הדוח; הדוח נשאר שומה עצמית (10(ב) לחוק הפרשנות)")
+            # 152(ג)
+            e152 = end145
+            if objection_filed:
+                one_year = _add_months(objection_filed, 12)
+                e152 = max(end145, one_year)
+                add("deemed_accept_152c", "152(ג)", "השגה מתקבלת מכוח הדין אם לא הושג הסכם ולא ניתן צו עד", e152,
+                    note="המאוחר מבין: 4 שנים מתום שנת הגשת הדוח, או שנה מיום הגשת ההשגה; החזקה חלה ביום שלאחר מכן")
+            else:
+                missing.append("מתי הוגשה ההשגה? (152(ג) — מועד קבלת ההשגה מכוח הדין)")
+            # 147(א)(1)-(3)
+            base = _add_months(e152, 12)
+            m147 = base
+            if conviction_date:
+                m147 = max(base, _add_months(conviction_date, 12))
+            add("manager_147", "147(א)(1)-(2)", "צו המנהל (עיון/חקירה) — מועד אחרון", m147,
+                note="שנה אחרי המאוחר מבין תקופות 145(א) / 152(ג)" + ("; או שנה מההרשעה/כופר (147(א)(2)) — המאוחר" if conviction_date else ""))
+            if officer_used_145a2 is False:
+                warns.append("147(א)(3): פקיד השומה לא הפעיל את 145(א)(2) — המנהל רשאי לפעול רק אם הנישום הורשע (216(8), 216ב, 217–220) או הוטל כופר (221). אם אין הרשעה/כופר — צו המנהל מוגבל; טענת הגנה מרכזית.")
+            elif officer_used_145a2 is None:
+                missing.append("האם פקיד השומה בדק את הדוח / הפעיל 145(א)(2) או שהשומה העצמית נשארה כמות שהיא? (147(א)(3) — פתיחה בידי המנהל רק בהרשעה/כופר)")
+            if conviction_date is None:
+                missing.append("האם הייתה הרשעה בעבירה לפי 216(8), 216ב, 217–220 או כופר לפי 221? (147(א)(2) — מאריך את מועד המנהל)")
+        else:
+            missing.append("מתי נמסר הדוח לפי סעיף 131 (תאריך הגשה בפועל)? המניין ב-145(א)(2), 152(ג), 147(א) רץ משנת ההגשה ולא משנת המס שבגינה")
+            missing.append("האם הוגש דוח בכלל? (אם לא — 145(ב) ללא מגבלת זמן; השגה רק בדוח — 150(ב); ללא זכות טיעון — 158א(ג)); ניתן לסמן --no-report")
+
+    # --- ערעור 153 + תקנה 2
+    osv = order_served
+    if order_mailed and not order_served:
+        osv = order_mailed + timedelta(days=6)
+        notes.append("הצו נשלח בדואר רשום — 238(א): נחשב מומצא ביום הששי שלאחר המשלוח (נמען בישראל).")
+    if osv:
+        add("appeal", "153(א) + תקנה 2 לתקנות (ערעורים בעניני מס הכנסה)", "ערעור לבית המשפט המחוזי — מועד אחרון",
+            osv + timedelta(days=30), note="30 יום מיום מסירת השומה/הצו למערער (תקנה 2 מדברת על 'שומה'; החלתה על צו לפי 152(ב) לפי 153(א) — לאמת בנסיבות)")
+    else:
+        notes.append("ערעור (153) — מועד 30 יום נמנה מהמצאת צו/החלטת פקיד השומה לפי 152(ב); לא הוזן מועד המצאה.")
+    if order_served or order_mailed or objection_filed:
+        notes.append("אם הוצא צו מנהל (147) מקטין לפני תום מועד הערעור ולפני שהוגש ערעור — זכות הערעור על השומה נשללת ונשארת רק על הצו (147(ה)); לבדוק מיד.")
+
+    # --- חוק ההתיישנות 5
+    lim = None
+    if cause_date:
+        if land is None:
+            missing.append("האם התביעה במקרקעין, ואם כן — האם הנכס נרשם בספרי האחוזה לאחר סידור זכות קנין? (5(1)/5(2) לחוק ההתיישנות: 7 / 15 / 25 שנה)")
+        else:
+            yrs = {"none": 7, "land": 15, "land-settled": 25}[land]
+            lim = add("limitation_5", "5 לחוק ההתיישנות", f"התיישנות תביעה אזרחית ({yrs} שנים) — היום האחרון להגשת תובענה",
+                      _add_months(cause_date, 12 * yrs), note="מיום שנולדה עילת התובענה (6); 10(ב) לחוק הפרשנות — החודש האחרון ביום שמספרו כיום האירוע")
+        warns.append("חוק ההתיישנות אינו פוגע בתקופת התיישנות הקבועה בדין אחר (27) — מועדי 145/147/152 קבועים בפקודה; תחולת החוק על תביעות גבייה/השבה בין הרשות לנישום נקבעת בפסיקה — יש לאמת לפני טענה.")
+        notes.append("כללי משנה: טענת התיישנות יש להעלות בהזדמנות הראשונה (3); המרוץ מתחיל מיום העילה (6), ובהעלמת עובדות שלא בשליטת התובע — מיום שנודעו (8); הודאה בכתב או ביצוע מקצת הזכות — תקופה חדשה (9; לא הודאה עם טיעון התיישנות) — סיכון בהסדר תשלומים.")
+    elif land is not None:
+        missing.append("מהו מועד לידת עילת התובענה (cause-date)?")
+    notes.append("תקופות לפי חוק הפרשנות 10: יום האירוע אינו נמנה (א); תקופה בחודשים/שנים מסתיימת ביום שמספרו כיום האירוע (ב); מועד אחרון שחל בשבת הוזז ליום ראשון (ג). **חגים ושבתונים — אין לוח חגים כאן; לבדוק ידנית.** המועדים 'המקוריים' מופיעים ב-raw.")
+    notes.append("הנחה: 'שנת מס' = שנה קלנדרית (31 בדצמבר); הגדרת 'שנת מס' אינה בנוסח הסעיף 1 שבספרייה — יש לאמת.")
+    return {"rows": rows, "missing_facts": missing, "notes": notes, "warnings": warns,
+            "service_date": service.isoformat() if service else None}
+
+
+def cmd_procedures_timeline(a) -> dict:
+    p = lambda s: parse_date(s) if s else None
+    r = procedures_timeline_calc(p(a.filing_date), a.no_report, p(a.assessment_date), p(a.served), p(a.mailed),
+                                 p(a.objection_filed), p(a.order_served), p(a.order_mailed), p(a.conviction_date),
+                                 a.officer_used_145a2, p(a.cause_date), a.land)
+    f = lambda iso: (lambda d: f"{d.strftime('%d.%m.%Y')} (יום {HEB_DAYS[d.weekday()]})")(date.fromisoformat(iso))
+    md = ["### ציר זמן — שומה, השגה, ערעור והתיישנות", ""]
+    if r["rows"]:
+        md += ["| מועד | סעיף | תאריך | הערה |", "|---|---|---|---|"]
+        md += [f"| {x['label']} | {x['rule']} | **{f(x['date'])}** | {x['note']} |" for x in r["rows"]]
+    else:
+        md.append("_לא ניתן לחשב מועד — חסרות עובדות (ראו להלן)._")
+    if r["missing_facts"]:
+        md += ["", "**עובדות חסרות — לשאול את הלקוח (לא לנחש):**"] + [f"- {m}" for m in r["missing_facts"]]
+    if r["warnings"]:
+        md += ["", "**אזהרות:**"] + [f"- ⚠️ {w}" for w in r["warnings"]]
+    md += ["", "**הערות:**"] + [f"- {n}" for n in r["notes"]]
+    return {"result": r, "markdown": "\n".join(md)}
 
 
 # ── דוח שנתי (חישוב מס כולל ליחיד) ─────────────────────────────────────
@@ -4756,6 +4976,18 @@ def main(argv: list[str]) -> None:
     year_arg(p, "נתוני 2026 בלבד — שנה אחרת מדפיסה אזהרה")
     p.set_defaults(fn=cmd_ni)
 
+    p = sub.add_parser("ni-nonworker", help="ב\"ל ובריאות למי שאינו עובד ואינו עובד עצמאי (345(א), 348(א1),(ב), 351(ב),(ג); בריאות 14(ג)(2),(ה))")
+    p.add_argument("--income", type=NONNEG, required=True, help="הכנסה חייבת בדמי ביטוח (345(א)) — ללא הכנסות פטורות לפי 350")
+    p.add_argument("--annual", action="store_true", help="ההכנסה שהוזנה היא שנתית")
+    p.add_argument("--exempt-income", type=NONNEG, default=0.0, help="הכנסה פטורה לפי 350 — להצגה בלבד, אינה נכללת בחישוב")
+    p.add_argument("--status", choices=["regular", "retirement-age", "old-age-pension", "old-age-pension-supplement"], default="regular",
+                   help="retirement-age = הגיע לגיל פרישה וטרם קצבה (351(ג)); old-age-pension = קצבת אזרח ותיק / גבר 70 / אישה לפי לוח א'1 (351(ב), 14(ה)(2)); -supplement = בצירוף השלמת הכנסה (14(ה)(1))")
+    p.add_argument("--spouse-pension", action="store_true", help="old-age-pension: תוספת בן זוג / לבן הזוג קצבה (14(ה)(2) — 340 ₪)")
+    p.add_argument("--income-from-work", action="store_true", help="ההכנסה היא מעבודה — סעיף 348(א1) ('צוק') אינו חל")
+    p.add_argument("--average-wage", type=POS, default=None, help="השכר הממוצע החודשי (ברירת מחדל: ערך 2026 מ-tax_data — לאמת מול ב\"ל)")
+    year_arg(p, "2026 (ברירת מחדל) / 2027 (הנוסח הקבוע, ללא פירוט ענפים)")
+    p.set_defaults(fn=cmd_ni_nonworker)
+
     p = sub.add_parser("purchase-tax"); p.add_argument("--price", type=NONNEG, required=True)
     p.add_argument("--type", choices=["single", "additional"], default="single")
     p.add_argument("--date", default=None, help="יום המכירה (חתימת החוזה) YYYY-MM-DD או DD.MM.YYYY; ברירת מחדל — היום (מודפס הכלל שהוחל)")
@@ -4861,6 +5093,22 @@ def main(argv: list[str]) -> None:
     p.add_argument("--served", required=True, help="תאריך המצאה בפועל YYYY-MM-DD או DD.MM.YYYY")
     p.add_argument("--document-date", default=None, help="התאריך שעל המסמך (לחישוב שמרני)")
     p.set_defaults(fn=cmd_deadlines)
+
+    p = sub.add_parser("procedures-timeline", help="ציר זמן שומה/השגה/ערעור/התיישנות: 145(א)(2),(2א),(3),(ב); 147; 150; 152(ג); 153+תקנה 2; 238; חוק ההתיישנות 5")
+    TRI = argparse.BooleanOptionalAction
+    p.add_argument("--filing-date", default=None, help="מועד מסירת הדוח לפי 131 (שנת ההגשה קובעת את המניין)")
+    p.add_argument("--no-report", action="store_true", help="לא הוגש דוח — שומה לפי 145(ב)")
+    p.add_argument("--assessment-date", default=None, help="no-report: יום השומה לפי 145(ב) (147(א)(1): שש שנים)")
+    p.add_argument("--served", default=None, help="יום המצאת הודעת השומה בפועל (ביד)")
+    p.add_argument("--mailed", default=None, help="יום משלוח הודעת השומה בדואר רשום (238(א): המצאה ביום הששי שלאחריו)")
+    p.add_argument("--objection-filed", default=None, help="יום הגשת ההשגה (או הדוח, בשומה לפי 145(ב))")
+    p.add_argument("--order-served", default=None, help="יום המצאת צו/החלטת פקיד השומה לפי 152(ב)")
+    p.add_argument("--order-mailed", default=None, help="יום משלוח הצו בדואר רשום")
+    p.add_argument("--conviction-date", default=None, help="יום הרשעה / תשלום כופר (147(א)(2))")
+    p.add_argument("--officer-used-145a2", action=TRI, default=None, help="פקיד השומה הפעיל את 145(א)(2) (--no-... = השומה העצמית נשארה) — 147(א)(3)")
+    p.add_argument("--cause-date", default=None, help="יום לידת עילת התובענה (חוק ההתיישנות 6)")
+    p.add_argument("--land", choices=["none", "land", "land-settled"], default=None, help="5 לחוק ההתיישנות: שאינו מקרקעין (7) / מקרקעין (15) / מקרקעין שנרשמו לאחר סידור זכות קנין (25)")
+    p.set_defaults(fn=cmd_procedures_timeline)
 
     p = sub.add_parser("annual", help="חישוב מס שנתי מלא מקובץ JSON")
     p.add_argument("--input", required=True)
