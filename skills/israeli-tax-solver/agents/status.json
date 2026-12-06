@@ -1307,8 +1307,9 @@
  "D19-F02": {
   "wave": 3,
   "card": "roles/D19-F02-real-estate-tax-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:08:32Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:08:32Z",
+  "done_at": "2026-12-06T09:14:46Z"
  },
  "D19-F03": {
   "wave": 2,
@@ -1591,8 +1592,9 @@
  "D23-F02": {
   "wave": 3,
   "card": "roles/D23-F02-penalties-refunds-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:11:47Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:11:47Z",
+  "done_at": "2026-12-06T09:14:46Z"
  },
  "D23-F03": {
   "wave": 2,
@@ -1733,8 +1735,9 @@
  "D25-F02": {
   "wave": 3,
   "card": "roles/D25-F02-family-wealth-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:11:47Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:11:47Z",
+  "done_at": "2026-12-06T09:14:46Z"
  },
  "D25-F03": {
   "wave": 2,
