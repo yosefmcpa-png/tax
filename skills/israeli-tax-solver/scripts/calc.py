@@ -5292,6 +5292,150 @@ def cmd_wht_payment(a) -> dict:
 
 
 # ── CLI ──────────────────────────────────────────────────────────────────
+# ── חוק המלאכים (חוק לעידוד תעשייה עתירת ידע (הוראת שעה), התשפ"ג–2023) — D24-F05 ──
+_ANGELS = DATA["angels_law"]
+
+
+def _add_months(d: date, m: int) -> date:
+    """הוספת/הפחתת חודשים קלנדריים; יום החודש נחתך לסוף החודש (אריתמטיקה, לא הוראת חוק)."""
+    y, mo = divmod(d.year * 12 + (d.month - 1) + m, 12)
+    mo += 1
+    dim = [31, 29 if (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)) else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1]
+    return date(y, mo, min(d.day, dim))
+
+
+def _angels_rate(a) -> tuple[float, str]:
+    """2(ג): 'שיעור המס על רווח הון ... אילו היה מוכר ברווח את המניות' (חלק ה'): 91(ב)(1) — 25%; בעל מניות מהותי (88) — 30%."""
+    if a.significant:
+        return IT["passive_income_rates"]["capital_gain_real_significant_shareholder"], "30% (בעל מניות מהותי — 91(ב)(2))"
+    return IT["passive_income_rates"]["capital_gain_real_regular"], "25% (91(ב)(1))"
+
+
+def _parse_angel_inv(raw: str) -> dict:
+    """AMOUNT:DATE[:PRIOR] — השקעה במזומן; PRIOR = השקעות קודמות באותה חברה (שלו/קרוביו) שנוכו/זוכו."""
+    parts = raw.split(":")
+    if len(parts) not in (2, 3):
+        raise SystemExit(f"--inv '{raw}' — פורמט AMOUNT:DATE[:PRIOR]")
+    try:
+        amt = float(parts[0]); prior = float(parts[2]) if len(parts) == 3 else 0.0
+    except ValueError:
+        raise SystemExit(f"--inv '{raw}' — סכום לא תקין")
+    if amt < 0 or prior < 0:
+        raise SystemExit(f"--inv '{raw}' — סכומים אינם יכולים להיות שליליים")
+    return {"amount": amt, "date": parse_date(parts[1]), "prior": prior}
+
+
+def cmd_angels(a) -> dict:
+    """חוק המלאכים: --mode credit = זיכוי ממס למשקיע מלאך (סעיף 2); --mode rollover = ניכוי השקעה מתמורת מכירה מזכה (סעיף 3).
+    הסכומים והחלונות מ-tax_data.json['angels_law'] (מאומתים בנוסח); התנאים העובדתיים (חברת מו"פ, אישור רו"ח, קרבה) — קלט/שאלות, לא ניחוש."""
+    P = _ANGELS
+    start, end = parse_date(P["temporary_period_start"]), parse_date(P["temporary_period_end"])
+    rate, rate_txt = _angels_rate(a)
+    invs = [_parse_angel_inv(r) for r in a.inv]
+    warns, missing = [], []
+    for v in invs:
+        if not (start <= v["date"] <= end):
+            warns.append(f"השקעה {v['date']} מחוץ לתקופת הוראת השעה {start}–{end} (1(א); 2(ב)(1)) — אינה מזכה; הנוסח שבספרייה אינו כולל הארכה — לאמת ברשומות")
+    if a.mode == "credit":
+        cap_const = P["s2_max_investment_per_rd_company"]
+        rows_inv, tot_q, tot_credit, tot_surtax_add = [], 0.0, 0.0, 0.0
+        for v in invs:
+            q = max(0.0, v["amount"] - a.received)                          # 2(ו): סכומים שהתקבלו מהחברה מופחתים מההשקעה המזכה
+            mx = max(0.0, cap_const - v["prior"])                           # 2(ג) "סכום ההשקעה המרבי": 4 מ' פחות השקעות קודמות
+            base = min(q, mx)                                               # 2(ג): הנמוך מבין ההשקעה המזכה והמרבית
+            credit = base * rate                                            # 2(ג): × שיעור מס רווח הון
+            v["q"], v["max"], v["base"], v["credit"] = q, mx, base, credit
+            tot_q += q; tot_credit += credit
+            hold_end = _add_months(v["date"], 12 * P["s2_holding_years_from_investment"])   # 2(א) "תקופת ההטבה": מתחילת שנת ההשקעה עד תום 3 שנים
+            v["hold_from"], v["hold_to"] = f"{v['date'].year}-01-01", str(hold_end)
+            v["notice_year"] = v["date"].year + 1                           # 2(ב)(7): הודעה בדוח שנת המס הראשונה שלאחר שנת ההשקעה
+            rows_inv.append(v)
+        surtax_tax = None
+        if a.taxable_income is not None:
+            yr = invs[0]["date"].year if invs else None
+            sf = surtax_full_calc(a.taxable_income, a.capital_income, yr)
+            surtax_tax = sf["surtax"]
+        elif a.surtax_paid is not None:
+            surtax_tax = a.surtax_paid
+        if surtax_tax is not None and tot_q > 0:
+            tot_surtax_add = min(tot_q * rate, surtax_tax)                  # 2(ג) סיפא: תוספת — הנמוך מבין ההשקעה×שיעור לבין מס היסף לפי 121ב
+        total = tot_credit + tot_surtax_add
+        used = total if a.tax_available is None else min(total, max(0.0, a.tax_available))
+        rows = [("שיעור מס רווח הון שהוחל", rate_txt),
+                ("סכום ההשקעה המזכה (אחרי 2(ו))", ils(tot_q)),
+                ("זיכוי בסיסי — 2(ג) רישא", ils(tot_credit)),
+                ("תוספת בשל מס יסף — 2(ג) סיפא", ils(tot_surtax_add) if surtax_tax is not None else "לא חושב (לא הוזן מס יסף/הכנסה)"),
+                ("**סה\"כ זיכוי ממס**", f"**{ils(total)}**")]
+        if a.tax_available is not None:
+            rows += [("מנוצל בשנת ההשקעה", ils(used)), ("מועבר לשנים הבאות — 2(ד)", ils(total - used))]
+        md = [table(rows, "זיכוי ממס למשקיע מלאך — חוק המלאכים סעיף 2"), "", "**לפי השקעה:**", "",
+              "| השקעה | מזכה (2(ו)) | תקרה 2(ג) | בסיס | זיכוי | תקופת הטבה 2(א) | הודעה בדוח שנת (2(ב)(7)) |", "|---|---|---|---|---|---|---|"]
+        md += [f"| {ils(v['amount'])} ב-{v['date']} | {ils(v['q'])} | {ils(v['max'])} | {ils(v['base'])} | {ils(v['credit'])} | {v['hold_from']} עד {v['hold_to']} | {v['notice_year']} |" for v in rows_inv]
+        md += ["", "**הנחות ומגבלות:**",
+               "- 2(ג) סיפא: התוספת לפי 121ב חושבה כהנמוך מבין (ההשקעה המזכה × שיעור) לבין מס היסף בפועל; הנוסח מפנה ל'סכום ההשקעה המזכה' ולא ל'סכום המרבי' — לאמת פרשנות מול הנוסח הרשמי.",
+               "- במכירת המניות: המחיר המקורי מופחת בסכום ההשקעה שזוכתה (2(ה)); הפרת תנאי (החזקה ישירה 3 שנים, תנאי חברת המו\"פ, 2(ח)) — ביטול הזיכוי למפרע + הפרשי הצמדה וריבית.",
+               "- אין החזר מס: זיכוי עודף מועבר בלבד (2(ד)). אין כפל הטבה עם סעיף 3 לאותה השקעה (סעיף 4: בחירה אחת, ללא חזרה)."] + [f"- {w}" for w in warns]
+        missing = ["האם החברה 'חברת מו\"פ' ביום ההשקעה והאם יש אישור רו\"ח (2(ב)(2), הגדרה בסעיף 1(א)) — לא ניחשנו",
+                   "האם המשקיע (או קרוב) היה 'קרוב' של החברה מהתאגדותה עד ההשקעה (2(ב)(4))",
+                   "האם ההשקעה שולמה במזומן במלואה והמניות הוקצו בתקופת הוראת השעה (2(ב)(1))",
+                   "האם יש מטרה עיקרית של הימנעות ממס (2(ב)(3))"]
+        if not a.significant:
+            missing.append("האם המשקיע בעל מניות מהותי (30%) או רגיל (25%) — הונח רגיל")
+        if all(v['prior'] == 0 for v in invs):
+            missing.append("השקעות קודמות של המשקיע/קרוביו באותה חברה שזוכו/נוכו (מפחיתות את תקרת 4 מ' — 2(ג)) — 0 הוזן")
+        if surtax_tax is None:
+            missing.append("האם המשקיע חייב במס יסף (121ב) בשנת ההשקעה — לא הוזן")
+        if a.tax_available is None:
+            missing.append("מס שוטף צפוי להיוותר בשנת ההשקעה, לבחינת ניצול מול העברה (2(ד))")
+        res = {"mode": "credit", "rate": rate, "qualifying": tot_q, "basic_credit": tot_credit, "surtax_addition": tot_surtax_add,
+               "credit_total": total, "used": used, "carried_forward": total - used, "investments": [{k: (str(x) if isinstance(x, date) else x) for k, x in v.items()} for v in rows_inv]}
+    else:
+        if not a.signing_date:
+            raise SystemExit("--mode rollover דורש --signing-date (יום חתימת הסכם המכירה המזכה — 3(א))")
+        if a.real_gain is None:
+            raise SystemExit("--mode rollover דורש --real-gain (רווח ההון הריאלי ממכירה מזכה — 3(ג))")
+        sign = parse_date(a.signing_date)
+        if not (start <= sign <= end):
+            warns.append(f"יום החתימה {sign} מחוץ לתקופת הוראת השעה {start}–{end} — אינה 'מכירה מזכה' (3(א))")
+        lo = _add_months(sign, -P["s3_window_months_before_signing"])      # 3(ב): 4 חודשים לפני
+        hi = _add_months(sign, P["s3_window_months_after_signing"])        # 3(ב): 12 חודשים אחרי
+        pool = max(0.0, a.real_gain)                                        # 3(ג): סך הניכוי ≤ רווח ההון הריאלי
+        rows_inv, tot_ded = [], 0.0
+        for v in invs:
+            in_win = lo <= v["date"] <= hi
+            cap = max(0.0, P["s3_max_investment_per_rd_company"] - v["prior"])   # 3(ג)(2): 5.5 מ' פחות קודמות
+            per = min(v["amount"], cap)                                     # 3(ג): הנמוך מבין המזומן ל-5.5 מ'
+            ded = min(per, pool) if in_win else 0.0
+            pool -= ded; tot_ded += ded
+            v.update({"in_window": in_win, "per_cap": per, "deduction": ded, "min_hold_until": str(_add_months(v["date"], P["s3_min_holding_months"]))})
+            rows_inv.append(v)
+            if not in_win:
+                warns.append(f"השקעה {v['date']} מחוץ לחלון {lo}–{hi} (3(ב)) — לא מזכה בניכוי")
+        deferred_tax = tot_ded * rate
+        rows = [("שיעור מס רווח הון", rate_txt), ("רווח הון ריאלי ממכירה מזכה", ils(a.real_gain)),
+                ("חלון השקעה (3(ב))", f"{lo} עד {hi}"), ("**סכום השקעה מוטב (ניכוי מהתמורה)**", f"**{ils(tot_ded)}**"),
+                ("מס שנדחה (הערכה: ניכוי × שיעור; ללא מס יסף)", ils(deferred_tax)),
+                ("יתרת רווח ריאלי חייב עכשיו", ils(max(0.0, a.real_gain - tot_ded)))]
+        md = [table(rows, "ניכוי השקעה ממכירה מזכה (רולאובר) — חוק המלאכים סעיף 3"), "", "**לפי השקעה:**", "",
+              "| השקעה | בחלון | מוטב לפי 3(ג) | ניכוי בפועל | החזקה מינימלית עד (3(ב)) |", "|---|---|---|---|---|"]
+        md += [f"| {ils(v['amount'])} ב-{v['date']} | {'כן' if v['in_window'] else 'לא'} | {ils(v['per_cap'])} | {ils(v['deduction'])} | {v['min_hold_until']} |" for v in rows_inv]
+        md += ["", "**הנחות ומגבלות:**",
+               "- זו דחייה, לא פטור: המחיר המקורי של המניות המוקצות מופחת ברווח הריאלי שלא חויב (3(ב)); מכירה לקרוב — החזקה כל תקופת ההטבה לפי סעיף 2.",
+               "- הרווח הריאלי (--real-gain) הוא קלט — חישובו (תמורה, מחיר מקורי, סכום אינפלציוני) נעשה בנפרד (capital-gain / securities-sale).",
+               "- 3(ה): תמורה שלא שולמה תוך 30 ימים — פקיד שומה רשאי לאשר התחלת חלון 12 החודשים ביום התשלום (לא מחושב).",
+               "- הניכוי ליחיד בלבד (3(ב)); מס היסף (121ב) אינו מחושב כאן — הקטנת הרווח עשויה להפחית גם אותו."] + [f"- {w}" for w in warns]
+        missing = ["האם המוכר יחיד, והאם החברה הנמכרת 'חברה מועדפת בעלת מפעל טכנולוגי' (3(א)) — לא ניחשנו",
+                   "האם החברה המושקעת 'חברת מו\"פ' ומתקיימים 2(ב)(1)–(4) (אישור רו\"ח, אי-קרבה, מזומן) — לא ניחשנו",
+                   "יום חתימת ההסכם המדויק ומועדי התשלום בפועל",
+                   "השקעות קודמות של המשקיע/קרוביו באותה חברה שהוטבו (מפחיתות את תקרת 5.5 מ' — 3(ג)(2))",
+                   "האם ההשקעה נבחרה גם לזיכוי לפי סעיף 2 (אין כפל — סעיף 4, לאמת נוסח)"]
+        res = {"mode": "rollover", "rate": rate, "real_gain": a.real_gain, "window_from": str(lo), "window_to": str(hi),
+               "deduction_total": tot_ded, "tax_deferred_estimate": deferred_tax, "taxable_now": max(0.0, a.real_gain - tot_ded),
+               "investments": [{k: (str(x) if isinstance(x, date) else x) for k, x in v.items()} for v in rows_inv]}
+    md += ["", "**עובדות חסרות — שאל את המשתמש (לא לנחש):**"] + [f"- {m}" for m in missing]
+    return {"result": res, "markdown": "\n".join(md)}
+
+
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
     ap.add_argument("--json", action="store_true", help="הדפס גם JSON")
@@ -6005,6 +6149,19 @@ def main(argv: list[str]) -> None:
     p.add_argument("--not-withheld", action="store_true", help="המס לא נוכה בפועל — חישוב קנס 191א")
     p.add_argument("--reasonable-excuse", action=TRIW, default=None, help="היה צדק סביר לאי-הניכוי (191א)")
     p.set_defaults(fn=cmd_wht_payment)
+
+    p = sub.add_parser("angels", help="חוק המלאכים (הוראת שעה עד 31.12.2026): זיכוי ממס למשקיע מלאך (סעיף 2) / ניכוי ממכירה מזכה (סעיף 3)")
+    p.add_argument("--mode", choices=["credit", "rollover"], required=True, help="credit = סעיף 2; rollover = סעיף 3")
+    p.add_argument("--inv", action="append", required=True, help="AMOUNT:DATE[:PRIOR] השקעה במזומן בחברת מו\"פ; PRIOR = השקעות קודמות באותה חברה שהוטבו (חוזר)")
+    p.add_argument("--significant", action="store_true", help="בעל מניות מהותי — שיעור 30%% במקום 25%%")
+    p.add_argument("--received", type=NONNEG, default=0.0, help="credit: סכומים שקיבל המשקיע מהחברה (2(ו)) — מופחתים מההשקעה")
+    p.add_argument("--taxable-income", type=NONNEG, default=None, help="credit: הכנסה חייבת כוללת בשנת ההשקעה (לתוספת מס יסף 2(ג))")
+    p.add_argument("--capital-income", type=NONNEG, default=0.0, help="credit: החלק ההוני בהכנסה החייבת (למס יסף)")
+    p.add_argument("--surtax-paid", type=NONNEG, default=None, help="credit: מס יסף בפועל בשנת ההשקעה (חלופה ל---taxable-income)")
+    p.add_argument("--tax-available", type=NONNEG, default=None, help="credit: מס שוטף שניתן לקזז בשנת ההשקעה (ליתרה מועברת — 2(ד))")
+    p.add_argument("--signing-date", default=None, help="rollover: יום חתימת הסכם המכירה המזכה (3(א))")
+    p.add_argument("--real-gain", type=NONNEG, default=None, help="rollover: רווח הון ריאלי ממכירה מזכה (3(ג))")
+    p.set_defaults(fn=cmd_angels)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:
