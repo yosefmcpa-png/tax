@@ -19,6 +19,9 @@
                          [--aliyah-date D] [--discharge-date D --service-months 24] [--degree first --degree-end-year 2024 --study-years 3]
   python calc.py donation --donations 20000 --taxable-income 300000 [--credit-points 2.25 | --tax T] [--carried 0] [--company]
   python calc.py ftc --mode company-indirect --dividend 100000 --holding 0.3 (--underlying-tax 20000 | --sub-profit 120000 --sub-tax 20000)
+  python calc.py surtax --taxable-income 1000000 --capital-income 800000 [--year Y]   (121ב)
+  python calc.py institution-credit --paid 60000 --taxable-income 200000   (44)
+  python calc.py spouse-helper --hours-per-week 30 --months 9 --calc joint   (39)
   python calc.py pension --income 300000 --deposit 38412 [--insured-income 0 --employer-deposits 0 --disability-deducted]
   (shevach: --by-months — חלוקה לינארית לפי חודשים במקום ימים)
 
@@ -1428,6 +1431,163 @@ def cmd_donation(a) -> dict:
     return {"result": r, "markdown": md}
 
 
+# ── מס יסף (121ב) — פקודה עצמאית ──────────────────────────────────────────
+# סעיף 121ב(ה): "הכנסה חייבת" — למעט סכום אינפלציוני (88; 47 לחוק מיסוי מקרקעין), ולרבות שבח;
+# שבח ממכירת דירת מגורים — רק אם שווי המכירה עולה על 5,385,285 ₪ (נקוב לשנת 2026) והמכירה אינה פטורה.
+SURTAX_RESIDENTIAL_SALE_THRESHOLD_2026 = 5_385_285
+
+
+def surtax_full_calc(total: float, capital: float, year: int | None = None, inflationary: float = 0.0,
+                     residential_gain: float = 0.0, residential_sale_value: float | None = None,
+                     residential_exempt: bool = False) -> dict:
+    """121ב(א),(א1),(ה): total = סך ההכנסה החייבת (כולל ההונית ושבח); capital = החלק ההוני שבה.
+    inflationary — סכום אינפלציוני שנכלל ב-total וב-capital ואינו נחשב (121ב(ה) 'הכנסה חייבת')."""
+    if capital > total + 1e-9:
+        raise SystemExit("--capital-income גדול מ---taxable-income: ההכנסה ההונית היא חלק מההכנסה החייבת הכוללת")
+    yp = year_params(year)
+    notes, questions = [], []
+    res_excluded = 0.0
+    if residential_gain > 0:
+        if residential_sale_value is None:
+            raise SystemExit("--residential-gain דורש --residential-sale-value (121ב(ה): מבחן שווי המכירה)")
+        if residential_exempt:
+            res_excluded = residential_gain
+            notes.append("שבח דירת מגורים פטורה — אינו 'הכנסה חייבת' (121ב(ה)): הוחרג")
+        elif residential_sale_value <= SURTAX_RESIDENTIAL_SALE_THRESHOLD_2026:
+            res_excluded = residential_gain
+            notes.append(f"שווי מכירה {ils(residential_sale_value)} אינו עולה על {ils(SURTAX_RESIDENTIAL_SALE_THRESHOLD_2026)} — השבח הוחרג (121ב(ה))")
+        else:
+            notes.append(f"שווי מכירה {ils(residential_sale_value)} עולה על {ils(SURTAX_RESIDENTIAL_SALE_THRESHOLD_2026)} והמכירה אינה פטורה — השבח נכלל (121ב(ה))")
+        if yp["year"] != 2026:
+            questions.append("סכום 5,385,285 ₪ נקוב ב-121ב(ה) לשנת 2026 בלבד (מתואם לפי 9(ג2) לחוק מיסוי מקרקעין) — לשנה אחרת יש לאמת")
+    t = max(0.0, total - inflationary - res_excluded)
+    c = max(0.0, capital - inflationary - res_excluded)
+    st = surtax(t, c, yp["surtax"], additional_capital=yp["year"] >= 2025)
+    if yp["year"] < 2025:
+        questions.append("121ב(א1) (2% על הכנסה הונית) נוסף בתיקון תשפ״ה־2 — לא הוחל לשנה זו; לאמת תחולה")
+    if inflationary:
+        questions.append("הונח שהסכום האינפלציוני נכלל גם בחלק ההוני (רווח הון/שבח) — אם לא, יש לתקן את --capital-income")
+    questions.append("121ב(ד): לעניין הסעיף חל 8(ג) על ההכנסות הקבועות בו — לאמת אם ההכנסה כוללת רווח מ-8(ג)")
+    questions.append("121ב(ג): הסעיף חל 'על אף כל חיקוק' — גם הכנסה החייבת בשיעור מיוחד (דיבידנד, רווח הון, ריבית) נספרת לסף; "
+                     "לא ננקטת פטור/ניכוי נוסף")
+    questions.append("121ב(ב): על ההכנסה החייבת במס נוסף לא חל 91(ד) (פטור ממקדמות) — יש לשלם מקדמות גם על מס היסף")
+    return {"year": yp["year"], "threshold": yp["surtax"], "total_counted": t, "capital_counted": c,
+            "excluded_residential": res_excluded, "excluded_inflationary": inflationary, **{k: st[k] for k in
+            ("above", "capital_above", "general", "capital_extra")}, "surtax": st["total"], "notes": notes, "questions": questions}
+
+
+def cmd_surtax(a) -> dict:
+    r = surtax_full_calc(a.taxable_income, a.capital_income, a.year, a.inflationary_amount, a.residential_gain,
+                         a.residential_sale_value, a.residential_exempt)
+    rows = [(f"סף 121ב(א) — שנת {r['year']}", ils(r["threshold"])),
+            ("הכנסה חייבת הנמנית (אחרי הוצאת אינפלציוני ושבח דירה שאינו נכלל)", ils(r["total_counted"])),
+            ("מתוכה הכנסה ממקור הוני", ils(r["capital_counted"])),
+            ("חלק מעל הסף — 3% (121ב(א))", ils(r["above"])),
+            ("מס יסף 3%", ils(r["general"])),
+            ("חלק הוני מעל הסף — 2% (121ב(א1))", ils(r["capital_above"])),
+            ("מס יסף נוסף 2%", ils(r["capital_extra"])),
+            ("**סה\"כ מס יסף**", f"**{ils(r['surtax'])}**")]
+    md = table(rows, f"מס יסף — סעיף 121ב ({r['year']})")
+    if r["notes"]:
+        md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
+    md += "\n\n**עובדות שיש לאשר / הנחות:**\n" + "\n".join(f"- {q}" for q in r["questions"])
+    md += ("\n\n_'הכנסה חייבת ממקור הוני' — כל הכנסה חייבת למעט 2(1),(2) (עסק/משלח יד/עבודה) והכנסה מיגיעה אישית אחרת (121ב(ה)). "
+           "פקודה זו אינה מחשבת את המס הרגיל — ראו income-tax/annual._")
+    return {"result": r, "markdown": md}
+
+
+# ── זיכוי בעד החזקת קרוב במוסד (44) ─────────────────────────────────────
+# סעיף 44: זיכוי 35% מאותו חלק מהסכומים ששולמו העולה על 12.5% מההכנסה החייבת.
+INSTITUTION_CREDIT_RATE = 0.35        # 44: "זיכוי ממס של 35%"
+INSTITUTION_THRESHOLD_PCT = 0.125     # 44: "העולה על 12.5% מהכנסתו החייבת"
+# הערת הנוסח המשולב לסעיף 44 (תקנות התשנ"ו): תקרת הכנסה מזכה — 2023: 182,000 יחיד / 291,000 זוג; 2024–2027: 188,000 / 301,000.
+# לא נקראו התקנות עצמן — לאמת (הכלל היחיד המופעל רק עם --apply-income-cap).
+INSTITUTION_INCOME_CAP = {2023: (182_000, 291_000), 2024: (188_000, 301_000), 2025: (188_000, 301_000),
+                          2026: (188_000, 301_000), 2027: (188_000, 301_000)}
+
+
+def institution_credit_calc(paid: float, taxable_income: float, year: int | None = None, joint: bool = False,
+                            apply_income_cap: bool = False, tax: float | None = None) -> dict:
+    y = year or DATA_YEAR
+    if y not in INSTITUTION_INCOME_CAP:
+        raise SystemExit(f"אין תקרת הכנסה מזכה לשנת {y} (נתמכות 2023–2027)")
+    cap = INSTITUTION_INCOME_CAP[y][1 if joint else 0]
+    floor_ = INSTITUTION_THRESHOLD_PCT * taxable_income
+    excess = max(0.0, paid - floor_)
+    credit = excess * INSTITUTION_CREDIT_RATE
+    over_cap = taxable_income > cap
+    if apply_income_cap and over_cap:
+        credit = 0.0
+    used = credit if tax is None else min(credit, max(0.0, tax))
+    return {"year": y, "paid": paid, "taxable_income": taxable_income, "floor": floor_, "excess": excess,
+            "credit": credit, "credit_used": used, "credit_unused": credit - used, "income_cap": cap,
+            "over_income_cap": over_cap, "cap_applied": apply_income_cap and over_cap}
+
+
+def cmd_institution_credit(a) -> dict:
+    r = institution_credit_calc(a.paid, a.taxable_income, a.year, a.joint, a.apply_income_cap, a.tax)
+    rows = [("סכומים ששולמו בשנה להחזקה במוסד מיוחד", ils(r["paid"])),
+            ("הכנסה חייבת", ils(r["taxable_income"])),
+            ("12.5% מההכנסה החייבת (44)", ils(r["floor"])),
+            ("החלק העולה על 12.5%", ils(r["excess"])),
+            ("**זיכוי 35%**", f"**{ils(r['credit'])}**")]
+    if a.tax is not None:
+        rows += [("מס לפני הזיכוי", ils(a.tax)), ("זיכוי שנוצל בפועל", ils(r["credit_used"]))]
+    md = table(rows, f"זיכוי בעד החזקת קרוב במוסד — סעיף 44 ({r['year']})")
+    qs = ["44: הקרוב — ילד, בן זוג או הורה משותקים לחלוטין, מרותקים למיטה בתמידות, עיוורים או בלתי שפויים בדעתם (או ילד עם מוגבלות שכלית–התפתחותית) — המוחזק ב'מוסד מיוחד'; תנאים נוספים בתקנות — לאמת",
+          "45(ג): לא ניתן גם זיכוי לפי 44 וגם נקודות 45 בעד אותו ילד (ראו credit-points --disabled-children)"]
+    if r["over_income_cap"]:
+        qs.append(f"הכנסה חייבת {ils(r['taxable_income'])} עולה על 'תקרת ההכנסה המזכה' {ils(r['income_cap'])} "
+                  f"({'זוג' if a.joint else 'יחיד'}) לפי הערת הנוסח המשולב — " +
+                  ("הזיכוי אופס (--apply-income-cap)" if r["cap_applied"] else
+                   "לא הופעל; יש לבדוק בתקנות התשנ\"ו אם התקרה שוללת את הזיכוי (--apply-income-cap לאפס)"))
+    md += "\n\n**עובדות שיש לאשר:**\n" + "\n".join(f"- {q}" for q in qs)
+    return {"result": r, "markdown": md}
+
+
+# ── בן זוג עוזר (39) ─────────────────────────────────────────────────────
+# סעיף 39: 1½ נקודות זיכוי (אינו זכאי לנקודת קיצבה לפי 40(א)) / 1¾ (זכאי) + נקודת 37 ליחיד מוטב;
+# רק אם הבן זוג עזר לפחות 24 שעות בכל שבוע בתוך 9 חדשים של שנת המס בהשגת הכנסה מעסק/משלח יד.
+# 66(ג)(2): בחישוב נפרד — אין זכאות לפי 38 ו-39.
+SPOUSE_HELPER_POINTS = 1.5
+SPOUSE_HELPER_POINTS_PENSION = 1.75
+SPOUSE_HELPER_MIN_HOURS = 24
+SPOUSE_HELPER_MIN_MONTHS = 9
+
+
+def spouse_helper_calc(hours_per_week: float, months: float, pension_point: bool, eligible_37: bool,
+                       calc: str, year: int | None = None) -> dict:
+    yp = year_params(year)
+    questions = ["39: העזרה חייבת להיות בהשגת הכנסה של היחיד מעסק או ממשלח יד (לא משכר עבודה)",
+                 "39: 'בתוך 9 חדשים' — לא כתוב אם רצופים; הונח שמספיקים 9 חודשי עזרה בשנה — לאמת",
+                 "38 מול 39: מי שזכאי לשניהם — לפי אחד מהם לבחירתו (39, סיפא); 38 לא מחושב כאן (ראו הערה בדוח)"]
+    if calc == "separate":
+        return {"year": yp["year"], "points": 0.0, "value": 0.0, "qualifies": False, "reason": "66(ג)(2): בחישוב נפרד אין זכאות לפי 39",
+                "questions": questions, "credit_point_annual": yp["cp"]}
+    qualifies = hours_per_week >= SPOUSE_HELPER_MIN_HOURS and months >= SPOUSE_HELPER_MIN_MONTHS
+    pts = 0.0
+    if qualifies:
+        pts = SPOUSE_HELPER_POINTS_PENSION if pension_point else SPOUSE_HELPER_POINTS
+        if eligible_37:
+            pts += DATA["income_tax"]["credit_points"]["spouse_support_37"]
+    reason = "" if qualifies else (f"נדרשות {SPOUSE_HELPER_MIN_HOURS} שעות בשבוע (נתון {hours_per_week:g}) "
+                                   f"במשך {SPOUSE_HELPER_MIN_MONTHS} חודשים (נתון {months:g})")
+    return {"year": yp["year"], "points": pts, "value": pts * yp["cp"], "qualifies": qualifies, "reason": reason,
+            "questions": questions, "credit_point_annual": yp["cp"]}
+
+
+def cmd_spouse_helper(a) -> dict:
+    r = spouse_helper_calc(a.hours_per_week, a.months, a.pension_point, a.eligible_37, a.calc, a.year)
+    rows = [("זכאות לפי 39", "כן" if r["qualifies"] else "לא"),
+            ("נקודות זיכוי", f"{r['points']:.4g}"),
+            (f"שווי שנתי (נקודה = {ils(r['credit_point_annual'])}, 33א)", ils(r["value"]))]
+    if r["reason"]:
+        rows.append(("סיבה", r["reason"]))
+    md = table(rows, f"זיכוי בן זוג עוזר — סעיף 39 ({r['year']})")
+    md += "\n\n**עובדות שיש לאשר:**\n" + "\n".join(f"- {q}" for q in r["questions"])
+    return {"result": r, "markdown": md}
+
+
 # ── פנסיה לעצמאי — זכאות ושכבות (47, 45א) ────────────────────────────────
 def pension_calc(income: float, deposit: float, biz: float | None = None, insured: float = 0.0,
                  employer_deposits: float = 0.0, year: int | None = None, disability_deducted: bool = False,
@@ -1927,6 +2087,34 @@ def main(argv: list[str]) -> None:
     p.add_argument("--company", action="store_true", help="חבר בני אדם — זיכוי בשיעור 126(א)")
     year_arg(p, "סכומי 46 לשנים 2023–2027")
     p.set_defaults(fn=cmd_donation)
+
+    p = sub.add_parser("surtax", help="מס יסף — סעיף 121ב (3%% + 2%% הוני)")
+    p.add_argument("--taxable-income", type=NONNEG, required=True, help="סך ההכנסה החייבת (כולל ההונית ושבח)")
+    p.add_argument("--capital-income", type=NONNEG, default=0.0, help="החלק ההוני מתוכה (121ב(ה)); חלק מ---taxable-income, לא נוסף עליו")
+    p.add_argument("--inflationary-amount", type=NONNEG, default=0.0, help="סכום אינפלציוני שנכלל בהכנסה — אינו נמנה (121ב(ה))")
+    p.add_argument("--residential-gain", type=NONNEG, default=0.0, help="שבח ממכירת דירת מגורים שנכלל בהכנסה ההונית")
+    p.add_argument("--residential-sale-value", type=NONNEG, default=None, help="שווי מכירת דירת המגורים (מבחן 5,385,285 ₪)")
+    p.add_argument("--residential-exempt", action="store_true", help="מכירת הדירה פטורה ממס")
+    year_arg(p, "סף 121ב 2023–2027")
+    p.set_defaults(fn=cmd_surtax)
+
+    p = sub.add_parser("institution-credit", help="זיכוי בעד החזקת קרוב במוסד — סעיף 44")
+    p.add_argument("--paid", type=NONNEG, required=True, help="סכומים ששולמו בשנה להחזקה במוסד")
+    p.add_argument("--taxable-income", type=NONNEG, required=True)
+    p.add_argument("--joint", action="store_true", help="תקרת ההכנסה המזכה של זוג")
+    p.add_argument("--apply-income-cap", action="store_true", help="לאפס את הזיכוי מעל תקרת ההכנסה המזכה (הערת הנוסח המשולב; לאמת בתקנות)")
+    p.add_argument("--tax", type=NONNEG, default=None, help="המס לפני הזיכוי (הזיכוי אינו מוחזר מעבר לו)")
+    year_arg(p, "2023–2027")
+    p.set_defaults(fn=cmd_institution_credit)
+
+    p = sub.add_parser("spouse-helper", help="זיכוי בן זוג עוזר — סעיף 39")
+    p.add_argument("--hours-per-week", type=NONNEG, required=True, help="שעות עזרה בשבוע")
+    p.add_argument("--months", type=NONNEG, required=True, help="מספר חודשים בשנה שבהם נעזר")
+    p.add_argument("--calc", choices=["joint", "separate"], required=True, help="חישוב מאוחד/נפרד (66(ג)(2))")
+    p.add_argument("--pension-point", action="store_true", help="זכאי לנקודת קיצבה לפי 40(א)")
+    p.add_argument("--eligible-37", action="store_true", help="יחיד מוטב לפי 37")
+    year_arg(p, "שווי נקודה")
+    p.set_defaults(fn=cmd_spouse_helper)
 
     p = sub.add_parser("options102", help="אופציות/RSU 102 הוני")
     p.add_argument("--shares", type=NONNEG, required=True); p.add_argument("--exercise-price", type=NONNEG, default=0.0)
