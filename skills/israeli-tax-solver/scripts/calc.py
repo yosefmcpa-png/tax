@@ -22,6 +22,8 @@
   python calc.py surtax --taxable-income 1000000 --capital-income 800000 [--year Y]   (121ב)
   python calc.py institution-credit --paid 60000 --taxable-income 200000   (44)
   python calc.py spouse-helper --hours-per-week 30 --months 9 --calc joint   (39)
+  python calc.py advances --base-tax 80000 [--expected-tax 120000 --days-late 10]   (175/180)
+  python calc.py expenses --refreshments 1000 --gift 300 --mobile 2000 [--landline 5000 --home-main-business] [--car-expenses 40000 --usage-value 12000]
   python calc.py pension --income 300000 --deposit 38412 [--insured-income 0 --employer-deposits 0 --disability-deducted]
   (shevach: --by-months — חלוקה לינארית לפי חודשים במקום ימים)
 
@@ -1892,6 +1894,115 @@ def cmd_wht_card(a) -> dict:
     return {"result": dict(out), "markdown": md}
 
 
+# ── D03-F05: עצמאים — מקדמות (174–181) והוצאות מוגבלות בתקנות ────────────────
+def cmd_advances(a) -> dict:
+    """מקדמות לפי 175(א): 10 תשלומים של 10% ממס 'השנה הקובעת' (174), 15 בכל חודש פברואר–נובמבר.
+    בדיקת סף להגדלה לפי 180(ב)(2) והתראת פיגור לפי 190(א)(1)(א). אין חישוב הפרשי הצמדה וריבית (159א) ואין דחיית 175(ו)."""
+    year = a.year if a.year is not None else DATA_YEAR
+    missing = []
+    if a.base_tax is None:
+        missing = ["מס השנה הקובעת (174) — מהשומה האחרונה (שנה שנשומה עד 1 בינואר); אם אין שומה כלל — עסק חדש, סעיף 181 (אומדן + הצהרות)",
+                   "האם השומה סופית או שנויה במחלוקת (178: הגבוה מבין הסכום שאינו שנוי במחלוקת לבין הקביעה האחרונה)",
+                   "האם המדינה קבעה לנישום מקדמות לפי אחוז ממחזור (175(ב)) — אז האחוז נקבע בהודעת פקיד השומה"]
+        md = ("### מקדמות — חסרות עובדות (לא מנחשים)\n\n" + "\n".join(f"- {m}" for m in missing)
+              + "\n\n_175(א), 174, 178, 181 לפקודה._")
+        return {"result": {"missing": missing}, "markdown": md}
+    inst = a.base_tax * 0.10                       # 175(א): 10% מהמס לשנה הקובעת
+    months = list(range(2, 12))                    # 175(א): פברואר עד נובמבר
+    rows = [(f"15.{m:02d}.{year}", ils(inst)) for m in months]
+    total = inst * len(months)                     # 10 × 10% = 100% מהמס לשנה הקובעת
+    rows.append(("**סה\"כ מקדמות לשנה**", f"**{ils(total)}**"))
+    res = {"installment": inst, "installments": len(months), "total": total, "year": year}
+    md = table(rows, f"מקדמות {year} — 10% מהמס לשנה הקובעת ({ils(a.base_tax)})")
+    if a.expected_tax is not None:                 # 180(ב)(2): עליית מס צפויה
+        gap = a.expected_tax - total
+        threshold = min(0.20 * total, 500000.0)    # "20% לפחות או 500,000 לפחות, לפי הנמוך"
+        eligible = gap > 0 and gap >= threshold
+        res.update({"gap": gap, "increase_threshold": threshold, "increase_possible": eligible})
+        md += (f"\n\n**180(ב)(2):** מס צפוי {ils(a.expected_tax)} מול מקדמות {ils(total)} — פער {ils(gap)}; סף = הנמוך מבין 20% "
+               f"({ils(0.20 * total)}) ל-500,000 ₪ = {ils(threshold)}. "
+               + ("הפער מגיע לסף — פקיד השומה **רשאי** להגדיל מקדמות (שיקול דעת; ההחלטה ניתנת להשגה כשומה)."
+                  if eligible else "הפער אינו מגיע לסף — אין עילה להגדלה לפי (ב)(2)."))
+        if gap < 0:
+            md += ("\n\n**180(א):** המס הצפוי נמוך מהמס לשנה הקובעת — ניתן לבקש מפקיד השומה פטור/הקטנה "
+                   "(שיקול דעת; **לא** למי שחייב בפנקסים ואינו מנהלם).")
+    if a.days_late is not None:
+        res["late_penalty_applies"] = a.days_late > 7
+        md += ("\n\n**190(א)(1)(א):** " + (f"פיגור של {a.days_late:g} ימים (> 7) — יווסף קנס בגובה הפרשי הצמדה וריבית (159א) "
+               "מהמועד ועד התשלום או תום שנת המס, המוקדם; הסכום אינו מחושב כאן (דורש מדד וריבית)."
+               if a.days_late > 7 else f"פיגור של {a.days_late:g} ימים (≤ 7) — אין קנס פיגור במקדמה."))
+    md += ("\n\n_175(א), 174, 180 לפקודה. אינו כולל: דחיית מועד לפי 175(ו) (ימי מנוחה — לבדוק בלוח), מקדמות לפי מחזור (175(ב)), "
+           "חברה/חברה משפחתית (175(ג)–(ה)), ניכוי במקור שקוזז כמקדמה (177 — רק באישור בכתב)._")
+    return {"result": res, "markdown": md}
+
+
+# תקנות מס הכנסה (ניכוי הוצאות מסויימות), תשל"ב-1972 — סכומים מתואמים (הערות העורך בנוסח; לאמת מול רשומות)
+EXP_REGS = {
+    "refreshments_rate": 0.80,        # תקנה 2(1)
+    "gift_cap_per_person": 240.0,     # תקנה 2(4): "בשנים 2024 עד 2027, 240 ש״ח לשנה לאדם" (בישראל)
+    "landline_cap": 26600.0,          # תקנה 2ב(א)(1): 2024–2027 (ב-(א)(2) הנוסח: "2024 ו-2025" — אי-התאמה)
+    "landline_floor1": 2700.0,        # תקנה 2ב(א)(1)
+    "landline_floor2": 5300.0,        # תקנה 2ב(א)(2)
+    "mobile_cap": 1380.0,             # תקנה 2ב(ג)(1): 2023–2027
+}
+CAR_RATES = {  # תקנות ניכוי הוצאות רכב, תקנה 2: סעיף → שיעור
+    "regular": ("2(1)", 0.45), "l3": ("2(1א)", 0.25), "taxi": ("2(1ב)", 0.90),
+    "tour": ("2(1ג)", 0.80), "driving": ("2(1ד)", 0.775), "driving-auto": ("2(1ד)", 0.68),
+}
+
+
+def cmd_expenses(a) -> dict:
+    """הוצאות מוגבלות בתקנות: כיבוד (2(1)), מתנות (2(4)), נייד (2ב(ג)), טלפון קווי בבית (2ב(א)), רכב (תקנות רכב 2)."""
+    E = EXP_REGS
+    rows, res, missing, notes = [], {}, [], []
+    year = a.year if a.year is not None else DATA_YEAR
+    if year not in (2024, 2025, 2026, 2027):
+        notes.append(f"⚠️ סכומי 2(4), 2ב(א), 2ב(ג) בטבלה מתואמים ל-2024–2027 — לשנת {year} יש לאמת מול הנוסח.")
+    if a.refreshments is not None:
+        v = a.refreshments * E["refreshments_rate"]            # 2(1)
+        rows.append(("כיבוד קל במקום העיסוק — 80% [תקנה 2(1)]", ils(v))); res["refreshments"] = v
+        notes.append("2(1): רק במקום העיסוק; אירוח בארץ — אינו מותר כלל (תקנה 3).")
+    if a.gift:
+        v = sum(min(g, E["gift_cap_per_person"]) for g in a.gift)   # 2(4): תקרה לאדם לשנה
+        rows.append((f"מתנות ({len(a.gift)} מקבלים, תקרה {ils(E['gift_cap_per_person'])} לאדם) [תקנה 2(4)]", ils(v))); res["gifts"] = v
+        notes.append("2(4): מותר רק אם נרשמו פרטי המקבל, מקום נתינה וקבלות; מתנה בחו\"ל — 15$ לאדם (לא מחושב כאן). "
+                     "יש לצרף את כל המתנות לאותו אדם בשנה כסכום אחד.")
+    if a.mobile is not None:
+        if a.mobile_employment:                                     # 2ב(ג)(3)
+            v = 0.0
+            notes.append("2ב(ג)(3): נייד שהוצא בייצור הכנסת עבודה — לא מותר כלל.")
+        else:
+            v = a.mobile - min(E["mobile_cap"], a.mobile / 2)       # 2ב(ג)(1): לא יותר הנמוך מבין 1,380 למחצית
+        rows.append(("טלפון נייד — מותר בניכוי [תקנה 2ב(ג)]", ils(v))); res["mobile"] = v
+        if not a.mobile_employment:
+            missing.append("נייד: האם ההוצאה בייצור הכנסת עבודה (שכיר)? (2ב(ג)(3)) — הונח שלא; אם הנייד הועמד לעובד — מותר במלואו (2ב(ג)(2))")
+    if a.landline is not None:
+        if not a.home_main_business:                                # 2ב(א): ברירת מחדל — אין ניכוי
+            v = 0.0
+            missing.append("טלפון קווי בבית: האם בית המגורים משמש את **עיקר** העסק (והוכח לפקיד השומה)? ללא כך — אין ניכוי (2ב(א))")
+        else:
+            k = a.landline_months / 12.0                            # 2ב(א1): שיעור השימוש
+            cap, f1, f2 = E["landline_cap"] * k, E["landline_floor1"] * k, E["landline_floor2"] * k
+            v = min(0.8 * a.landline, max(0.0, a.landline - f1)) if a.landline <= cap else max(0.0, a.landline - f2)
+        rows.append(("טלפון קווי בבית — מותר בניכוי [תקנה 2ב(א)]", ils(v))); res["landline"] = v
+    if a.car_expenses is not None:
+        sec, rate = CAR_RATES[a.car_type]
+        if a.usage_value is None:
+            missing.append("רכב: שווי השימוש השנתי (תקנות שווי השימוש) — נדרש לחישוב 'הוצאות פחות שווי'; הונח 0 (אז הניכוי = הוצאות מלאות — לא סביר)")
+        u = a.usage_value or 0.0
+        v = max(a.car_expenses - u, rate * a.car_expenses)         # תקנה 2: "לפי הגבוה"
+        rows.append((f"רכב — הגבוה מבין (הוצאות − שווי) ל-{pct(rate)} [תקנות רכב {sec}]", ils(v))); res["car"] = v
+        notes.append("רכב: הוצאות החזקה כוללות פחת (תקנה 1); חל על הכנסה שאינה הכנסת עבודה; דורש רישום קריאת מונה (תקנה 6).")
+    if not rows:
+        raise SystemExit("לא צוין פריט — השתמש באחד מ: --refreshments --gift --mobile --landline --car-expenses")
+    md = table(rows, f"הוצאות מוגבלות — עצמאי ({year})")
+    if missing:
+        md += "\n\n**עובדות חסרות/הנחות:**\n" + "\n".join(f"- {m}" for m in missing)
+    md += "\n\n" + "\n".join(f"_{n}_" for n in notes)
+    md += "\n\n_הסכומים הנקובים מופיעים כהערת עורך בנוסח המשולב — לאמת מול רשומות לפני ציטוט._"
+    return {"result": res, "markdown": md}
+
+
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
@@ -2153,6 +2264,27 @@ def main(argv: list[str]) -> None:
     p.add_argument("--start-date", default=None); p.add_argument("--first-salary-date", default=None)
     p.add_argument("--change-date", default=None)
     p.set_defaults(fn=cmd_wht_card)
+
+    p = sub.add_parser("advances", help="מקדמות — 175(א)/180 (עצמאי)")
+    p.add_argument("--base-tax", type=NONNEG, default=None, help="המס לשנה הקובעת (174) מהשומה האחרונה")
+    p.add_argument("--expected-tax", type=NONNEG, default=None, help="המס הצפוי לשנה השוטפת (לבדיקת 180)")
+    p.add_argument("--days-late", type=NONNEG, default=None, help="ימי פיגור בתשלום מקדמה (190(א)(1))")
+    year_arg(p, "שנת המקדמות")
+    p.set_defaults(fn=cmd_advances)
+
+    p = sub.add_parser("expenses", help="הוצאות מוגבלות בתקנות (כיבוד, מתנות, נייד, קווי, רכב)")
+    p.add_argument("--refreshments", type=NONNEG, default=None, help="הוצאות כיבוד קל במקום העיסוק — 2(1)")
+    p.add_argument("--gift", type=NONNEG, action="append", help="סך המתנות שניתנו לאדם אחד בשנה (בישראל); אפשר כמה — 2(4)")
+    p.add_argument("--mobile", type=NONNEG, default=None, help="הוצאות טלפון נייד — 2ב(ג)")
+    p.add_argument("--mobile-employment", action="store_true", help="הנייד בייצור הכנסת עבודה — 2ב(ג)(3)")
+    p.add_argument("--landline", type=NONNEG, default=None, help="הוצאות טלפון קווי בבית — 2ב(א)")
+    p.add_argument("--home-main-business", action="store_true", help="הבית משמש עיקר העסק (הוכח) — 2ב(א)")
+    p.add_argument("--landline-months", type=NONNEG, default=12, help="חודשים שבהם הבית שימש עיקר העסק — 2ב(א1)")
+    p.add_argument("--car-expenses", type=NONNEG, default=None, help="הוצאות החזקת רכב שנתיות (כולל פחת) — תקנות רכב 2")
+    p.add_argument("--usage-value", type=NONNEG, default=None, help="שווי שימוש שנתי ברכב")
+    p.add_argument("--car-type", choices=list(CAR_RATES), default="regular")
+    year_arg(p, "שנת מס (סכומים מתואמים 2024–2027)")
+    p.set_defaults(fn=cmd_expenses)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:
