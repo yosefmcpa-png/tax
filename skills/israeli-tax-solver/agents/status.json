@@ -184,7 +184,8 @@
  "D03-F05": {
   "wave": 4,
   "card": "roles/D03-F05-self-employed-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:18:17Z"
  },
  "D03-F06": {
   "wave": 4,
