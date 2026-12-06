@@ -346,8 +346,9 @@
  "D05-F06": {
   "wave": 4,
   "card": "roles/D05-F06-retirement-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:05:25Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:05:25Z",
+  "done_at": "2026-12-06T17:08:42Z"
  },
  "D05-F07": {
   "wave": 5,
