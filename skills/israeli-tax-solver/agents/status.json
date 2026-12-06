@@ -1233,8 +1233,9 @@
  "D18-F02": {
   "wave": 3,
   "card": "roles/D18-F02-vat-special-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:04:49Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:04:49Z",
+  "done_at": "2026-12-06T09:07:54Z"
  },
  "D18-F03": {
   "wave": 2,
