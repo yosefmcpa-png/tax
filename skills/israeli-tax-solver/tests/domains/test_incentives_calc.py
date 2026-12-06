@@ -206,13 +206,11 @@ def test_s3_rollover_requires_signing_date_and_gain():
 
 
 # ── ממצאי ביקורת (באגים אפשריים) — xfail עד להחלטה/תיקון; ראו agents/out/D24/F06-report.md ──
-@pytest.mark.xfail(reason="F06-1: תקרת 4M ב-2(ג) אינה מצטברת בין השקעות באותה קריאה (כל --inv נבדקת לבד)", strict=True)
 def test_s2c_cap_cumulative_across_investments_same_company():
     # 2(ג): "בהפחתת השקעות אחרות ... באותה חברת מו"פ שניתן בשלהן זיכוי" — 3M+3M → בסיס מקסימלי 4M → 1,000,000
     assert credit("--inv", "3000000:2025-06-01", "--inv", "3000000:2025-07-01")["credit_total"] == A(1000000)
 
 
-@pytest.mark.xfail(reason="F06-2: השקעה מחוץ לתקופת הוראת השעה מקבלת זיכוי אף שהאזהרה אומרת 'אינה מזכה'", strict=True)
 def test_s2b1_investment_outside_temporary_period_gets_no_credit():
     # 2(ב)(1): השקעה "בתקופת הוראת השעה" בלבד — 1.1.2027 אינה מזכה → זיכוי 0
     assert credit("--inv", "1000000:2027-01-01")["credit_total"] == 0

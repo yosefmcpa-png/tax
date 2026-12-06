@@ -5294,6 +5294,19 @@ def zero_service_calc(nonres, abroad, il_activity, dual, customs_value, il_prope
         elif customs_value is None:
             missing.append("`--customs-value` — האם תמורת השירות מהווה חלק מערך הטובין לפי סעיפים 129–133ט לפקודת המכס?")
     # נכס בישראל (תקנה 12א(א)) — חריגים: ערך מכס / 12א(ב)(1)–(3)
+    if il_property is True and customs_value is not True:
+        if reg12a_b is True:
+            pass
+        elif reg12a_b is False and customs_value is False:
+            fails.append("שירות לגבי נכס בישראל ללא חריג (תקנה 12א(א); חריגי 12א(ב) לא הוכחו)")
+        else:
+            if reg12a_b is None:
+                missing.append("`--reg12a-b-exception` — האם הנכס כלי שיט/טיס/קיבול, או מטרת השירות יצוא הטובין שיצאו בפועל, או דלק שיצא בפועל (תקנה 12א(ב)(1)–(3))?")
+            if customs_value is None and not any("--customs-value" in m for m in missing):
+                missing.append("`--customs-value` — האם תמורת השירות מהווה חלק מערך הטובין לפי סעיפים 129–133ט לפקודת המכס?")
+    return {"status": _verdict(fails, missing), "fails": fails, "missing": missing}
+
+
 # ── D25-F05: מתנות וירושות במשפחה — סיווג קרבה, פטורים, רציפות מחיר/יום רכישה (97(א)(5), 88; 62, 4, 4א, 26, 29, 37, 46, 49ו; תקנות מס רכישה 1, 20, 21) ──
 # טבלת קרבה. לכל יחס: (תווית, קרוב לעניין 97 לפקודה = פסקאות (1)-(2) להגדרה "קרוב" בסעיף 88,
 #                        קרוב לעניין 62 לחוק מיסוי מקרקעין = פסקאות (1)-(2) להגדרה בסעיף 1 [True/False/"sibling" = בתנאי 62(א) סיפא],
@@ -5569,19 +5582,6 @@ def cmd_family_transfer(a) -> dict:
     if r["missing_facts"]:
         md += "\n\n**עובדות חסרות — יש לשאול את הלקוח (אין לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
     return {"result": r, "markdown": md}
-
-
-    if il_property is True and customs_value is not True:
-        if reg12a_b is True:
-            pass
-        elif reg12a_b is False and customs_value is False:
-            fails.append("שירות לגבי נכס בישראל ללא חריג (תקנה 12א(א); חריגי 12א(ב) לא הוכחו)")
-        else:
-            if reg12a_b is None:
-                missing.append("`--reg12a-b-exception` — האם הנכס כלי שיט/טיס/קיבול, או מטרת השירות יצוא הטובין שיצאו בפועל, או דלק שיצא בפועל (תקנה 12א(ב)(1)–(3))?")
-            if customs_value is None and not any("--customs-value" in m for m in missing):
-                missing.append("`--customs-value` — האם תמורת השירות מהווה חלק מערך הטובין לפי סעיפים 129–133ט לפקודת המכס?")
-    return {"status": _verdict(fails, missing), "fails": fails, "missing": missing}
 
 
 def eilat_vat_calc(kind: str, f: dict) -> dict:
@@ -5979,11 +5979,15 @@ def cmd_angels(a) -> dict:
     if a.mode == "credit":
         cap_const = P["s2_max_investment_per_rd_company"]
         rows_inv, tot_q, tot_credit, tot_surtax_add = [], 0.0, 0.0, 0.0
+        cum_prev = 0.0                                                      # השקעות קודמות באותה קריאה — מניחים אותה חברת מו"פ (לחברות שונות: להריץ בנפרד)
         for v in invs:
             q = max(0.0, v["amount"] - a.received)                          # 2(ו): סכומים שהתקבלו מהחברה מופחתים מההשקעה המזכה
-            mx = max(0.0, cap_const - v["prior"])                           # 2(ג) "סכום ההשקעה המרבי": 4 מ' פחות השקעות קודמות
+            if not (start <= v["date"] <= end):
+                q = 0.0                                                     # 2(ב)(1): רק השקעה בתקופת הוראת השעה מזכה
+            mx = max(0.0, cap_const - v["prior"] - cum_prev)                # 2(ג) "סכום ההשקעה המרבי": 4 מ' פחות השקעות קודמות (כולל קודמות באותה קריאה)
             base = min(q, mx)                                               # 2(ג): הנמוך מבין ההשקעה המזכה והמרבית
             credit = base * rate                                            # 2(ג): × שיעור מס רווח הון
+            cum_prev += base
             v["q"], v["max"], v["base"], v["credit"] = q, mx, base, credit
             tot_q += q; tot_credit += credit
             hold_end = _add_months(v["date"], 12 * P["s2_holding_years_from_investment"])   # 2(א) "תקופת ההטבה": מתחילת שנת ההשקעה עד תום 3 שנים
@@ -6041,11 +6045,13 @@ def cmd_angels(a) -> dict:
         hi = _add_months(sign, P["s3_window_months_after_signing"])        # 3(ב): 12 חודשים אחרי
         pool = max(0.0, a.real_gain)                                        # 3(ג): סך הניכוי ≤ רווח ההון הריאלי
         rows_inv, tot_ded = [], 0.0
+        cum_prev = 0.0                                                      # מניחים אותה חברת מו"פ לכל ה-inv בקריאה
         for v in invs:
             in_win = lo <= v["date"] <= hi
-            cap = max(0.0, P["s3_max_investment_per_rd_company"] - v["prior"])   # 3(ג)(2): 5.5 מ' פחות קודמות
+            cap = max(0.0, P["s3_max_investment_per_rd_company"] - v["prior"] - cum_prev)   # 3(ג)(2): 5.5 מ' פחות קודמות
             per = min(v["amount"], cap)                                     # 3(ג): הנמוך מבין המזומן ל-5.5 מ'
             ded = min(per, pool) if in_win else 0.0
+            cum_prev += ded
             pool -= ded; tot_ded += ded
             v.update({"in_window": in_win, "per_cap": per, "deduction": ded, "min_hold_until": str(_add_months(v["date"], P["s3_min_holding_months"]))})
             rows_inv.append(v)

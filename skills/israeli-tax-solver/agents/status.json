@@ -1785,8 +1785,9 @@
  "D24-F06": {
   "wave": 4,
   "card": "roles/D24-F06-incentives-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:20:39Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:20:39Z",
+  "done_at": "2026-12-06T22:31:05Z"
  },
  "D24-F07": {
   "wave": 5,
@@ -1860,8 +1861,9 @@
  "D25-F06": {
   "wave": 4,
   "card": "roles/D25-F06-family-wealth-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:23:54Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:23:54Z",
+  "done_at": "2026-12-06T22:31:05Z"
  },
  "D25-F07": {
   "wave": 5,
