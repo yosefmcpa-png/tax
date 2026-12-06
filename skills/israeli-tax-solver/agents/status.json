@@ -1090,8 +1090,9 @@
  "D16-F02": {
   "wave": 3,
   "card": "roles/D16-F02-withholding-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:04:49Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:04:49Z",
+  "done_at": "2026-12-06T09:08:23Z"
  },
  "D16-F03": {
   "wave": 2,
@@ -1161,8 +1162,9 @@
  "D17-F02": {
   "wave": 3,
   "card": "roles/D17-F02-vat-core-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:04:49Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:04:49Z",
+  "done_at": "2026-12-06T09:08:23Z"
  },
  "D17-F03": {
   "wave": 2,
