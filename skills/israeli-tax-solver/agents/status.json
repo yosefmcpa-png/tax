@@ -423,8 +423,9 @@
  "D06-F06": {
   "wave": 4,
   "card": "roles/D06-F06-capital-markets-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:11:34Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:11:34Z",
+  "done_at": "2026-12-06T17:15:20Z"
  },
  "D06-F07": {
   "wave": 5,
