@@ -573,8 +573,9 @@
  "D08-F06": {
   "wave": 4,
   "card": "roles/D08-F06-controlling-shareholders-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:12:51Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:12:51Z",
+  "done_at": "2026-12-06T17:16:08Z"
  },
  "D08-F07": {
   "wave": 5,
