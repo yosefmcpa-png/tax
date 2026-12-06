@@ -47,7 +47,8 @@
  "D01-F07": {
   "wave": 5,
   "card": "roles/D01-F07-individuals-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:39:48Z"
  },
  "D01-F08": {
   "wave": 6,
@@ -124,7 +125,8 @@
  "D02-F07": {
   "wave": 5,
   "card": "roles/D02-F07-employment-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:39:48Z"
  },
  "D02-F08": {
   "wave": 6,
@@ -201,7 +203,8 @@
  "D03-F07": {
   "wave": 5,
   "card": "roles/D03-F07-self-employed-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:39:48Z"
  },
  "D03-F08": {
   "wave": 6,
@@ -276,7 +279,8 @@
  "D04-F07": {
   "wave": 5,
   "card": "roles/D04-F07-pension-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:39:48Z"
  },
  "D04-F08": {
   "wave": 6,
