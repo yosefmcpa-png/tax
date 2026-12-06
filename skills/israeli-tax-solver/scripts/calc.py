@@ -5361,7 +5361,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--gain", type=SIGNED, default=None, help="שבח מחושב (calc.py shevach) — יוכפל ביחס החלק החייב")
     for f_, h_ in (("resident", "49א(א): המוכר תושב ישראל (--no-resident = תושב חוץ)"), ("foreign-cert", "49א(א): תושב חוץ המציא אישור שלטונות המס שאין לו דירה"),
                    ("all-rights", "49א(א): נמכרות כל זכויות המוכר בדירה"), ("request-in-declaration", "49א(א): הוגשה/תוגש בקשה במועד הצהרת 73"),
-                   ("qualifying", "דירת מגורים מזכה (סעיף 1)"), ("received-by-gift", "49ו: הדירה (או 50% ממחירה) התקבלה במתנה"),
+                   ("qualifying", "דירת מגורים מזכה (סעיף 1)"), ("received-by-gift", "49ו: הדירה (או 50%% ממחירה) התקבלה במתנה"),
                    ("lived-regularly", "49ו: שימשה דרך קבע למגורי המוכר"), ("prior-49g-applied", "single: חזקת 49ג כבר הוחלה במכירה פטורה אחרת (סיפת 49ב(2))"),
                    ("decedent-exempt", "inherit*: אילו מכר המוריש בחייו — היה פטור"), ("public-institution", "inherit-public: המוכר מוסד ציבורי"),
                    ("pi-annual-report", "inherit-public: דין וחשבון שנתי"), ("pi-proceeds-used", "inherit-public: כל התמורה למטרות ציבוריות באישור רו\"ח"),

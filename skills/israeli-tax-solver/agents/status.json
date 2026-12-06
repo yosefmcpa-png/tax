@@ -1484,8 +1484,9 @@
  "D20-F06": {
   "wave": 4,
   "card": "roles/D20-F06-real-estate-exemptions-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:07:17Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:07:17Z",
+  "done_at": "2026-12-06T22:12:13Z"
  },
  "D20-F07": {
   "wave": 5,
