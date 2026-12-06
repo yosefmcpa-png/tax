@@ -1019,7 +1019,8 @@
  "D15-F02": {
   "wave": 3,
   "card": "roles/D15-F02-treaties-ftc-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:04:49Z"
  },
  "D15-F03": {
   "wave": 2,
@@ -1088,7 +1089,8 @@
  "D16-F02": {
   "wave": 3,
   "card": "roles/D16-F02-withholding-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:04:49Z"
  },
  "D16-F03": {
   "wave": 2,
@@ -1158,7 +1160,8 @@
  "D17-F02": {
   "wave": 3,
   "card": "roles/D17-F02-vat-core-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:04:49Z"
  },
  "D17-F03": {
   "wave": 2,
@@ -1229,7 +1232,8 @@
  "D18-F02": {
   "wave": 3,
   "card": "roles/D18-F02-vat-special-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:04:49Z"
  },
  "D18-F03": {
   "wave": 2,
