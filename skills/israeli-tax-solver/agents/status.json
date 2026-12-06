@@ -641,7 +641,8 @@
  "D09-F05": {
   "wave": 4,
   "card": "roles/D09-F05-retained-profits-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:15:25Z"
  },
  "D09-F06": {
   "wave": 4,
@@ -713,7 +714,8 @@
  "D10-F05": {
   "wave": 4,
   "card": "roles/D10-F05-companies-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:15:25Z"
  },
  "D10-F06": {
   "wave": 4,
