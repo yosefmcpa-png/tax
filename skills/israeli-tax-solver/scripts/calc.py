@@ -3904,6 +3904,241 @@ def cmd_foreign_entities(a) -> dict:
     return {"result": r, "markdown": md + "\n\n" + foot}
 
 
+# ── מע"מ מיוחד: שיעור אפס / פטור / אילת / פינוי-בינוי (D18-F05) ─────────────
+def _judge(conds: list) -> tuple[list, list]:
+    """conds: (flag, value, wanted, fail_msg, question). ערך None = עובדה חסרה (לא מנחשים)."""
+    fails, missing = [], []
+    for flag, val, want, fail_msg, q in conds:
+        if val is None:
+            missing.append(f"`{flag}` — {q}")
+        elif val != want:
+            fails.append(fail_msg)
+    return fails, missing
+
+
+def _verdict(fails: list, missing: list) -> str:
+    # תנאי שנכשל קובע גם כשעובדות אחרות חסרות; חסרה עובדה ואין כשל — לא קובעים
+    return "no" if fails else ("unknown" if missing else "yes")
+
+
+def vat_treatment_calc(net: float, input_vat: float, rate: float) -> dict:
+    """השוואת חייב / שיעור אפס / פטור על אותה עסקה (מחיר בלי מע"מ + מס תשומות שנצבר בגינה).
+    חייב: מס עסקאות = net×rate (סעיף 2). אפס: מס עסקאות 0, ותשומות מנוכות — דינו כחייב (30(ב)).
+    פטור: מס עסקאות 0, ותשומות אינן מנוכות (41). תוצאה שלילית = עודף תשומות (החזר — סעיף 39)."""
+    out = {}
+    for cat in ("taxable", "zero", "exempt"):
+        o = net * rate if cat == "taxable" else 0.0
+        d = 0.0 if cat == "exempt" else input_vat          # 41 לעומת 30(ב)
+        out[cat] = {"output_vat": o, "deductible_input": d, "net_vat": o - d}
+    out["cost_of_exempt_vs_zero"] = input_vat  # 41 מול 30(ב): תשומות שאינן מנוכות בפטור
+    return {"net": net, "input_vat": input_vat, "rate": rate, "cats": out}
+
+
+def zero_service_calc(nonres, abroad, il_activity, dual, customs_value, il_property, reg12a_b, visiting, excluded) -> dict:
+    """שיעור אפס לשירות לתושב חוץ — 30(א)(5), 30(ג), תקנה 12א(א),(ב),(ג). כל הארגומנטים: True/False/None (None = לא ידוע)."""
+    conds = [
+        ("--recipient-nonresident", nonres, True, "הלקוח אינו 'תושב חוץ' לפי סעיף 1 (30(א)(5))", "האם הלקוח תושב חוץ (יחיד היושב דרך קבע בחו\"ל / תאגיד שנרשם או התאגד רק מחוץ לישראל — סעיף 1)?"),
+        ("--recipient-abroad", abroad, True, "הלקוח אינו 'נמצא מחוץ לישראל' (30(ג))", "האם הלקוח נמצא מחוץ לישראל בעת מתן השירות?"),
+        ("--recipient-il-activity", il_activity, False, "ללקוח יש עסקים או פעילות בישראל (30(ג))", "האם יש ללקוח עסקים או פעילות בישראל?"),
+        ("--visiting-nonresident", visiting, False, "נושא ההסכם הוא שירות לתושב חוץ אחר בעת שהותו בישראל, ואינו מסוג 30(א)(8)/תקנה 12(ב) (תקנה 12א(ג))", "האם נושא ההסכם הוא שירות לתושב חוץ אחר בעת שהותו בישראל?"),
+        ("--excluded-service", excluded, False, "השירות הוחרג בקביעת שר האוצר (30(א)(5), רישה)", "האם השירות הוחרג בצו/קביעה של שר האוצר לפי 30(א)(5)? (הצו אינו בספרייה — יש לאמת)"),
+    ]
+    fails, missing = _judge(conds)
+    if dual is None:
+        missing.append("`--dual-beneficiary` — האם נושא ההסכם הוא מתן השירות בפועל גם לתושב ישראל בישראל / לשותפות שרוב הזכויות בה לתושבי ישראל / לחברה תושבת ישראל?")
+    if il_property is None:
+        missing.append("`--il-property` — האם השירות ניתן לגבי נכס המצוי בישראל?")
+    # מוטב כפול (30(א)(5) סיפא) — חריג: תמורה שהיא חלק מערך הטובין (סעיפים 129–133ט לפקודת המכס)
+    if dual is True:
+        if customs_value is False:
+            fails.append("מוטב כפול: השירות ניתן גם לתושב ישראל/חברה תושבת ישראל ותמורתו אינה חלק מערך הטובין (30(א)(5), סיפא)")
+        elif customs_value is None:
+            missing.append("`--customs-value` — האם תמורת השירות מהווה חלק מערך הטובין לפי סעיפים 129–133ט לפקודת המכס?")
+    # נכס בישראל (תקנה 12א(א)) — חריגים: ערך מכס / 12א(ב)(1)–(3)
+    if il_property is True and customs_value is not True:
+        if reg12a_b is True:
+            pass
+        elif reg12a_b is False and customs_value is False:
+            fails.append("שירות לגבי נכס בישראל ללא חריג (תקנה 12א(א); חריגי 12א(ב) לא הוכחו)")
+        else:
+            if reg12a_b is None:
+                missing.append("`--reg12a-b-exception` — האם הנכס כלי שיט/טיס/קיבול, או מטרת השירות יצוא הטובין שיצאו בפועל, או דלק שיצא בפועל (תקנה 12א(ב)(1)–(3))?")
+            if customs_value is None and not any("--customs-value" in m for m in missing):
+                missing.append("`--customs-value` — האם תמורת השירות מהווה חלק מערך הטובין לפי סעיפים 129–133ט לפקודת המכס?")
+    return {"status": _verdict(fails, missing), "fails": fails, "missing": missing}
+
+
+def eilat_vat_calc(kind: str, f: dict) -> dict:
+    """הקלות מע"מ באילת — סעיף 5(א)–(ה) לחוק אזור סחר חפשי באילת. f: עובדות True/False/None."""
+    sched2 = f.get("second_schedule")
+    if kind == "import":                                       # 5(א)
+        conds = [("--for-eilat-use", f.get("for_eilat_use"), True, "היבוא אינו לשם מכירה לצריכה/שימוש באזור אילת (5(א))", "האם הטובין מיובאים לאזור אילת לשם מכירתם לצריכה בו או לשימוש בו?"),
+                 ("--second-schedule", sched2, False, "הטובין בתוספת השנייה — אין פטור (5(א))", "האם הטובין מפורטים בתוספת השנייה? (התוספת אינה בספרייה — יש לאמת)")]
+        res, ref = "exempt", "5(א)"
+    elif kind == "sale-to-eilat":                              # 5(ב)
+        conds = [("--seller-resident", f.get("seller_resident"), False, "המוכר תושב אזור אילת (5(ב) דורש מוכר שאינו תושב)", "האם המוכר תושב אזור אילת?"),
+                 ("--buyer-resident", f.get("buyer_resident"), True, "הקונה אינו עוסק תושב אזור אילת (5(ב))", "האם הקונה עוסק תושב אזור אילת (סעיף 1: יחיד — מגורים קבועים באילת 3 חודשים רצופים; תאגיד — עסק באילת ורישום כעוסק באילת)?"),
+                 ("--for-eilat-business", f.get("for_eilat_business"), True, "הרכישה אינה לצורך עסקו של הקונה באזור אילת (5(ב))", "האם הרכישה לצורך עסקו של הקונה באזור אילת?"),
+                 ("--zero-invoice-misuse", f.get("zero_invoice_misuse"), False, "הוצגה חשבונית אפס בכניסה לאילת בלי הטובין (5(ב), סיפת התנאי)", "האם תוצג/הוצגה חשבונית אפס בכניסה לאילת בלי שהטובין עם מציג החשבונית?")]
+        if sched2 is True and f.get("taxi") is True:
+            pass
+        else:
+            conds.append(("--second-schedule", sched2, False, "הטובין בתוספת השנייה (5(ב); חריג רק למונית)", "האם הטובין מפורטים בתוספת השנייה? (התוספת אינה בספרייה — יש לאמת)"))
+            if sched2 is True:
+                conds.append(("--taxi", f.get("taxi"), True, "הטובין בתוספת השנייה והם אינם מונית (5(ב))", "האם הטובין מונית כמשמעותה בתקנות התעבורה?"))
+        res, ref = "zero", "5(ב)"
+    elif kind == "sale-in-eilat":                              # 5(ג)
+        conds = [("--seller-resident", f.get("seller_resident"), True, "המוכר אינו עוסק תושב אזור אילת (5(ג))", "האם המוכר עוסק תושב אזור אילת?"),
+                 ("--goods-in-eilat", f.get("goods_in_eilat"), True, "הטובין אינם מצויים באזור אילת (5(ג))", "האם הטובין מצויים באזור אילת בעת המכירה?"),
+                 ("--for-eilat-use", f.get("for_eilat_use"), True, "הטובין אינם לצריכה/שימוש באזור אילת (5(ג))", "האם הטובין לצריכה באזור אילת או לשימוש בו?"),
+                 ("--second-schedule", sched2, False, "הטובין בתוספת השנייה — אין פטור (5(ג))", "האם הטובין מפורטים בתוספת השנייה? (התוספת אינה בספרייה — יש לאמת)")]
+        res, ref = "exempt", "5(ג)"
+    elif kind == "real-estate":                                # 5(ד)
+        conds = [("--property-in-eilat", f.get("property_in_eilat"), True, "המקרקעין אינם באזור אילת (5(ד))", "האם המקרקעין מצויים באזור אילת?")]
+        if f.get("association") is True:
+            conds.append(("--all-association-in-eilat", f.get("all_association_in_eilat"), True, "פעולה באיגוד מקרקעין — לא כל מקרקעי האיגוד באזור אילת (5(ד), סיפא)", "האם כל מקרקעי האיגוד מצויים באזור אילת?"))
+        elif f.get("association") is None:
+            conds.append(("--association", None, True, "", "האם המכירה היא פעולה באיגוד מקרקעין?"))
+        res, ref = "exempt", "5(ד)"
+    elif kind == "service":                                    # 5(ה)
+        conds = [("--provider-resident", f.get("provider_resident"), True, "נותן השירות אינו תושב אזור אילת (5(ה))", "האם נותן השירות תושב אזור אילת?"),
+                 ("--service-in-eilat", f.get("service_in_eilat"), True, "השירות אינו ניתן באזור אילת (5(ה))", "האם השירות ניתן באזור אילת?")]
+        rel = f.get("relates_to")
+        if rel == "sale":
+            conds.append(("--subject-in-eilat", f.get("subject_in_eilat"), True, "שירות המתייחס לעסקת מכר — הנכס אינו באזור אילת (5(ה))", "האם הנכס נושא עסקת המכר מצוי באזור אילת?"))
+        elif rel == "event":
+            conds.append(("--subject-in-eilat", f.get("subject_in_eilat"), True, "שירות המתייחס לאירוע — האירוע אינו מתקיים באזור אילת (5(ה))", "האם האירוע מתקיים באזור אילת?"))
+        res, ref = "exempt", "5(ה)"
+    else:
+        raise SystemExit(f"סוג עסקה לא מוכר: {kind}")
+    fails, missing = _judge(conds)
+    v = _verdict(fails, missing)
+    return {"status": v, "result": res if v == "yes" else None, "ref": ref, "fails": fails, "missing": missing}
+
+
+def eilat_credit_calc(year: int, eilat_income: float, other_income: float, months: int, consecutive12, full_year) -> dict:
+    """זיכוי תושב אילת — סעיף 11(א),(ב) לחוק אזור סחר חפשי באילת: 10% מהכנסה מיגיעה אישית שהופקה באילת/חבל אילות,
+    עד תקרה (tax_data.eilat_law), ולא יותר מהמס על אותה הכנסה כשהיא בשלב הגבוה ביותר בסולם (stacked_tax מעל other_income)."""
+    E = DATA["eilat_law"]
+    ceil = E["credit_ceiling_by_year"].get(str(year))
+    if ceil is None:
+        raise SystemExit(f"אין תקרה לשנת {year} ב-tax_data.json (eilat_law.credit_ceiling_by_year) — סעיף 11(ג): הסכום מתואם; יש לאתר את הסכום המתואם")
+    missing, notes = [], []
+    partial = months < 12 or full_year is False
+    eligible = True
+    if full_year is None and months >= 12:
+        full_year = True
+    if partial:
+        if consecutive12 is None:
+            eligible = None
+            missing.append("`--consecutive-12` — האם היה תושב אילת 12 חודשים רצופים לפחות (11(ב))?")
+        elif consecutive12 is False:
+            eligible = False
+        notes.append("11(ב): הזיכוי לתקופת התושבות בלבד. הסעיף אינו קובע אם התקרה מוקטנת יחסית — מוצג חישוב עם תקרה מלאה וחלופה עם תקרה יחסית (חודשים/12); 🟡 יש לאמת.")
+    eligible_income = min(eilat_income, ceil)
+    yp = year_params(year)
+    cap_tax = stacked_tax(other_income, eligible_income, yp["brackets"])
+    credit = min(E["credit_rate"] * eligible_income, cap_tax) if eligible else 0.0
+    alt = None
+    if partial and eligible:
+        c2 = ceil * months / 12
+        ei2 = min(eilat_income, c2)
+        alt = min(E["credit_rate"] * ei2, stacked_tax(other_income, ei2, yp["brackets"]))
+    notes.append("11(א): מי שזכאי לזיכוי זה אינו זכאי להנחה לפי סעיף 11 לפקודה. ההכנסה חייבת להיות מיגיעה אישית ושנצמחה/הופקה באזור אילת או חבל אילות — אימות עובדתי.")
+    return {"year": year, "ceiling": ceil, "rate": E["credit_rate"], "eilat_income": eilat_income, "eligible_income": eligible_income,
+            "cap_tax_top_layer": cap_tax, "eligible": eligible, "credit": credit, "credit_prorated_ceiling": alt,
+            "missing": missing, "notes": notes}
+
+
+def redevelopment_zero_calc(price: float, ceiling: float, rate: float) -> dict:
+    """31א(ב): המס על חלק המחיר שאינו עולה על תקרת השווי — בשיעור אפס; העודף חייב בשיעור הרגיל (סעיף 2)."""
+    zero_part = min(price, ceiling)
+    excess = max(0.0, price - ceiling)
+    return {"price": price, "ceiling": ceiling, "zero_part": zero_part, "taxable_part": excess, "vat": excess * rate, "rate": rate}
+
+
+def redevelopment_ceiling(sold_value, added_rights, v120, v150, additions) -> float | None:
+    """תקרת השווי — 49כב(א)(1) לחוק מיסוי מקרקעין: הגבוה מבין (1) 150%×(שווי הנמכרת − זכויות בנייה נוספות), (2) שווי דירה 120 מ"ר, (3) שווי דירה ב-150% משטח הנמכרת (עד 200 מ"ר); בתוספת שכירות/הוצאות."""
+    if sold_value is None or v120 is None or v150 is None:
+        return None
+    return max(1.5 * (sold_value - (added_rights or 0.0)), v120, v150) + additions
+
+
+def cmd_vat_special(a) -> dict:
+    yn = {True: "כן", False: "לא", None: "לא ידוע"}
+    rate = a.rate if a.rate is not None else DATA["vat"]["rate"]
+    md, res = "", {}
+    def facts_md(r, ok_txt, no_txt):
+        t = {"yes": ok_txt, "no": no_txt, "unknown": "לא ניתן לקבוע — חסרות עובדות"}[r["status"]]
+        s = f"**מסקנה: {t}**"
+        if r["fails"]:
+            s += "\n\nתנאים שלא מתקיימים:\n" + "\n".join(f"- {x}" for x in r["fails"])
+        if r["missing"]:
+            s += "\n\n**עובדות חסרות — יש לשאול את הלקוח (אין לנחש):**\n" + "\n".join(f"- {x}" for x in r["missing"])
+        return s
+    if a.mode == "treatment":
+        if a.net is None or a.input_vat is None:
+            raise SystemExit("--mode treatment דורש --net ו---input-vat")
+        r = vat_treatment_calc(a.net, a.input_vat, rate)
+        c = r["cats"]
+        rows = [(f"מחיר העסקה (ללא מע\"מ)", ils(a.net)), ("מס תשומות בגין העסקה", ils(a.input_vat)), ("שיעור מע\"מ (סעיף 2)", pct(rate))]
+        for k, lbl, ref in (("taxable", "חייב", "סעיף 2"), ("zero", "שיעור אפס", "30(א),(ב)"), ("exempt", "פטור", "31, 41")):
+            rows.append((f"**{lbl}** ({ref}) — מס עסקאות / תשומות מנוכות / נטו", f"{ils(c[k]['output_vat'])} / {ils(c[k]['deductible_input'])} / **{ils(c[k]['net_vat'])}**"))
+        rows.append(("עלות הפטור מול אפס (תשומות שאינן מנוכות — 41 מול 30(ב))", ils(c["cost_of_exempt_vs_zero"])))
+        md = table(rows, "מע\"מ — חייב / אפס / פטור") + "\n\n_נטו שלילי = עודף תשומות (סעיף 39). תשומות מעורבות (עסקאות חייבות ופטורות) — חישוב יחסי, מחוץ לפקודה זו._"
+        res = r
+    elif a.mode == "zero-service":
+        r = zero_service_calc(a.recipient_nonresident, a.recipient_abroad, a.recipient_il_activity, a.dual_beneficiary, a.customs_value,
+                              a.il_property, a.reg12a_b_exception, a.visiting_nonresident, a.excluded_service)
+        md = "### שיעור אפס לשירות לתושב חוץ — 30(א)(5)\n\n" + facts_md(r, "חל שיעור אפס לפי 30(א)(5) (בכפוף לתיעוד תקנה 12(א): מחיר/דרך תשלום/מטבע בספרים והסכם בכתב)", "אין שיעור אפס לפי 30(א)(5)")
+        md += "\n\n_`lookup.py vat 30` ; `lookup.py vat_regs 12א`. פסיקה בעניין 'פעילות בישראל'/מוטב כפול — יש לאמת._"
+        res = r
+    elif a.mode == "eilat-vat":
+        if not a.kind:
+            raise SystemExit("--mode eilat-vat דורש --kind")
+        f = dict(second_schedule=a.second_schedule, for_eilat_use=a.for_eilat_use, seller_resident=a.seller_resident, buyer_resident=a.buyer_resident,
+                 for_eilat_business=a.for_eilat_business, zero_invoice_misuse=a.zero_invoice_misuse, taxi=a.taxi, goods_in_eilat=a.goods_in_eilat,
+                 property_in_eilat=a.property_in_eilat, association=a.association, all_association_in_eilat=a.all_association_in_eilat,
+                 provider_resident=a.provider_resident, service_in_eilat=a.service_in_eilat, relates_to=a.relates_to, subject_in_eilat=a.subject_in_eilat)
+        r = eilat_vat_calc(a.kind, f)
+        lbl = {"exempt": "פטור ממע\"מ", "zero": "מע\"מ בשיעור אפס"}.get(r["result"], "")
+        md = f"### מע\"מ באילת — סעיף {r['ref']} לחוק אזור סחר חפשי באילת\n\n" + facts_md(r, f"{lbl} (סעיף {r['ref']})", "אין הקלה לפי סעיף 5 — חל הדין הרגיל, בכפוף לצווי סעיף 6 (אינם בספרייה — יש לאמת)")
+        if r["result"] == "exempt":
+            md += "\n\n_פטור = אין ניכוי תשומות (סעיף 41 לחוק מע\"מ)._"
+        elif r["result"] == "zero":
+            md += "\n\n_אפס — דינו כחייב; תשומות מנוכות (30(ב) לחוק מע\"מ)._"
+        res = r
+    elif a.mode == "eilat-credit":
+        if a.eilat_income is None:
+            raise SystemExit("--mode eilat-credit דורש --eilat-income")
+        r = eilat_credit_calc(a.year or DATA_YEAR, a.eilat_income, a.other_income, a.months, a.consecutive_12, a.full_year)
+        rows = [("שנה", str(r["year"])), ("תקרת הכנסה (11(א))", ils(r["ceiling"])), ("הכנסה מיגיעה אישית באילת", ils(r["eilat_income"])),
+                ("הכנסה זכאית (עד התקרה)", ils(r["eligible_income"])), (f"{pct(r['rate'])} מההכנסה הזכאית", ils(r["rate"] * r["eligible_income"])),
+                ("תקרת המס — מס על ההכנסה כשכבה עליונה", ils(r["cap_tax_top_layer"])), ("זכאי", yn[r["eligible"]]),
+                ("**זיכוי**", f"**{ils(r['credit'])}**")]
+        if r["credit_prorated_ceiling"] is not None:
+            rows.append(("חלופה — תקרה יחסית (🟡)", ils(r["credit_prorated_ceiling"])))
+        md = table(rows, "זיכוי תושב אילת — סעיף 11 לחוק אזור סחר חפשי באילת")
+        md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
+        if r["missing"]:
+            md += "\n\n**עובדות חסרות — יש לשאול את הלקוח (אין לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing"])
+        res = r
+    else:  # redevelopment
+        ceiling = a.value_ceiling
+        if ceiling is None:
+            ceiling = redevelopment_ceiling(a.sold_unit_value, a.added_rights_value, a.unit120_value, a.unit150_value, a.ceiling_additions)
+        if a.price is None or ceiling is None:
+            raise SystemExit("--mode redevelopment דורש --price ובנוסף --value-ceiling או (--sold-unit-value, --unit120-value, --unit150-value)")
+        r = redevelopment_zero_calc(a.price, ceiling, rate)
+        md = table([("מחיר (ללא מע\"מ)", ils(r["price"])), ("תקרת השווי (49כב(א)(1) לחוק מיסוי מקרקעין)", ils(r["ceiling"])),
+                    ("חלק בשיעור אפס (31א(ב))", ils(r["zero_part"])), ("חלק חייב", ils(r["taxable_part"])),
+                    (f"**מע\"מ ({pct(rate)})**", f"**{ils(r['vat'])}**")], "פינוי-בינוי — מע\"מ לפי 31א(ב)")
+        md += ("\n\n- הנחה: המחיר נקוב ללא מע\"מ. תוספת 'שכירות והוצאות כרוכות' לתקרה (49כב(א)(1), סיפא) — לפי `--ceiling-additions`; אם נוספת בפועל — לאמת עם המנהל. 🟡"
+               "\n- מחוץ להיקף: 31א(ב1), (ב2), (ג) ו-31ב (תמ\"א 38 — הוראת שעה עד 31.12.2033).")
+        res = r
+    return {"result": res, "markdown": md}
+
+
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
@@ -4464,6 +4699,40 @@ def main(argv: list[str]) -> None:
     p.add_argument("--material", action=TRI, default=None, help="fpc: בעל מניות מהותי (125ב(2))")
     p.add_argument("--tax-paid-net", type=NONNEG, default=None, help="fpc: המס ששולם על הדיבידנד הרעיוני לאחר זיכוי")
     p.set_defaults(fn=cmd_foreign_entities)
+
+    p = sub.add_parser("vat-special", help="מע\"מ מיוחד: חייב/אפס/פטור, שיעור אפס לשירות לתושב חוץ (30(א)(5)), אילת (5 לחוק אילת; זיכוי 11), פינוי-בינוי 31א(ב)")
+    p.add_argument("--mode", choices=["treatment", "zero-service", "eilat-vat", "eilat-credit", "redevelopment"], required=True)
+    TRI = argparse.BooleanOptionalAction
+    p.add_argument("--rate", type=RATE, default=None, help="שיעור מע\"מ (ברירת מחדל: tax_data vat.rate)")
+    p.add_argument("--net", type=NONNEG, default=None, help="treatment: מחיר העסקה ללא מע\"מ")
+    p.add_argument("--input-vat", type=NONNEG, default=None, help="treatment: מס תשומות בגין העסקה")
+    for f_, h_ in (("recipient-nonresident", "הלקוח תושב חוץ (סעיף 1)"), ("recipient-abroad", "הלקוח נמצא מחוץ לישראל (30(ג))"),
+                   ("recipient-il-activity", "ללקוח עסקים/פעילות בישראל (30(ג))"), ("dual-beneficiary", "מוטב כפול (30(א)(5) סיפא)"),
+                   ("customs-value", "התמורה חלק מערך הטובין (129–133ט לפקודת המכס)"), ("il-property", "השירות לגבי נכס בישראל (תקנה 12א(א))"),
+                   ("reg12a-b-exception", "חריג תקנה 12א(ב)(1)–(3)"), ("visiting-nonresident", "שירות לתושב חוץ אחר בשהותו בישראל (תקנה 12א(ג))"),
+                   ("excluded-service", "השירות הוחרג בקביעת שר האוצר (30(א)(5))")):
+        p.add_argument("--" + f_, action=TRI, default=None, help="zero-service: " + h_)
+    p.add_argument("--kind", choices=["import", "sale-to-eilat", "sale-in-eilat", "real-estate", "service"], default=None, help="eilat-vat: סוג עסקה = סעיף 5(א)/(ב)/(ג)/(ד)/(ה)")
+    for f_, h_ in (("second-schedule", "הטובין בתוספת השנייה"), ("for-eilat-use", "לצריכה/שימוש באילת"), ("seller-resident", "המוכר תושב אזור אילת"),
+                   ("buyer-resident", "הקונה עוסק תושב אזור אילת"), ("for-eilat-business", "לצורך עסק הקונה באילת"),
+                   ("zero-invoice-misuse", "חשבונית אפס הוצגה בכניסה לאילת בלי הטובין"), ("taxi", "הטובין מונית"), ("goods-in-eilat", "הטובין באילת"),
+                   ("property-in-eilat", "המקרקעין באילת"), ("association", "פעולה באיגוד מקרקעין"), ("all-association-in-eilat", "כל מקרקעי האיגוד באילת"),
+                   ("provider-resident", "נותן השירות תושב אזור אילת"), ("service-in-eilat", "השירות ניתן באילת"), ("subject-in-eilat", "הנכס/האירוע באילת")):
+        p.add_argument("--" + f_, action=TRI, default=None, help="eilat-vat: " + h_)
+    p.add_argument("--relates-to", choices=["none", "sale", "event"], default="none", help="eilat-vat service: השירות מתייחס לעסקת מכר/אירוע (5(ה))")
+    p.add_argument("--eilat-income", type=NONNEG, default=None, help="eilat-credit: הכנסה מיגיעה אישית שהופקה באילת/חבל אילות")
+    p.add_argument("--other-income", type=NONNEG, default=0.0, help="eilat-credit: שאר ההכנסה החייבת (ההכנסה מאילת נערמת מעליה)")
+    p.add_argument("--months", type=int, default=12, help="eilat-credit: חודשי תושבות בשנה")
+    p.add_argument("--full-year", action=TRI, default=None, help="eilat-credit: תושב אילת כל שנת המס (11(א))")
+    p.add_argument("--consecutive-12", action=TRI, default=None, help="eilat-credit: תושב אילת 12 חודשים רצופים לפחות (11(ב))")
+    p.add_argument("--year", type=int, default=None, help="eilat-credit: שנת מס (2023–2027)")
+    p.add_argument("--price", type=NONNEG, default=None, help="redevelopment: מחיר הזכות/שירותי הבנייה ללא מע\"מ")
+    p.add_argument("--value-ceiling", type=NONNEG, default=None, help="redevelopment: תקרת השווי (49כב(א)(1) לחוק מיסוי מקרקעין) אם ידועה")
+    p.add_argument("--sold-unit-value", type=NONNEG, default=None); p.add_argument("--added-rights-value", type=NONNEG, default=0.0)
+    p.add_argument("--unit120-value", type=NONNEG, default=None, help="שווי דירה של 120 מ\"ר באותו מתחם")
+    p.add_argument("--unit150-value", type=NONNEG, default=None, help="שווי דירה ב-150%% משטח הנמכרת (עד 200 מ\"ר)")
+    p.add_argument("--ceiling-additions", type=NONNEG, default=0.0, help="תוספת שכירות והוצאות כרוכות (49כב(א)(1) סיפא)")
+    p.set_defaults(fn=cmd_vat_special)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:
