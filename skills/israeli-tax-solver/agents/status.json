@@ -867,13 +867,15 @@
  "D12-F05": {
   "wave": 4,
   "card": "roles/D12-F05-trusts-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:18:29Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:18:29Z",
+  "done_at": "2026-12-06T17:29:06Z"
  },
  "D12-F06": {
   "wave": 4,
   "card": "roles/D12-F06-trusts-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:29:06Z"
  },
  "D12-F07": {
   "wave": 5,

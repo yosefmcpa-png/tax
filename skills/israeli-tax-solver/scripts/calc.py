@@ -3156,6 +3156,240 @@ def cmd_transparent_sale(a) -> dict:
            "64א חלה רק על חברה משפחתית שבקשתה הוגשה לפני כניסת תקנות 64א1 לתוקף — יש לאמת את מעמד החברה._")
     return {"result": r, "markdown": md}
 
+# ── נאמנויות: הכנסת הנאמן 75ו, נאמנות תושבי ישראל 75ז, סיום 75ח (D12-F05) ──
+TRUST_REVOCABLE_CLAUSES = {   # 75ג, הגדרה "נאמנות הדירה" — אחת די
+    1: "אפשרות ביטול/החזרה ליוצר, לבן זוגו, לעיזבונו או לחבר-בני-אדם מוחזק",
+    2: "היוצר או בן זוגו נהנה, או יכול להיות נהנה",
+    3: "נהנה הוא ילד של היוצר שטרם מלאו לו 18 והיוצר/בן זוגו בחיים",
+    4: "נהנה הוא חבר-בני-אדם ש-10%+ מאמצעי השליטה בו בידי היוצר/בן זוגו/ילד קטין (חבר-בני-אדם מוחזק)",
+    5: "הנאמן או מגן הנאמנות הוא היוצר או חבר-בני-אדם מוחזק",
+    6: "הנאמן או המגן הוא קרוב של היוצר (ללא הצדקה מיוחדת שהוכחה למנהל)",
+    7: "ליוצר או לקרובו יכולת לכוון את הנאמן, לתת הוראות, אישורו נדרש או יכולת לבטל/להחליף נאמן",
+    8: "זהות נהנה (או בעל מניות בנהנה תאגיד) אינה ידועה — ללא הוכחה לפקיד השומה",
+    9: "נהנים הוחלפו או נוספו בלי הוראה במסמכי הנאמנות",
+}
+TRUST_CESSATION = {
+    "foreign-beneficiary": ("75ח(ב)", "הנאמנות הפכה לנאמנות נהנה תושב חוץ: לעניין חלק ה' נכסי הנאמן נחשבים כנמכרו ביום הסיום לתושב חוץ (מכירה רעיונית)"),
+    "foreign-creator": ("75ח(ג)", "הנאמנות הפכה לנאמנות יוצר תושב חוץ: חל סעיף 100א ביום הסיום, בשינויים המחויבים"),
+    "creator-died-foreign-beneficiaries": ("75ח(ד)", "אחרון היוצרים שהיה תושב ישראל נפטר וכל הנהנים תושבי חוץ: חל סעיף 75יב"),
+}
+
+
+def _parse_clauses(v):
+    """None=לא נמסר; '' / 'none'/'0' = אין; '1,5' = רשימה. מחזיר list[int] או None."""
+    if v is None:
+        return None
+    v = str(v).strip().lower()
+    if v in ("", "none", "0", "-"):
+        return []
+    out = []
+    for t in v.split(","):
+        t = t.strip()
+        if not t.isdigit() or not 1 <= int(t) <= 9:
+            raise SystemExit(f"--revocable-clauses: ערך לא תקין '{t}' — מספרי פסקאות 1–9 של הגדרת 'נאמנות הדירה' (75ג), או none")
+        out.append(int(t))
+    return sorted(set(out))
+
+
+def trust_income_calc(ordinary: float = 0.0, special: list[tuple[float, float]] | None = None, year: int | None = None,
+                      revocable_clauses=None, affidavit: bool | None = None,
+                      creator_res_creation: bool | None = None, benef_res_creation: bool | None = None,
+                      creator_res_year: bool | None = None, benef_res_year: bool | None = None,
+                      all_creators_deceased: bool = False, testamentary: bool = False,
+                      distributed: float = 0.0, dist_date: date | None = None, report_date: date | None = None,
+                      reported_both: bool | None = None, dist_benef_resident: bool | None = None,
+                      benef_other: float = 0.0, election_75z8: bool = False, single_creator_resident: bool | None = None,
+                      creator_other: float = 0.0, cessation: str | None = None) -> dict:
+    special = special or []
+    notes, missing = [], []
+    yp = year_params(year)
+    yr = yp["year"]
+    max_rate = yp["brackets"][-1]["rate"]                      # 75ו(ד): השיעור המרבי שבסעיף 121(א)
+    spec_total = sum(a for a, _ in special)
+    total = ordinary + spec_total
+    res = {"year": yr, "ordinary": ordinary, "special": special, "total_income": total, "max_rate": max_rate,
+           "notes": notes, "missing_facts": missing}
+
+    # 75ג "נאמנות הדירה" / "בלתי הדירה"
+    if revocable_clauses is None:
+        revocable = None
+        missing.append("אילו מ-9 החלופות בהגדרת 'נאמנות הדירה' (75ג) מתקיימות (--revocable-clauses 1,5 או none) ומה נמסר בתצהיר")
+    elif revocable_clauses:
+        revocable = True
+    elif affidavit is False:
+        revocable = True                                       # 75ג(10): אי-מסירת תצהיר = הדירה
+        notes.append("לא נמסר תצהיר מאושר — נאמנות הדירה מכוח פסקה (10) להגדרה (75ג)")
+    elif affidavit is None:
+        revocable = None
+        missing.append("האם נמסר לפקיד השומה תצהיר מאושר של היוצר והנאמן, בטופס ובמועד שקבע המנהל (75ג, 'נאמנות בלתי הדירה' ופסקה (10)) — בלעדיו הנאמנות הדירה")
+    else:
+        revocable = False
+    res["revocable"] = revocable
+    res["revocable_clauses"] = [{"n": n, "text": TRUST_REVOCABLE_CLAUSES[n]} for n in (revocable_clauses or [])]
+
+    # 75ז(א): נאמנות תושבי ישראל
+    resident = None
+    if testamentary:
+        resident = False
+        notes.append("75ז(א)(3): נאמנות לפי צוואה (75יב) אינה נאמנות תושבי ישראל")
+    elif all_creators_deceased:
+        if benef_res_year is None:
+            missing.append("האם בשנת המס יש נהנה תושב ישראל (נאמנות שכל יוצריה נפטרו) — 75ז(א)(1)")
+        else:
+            resident = bool(benef_res_year)
+    else:
+        need = [("תושבות היוצר במועד היצירה", creator_res_creation), ("תושבות נהנה במועד היצירה", benef_res_creation)]
+        yr_res = None if (creator_res_year is None and benef_res_year is None) else bool(creator_res_year or benef_res_year)
+        need.append(("האם בשנת המס יוצר או נהנה אחד לפחות תושב ישראל", yr_res))
+        for label, val in need:
+            if val is None:
+                missing.append(f"{label} — 75ז(א)(1)")
+        if all(v is not None for _, v in need):
+            resident = bool(creator_res_creation and benef_res_creation and yr_res)
+            if not resident:
+                notes.append("75ז(א)(1) לא מתקיים. ייתכן שחל 75ז(א)(2) (סל שיורי: נאמנות שאינה תושבי חוץ/נהנה תושב חוץ/קרובים) — "
+                             "מותנה בסיווג לפי 75ט, 75י, 75ח1 (מחוץ להיקף מחשבון זה; ראו F01-map)")
+    res["resident_trust"] = resident
+
+    # 75ח: סיום
+    if cessation:
+        sec, txt = TRUST_CESSATION[cessation]
+        res["cessation"] = {"section": sec, "consequence": txt}
+        missing.append("שווי נכסי הנאמן ביום הסיום, מחיר מקורי ותאריכי רכישה — לחישוב רווח ההון/מס יציאה (לא מחושב כאן; 75ח(ב),(ג) מפנים לחלק ה' ו-100א)")
+
+    if resident is not True:
+        res["mode"] = "no-calc"
+        if resident is False and not cessation:
+            notes.append("הכנסת הנאמן אינה מחושבת כאן: הייחוס והמיסוי נקבעים לפי 75ט/75י/75ח1/75יב")
+        return res
+
+    # 75ז(ח): בחירת יוצר כבר שומה
+    if election_75z8:
+        if revocable is False:
+            raise SystemExit("75ז(ח) חל רק על נאמנות הדירה — הנתונים מציינים נאמנות בלתי הדירה")
+        if single_creator_resident is not True:
+            missing.append("האם יש יוצר אחד בלבד (יוצר ובן זוגו תושב ישראל = אחד) והוא תושב ישראל; והוגשה בקשה עם הדוח לשנת היצירה — 75ז(ח)")
+        tax = _trust_attr_tax(creator_other, ordinary, special, yr)
+        res.update(mode="creator-assessee-75z8", creator_tax=tax, total_tax=tax)
+        notes.append("75ז(ח): בר השומה והחיוב הוא היוצר (לא הנאמן); אין מדרגות מרביות 75ו(ד). הבחירה מחייבת לשנים הבאות. חוב מס סופי נגבה גם מנכסי הנאמן")
+        return res
+
+    # הכנסה שחולקה — 75ז(ז)
+    dist_info = None
+    attributed = 0.0
+    if distributed > 0:
+        d = {"distributed": distributed, "conditions": {}}
+        if revocable is not False:
+            d["eligible"] = False if revocable else None
+            d["why"] = "75ז(ז) חל רק על נאמנות בלתי הדירה" + ("" if revocable else " — סיווג לא ידוע")
+        else:
+            conds = {}
+            if dist_date is None:
+                missing.append("מועד החלוקה — 75ז(ז)(1)")
+                conds["1_timing"] = None
+            else:
+                six = date(yr + 1, 6, 30)                       # "תום שישה חודשים מסוף שנת המס"
+                deadline = min(six, report_date) if report_date else six
+                d["deadline"] = deadline.isoformat()
+                conds["1_timing"] = dist_date <= deadline
+                if dist_date == deadline:
+                    notes.append("החלוקה ביום האחרון — בנוסח 'לפני תום' (75ז(ז)(1)); יש לאמת אם יום זה נכלל")
+                if report_date is None:
+                    notes.append("לא הוזן מועד הגשת הדוח — המועד האחרון חושב לפי 6 חודשים מסוף השנה (30.6); אם הדוח הוגש מוקדם יותר, המועד מוקדם")
+            if reported_both is None:
+                missing.append("האם הנאמן דיווח (131) על ההכנסה כמחולקת, הנהנה כלל אותה בדוחו, והוגשה הודעה על הבחירה — 75ז(ז)(2)–(4)")
+            conds["2_4_reporting"] = reported_both
+            if dist_benef_resident is None:
+                missing.append("האם הנהנה שקיבל תושב ישראל — 75ז(ז) (חלוקה 'לנהנה תושב ישראל')")
+            conds["benef_resident"] = dist_benef_resident
+            d["conditions"] = conds
+            vals = list(conds.values())
+            ok_all = False if any(v is False for v in vals) else (None if any(v is None for v in vals) else True)
+            d["eligible"] = ok_all
+            if ok_all:
+                attributed = min(distributed, total)
+                if distributed > total:
+                    notes.append("הסכום שחולק עולה על הכנסת הנאמן — רק עד גובה ההכנסה מיוחס לנהנה לפי 75ז(ז); היתרה אינה בהיקף מחשבון זה")
+                missing.append("האם כתב הנאמנות ייעד את ההכנסה שחולקה לנהנה ממקור מסוים — אחרת הייחוס יחסי לכל מקור (75ז(ז)(5))")
+        dist_info = d
+    res["distribution"] = dist_info
+
+    # 75ז(ז)(5): ייחוס יחסי לכל מקור הכנסה
+    frac = attributed / total if total > 0 else 0.0
+    b_ord, b_spec = ordinary * frac, [(a * frac, r) for a, r in special]
+    t_ord, t_spec = ordinary - b_ord, [(a - a * frac, r) for a, r in special]
+    trustee_tax = t_ord * max_rate + sum(a * r for a, r in t_spec)          # 75ו(ד),(ה)
+    res["trustee_tax"] = trustee_tax
+    res["trustee_ordinary"], res["trustee_special"] = t_ord, t_spec
+    res["trustee_rate_note"] = f"75ו(ד): {pct(max_rate)} (השיעור המרבי שבסעיף 121(א)); 75ו(ה): שיעור מיוחד להכנסה מסוגה ליחיד"
+    benef_tax = 0.0
+    if attributed > 0:
+        benef_tax = _trust_attr_tax(benef_other, b_ord, b_spec, yr)
+        res["beneficiary_attributed"] = attributed
+        res["beneficiary_tax"] = benef_tax
+    res["total_tax"] = trustee_tax + benef_tax
+    res["mode"] = "trustee-75o"
+    notes.append("75ז(ב): בנאמנות תושבי ישראל ההכנסה מיוחסת ליוצר, אך בר השומה והחיוב הוא הנאמן (75ו(ג)) במס מרבי 75ו(ד) — "
+                 "ללא נקודות זיכוי (75ו(ו)), ללא קיזוז הפסדי היוצר/הנהנה (75ו(ט))")
+    notes.append("מס יסף (121ב) על הנאמן — לא נכלל; יש לאמת אם חל על הכנסת הנאמן (75ו(ד) מפנה ל-121 בלבד)")
+    return res
+
+
+def _trust_attr_tax(other: float, ordinary: float, special: list[tuple[float, float]], year: int | None) -> float:
+    """מס על הכנסה מיוחסת ליחיד: רגילה (שאינה יגיעה אישית) 121(א) בערימה מעל הכנסה אחרת + מס יסף; מיוחדת — בשיעורה."""
+    yp = year_params(year)
+    tax = 0.0
+    if ordinary > 0:
+        tax += nonlabor_tax_fn(other, ordinary, yp["brackets"])
+        tax += (income_tax_calc(other + ordinary, 0.0, 0.0, year)["surtax"]["total"]
+                - income_tax_calc(other, 0.0, 0.0, year)["surtax"]["total"])
+    return tax + sum(a * r for a, r in special)
+
+
+def cmd_trust_income(a) -> dict:
+    sp = []
+    for t in a.special or []:
+        try:
+            amt, rate = t.split(":")
+            amt, rate = float(amt), float(rate)
+            if amt < 0 or not 0 <= rate <= 1:
+                raise ValueError
+        except ValueError:
+            raise SystemExit(f"--special: צורה סכום:שיעור (שיעור כשבר 0–1), קיבלתי '{t}'")
+        sp.append((amt, rate))
+    r = trust_income_calc(a.ordinary_income, sp, a.year, _parse_clauses(a.revocable_clauses), a.affidavit,
+                          a.creator_resident_creation, a.beneficiary_resident_creation, a.creator_resident_year,
+                          a.beneficiary_resident_year, a.all_creators_deceased, a.testamentary, a.distributed,
+                          a.distribution_date, a.report_date, a.reported_both, a.distribution_beneficiary_resident,
+                          a.beneficiary_other_income, a.election_75z8, a.single_creator_resident,
+                          a.creator_other_income, a.cessation)
+    yn = {True: "כן", False: "לא", None: "לא ידוע"}
+    rows = [("סיווג: נאמנות הדירה (75ג)", yn[r["revocable"]]),
+            ("נאמנות תושבי ישראל (75ז(א))", yn[r["resident_trust"]])]
+    if r.get("cessation"):
+        rows.append((f"סיום — {r['cessation']['section']}", r["cessation"]["consequence"]))
+    if r["mode"] != "no-calc":
+        rows += [("הכנסה רגילה", ils(r["ordinary"])), ("הכנסה בשיעור מיוחד (75ו(ה))", ils(sum(x for x, _ in r["special"])))]
+    if r["mode"] == "trustee-75o":
+        rows += [(f"מס הנאמן (75ו(ד) {pct(r['max_rate'])} + (ה))", ils(r["trustee_tax"]))]
+        if r.get("beneficiary_tax") is not None:
+            rows += [("הכנסה שיוחסה לנהנה (75ז(ז))", ils(r["beneficiary_attributed"])), ("מס הנהנה", ils(r["beneficiary_tax"]))]
+        rows.append(("**סה\"כ מס**", f"**{ils(r['total_tax'])}**"))
+    elif r["mode"] == "creator-assessee-75z8":
+        rows += [("מס היוצר (75ז(ח))", f"**{ils(r['total_tax'])}**")]
+    md = table(rows, f"הכנסת נאמנות — 75ג–75ח (שנת {r['year']})")
+    d = r.get("distribution")
+    if d:
+        md += f"\n\n**חלוקה 75ז(ז):** " + ("מתקיימת" if d.get("eligible") else "אינה מתקיימת" if d.get("eligible") is False else "לא ניתן לקבוע") + \
+              (f" — מועד אחרון {d['deadline']}" if d.get("deadline") else "") + (f" — {d['why']}" if d.get("why") else "")
+    if r["notes"]:
+        md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות לבירור:**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    md += "\n\n_`lookup.py ordinance 75ג|75ו|75ז|75ח`. נאמנויות 75ט–75יח (תושבי חוץ, נהנה תושב חוץ/ישראל, קרובים, צוואה) — לא מחושבות כאן._"
+    return {"result": r, "markdown": md}
+
+
 
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
@@ -3612,6 +3846,28 @@ def main(argv: list[str]) -> None:
     p.add_argument("--request-date", default=None, help="104ח: מועד הגשת הבקשה למנהל")
     p.add_argument("--blocked-end", default=None, help="104ח: תום תקופת החסימה של מניות חסומות")
     p.set_defaults(fn=cmd_restructure)
+
+    p = sub.add_parser("trust-income", help="הכנסת נאמנות: סיווג הדירה/בלתי הדירה (75ג), נאמנות תושבי ישראל (75ז), מס הנאמן (75ו), חלוקה (75ז(ז)), בחירת יוצר (75ז(ח)), סיום (75ח)")
+    p.add_argument("--ordinary-income", type=NONNEG, default=0.0, help="הכנסת הנאמן הרגילה (מס מרבי 75ו(ד))")
+    p.add_argument("--special", action="append", metavar="סכום:שיעור", help="הכנסה בשיעור מיוחד ליחיד (75ו(ה)), שיעור כשבר; ניתן לחזור")
+    p.add_argument("--revocable-clauses", default=None, help="מספרי פסקאות 1–9 של 'נאמנות הדירה' (75ג) שמתקיימות, מופרדות בפסיק; none אם אין")
+    p.add_argument("--affidavit", action=argparse.BooleanOptionalAction, default=None, help="נמסר תצהיר מאושר (75ג, פסקה (10))")
+    p.add_argument("--creator-resident-creation", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument("--beneficiary-resident-creation", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument("--creator-resident-year", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument("--beneficiary-resident-year", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument("--all-creators-deceased", action="store_true"); p.add_argument("--testamentary", action="store_true", help="נאמנות לפי צוואה (75ז(א)(3))")
+    p.add_argument("--distributed", type=NONNEG, default=0.0, help="הכנסה שחולקה לנהנה (75ז(ז))")
+    p.add_argument("--distribution-date", type=date.fromisoformat, default=None); p.add_argument("--report-date", type=date.fromisoformat, default=None, help="מועד הגשת דוח הנאמן")
+    p.add_argument("--reported-both", action=argparse.BooleanOptionalAction, default=None, help="נאמן ונהנה דיווחו + הודעה על בחירה (75ז(ז)(2)–(4))")
+    p.add_argument("--distribution-beneficiary-resident", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument("--beneficiary-other-income", type=NONNEG, default=0.0)
+    p.add_argument("--election-75z8", action="store_true", help="בחירת יוצר כבר שומה — 75ז(ח)")
+    p.add_argument("--single-creator-resident", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument("--creator-other-income", type=NONNEG, default=0.0)
+    p.add_argument("--cessation", choices=sorted(TRUST_CESSATION), default=None, help="נאמנות שחדלה להיות תושבי ישראל — 75ח")
+    year_arg(p, "מדרגות 121")
+    p.set_defaults(fn=cmd_trust_income)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:
