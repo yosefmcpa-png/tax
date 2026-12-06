@@ -910,7 +910,8 @@ def cmd_rent(a) -> dict:
 # ── שווי שימוש ברכב ─────────────────────────────────────────────────────
 def cmd_car(a) -> dict:
     cb = DATA["car_benefit"]
-    price = min(a.price, cb["price_cap_2026"])
+    cap = cb.get("price_cap_by_year", {}).get(str(getattr(a, "year", None)), cb["price_cap_2026"])
+    price = min(a.price, cap)
     red = cb["monthly_reduction_2026"].get(a.type, 0)
     monthly = max(0.0, round(price * cb["rate"] / 10) * 10 - red)
     tax_m = monthly * a.marginal_rate
