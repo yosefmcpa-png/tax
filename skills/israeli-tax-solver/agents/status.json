@@ -108,8 +108,9 @@
  "D02-F05": {
   "wave": 4,
   "card": "roles/D02-F05-employment-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:14:59Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:14:59Z",
+  "done_at": "2026-12-06T09:19:00Z"
  },
  "D02-F06": {
   "wave": 4,

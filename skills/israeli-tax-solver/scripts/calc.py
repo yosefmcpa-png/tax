@@ -34,8 +34,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 DATA = json.loads((Path(__file__).parent / "tax_data.json").read_text(encoding="utf-8"))
@@ -1542,6 +1543,195 @@ def cmd_pension(a) -> dict:
                        "credit_first": credit_first}, "markdown": md}
 
 
+# ── שכירים: שווי רכב מלא (תקנות שווי השימוש ברכב 1–2), משכורת בלתי קבועה (תקנה 4), כרטיס עובד (תקנה 2) ──
+def _round10(x: float) -> float:
+    """עיגול לסכום הקרוב שהוא מכפלה של 10 ₪ — תקנה 2(א) (חצי כלפי מעלה, לא עיגול בנקאי)."""
+    return math.floor(x / 10 + 0.5) * 10
+
+
+def car_adjusted_price(original: float, reg_year: int, year: int, index_ratio: float | None = None,
+                       avg_price: float | None = None, fx_ratio: float = 1.0, cap: float | None = None) -> dict:
+    """המחיר המתואם לצרכן — תקנה 1 (הגדרות), לפי ההגדרות 'המחיר המתואם לצרכן', 'הפרש ההתאמה', 'יחס השערים'."""
+    steps = []
+    if reg_year == year:
+        adj = original                                            # תקנה 1 "המחיר המתואם לצרכן" (1): בשנת הרישום — המחיר המקורי
+        steps.append(("שנת הרישום = שנת המס: המחיר המקורי", adj))
+        diff = 0.0
+    else:
+        revalued = original * max(fx_ratio, 1.0)                  # "המחיר המשוערך" = מקורי × יחס השערים (יחס השערים ≥ 1)
+        d1 = max(0.0, avg_price - revalued)                       # "הפרש ההתאמה" (1): ממוצע פחות משוערך, לא פחות מאפס
+        d2 = avg_price - original                                 # "הפרש ההתאמה" (2): ממוצע פחות מקורי
+        diff = min(d1, d2)                                        # הנמוך משניהם
+        steps.append(("הפרש ההתאמה = min(ממוצע−משוערך (לא פחות מ-0), ממוצע−מקורי)", diff))
+        if abs(diff / original) < 0.01:                           # תקנה 1 (2): הפרש מתחת ל-1% מהמקורי — מתעלמים ממנו
+            base = original
+            steps.append(("|הפרש/מקורי| < 1% — יחס המדדים × המחיר המקורי בלבד", base))
+        else:
+            base = original + diff
+            steps.append(("מקורי + הפרש ההתאמה", base))
+        adj = index_ratio * base                                  # יחס המדדים × בסיס
+        steps.append((f"× יחס המדדים {index_ratio:g}", adj))
+    capped = min(adj, cap) if cap is not None else adj            # "והכל לא יותר מ-450,000 (מתואם)"
+    return {"adjusted": capped, "before_cap": adj, "cap": cap, "difference": diff, "steps": steps}
+
+
+def car_value_calc(year: int, vehicle: str = "car", ctype: str = "regular", price: float | None = None,
+                   original: float | None = None, reg_year: int | None = None, index_ratio: float | None = None,
+                   avg_price: float | None = None, fx_ratio: float = 1.0, cap: float | None = None,
+                   rate: float | None = None, reduction: float | None = None, before_2010: bool = False,
+                   m1n1: bool = True, months: float = 12.0, marginal: float = 0.35) -> dict:
+    """שווי שימוש ברכב — תקנות מס הכנסה (שווי השימוש ברכב) 1–2 + הוראת שעה תקנה 1. מחזיר 'needs' (עובדות חסרות) במקום לנחש."""
+    cb = DATA["car_benefit"]
+    needs, notes, steps = [], [], []
+    if vehicle == "motorcycle":                                    # תקנה 2(ב): אופנוע L3 — סכום קבוע, לא תלוי בשיעור/תקרה/הפחתות
+        mc = cb.get("motorcycle_monthly_by_year", {}).get(str(year))
+        if mc is None:
+            needs.append(f"שווי חודשי לאופנוע L3 לשנת {year} אינו ב-tax_data.json (תקנה 2(ב)) — לאמת מול הודעת הרשות")
+            return {"needs": needs, "monthly_value": None}
+        monthly = float(mc)
+        steps.append(("תקנה 2(ב): שווי חודשי קבוע לאופנוע L3", monthly))
+    else:
+        if before_2010:
+            needs.append("רכב שנרשם לראשונה לפני 1.1.2010: הוראת השעה (תקנה 1(ב1)) מפחיתה מ'הסכומים הנקובים בתוספת' לתקנות העיקריות, "
+                         "והתוספת אינה בספרייה — יש להזין שווי לפי התוספת או לאמת מול הרשות; תקנה 2(א) לא הופעלה")
+            return {"needs": needs, "monthly_value": None}
+        if ctype != "regular" and not m1n1:
+            notes.append("הפחתת רכב ירוק חלה על רכב שסיווגו M1/N1 בלבד (הוראת שעה, תקנה 1(ג1),(ד1),(ד2)) — לא הופחת")
+        use_cap = cap if cap is not None else cb["price_cap_by_year"].get(str(year))
+        if use_cap is None:
+            needs.append(f"תקרת המחיר המתואם לשנת {year} אינה בנוסח (תקנה 1, 'המחיר המתואם לצרכן') — יש להזין --cap מהודעת הרשות")
+        if price is not None:
+            adj, before_cap = min(price, use_cap) if use_cap is not None else price, price
+            steps.append(("מחיר מתואם לצרכן (הוזן)", price))
+        else:
+            if original is None:
+                needs.append("המחיר המקורי של הרכב (מחירון היבואן ביום הרישום לראשונה או 1.1 בשנת הרישום, המאוחר) — או --price אם המחיר המתואם כבר ידוע")
+            if reg_year is None:
+                needs.append("שנת הרישום לראשונה")
+            elif reg_year > year:
+                needs.append("שנת הרישום מאוחרת משנת המס")
+            if original is not None and reg_year is not None and reg_year < year:
+                if index_ratio is None:
+                    needs.append("יחס המדדים: מדד ידוע ב-1.1 של שנת המס חלקי מדד ידוע ב-1.1 של שנת הרישום")
+                if avg_price is None:
+                    needs.append("'המחיר הממוצע' (ממוצע מחירי המחירון בשנת הרישום, תקנה 1) לצורך הפרש ההתאמה — או אישור שאין הפרש")
+        if needs:
+            return {"needs": needs, "monthly_value": None}
+        if price is None:
+            r = car_adjusted_price(original, reg_year, year, index_ratio, avg_price, fx_ratio, use_cap)
+            adj, before_cap = r["adjusted"], r["before_cap"]
+            steps += r["steps"]
+        if use_cap is not None and before_cap > use_cap:
+            notes.append(f"המחיר המתואם הוגבל לתקרה {ils(use_cap)} (תקנה 1)")
+        steps.append(("מחיר מתואם לצרכן לחישוב (אחרי תקרה)", adj))
+        use_rate = rate if rate is not None else cb["rate"]
+        rounded = _round10(adj * use_rate)                         # תקנה 2(א): מכפלה בשיעור, עיגול ל-10 ₪ — לפני ההפחתה (הוראת שעה 'אחרי מכפלה של 10')
+        steps.append((f"× שיעור שווי שימוש {pct(use_rate)}, מעוגל ל-10 ₪", rounded))
+        red = 0.0
+        if ctype != "regular" and m1n1:
+            if reduction is not None:
+                red = reduction
+            elif year == DATA_YEAR:
+                red = float(cb["monthly_reduction_2026"][ctype])   # הוראת שעה 1(ג1)/(ד1)/(ד2) — 2026
+            elif 2022 <= year <= 2028:
+                needs.append(f"סכום ההפחתה ל{ctype} בשנת {year} אינו ב-tax_data.json — יש להזין --reduction (הוראת שעה תקנה 1(ו): מתואם ב-1.1)")
+                return {"needs": needs, "monthly_value": None}
+            if not (2022 <= year <= 2028):
+                red = 0.0
+                notes.append("הוראת השעה חלה 1.1.2022–31.12.2028 — אין הפחתה בשנה זו")
+            steps.append((f"הפחתת רכב {ctype} (הוראת שעה, תקנה 1; אין כפל הפחתות לפי 1(ה))", -red))
+        monthly = max(0.0, rounded - red)
+        if rounded - red < 0:
+            notes.append("ההפחתה עולה על השווי — נקבע 0 (הנוסח אינו קובע במפורש; לאמת)")
+    tax_m = monthly * marginal
+    return {"needs": [], "monthly_value": monthly, "annual_value": monthly * months, "period_value": monthly * months,
+            "monthly_tax": tax_m, "period_tax": tax_m * months, "steps": steps, "notes": notes, "months": months}
+
+
+def cmd_car_value(a) -> dict:
+    year = a.year or DATA_YEAR
+    r = car_value_calc(year, a.vehicle, a.type, a.price, a.original_price, a.reg_year, a.index_ratio, a.avg_price,
+                       a.fx_ratio, a.cap, a.rate, a.reduction, a.registered_before_2010, not a.not_m1n1, a.months, a.marginal_rate)
+    if r["needs"]:
+        md = "### שווי שימוש ברכב — חסרות עובדות\n\n" + "\n".join(f"- ❓ {n}" for n in r["needs"])
+        return {"result": r, "markdown": md}
+    rows = [(k, ils(v)) for k, v in r["steps"]]
+    rows += [("**שווי שימוש חודשי**", f"**{ils(r['monthly_value'])}**"),
+             (f"שווי ל-{a.months:g} חודשים", ils(r["period_value"])),
+             (f"מס (שולי {pct(a.marginal_rate)}) ל-{a.months:g} חודשים", ils(r["period_tax"]))]
+    md = table(rows, f"שווי שימוש ברכב — שנת מס {year}")
+    if r["notes"]:
+        md += "\n\n" + "\n".join(f"- ⚠️ {n}" for n in r["notes"])
+    md += ("\n\n_תקנות שווי השימוש ברכב 1–2 (+ הוראת שעה תקנה 1). לא נבדקו כאן: רכב תפעולי/שימוש חלקי בחודש (תקנות 3 ואילך), "
+           "שיעור שווי השימוש (2.48% לפי מדרגה (7) — תלוי בנתון סטטיסטי), יבוא אישי (פחת שימוש 1% לחודש). ב\"ל ובריאות על השווי — לא כלולים._")
+    return {"result": r, "markdown": md}
+
+
+def monthly_wht(monthly: float, credit_points: float, year: int | None = None) -> float:
+    """קירוב לניכוי חודשי: מדרגות שנתיות/12 פחות נקודות זיכוי (תוספת א׳ לתקנות ניכוי ממשכורת אינה בספרייה — יש לאמת מול הטבלה)."""
+    yp = year_params(year)
+    tax = bracketed(monthly * 12, yp["brackets"])[0] - credit_points * yp["cp"]
+    return max(0.0, tax) / 12
+
+
+def irregular_salary_calc(monthly: float, irregular: float, credit_points: float, bankrupt: bool = False,
+                          year: int | None = None) -> dict:
+    """ניכוי ממשכורת בלתי קבועה — תקנה 4(א) לתקנות ניכוי ממשכורת: 12 × [מס(משכורת החודש + 1/12 מהבלתי קבועה) − מס(משכורת החודש)];
+    פושט רגל/חברה בפירוק — לא פחות מ-25%."""
+    base = monthly_wht(monthly, credit_points, year)
+    with_x = monthly_wht(monthly + irregular / 12, credit_points, year)
+    diff = with_x - base                                           # "הפרש המס"
+    wht = 12 * diff                                                # תקנה 4(א): הפרש המס × 12
+    floor = 0.25 * irregular if bankrupt else 0.0                  # תקנה 4(א) סיפא: פושט רגל / חברה בפירוק — לא פחות מ-25%
+    return {"monthly_salary": monthly, "irregular": irregular, "tax_on_monthly": base, "tax_on_monthly_plus_twelfth": with_x,
+            "tax_difference": diff, "withholding_formula": wht, "withholding": max(wht, floor), "floor_applied": wht < floor,
+            "effective_rate": (max(wht, floor) / irregular) if irregular else 0.0}
+
+
+def cmd_irregular_salary(a) -> dict:
+    r = irregular_salary_calc(a.monthly_salary, a.irregular, a.credit_points, a.bankrupt, a.year)
+    md = table([
+        ("משכורת חודש קבועה", ils(r["monthly_salary"])),
+        ("משכורת בלתי קבועה", ils(r["irregular"])),
+        ("מס חודשי על המשכורת (קירוב)", ils(r["tax_on_monthly"])),
+        ("מס חודשי על המשכורת + 1/12 מהבלתי קבועה", ils(r["tax_on_monthly_plus_twelfth"])),
+        ("הפרש המס", ils(r["tax_difference"])),
+        ("הפרש המס × 12 (תקנה 4(א))", ils(r["withholding_formula"])),
+        ("**ניכוי במקור על המשכורת הבלתי קבועה**", f"**{ils(r['withholding'])}**"),
+        ("שיעור ניכוי אפקטיבי", pct(r["effective_rate"])),
+    ], "ניכוי ממשכורת בלתי קבועה — תקנה 4")
+    if r["floor_applied"]:
+        md += "\n\n- הוחל רצפה 25% (פושט רגל/חברה בפירוק — תקנה 4(א) סיפא)."
+    md += ("\n\n_קירוב: 'המס שיש לנכות ממשכורת החודש' נלקח כמדרגות שנתיות/12 בניכוי נקודות זיכוי/12; תוספת א׳ לתקנות אינה בספרייה — לאמת מול הטבלה. "
+           "ללא מס יסף. עובד יומי (תקנה 4(ב), ×300, תוספת ב׳), שינוי שיעור בידי פקיד השומה (4(ג)) ומענק פרישה — לא מחושבים. "
+           "ניסוח 'הפרש המס' בתקנה אינו חד-משמעי — פורש כהפרש בין מס על משכורת החודש+1/12 לבין מס על משכורת החודש._")
+    md += "\n\n**שאלות:** האם התשלום 'משכורת בלתי קבועה' לפי הגדרה בתקנה 1 (בונוס/הטבה/תשלום נפרד)? מה משכורת החודש בפועל, ויש הכנסה נוספת (תיאום מס/0101)?"
+    return {"result": r, "markdown": md}
+
+
+def cmd_wht_card(a) -> dict:
+    """מועדי כרטיס עובד (טופס 0101) — תקנה 2(א),(ד)."""
+    out = []
+    if a.start_date:
+        s = parse_date(a.start_date)
+        first = parse_date(a.first_salary_date) if a.first_salary_date else None
+        cand = [s + timedelta(days=7)]
+        if first:
+            cand.append(first)                                     # 2(א)(1): תוך שבוע מתחילת העבודה או ביום קבלת המשכורת הראשונה — המוקדם
+        due = min(cand)
+        out.append(("מילוי כרטיס עובד ראשון (2(א)(1))", due.strftime("%d.%m.%Y")))
+        out.append(("עדכון שנתי הבא (2(א)(2))", f"01.01.{s.year + 1}"))
+    if a.change_date:
+        c = parse_date(a.change_date)
+        out.append(("הודעה על שינוי פרטים (2(ד))", (c + timedelta(days=7)).strftime("%d.%m.%Y")))
+    if not out:
+        raise SystemExit("יש להזין --start-date ו/או --change-date")
+    md = table(out, "מועדי כרטיס עובד (טופס 0101)")
+    md += ("\n\n_'תוך שבוע ימים' חושב כ-7 ימים קלנדריים מהיום הקובע (יש לאמת שיטת מנייה). פטורים: עובד יומי/זר (2(א)), מעביד ממוכן באישור המנהל (2(ה)). "
+           "עבודה נוספת: הצהרה אצל מעביד אחד (2(ב)) — השאלה: האם יש מקום עבודה נוסף או קצבה חייבת?_")
+    return {"result": dict(out), "markdown": md}
+
+
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
@@ -1743,6 +1933,38 @@ def main(argv: list[str]) -> None:
     p.add_argument("--sale-price", type=NONNEG, required=True); p.add_argument("--avg-30d-before-grant", type=NONNEG, default=0.0)
     p.add_argument("--public", action="store_true"); p.add_argument("--marginal-rate", type=RATE, default=0.47)
     p.set_defaults(fn=cmd_options102)
+
+    p = sub.add_parser("car-value", help="שווי שימוש ברכב מלא: מחיר מתואם, תקרה לפי שנה, אופנוע L3, הפחתות ירוקות, עובדות חסרות")
+    p.add_argument("--vehicle", choices=["car", "motorcycle"], default="car", help="motorcycle = אופנוע L3 (תקנה 2(ב))")
+    p.add_argument("--type", choices=["regular", "electric", "plugin", "hybrid"], default="regular")
+    p.add_argument("--price", type=POS, default=None, help="המחיר המתואם לצרכן אם כבר ידוע")
+    p.add_argument("--original-price", type=POS, default=None, help="המחיר המקורי (תקנה 1)")
+    p.add_argument("--reg-year", type=int, default=None, help="שנת רישום לראשונה")
+    p.add_argument("--index-ratio", type=POS, default=None, help="יחס המדדים: מדד 1.1 שנת המס / מדד 1.1 שנת הרישום")
+    p.add_argument("--avg-price", type=POS, default=None, help="המחיר הממוצע (הפרש ההתאמה)")
+    p.add_argument("--fx-ratio", type=POS, default=1.0, help="יחס השערים (לא פחות מ-1)")
+    p.add_argument("--cap", type=POS, default=None, help="תקרת מחיר מתואם — לשנה שאינה ב-tax_data.json")
+    p.add_argument("--rate", type=RATE, default=None, help="שיעור שווי שימוש אם שונה מ-2.48%%")
+    p.add_argument("--reduction", type=NONNEG, default=None, help="הפחתה חודשית (הוראת שעה) לשנה שאינה 2026")
+    p.add_argument("--registered-before-2010", action="store_true", help="נרשם לפני 1.1.2010 — התוספת אינה בספרייה (חסרה עובדה)")
+    p.add_argument("--not-m1n1", action="store_true", help="סיווג שאינו M1/N1 — אין הפחתה ירוקה")
+    p.add_argument("--months", type=NONNEG, default=12.0, help="חודשי שימוש בשנה")
+    p.add_argument("--marginal-rate", type=RATE, default=0.35)
+    year_arg(p, "2024–2026 (תקרה/אופנוע); הפחתות ירוקות 2026 בלבד")
+    p.set_defaults(fn=cmd_car_value)
+
+    p = sub.add_parser("irregular-salary", help="ניכוי ממשכורת בלתי קבועה — תקנה 4(א)")
+    p.add_argument("--monthly-salary", type=NONNEG, required=True)
+    p.add_argument("--irregular", type=NONNEG, required=True)
+    p.add_argument("--credit-points", type=NONNEG, default=2.25)
+    p.add_argument("--bankrupt", action="store_true", help="עובד של פושט רגל / חברה בפירוק — רצפה 25%%")
+    year_arg(p, "מדרגות 2023–2027")
+    p.set_defaults(fn=cmd_irregular_salary)
+
+    p = sub.add_parser("wht-card", help="מועדי כרטיס עובד 0101 — תקנה 2")
+    p.add_argument("--start-date", default=None); p.add_argument("--first-salary-date", default=None)
+    p.add_argument("--change-date", default=None)
+    p.set_defaults(fn=cmd_wht_card)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:
