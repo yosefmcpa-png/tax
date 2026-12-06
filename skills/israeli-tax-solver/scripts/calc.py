@@ -12,6 +12,7 @@
   python calc.py purchase-tax --price 2500000 --type single|additional [--date DD.MM.YYYY]  (ללא --date — היום, ומודפס הכלל)
   python calc.py purchase-tax-special --kind non-residential|oleh-business|oleh-apartment|gift --price P [--date D] [--apt-type ..] [--entry-date D]   (תקנות 2, 12, 12א, 20, 21)
   python calc.py re-objection --served D [--filed D --docs-complete D --sec82 --declaration D --decision-served D]   (87, 88)
+  python calc.py re-exemption --route single|inherit|inherit-public|onetime --sale-value V [--sale-date D --dwelling-since D --other-dwellings none ...]   (49א, 49ב, 49ה, 49ו, 49ז)
   python calc.py shevach --sale-price 3000000 --purchase-price 1200000 --purchase-date 2005-03-01 \
                          --sale-date 2026-06-01 [--deductions 0] [--inflation-amount 0] \
                          [--linear-exempt] [--pre2001-rate 0.47]
@@ -695,6 +696,345 @@ def cmd_re_objection(a) -> dict:
 D2001 = date(2001, 11, 7)
 D2012 = date(2012, 1, 1)
 D2014 = date(2014, 1, 1)
+
+
+# ── D20-F05: פטורי מקרקעין — דירת מגורים, ירושה, 49א–49ז (חוק מיסוי מקרקעין) ─────────────────
+def _tri_all(items: list) -> bool | None:
+    """הצטברות תנאים: False אם אחד מהם נכשל; None אם אחד לא ידוע; אחרת True."""
+    if any(i is False for i in items):
+        return False
+    if any(i is None for i in items):
+        return None
+    return True
+
+
+def _parse_other_dwellings(spec: str | None, sale: date | None) -> tuple[bool | None, list[str], list[str], list[str]]:
+    """פענוח --other-dwellings לפי חזקות 49ג/49ד. מחזיר (האם דירה יחידה, פירוט, עובדות חסרות, הערות).
+    אסימונים: none | replacement=DATE (49ג(1)) | protected (49ג(2)) | share=F (49ג(3)) | inh-share=F (49ג(3) ירושה)
+    | inherited-49b5 (49ג(4)) | assoc=F, assoc-inh=F (49ד) | other."""
+    if spec is None:
+        return None, [], ["האם בבעלות המוכר (בישראל ובאזור) דירת מגורים נוספת על הנמכרת? פרט כל דירה: נרכשה כתחליף (תאריך)? שכירות מוגנת לפני 1.1.1997? "
+                          "חלק בה (שליש/מחצית בירושה)? התקבלה בירושה בתנאי 49ב(5)(א),(ב)? בבעלות איגוד (49ד)? — 49ב(2), 49ג, 49ד (--other-dwellings)"], []
+    detail, missing, notes = [], [], []
+    counted = False
+    spec = spec.strip()
+    if spec in ("", "none"):
+        return True, ["אין דירה נוספת"], [], []
+    for tok in [t.strip() for t in spec.split(",") if t.strip()]:
+        k, _, v = tok.partition("=")
+        if k == "replacement":
+            if not v:
+                raise SystemExit("--other-dwellings: replacement דורש תאריך רכישה (replacement=YYYY-MM-DD)")
+            if sale is None:
+                missing.append("יום המכירה (--sale-date) — נדרש לבדיקת חלון 24 החודשים של 49ג(1)")
+                continue
+            pd_ = parse_date(v)
+            if _add_months(sale, -24) <= pd_ <= sale:
+                detail.append(f"דירה חלופית שנרכשה {pd_:%d.%m.%Y} — בתוך 24 החודשים שקדמו למכירה, אינה נספרת (49ג(1))")
+                notes.append("49ג(1): נדרש שנרכשה 'כתחליף' לדירה הנמכרת — לאמת עובדתית שהיא תחליף")
+            else:
+                detail.append(f"דירה שנרכשה {pd_:%d.%m.%Y} — מחוץ ל-24 החודשים שקדמו למכירה, נספרת (49ג(1))")
+                counted = True
+        elif k == "protected":
+            detail.append("דירה בשכירות מוגנת לפני 1.1.1997 — אינה נספרת (49ג(2))")
+        elif k in ("share", "inh-share"):
+            f = float(v)
+            cap = 1 / 2 if k == "inh-share" else 1 / 3
+            if f <= cap + 1e-12:
+                detail.append(f"חלק {f:g} בדירה{' שנתקבלה בירושה' if k == 'inh-share' else ''} (עד {'מחצית' if k == 'inh-share' else 'שליש'}) — אינו נספר (49ג(3))")
+            else:
+                detail.append(f"חלק {f:g} בדירה — מעל {'מחצית' if k == 'inh-share' else 'שליש'}, נספר (49ג(3))")
+                counted = True
+        elif k == "inherited-49b5":
+            detail.append("דירה שנתקבלה בירושה בתנאי 49ב(5)(א),(ב) — אינה נספרת (49ג(4))")
+        elif k in ("assoc", "assoc-inh"):
+            f = float(v)
+            cap = 1 / 2 if k == "assoc-inh" else 1 / 3
+            if f > cap + 1e-12:
+                detail.append(f"דירה באיגוד, חלק {f:g} (מעל {'מחצית' if k == 'assoc-inh' else 'שליש'}) — נחשבת דירה נוספת (49ד)")
+                notes.append("49ד: אינה נספרת אם הדירה לא הושכרה בשכירות מוגנת לפני 1.1.1997 או שהיא מלאי עסקי של האיגוד — לאמת")
+                counted = True
+            else:
+                detail.append(f"דירה באיגוד, חלק {f:g} — אינו עולה על {'מחצית' if k == 'assoc-inh' else 'שליש'}, אינה נספרת (49ד)")
+        elif k == "other":
+            detail.append("דירה נוספת שאינה בגדר חזקות 49ג/49ד — נספרת")
+            counted = True
+        else:
+            raise SystemExit(f"--other-dwellings: אסימון לא מוכר '{tok}' (none, replacement=DATE, protected, share=F, inh-share=F, inherited-49b5, assoc=F, assoc-inh=F, other)")
+    if missing:
+        return (False if counted else None), detail, missing, notes
+    return (not counted), detail, [], notes
+
+
+def _gift_check(a, sale: date | None, missing: list, warns: list, notes: list) -> tuple[bool | None, str]:
+    """49ו — דירה שנתקבלה במתנה: אין פטור עד חלוף 4 שנים (לא התגורר) / 3 שנים (התגורר דרך קבע). מחזיר (ok, פירוט)."""
+    g = getattr(a, "received_by_gift", None)
+    if g is None:
+        missing.append("האם הדירה התקבלה במתנה — או שהמוכר קיבל 50% לפחות ממחירה במתנה בתוך 3 השנים שקדמו לרכישה? (49ו(א),(ג)(1); --received-by-gift)")
+        return None, "49ו — לא ידוע אם התקבלה במתנה"
+    if not g:
+        return True, "49ו — הדירה לא התקבלה במתנה (ולא 50% ממחירה) — הסייג אינו חל"
+    since = parse_date(a.owner_since) if getattr(a, "owner_since", None) else None
+    if since is None:
+        missing.append("מועד שבו נעשה המוכר בעל הדירה שנתקבלה במתנה (--owner-since; ברכישה במימון מתנה — מועד הרכישה, יש לאמת) — 49ו(א)")
+    if a.lived_regularly is None:
+        missing.append("האם הדירה שימשה דרך קבע למגוריו של המוכר, ומאיזה מועד (--lived-regularly, --lived-since)? — 49ו(א)(1) מול (2)")
+    births = [parse_date(x) for x in (getattr(a, "birth_date", None), getattr(a, "spouse_birth_date", None)) if x]
+    if sale is None or since is None or a.lived_regularly is None:
+        return None, "49ו — חסרות עובדות"
+    if a.lived_regularly:
+        lived = parse_date(a.lived_since) if getattr(a, "lived_since", None) else None
+        if lived is None:
+            missing.append("מועד תחילת מגורי הקבע (--lived-since) — 49ו(א)(2): 3 שנים מיום שהחל לגור בה דרך קבע בהיותו בעלה")
+            return None, "49ו — חסר מועד מגורים"
+        start, years = max(since, lived), 3
+        cite = "49ו(א)(2)"
+    else:
+        start, years = since, 4
+        cite = "49ו(א)(1)"
+    if births:
+        older = min(births)                       # 49ו(ג)(2): בבעלות משותפת לבני זוג — גילו של המבוגר
+        if len(births) == 2:
+            notes.append("49ו(ג)(2): בבעלות משותפת של בני זוג — נלקח גילו של המבוגר מביניהם")
+        if _add_months(older, 216) > start:        # 49ו(ב): קיבל לפני שמלאו לו 18 — המניין מיום שמלאו לו 18
+            start = _add_months(older, 216)
+            notes.append(f"49ו(ב): קבלה לפני גיל 18 — המניין מיום {start:%d.%m.%Y}")
+    end = _add_months(start, years * 12)
+    if sale > end:
+        return True, f"{cite} — חלפו {years} שנים (עד {end:%d.%m.%Y}), הסייג אינו חוסם"
+    if sale == end:
+        warns.append(f"49ו: יום המכירה חופף ליום חלוף {years} השנים ({end:%d.%m.%Y}) — 'עד שיחלפו' — יום גבול, יש לאמת; לא נקבע")
+        return None, f"{cite} — יום גבול"
+    return False, f"{cite} — לא חלפו {years} שנים (חולפות {end:%d.%m.%Y}); אין פטור בפרק עד אז"
+
+
+def re_exemption_calc(a) -> dict:
+    """בדיקת זכאות לפטור ממס שבח בדירת מגורים (49א, 49ב(2),(5),(6), 49ה, 49ו) וחישוב חלק פטור/חייב (49א(א1), 49ה(א1), 49ז).
+    אינה מנחשת: עובדה שלא הוזנה — עובדה חסרה, והתוצאה None (לא ידוע)."""
+    route = a.route
+    V = a.sale_value
+    sale = parse_date(a.sale_date) if getattr(a, "sale_date", None) else None
+    X = RE["exemptions_49"]
+    ceiling = float(RE["shevach_single_apartment_exemption_ceiling"])
+    missing, warns, notes, steps, checks = [], [], [], [], []
+
+    def chk(name: str, ok: bool | None, cite: str, ask: str | None = None) -> None:
+        checks.append({"check": name, "ok": ok, "cite": cite})
+        if ok is None and ask:
+            missing.append(f"{ask} — {cite}")
+
+    # תנאי סף — 49א(א): תושב (או תושב חוץ ללא דירה בארצו), מכירת כל הזכויות, בקשה בהצהרה לפי 73, דירת מגורים מזכה
+    if a.resident is False:
+        chk("תושב חוץ — אישור שלטונות המס בארץ התושבות שאין לו דירה", a.foreign_cert, "49א(א)",
+            "תושב חוץ: האם המציא אישור משלטונות המס במדינת תושבותו שאין לו שם דירת מגורים? (--foreign-cert)")
+    else:
+        chk("תושב ישראל", a.resident, "49א(א)", "האם המוכר תושב ישראל? אם תושב חוץ — --no-resident ואישור (--foreign-cert) (--resident)")
+    chk("מכירת כל הזכויות בדירה המזכה", a.all_rights, "49א(א)", "האם נמכרות כל זכויות המוכר בדירה? (--all-rights)")
+    chk("בקשה לפטור במועד הצהרת 73", a.request_in_declaration, "49א(א)",
+        "האם הוגשה/תוגש בקשה לפטור במועד הגשת ההצהרה לפי סעיף 73? (--request-in-declaration)")
+    chk("דירת מגורים מזכה (בעיקרה למגורים 4/5 מהתקופה או 4 השנים האחרונות)", a.qualifying, "סעיף 1 'דירת מגורים מזכה'",
+        "האם הדירה שימשה בעיקרה למגורים ב-4/5 מתקופת השבח או ב-4 השנים שקדמו למכירה (תקופה ללא שימוש נחשבת מגורים)? (--qualifying)")
+    gift_ok, gift_msg = _gift_check(a, sale, missing, warns, notes)
+    chk(gift_msg, gift_ok, "49ו")
+
+    exempt_if = 0.0              # הפטור (בשקלים) אם כל התנאים יתקיימו
+    pct_note = ""
+
+    if route == "single":
+        since = parse_date(a.dwelling_since) if a.dwelling_since else None
+        if since is None or sale is None:
+            chk("בעלות 18 חודשים לפחות מיום שהיתה לדירת מגורים", None, "49ב(2)",
+                "מאיזה יום הדירה היא 'דירת מגורים' ויום המכירה? (--dwelling-since, --sale-date)")
+        else:
+            months = X["single_apartment_49b2_ownership_months"]
+            ok18 = sale >= _add_months(since, months)
+            chk(f"בעלות {months} חודשים לפחות (מ-{since:%d.%m.%Y}; מלאים ב-{_add_months(since, months):%d.%m.%Y})", ok18, "49ב(2)")
+        les = a.last_exempt_sale
+        if les is None:
+            chk("לא נמכרה דירה אחרת בפטור לפי 49ב(2) ב-18 החודשים שקדמו", None, "49ב(2)",
+                "האם מכר ב-18 החודשים שקדמו למכירה דירת מגורים אחרת בפטור לפי 49ב(2)? (--last-exempt-sale DATE, או none)")
+        elif les.strip().lower() == "none":
+            chk("לא נמכרה דירה אחרת בפטור לפי 49ב(2) ב-18 החודשים שקדמו", True, "49ב(2)")
+        elif sale is None:
+            chk("חלון 18 החודשים מהמכירה הקודמת", None, "49ב(2)", "יום המכירה (--sale-date)")
+        else:
+            prior = parse_date(les)
+            lo = _add_months(sale, -X["single_apartment_49b2_cooling_months"])
+            inwin = lo <= prior <= sale
+            if prior == lo:
+                warns.append(f"49ב(2): המכירה הקודמת חלה ביום הגבול של חלון 18 החודשים ({lo:%d.%m.%Y}) — נספרה כבתוך החלון; יש לאמת")
+            chk(f"מכירה קודמת בפטור 49ב(2) ב-{prior:%d.%m.%Y} — {'בתוך' if inwin else 'מחוץ ל'}חלון 18 החודשים (מ-{lo:%d.%m.%Y})", not inwin, "49ב(2)")
+        only, detail, miss, nts = _parse_other_dwellings(a.other_dwellings, sale)
+        chk("דירתו היחידה בישראל ובאזור (בהתחשב בחזקות 49ג, 49ד): " + ("; ".join(detail) if detail else "טרם נבדק"), only, "49ב(2); 49ג; 49ד")
+        missing.extend(miss); notes.extend(nts)
+        if any(t.strip().split("=")[0] in ("protected", "share", "inh-share") for t in (a.other_dwellings or "").split(",")):
+            if a.prior_49g_applied is None:
+                missing.append("האם חזקת 49ג (חלק עד שליש / שכירות מוגנת) כבר הוחלה במכירה פטורה לפי 49ב(2) של דירה אחרת? "
+                               "אם כן — אין פטור 49ב(2) בדירה הזו (סיפת 49ב(2); --prior-49g-applied)")
+                checks.append({"check": "סיפת 49ב(2): חזקת 49ג כבר הוחלה במכירה פטורה אחרת", "ok": None, "cite": "49ב(2) סיפה"})
+            else:
+                chk("סיפת 49ב(2): חזקת 49ג לא הוחלה כבר במכירה פטורה אחרת", not a.prior_49g_applied, "49ב(2) סיפה")
+        exempt_if = V
+
+    elif route in ("inherit", "inherit-public"):
+        if route == "inherit":
+            rel = a.heir_relation
+            chk("יורש: בן זוג המוריש / צאצא / בן זוג של צאצא (" + (rel or "לא הוזן") + ")",
+                None if rel is None else rel in ("spouse", "descendant", "descendant-spouse"), "49ב(5)(א)",
+                "מה הקרבה למוריש: בן זוג / צאצא / בן זוג של צאצא / אחר? (--heir-relation spouse|descendant|descendant-spouse|other)")
+            cite_pre = "49ב(5)(ב),(ג)"
+        else:
+            chk("המוכר מוסד ציבורי (61(ד)/(ה))", a.public_institution, "49ב(6)(א)", "האם המוכר 'מוסד ציבורי' לפי 61(ד)/(ה)? (--public-institution)")
+            chk("המוסד מגיש דין וחשבון שנתי (9(2) לפקודה) והגיש כדין בשנים שקדמו", a.pi_annual_report, "49ב(6)(ב)(1)", "האם הוגש דין וחשבון שנתי כדין? (--pi-annual-report)")
+            chk("כל התמורה לשימוש למטרות ציבוריות ורו\"ח אישר בדין וחשבון", a.pi_proceeds_used, "49ב(6)(ב)(2)", "האם כל התמורה שימשה למטרות ציבוריות והרו\"ח אישר? (--pi-proceeds-used)")
+            chk("המוריש קבע בצוואה שימוש מוגדר בכל התמורה ורו\"ח אישר", a.pi_will_specified, "49ב(6)(ב)(5)", "האם בצוואה נקבע שימוש מוגדר בתמורה? (--pi-will-specified)")
+            cite_pre = "49ב(6)(ב)(3),(4)"
+        dw = a.decedent_dwellings
+        chk(f"לפני הפטירה המוריש בעלה של דירת מגורים אחת בלבד ({dw if dw is not None else 'לא הוזן'})",
+            None if dw is None else dw == 1, cite_pre, "כמה דירות מגורים היו בבעלות המוריש לפני פטירתו? (--decedent-dwellings)")
+        chk("אילו מכר המוריש בחייו — היה פטור (בדיקה עצמאית של 49ב(2) על המוריש)", a.decedent_exempt, cite_pre,
+            "האם אילו מכר המוריש את הדירה בחייו היה פטור (בעלות 18 חודשים, דירה יחידה, 49א)? (--decedent-exempt)")
+        if getattr(a, "death_date", None):
+            dd = parse_date(a.death_date)
+            if dd < date(1981, 4, 1):
+                notes.append("26(א)(1): מוריש שנפטר לפני 1.4.1981 — שווי הרכישה ביום הפטירה (או שווי מס עזבון); יום הרכישה לפי 37(1)(ו) — אין חלוקה לינארית רגילה; לבדוק")
+            else:
+                notes.append("26(א)(2): מוריש שנפטר מ-1.4.1981 — שווי ויום הרכישה כאילו מכר המוריש (37(1)(ז)) — מיוחסים ליורש")
+        notes.append("49ג(4): דירה שהתקבלה בירושה בתנאי 49ב(5)(א),(ב) אינה נספרת כדירה נוספת של היורש במכירת דירתו היחידה")
+        exempt_if = V
+
+    elif route == "onetime":
+        if a.additional_value is None:
+            missing.append("שווי הדירה הנוספת (--additional-value) — 49ה(א)(3): סכום השווי של שתי הדירות יחד")
+        add_v = a.additional_value
+        j1, j2 = float(X["one_time_49e_joint_value_ceiling"]), float(X["one_time_49e_partial_joint_value_ceiling"])
+        n = a.additional_count
+        chk(f"בבעלות במועד המכירה דירת מגורים נוספת אחת בלבד ({n if n is not None else 'לא הוזן'}; לא כולל הדירה החלופית)",
+            None if n is None else n == 1, "49ה(א)(1)", "כמה דירות מגורים נוספות (מלבד הנמכרת, ומלבד הדירה החלופית) בבעלותו במועד המכירה? (--additional-count)")
+        chk("49ה(ב): הפטור לא ניתן למוכר אחד יותר מפעם אחת — לא נוצל בעבר", None if a.used_before is None else not a.used_before, "49ה(ב)",
+            "האם המוכר (או 'מוכר אחד' — בן זוג וילדים עד 18, 49ב) כבר ניצל פטור לפי 49ה? (--used-before)")
+        if sale and a.additional_sale_date:
+            asd = parse_date(a.additional_sale_date)
+            lim = _add_months(sale, X["one_time_49e_months_to_sell_additional"])
+            chk(f"הדירה הנוספת נמכרה {asd:%d.%m.%Y} — בתוך {X['one_time_49e_months_to_sell_additional']} חודשים מהמכירה הראשונה (עד {lim:%d.%m.%Y})",
+                sale <= asd <= lim, "49ה(א)(2)")
+        elif sale:
+            chk("הדירה הנוספת נמכרה בפטור בתוך 12 חודשים מהמכירה הראשונה", None, "49ה(א)(2)",
+                "מתי נמכרה/תימכר הדירה הנוספת? (--additional-sale-date; אם טרם נמכרה — הפטור מותנה)")
+            if not a.additional_sale_date:
+                notes.append("49ה(א)(2): אם הדירה הנוספת טרם נמכרה — הפטור בדירה הראשונה מותנה במכירתה בפטור בתוך 12 חודשים; לשקול הצהרה מותנית/מעקב")
+        else:
+            chk("הדירה הנוספת נמכרה בתוך 12 חודשים", None, "49ה(א)(2)", "יום המכירה הראשונה ויום מכירת הנוספת (--sale-date, --additional-sale-date)")
+        if a.additional_exempt is None:
+            chk("הדירה הנוספת נמכרת בפטור ממס", None, "49ה(א)(2)", "האם מכירת הדירה הנוספת פטורה ממס (אילו תנאים — 49ב/49ה)? (--additional-exempt)")
+        else:
+            chk("הדירה הנוספת נמכרת בפטור ממס", a.additional_exempt, "49ה(א)(2)")
+        if add_v is not None:
+            joint = V + add_v
+            steps.append(("סכום השווי המשותף (49ה(א)(3))", ils(joint)))
+            if joint <= j1:
+                exempt_if = V
+                chk(f"שווי משותף {ils(joint)} עד {ils(j1)}", True, "49ה(א)(3)")
+            elif joint <= j2:
+                exempt_if = min(V, max(0.0, j1 - add_v))
+                chk(f"שווי משותף {ils(joint)} מעל {ils(j1)} ועד {ils(j2)} — פטור חלקי: {ils(j1)} − שווי הנוספת", True, "49ה(א1)")
+                if add_v > j1:
+                    warns.append("שווי הדירה הנוספת עולה על 2,252,000 — ההפרש שלילי, הפטור בדירה הראשונה 0 (49ה(א1))")
+                pct_note = "49ה(א1): היתרה = זכות אחרת חייבת, ניכויים ותוספות מיוחסים ביחס שווי היתרה לשווי המכירה"
+            else:
+                exempt_if = 0.0
+                chk(f"שווי משותף {ils(joint)} מעל {ils(j2)} — אין פטור", False, "49ה(א1)")
+        if a.replacement_price is None or a.replacement_date is None or add_v is None:
+            chk("דירה חלופית בשווי שלושה רבעים לפחות משווי הדירות, שנרכשה בשנה שלפני/אחרי מכירת הנוספת", None, "49ה(א)(4)",
+                "מה מחיר הדירה החלופית ומתי נרכשה/תירכש (בישראל או באזור)? (--replacement-price, --replacement-date; ודורש --additional-value)")
+        else:
+            need = X["one_time_49e_replacement_share_min"] * (V + add_v)
+            chk(f"מחיר חלופית {ils(a.replacement_price)} מול 3/4 מהשווי המשותף {ils(need)}", a.replacement_price >= need, "49ה(א)(4)")
+            if a.additional_sale_date:
+                asd = parse_date(a.additional_sale_date)
+                rd = parse_date(a.replacement_date)
+                chk(f"רכישת החלופית {rd:%d.%m.%Y} בטווח שנה לפני עד שנה אחרי מכירת הנוספת ({asd:%d.%m.%Y})",
+                    _add_months(asd, -12) <= rd <= _add_months(asd, 12), "49ה(א)(4)")
+            else:
+                chk("מועד הרכישה של החלופית ביחס למכירת הנוספת", None, "49ה(א)(4)", "יום מכירת הדירה הנוספת (--additional-sale-date)")
+        notes.append("49ה(א): 'על אף 49ב' — אין דרישת 18 חודשים/דירה יחידה; נדרשת עדיין דירת מגורים מזכה ותנאי 49א(א)")
+        notes.append("49ה(א2): הסכומים קפואים בשנות המס 2025–2027 (מתואמים 2025); 'סכום השווי' — לפי שווי המכירה (לאמת הגדרה לפי שווי המכירה)")
+
+    # תקרת 49א(א1) — לכל מסלולי 49ב; 49ז — זכויות בנייה
+    sale_taxable_fraction = None
+    if route in ("single", "inherit", "inherit-public"):
+        if a.value_without_rights is not None:
+            v0 = a.value_without_rights
+            sh = a.seller_share
+            c2, floor = float(X["building_rights_49z_value_ceiling"]) * sh, float(X["building_rights_49z_min_total_exemption_pre_1997"]) * sh
+            e1 = min(v0, V)
+            e2 = min(v0, max(0.0, c2 - v0)) if v0 < c2 else 0.0
+            tot = e1 + e2
+            steps += [("49ז(א)(1): פטור עד סכום שווי הדירה (ללא זכויות בנייה)", ils(e1)),
+                      (f"49ז(א)(2): פטור נוסף — הנמוך מבין שווי הדירה לבין ({ils(c2)} − שווי הדירה)", ils(e2))]
+            if a.pre1997 is None:
+                missing.append("האם בנייתה הסתיימה לפני 1.4.1997 והמוכר רכש אותה לפני מועד זה? (רצפת 607,000 ₪ — 49ז(א)(3); --pre1997)")
+            elif a.pre1997:
+                if tot < floor:
+                    steps.append((f"49ז(א)(3): רצפת פטור כולל ({ils(floor)})", ils(floor)))
+                tot = max(tot, floor)
+            if sh < 1:
+                notes.append("49ז(א1): מכירת חלק — הסכומים ב-(א)(2),(3) מוכפלים בחלק המוכר; שווי הדירה והמכירה מוזנים לחלק הנמכר (לאמת)")
+            tot = min(tot, V)
+            if tot > ceiling:
+                warns.append(f"49ז(א)(1) 'בכפוף ל-49א' — הפטור הכולל {ils(tot)} הוגבל לתקרת 49א(א1) ({ils(ceiling)}); יחס 49ז/49א(א1) — יש לאמת")
+                tot = ceiling
+            exempt_if = tot
+            pct_note = "49ז(א)(4): יתרת שווי המכירה = זכות אחרת חייבת, ניכויים ותוספות מיוחסים ביחס השווי"
+        else:
+            if V > ceiling:
+                steps.append((f"49א(א1): שווי המכירה מעל התקרה {ils(ceiling)} — פטור עד התקרה בלבד", ils(ceiling)))
+            exempt_if = min(V, ceiling)
+            if V > ceiling:
+                pct_note = "49א(א1): ההפרש = דמי מכר של זכות אחרת חייבת; שווי רכישה, ניכויים ותוספות — ביחס חלק השווי לשווי המכירה"
+            notes.append("אם התמורה הושפעה מזכויות לבנייה נוספת — ספק --value-without-rights (49ז(א)(1))")
+    exempt_if = min(exempt_if, V)
+    taxable_if = V - exempt_if
+
+    eligible = _tri_all([c["ok"] for c in checks])
+    exempt = exempt_if if eligible else (0.0 if eligible is False else None)
+    taxable = V - exempt if exempt is not None else None
+    frac = (taxable_if / V) if V > 0 else 0.0
+    gain_taxable = None
+    if a.gain is not None:
+        gain_taxable = max(0.0, a.gain) * frac if eligible else (a.gain if eligible is False else None)
+        if a.gain < 0 and eligible:
+            notes.append("הפסד — הפטור אינו משנה את סכומו; ייתכן שאין זכות לקיזוז הפסד בעסקה פטורה (לבדוק 49א–49ב והוראות הקיזוז)")
+    if eligible is None:
+        notes.insert(0, "הזכאות לא נקבעה — עובדות חסרות. החישוב להלן הוא 'אילו התקיימו כל התנאים'.")
+    return {"route": route, "eligible": eligible, "sale_value": V, "exempt_value_if_eligible": exempt_if, "taxable_value_if_eligible": taxable_if,
+            "taxable_fraction_if_eligible": frac, "exempt_value": exempt, "taxable_value": taxable, "taxable_gain": gain_taxable,
+            "checks": checks, "steps": steps, "missing_facts": missing, "warnings": warns, "notes": notes, "split_note": pct_note}
+
+
+def cmd_re_exemption(a) -> dict:
+    r = re_exemption_calc(a)
+    label = {"single": "דירה יחידה — 49ב(2)", "inherit": "ירושה — 49ב(5)", "inherit-public": "ירושה למוסד ציבורי — 49ב(6)",
+             "onetime": "פטור חד-פעמי לשתי דירות — 49ה"}[a.route]
+    verdict = {True: "**זכאי** (בכפוף לעובדות שהוזנו)", False: "**אינו זכאי**", None: "**לא נקבע — עובדות חסרות**"}[r["eligible"]]
+    sym = {True: "✓", False: "✗", None: "?"}
+    md = table([("שווי המכירה", ils(r["sale_value"])), *r["steps"],
+                ("פטור (אילו התקיימו כל התנאים)", ils(r["exempt_value_if_eligible"])),
+                ("חלק חייב (אילו התקיימו כל התנאים)", f"{ils(r['taxable_value_if_eligible'])} ({pct(r['taxable_fraction_if_eligible'])} מהשווי)"),
+                ("**מסקנה**", verdict)] +
+               ([("שבח חייב אחרי יחס", ils(r["taxable_gain"]))] if r["taxable_gain"] is not None else []),
+               f"פטור ממס שבח — {label}")
+    md += "\n\n**בדיקת תנאים:**\n" + "\n".join(f"- {sym[c['ok']]} {c['check']} ({c['cite']})" for c in r["checks"])
+    if r["warnings"]:
+        md += "\n\n" + "\n".join(f"**⚠️ {w}**" for w in r["warnings"])
+    if r["split_note"]:
+        md += f"\n\n- {r['split_note']}"
+    if r["notes"]:
+        md += "\n\n**הערות:**\n" + "\n".join(f"- {n}" for n in r["notes"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות חסרות — יש לשאול את הלקוח (אין לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    md += "\n\n_לאחר קביעת הפטור: החלק החייב מוזן ל-`calc.py shevach` (שבח והניכויים מוכפלים ביחס); 49ג/49ד חלות לעניין 49ב(2) בלבד._"
+    return {"result": r, "markdown": md}
 
 
 def _days(a: date, b: date) -> int:
@@ -5012,6 +5352,37 @@ def main(argv: list[str]) -> None:
     p.add_argument("--declaration", default=None, help="sec82: יום קבלת ההצהרה המפורטת")
     p.add_argument("--decision-served", default=None, help="יום שנמסרה החלטת המנהל (88)")
     p.set_defaults(fn=cmd_re_objection)
+
+    p = sub.add_parser("re-exemption", help="פטור ממס שבח בדירת מגורים: דירה יחידה 49ב(2), ירושה 49ב(5)/(6), חד-פעמי 49ה, מתנה 49ו, תקרה 49א(א1), זכויות בנייה 49ז")
+    TRIR = argparse.BooleanOptionalAction
+    p.add_argument("--route", choices=["single", "inherit", "inherit-public", "onetime"], required=True)
+    p.add_argument("--sale-value", type=NONNEG, required=True, help="שווי המכירה (onetime: שווי הדירה הראשונה הנמכרת)")
+    p.add_argument("--sale-date", default=None, help="יום המכירה")
+    p.add_argument("--gain", type=SIGNED, default=None, help="שבח מחושב (calc.py shevach) — יוכפל ביחס החלק החייב")
+    for f_, h_ in (("resident", "49א(א): המוכר תושב ישראל (--no-resident = תושב חוץ)"), ("foreign-cert", "49א(א): תושב חוץ המציא אישור שלטונות המס שאין לו דירה"),
+                   ("all-rights", "49א(א): נמכרות כל זכויות המוכר בדירה"), ("request-in-declaration", "49א(א): הוגשה/תוגש בקשה במועד הצהרת 73"),
+                   ("qualifying", "דירת מגורים מזכה (סעיף 1)"), ("received-by-gift", "49ו: הדירה (או 50% ממחירה) התקבלה במתנה"),
+                   ("lived-regularly", "49ו: שימשה דרך קבע למגורי המוכר"), ("prior-49g-applied", "single: חזקת 49ג כבר הוחלה במכירה פטורה אחרת (סיפת 49ב(2))"),
+                   ("decedent-exempt", "inherit*: אילו מכר המוריש בחייו — היה פטור"), ("public-institution", "inherit-public: המוכר מוסד ציבורי"),
+                   ("pi-annual-report", "inherit-public: דין וחשבון שנתי"), ("pi-proceeds-used", "inherit-public: כל התמורה למטרות ציבוריות באישור רו\"ח"),
+                   ("pi-will-specified", "inherit-public: שימוש מוגדר בצוואה"), ("additional-exempt", "onetime: מכירת הנוספת פטורה"),
+                   ("used-before", "onetime: ניצל פטור 49ה בעבר (49ה(ב))"), ("pre1997", "49ז(א)(3): בנייתה הסתיימה ונרכשה לפני 1.4.1997")):
+        p.add_argument("--" + f_, action=TRIR, default=None, help=h_)
+    p.add_argument("--dwelling-since", default=None, help="single: היום שבו הדירה הפכה לדירת מגורים (18 חודשים — 49ב(2))")
+    p.add_argument("--last-exempt-sale", default=None, help="single: יום מכירת דירה אחרת בפטור 49ב(2), או none")
+    p.add_argument("--other-dwellings", default=None, help="single: none | replacement=DATE,protected,share=F,inh-share=F,inherited-49b5,assoc=F,assoc-inh=F,other (49ג, 49ד)")
+    p.add_argument("--heir-relation", choices=["spouse", "descendant", "descendant-spouse", "other"], default=None)
+    p.add_argument("--decedent-dwellings", type=int, default=None, help="inherit*: מספר דירות המגורים של המוריש לפני הפטירה")
+    p.add_argument("--death-date", default=None, help="inherit*: יום הפטירה (26, 37)")
+    p.add_argument("--additional-value", type=NONNEG, default=None, help="onetime: שווי הדירה הנוספת")
+    p.add_argument("--additional-count", type=int, default=None, help="onetime: מספר דירות נוספות בבעלות במועד המכירה (ללא החלופית)")
+    p.add_argument("--additional-sale-date", default=None); p.add_argument("--replacement-price", type=NONNEG, default=None)
+    p.add_argument("--replacement-date", default=None)
+    p.add_argument("--value-without-rights", type=NONNEG, default=None, help="49ז(א)(1): סכום שווי הדירה ללא זכויות בנייה נוספות")
+    p.add_argument("--seller-share", type=RATE, default=1.0, help="49ז(א1): חלק המוכר בדירה (ברירת מחדל 1)")
+    p.add_argument("--owner-since", default=None, help="49ו: יום שנעשה בעל הדירה"); p.add_argument("--lived-since", default=None)
+    p.add_argument("--birth-date", default=None, help="49ו(ב): תאריך לידת המוכר"); p.add_argument("--spouse-birth-date", default=None, help="49ו(ג)(2)")
+    p.set_defaults(fn=cmd_re_exemption)
 
     p = sub.add_parser("shevach")
     for f in ("sale-price", "purchase-price"):

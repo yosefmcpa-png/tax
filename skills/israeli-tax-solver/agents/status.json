@@ -1477,13 +1477,15 @@
  "D20-F05": {
   "wave": 4,
   "card": "roles/D20-F05-real-estate-exemptions-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T21:54:22Z"
+  "state": "done",
+  "running_at": "2026-12-06T21:54:22Z",
+  "done_at": "2026-12-06T22:07:17Z"
  },
  "D20-F06": {
   "wave": 4,
   "card": "roles/D20-F06-real-estate-exemptions-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:07:17Z"
  },
  "D20-F07": {
   "wave": 5,
