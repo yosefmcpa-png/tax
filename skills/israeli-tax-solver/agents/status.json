@@ -1245,7 +1245,8 @@
  "D17-F05": {
   "wave": 4,
   "card": "roles/D17-F05-vat-core-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:41:20Z"
  },
  "D17-F06": {
   "wave": 4,
@@ -1317,7 +1318,8 @@
  "D18-F05": {
   "wave": 4,
   "card": "roles/D18-F05-vat-special-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:41:20Z"
  },
  "D18-F06": {
   "wave": 4,
