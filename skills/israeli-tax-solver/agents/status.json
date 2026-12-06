@@ -47,8 +47,9 @@
  "D01-F07": {
   "wave": 5,
   "card": "roles/D01-F07-individuals-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:39:48Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:39:48Z",
+  "done_at": "2026-12-06T22:51:10Z"
  },
  "D01-F08": {
   "wave": 6,
