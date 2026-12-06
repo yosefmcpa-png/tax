@@ -1633,8 +1633,9 @@
  "D22-F06": {
   "wave": 4,
   "card": "roles/D22-F06-procedures-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:07:02Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:07:02Z",
+  "done_at": "2026-12-06T22:13:45Z"
  },
  "D22-F07": {
   "wave": 5,
@@ -1846,7 +1847,8 @@
  "D25-F05": {
   "wave": 4,
   "card": "roles/D25-F05-family-wealth-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T22:13:45Z"
  },
  "D25-F06": {
   "wave": 4,
