@@ -1559,8 +1559,9 @@
  "D21-F06": {
   "wave": 4,
   "card": "roles/D21-F06-national-insurance-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:07:02Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:07:02Z",
+  "done_at": "2026-12-06T22:14:45Z"
  },
  "D21-F07": {
   "wave": 5,
