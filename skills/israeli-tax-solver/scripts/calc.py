@@ -27,6 +27,9 @@
   python calc.py expenses --refreshments 1000 --gift 300 --mobile 2000 [--landline 5000 --home-main-business] [--car-expenses 40000 --usage-value 12000]
   python calc.py pension --income 300000 --deposit 38412 [--insured-income 0 --employer-deposits 0 --disability-deducted]
   python calc.py study-fund --mode employer|self-employed|withdrawal ...   (3(ה), 17(5א), 9(16א)/(16ב))
+  python calc.py withdrawal-3t1 --amount 400000 --credit-balance 100000 --profits yes --distributable-profits 200000   (3(ט1))
+  python calc.py loan-3i --principal 1000000 --days 365 --interest-accrued 10000   (3(י) + תקנות שיעור ריבית 2–3)
+  python calc.py pc-62a --total-income 1000000 --service-income 800000 --months 24 --employees 2 [--activity-income .. --activity-taxable ..]   (62א)
   (shevach: --by-months — חלוקה לינארית לפי חודשים במקום ימים)
 
 תאריכים: YYYY-MM-DD או DD.MM.YYYY (כל פורמט אחר — שגיאה).
@@ -2393,6 +2396,297 @@ def cmd_securities_sale(a) -> dict:
     return {"result": res, "markdown": md}
 
 
+# ── בעלי שליטה: משיכות 3(ט1), הלוואה 3(י), ייחוס 62א (D08-F05) ────────────
+EMP_BEN = DATA["employment_benefits"]
+
+
+def _cs() -> dict:
+    """ספי בעלי שליטה מ-tax_data.json (corporate.controlling_shareholders)."""
+    return DATA["corporate"]["controlling_shareholders"]
+
+
+def _marginal_121(other: float, extra: float, year: int | None) -> float:
+    """מס (כולל מס יסף) על הכנסה חייבת 'extra' שנערמת מעל הכנסה אחרת — לפי סעיף 121 + 121ב(א); ללא נקודות זיכוי."""
+    if extra <= 0:
+        return 0.0
+    return (income_tax_calc(other + extra, 0.0, 0.0, year)["total_tax"]
+            - income_tax_calc(other, 0.0, 0.0, year)["total_tax"])
+
+
+def _dividend_tax_125b(other: float, div: float, year: int | None) -> dict:
+    """דיבידנד לבעל מניות מהותי: 125ב(2) 30% + מס יסף 121ב(א)+(א1) על החלק ההוני."""
+    yp = year_params(year)
+    rate = IT["passive_income_rates"]["dividend_significant_shareholder"]
+    st_all = surtax(other + div, div, yp["surtax"], yp["year"] >= 2025)["total"]
+    st_other = surtax(other, 0.0, yp["surtax"], yp["year"] >= 2025)["total"]
+    return {"gross": div, "rate": rate, "tax": div * rate, "surtax": st_all - st_other,
+            "total": div * rate + st_all - st_other}
+
+
+def withdrawal_3t1_calc(amount: float = 0.0, peak_current: float | None = None, peak_prior: float | None = None,
+                        credit_balance: float = 0.0, bank_loan: float = 0.0, profits: str = "unknown",
+                        distributable_profits: float | None = None, profit_share: float = 1.0,
+                        employment: bool = False, other_income: float = 0.0,
+                        asset_cost: float = 0.0, asset_credit: float = 0.0, apartment_loan: float = 0.0,
+                        is_apartment: bool = False, market_use_value: float | None = None,
+                        use_payments: float = 0.0, use_days: int = 365, rate: float | None = None,
+                        interim_days: int | None = None, interest_paid: float = 0.0,
+                        year: int | None = None) -> dict:
+    """סעיף 3(ט1) לפקודה — משיכת כספים/העמדת נכס לבעל מניות מהותי."""
+    thr = _cs().get("withdrawal_3t1_cumulative_threshold", 100000)   # 3(ט1)(1) "מאה אלף שקלים חדשים"
+    yy = DATA_YEAR if year is None else int(year)
+    missing, assumed = [], []
+    res: dict = {"threshold": thr}
+
+    # ── משיכת כספים ──
+    cash = {"amount": amount}
+    if amount > 0:
+        pc, pp = peak_current, peak_prior
+        if pc is None:
+            pc = amount; assumed.append("--peak-current לא הוזן: הוחזק כסכום המשיכה (שיא היתרה המצטברת ביום כלשהו בשנת המשיכה)")
+        if pp is None:
+            pp = 0.0; assumed.append("--peak-prior לא הוזן: הוחזק 0 — לא היו משיכות/חובות בשנה שלפני (3(ט1)(1) בוחן גם 'ביום כלשהו בשנת המס שלפניה')")
+        # 3(ט1)(1) "משיכה של כספים": לא יראו משיכה אם הסכום המצטבר לא עלה על 100,000 ביום כלשהו בשנה ובשנה שלפניה
+        de_min = pc <= thr and pp <= thr
+        base = 0.0 if de_min else max(0.0, amount - credit_balance - bank_loan)   # 3(ט1)(6)(א)(1)-(2)
+        cash.update({"peak_current": pc, "peak_prior": pp, "de_minimis": de_min, "credit_balance": credit_balance,
+                     "bank_loan": bank_loan, "base": base, "charge_year": yy + 1})   # מועד החיוב (1): תום שנה שלאחר
+        if bank_loan:
+            missing.append("הלוואה בנקאית (6)(א)(2): לאמת שהיא לשנתיים לפחות, הועברה תוך 60 ימים, הבעלים נושא בכל העלויות, ללא ערובת החברה")
+        div = other_amt = 0.0
+        if base > 0:
+            if profits == "yes":
+                # 3(ט1)(2)(א): דיבידנד אם היו רווחים (302(ב) לחוק החברות) ובהתאם לחלקו בהם
+                cap = base if distributable_profits is None else min(base, distributable_profits * profit_share)
+                if distributable_profits is None:
+                    assumed.append("לא הוזן --distributable-profits: כל הבסיס סווג כדיבידנד (3(ט1)(2)(א) 'בהתאם לחלקו בהם' — יש להגביל לחלקו ברווחים לפי 302(ב))")
+                div = cap
+                other_amt = base - cap
+            elif profits == "no":
+                other_amt = base
+            else:
+                missing.append("האם היו 'רווחים' לפי 302(ב) לחוק החברות במועד החיוב (יתרת עודפים או עודפי שנתיים — הגבוה; דוחות לא מוקדמים מ-6 חודשים) — לא ידוע; מוצגים שני תרחישים")
+        cash.update({"dividend_part": div, "other_part": other_amt})
+        kind = "2(2) (הכנסת עבודה)" if employment else "2(1) (עסק/משלח יד)"
+        cash["other_kind"] = kind
+        if profits == "unknown" and base > 0:
+            cash["scenario_all_dividend"] = _dividend_tax_125b(other_income, base, year)
+            cash["scenario_no_profits"] = {"gross": base, "total": _marginal_121(other_income, base, year)}
+        else:
+            if div:
+                cash["dividend_tax"] = _dividend_tax_125b(other_income, div, year)
+            if other_amt:
+                cash["other_tax"] = {"gross": other_amt, "total": _marginal_121(other_income, other_amt, year)}   # דיבידנד ממוסה נפרד (125ב) — אינו מעלה מדרגות 121
+        if interim_days is not None and base > 0:
+            r = rate if rate is not None else EMP_BEN["loan_benefit_max_interest_by_year"].get(str(yy))
+            if r is None:
+                missing.append(f"שיעור ריבית 3(ט) לשנת {yy} — לא ב-tax_data.json; הזן --rate")
+            else:
+                # 3(ט1)(8): עד מועד החיוב חל 3(ט) — הפרש ריבית = קרן × שיעור × ימים/365 פחות ריבית ששולמה
+                diff = max(0.0, amount * r * interim_days / 365 - interest_paid)
+                cash["interim_3t"] = {"rate": r, "days": interim_days, "interest_paid": interest_paid, "difference": diff}
+                assumed.append("שיעור 3(ט): הערת עורך בסעיף 3(ט) (תקנות 1985 אינן בספרייה) — יש לאמת; מנגנון חישוב ההפרש הותאם מתקנה 3 לתקנות 3(י) (אנלוגיה, לא נוסח 3(ט))")
+        elif base > 0:
+            missing.append("ימי ההחזקה לפני מועד החיוב (--interim-days) לחישוב ריבית רעיונית לפי 3(ט) לפי 3(ט1)(8)")
+    res["cash"] = cash
+
+    # ── נכס ──
+    asset = {"cost": asset_cost}
+    if asset_cost > 0:
+        ded2 = apartment_loan if is_apartment else 0.0   # 3(ט1)(6)(ב)(2): רק בדירה
+        if apartment_loan and not is_apartment:
+            assumed.append("--apartment-loan התעלמות: ניכוי (6)(ב)(2) חל בנכס שהוא דירה בלבד")
+        if apartment_loan and is_apartment:
+            missing.append("הלוואה על דירה (6)(ב)(2): לאמת תאגיד בנקאי, שעבוד קבוע על אותה דירה, לתקופה של 3 שנים לפחות")
+        charge = max(0.0, asset_cost - asset_credit - ded2)   # 3(ט1)(6)(ב)
+        r = rate if rate is not None else EMP_BEN["loan_benefit_max_interest_by_year"].get(str(yy))
+        if r is None:
+            missing.append(f"שיעור 3(ט)(1) לשנת {yy} — לא ב-tax_data.json; הזן --rate")
+            use_val = None
+        else:
+            if market_use_value is None:
+                missing.append("שווי שוק של השימוש בנכס (--market-use-value) — 3(ט1)(7) דורש את הגבוה מבין שווי השוק ל-שיעור×עלות")
+            floor = r * asset_cost
+            annual = max(market_use_value or 0.0, floor)
+            use_val = max(0.0, annual * use_days / 365 - use_payments)   # 3(ט1)(7): בניכוי תשלומים ששילם
+            assumed.append("שיעור 3(ט)(1) מהערת העורך בסעיף 3(ט) — יש לאמת מול התקנות; חלוקה ל-use_days יחסית (הנוסח אינו קובע חישוב יחסי)")
+        asset.update({"credit_balance": asset_credit, "apartment_loan_deducted": ded2, "charge_base": charge,
+                      "charge_tax": _marginal_121(other_income, charge, year),
+                      "rate": r, "annual_use_value": None if use_val is None else use_val,
+                      "use_tax": None if use_val is None else _marginal_121(other_income, use_val, year),
+                      "note": "מועד החיוב — תום שנת ההעמדה ותום כל שנה עד ההשבה"})
+        asset["note2"] = "סיווג הבסיס (דיבידנד/עבודה/עסק) לפי 3(ט1)(2) חל גם על נכס — המחשבון מחשב לפי מדרגות 121 (שמרני); אם היו רווחים — לבחון דיבידנד"
+    res["asset"] = asset
+    if year is not None and yy != DATA_YEAR:
+        assumed.append(f"שנת {yy}: מדרגות מ-year_params; ספי 100,000 ו-125ב לפי הנוסח (ללא תיאום)")
+    res["missing_facts"] = missing
+    res["assumptions"] = assumed
+    res["year"] = yy
+    return res
+
+
+def cmd_withdrawal_3t1(a) -> dict:
+    r = withdrawal_3t1_calc(a.amount, a.peak_current, a.peak_prior, a.credit_balance, a.bank_loan, a.profits,
+                            a.distributable_profits, a.profit_share, a.employment, a.other_income, a.asset_cost,
+                            a.asset_credit, a.apartment_loan, a.apartment, a.market_use_value, a.use_payments,
+                            a.use_days, a.rate, a.interim_days, a.interest_paid, a.year)
+    rows = []
+    c = r["cash"]
+    if c.get("amount"):
+        rows += [("משיכת כספים", ils(c["amount"])),
+                 ("שיא יתרה — שנת המשיכה / שנה קודמת", f"{ils(c['peak_current'])} / {ils(c['peak_prior'])}"),
+                 (f"סף דה-מינימיס 3(ט1)(1) ({ils(r['threshold'])}) — {'פטור' if c['de_minimis'] else 'חרג — כל המשיכה נספרת'}", "")]
+        if not c["de_minimis"]:
+            rows += [("בניכוי יתרת זכות (6)(א)(1)", f"({ils(c['credit_balance'])})"),
+                     ("בניכוי הלוואה בנקאית (6)(א)(2)", f"({ils(c['bank_loan'])})"),
+                     (f"**בסיס הכנסה במועד החיוב (תום {c['charge_year']})**", f"**{ils(c['base'])}**")]
+            if "dividend_tax" in c:
+                d = c["dividend_tax"]
+                rows.append((f"דיבידנד {ils(d['gross'])}: 125ב 30% + מס יסף", f"{ils(d['tax'])} + {ils(d['surtax'])} = **{ils(d['total'])}**"))
+            if "other_tax" in c:
+                o = c["other_tax"]
+                rows.append((f"{c['other_kind']} {ils(o['gross'])}: מדרגות 121 + יסף (בלי נקודות זיכוי)", f"**{ils(o['total'])}**"))
+            if "scenario_all_dividend" in c:
+                d = c["scenario_all_dividend"]
+                rows += [("תרחיש א — יש רווחים (דיבידנד)", ils(d["total"])),
+                         (f"תרחיש ב — אין רווחים ({c['other_kind']})", ils(c["scenario_no_profits"]["total"]))]
+            if "interim_3t" in c:
+                i = c["interim_3t"]
+                rows.append((f"3(ט) עד מועד החיוב ({i['days']} ימים × {pct(i['rate'])})", ils(i["difference"])))
+    s = r["asset"]
+    if s.get("cost"):
+        rows += [("עלות נכס", ils(s["cost"])), ("בסיס הכנסה — עלות בניכוי (6)(ב)", f"**{ils(s['charge_base'])}**"),
+                 ("מס על הבסיס (121)", ils(s["charge_tax"]))]
+        if s.get("annual_use_value") is not None:
+            rows += [("שווי שימוש שנתי (7)", ils(s["annual_use_value"])), ("מס על שווי השימוש", ils(s["use_tax"]))]
+    md = table(rows, "משיכות בעל מניות מהותי — סעיף 3(ט1)")
+    if r["missing_facts"]:
+        md += "\n\n**עובדות חסרות — לברר, לא לנחש:**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    if r["assumptions"]:
+        md += "\n\n**הנחות:**\n" + "\n".join(f"- {m}" for m in r["assumptions"])
+    md += ("\n\n_לא מחושב: ביטוח לאומי; כללי אנטי-תכנון 3(ט1)(3)–(5) (השבה ומשיכה מחדש); חריג (9) הלוואה לחברה אחרת; "
+           "הוראות תחולה ומעבר של התיקון (אינן בספרייה). `lookup.py ordinance \"3(ט1)\"`._")
+    return {"result": r, "markdown": md}
+
+
+def loan_3i_calc(principal: float, days: int = 365, interest_accrued: float = 0.0, year: int | None = None,
+                 rate: float | None = None, actual_rate: float | None = None, lender_company: bool = True) -> dict:
+    """סעיף 3(י) + תקנות 2–3 לתקנות שיעור ריבית: הפרש ריבית = קרן × שיעור × ימים/365 − ריבית שנצברה."""
+    yy = DATA_YEAR if year is None else int(year)
+    by = _cs().get("interest_3i_by_year", {})
+    notes = []
+    if actual_rate is not None:
+        # תקנה 2(ב): גב אל גב — השיעור שנקבע להלוואה שנתן
+        r, basis = actual_rate, "תקנה 2(ב) (גב-אל-גב) — התנאים המצטברים נדרשים (14 ימים, סכום, מועדים ושיעור זהים, לא מקרוב)"
+    elif rate is not None:
+        r, basis = rate, "שיעור שהוזן ידנית"
+    elif str(yy) in by:
+        r, basis = float(by[str(yy)]), f"תקנה 2(א) — שנת {yy} (הערת עורך בנוסח)"
+    else:
+        raise SystemExit(f"אין שיעור 3(י) לשנת {yy} ב-tax_data.json (תקנה 5א מעדכנת שנתית) — הזן --rate")
+    gross = principal * r * days / 365          # תקנה 2(א)
+    diff = max(0.0, gross - interest_accrued)   # תקנה 3
+    if gross - interest_accrued < 0:
+        notes.append("ריבית בפועל גבוהה מהשיעור — אין הפרש ריבית (לא נוצרת הכנסה שלילית)")
+    corp = DATA["corporate"]["corporate_tax_rate"]   # 126(א)
+    return {"principal": principal, "days": days, "rate": r, "basis": basis, "imputed_interest": gross,
+            "interest_accrued": interest_accrued, "difference": diff,
+            "tax_if_company": diff * corp if lender_company else None, "notes": notes, "year": yy}
+
+
+def cmd_loan_3i(a) -> dict:
+    r = loan_3i_calc(a.principal, a.days, a.interest_accrued, a.year, a.rate, a.actual_rate, not a.lender_individual)
+    rows = [("קרן ההלוואה", ils(r["principal"])), ("ימי ההלוואה בשנת המס (תקנה 1 'תקופת הלוואה')", str(r["days"])),
+            (f"שיעור — {r['basis']}", pct(r["rate"])), ("ריבית רעיונית = קרן × שיעור × ימים/365", ils(r["imputed_interest"])),
+            ("ריבית שנצברה לפי תנאי ההלוואה", f"({ils(r['interest_accrued'])})"),
+            ("**הפרש ריבית — הכנסה לפי 2(4) בידי המלווה (3(י)(1))**", f"**{ils(r['difference'])}**")]
+    if r["tax_if_company"] is not None:
+        rows.append(("מס חברות עליו (126(א))", ils(r["tax_if_company"])))
+    md = table(rows, "הפרש ריבית — סעיף 3(י) ותקנות שיעור ריבית")
+    md += ("\n\n**לבדוק לפני הסתמכות:** (1) הלוואה שסעיף 3(ט) חל עליה (בעל שליטה 5%+ שהוא יחיד לווה מחברה בשליטתו) מוחרגת מ-3(י) — "
+           "אז חל 3(ט) והחישוב כאן אינו רלוונטי; (2) 'יחסים מיוחדים' (85א(ב)) בין הצדדים; (3) החרגות 'הלוואה': חוב לקוחות/ספקים, מוסד ציבורי, "
+           "עסקה בין-לאומית, שטר הון; (4) הלוואה במטבע חוץ — תקנה 4 (שער + 3%) אינה מחושבת כאן; (5) מוסד כספי — תקנה 5.")
+    if r["notes"]:
+        md += "\n\n" + "; ".join(r["notes"])
+    return {"result": r, "markdown": md}
+
+
+def pc62a_calc(total_income: float = 0.0, service_income: float = 0.0, months: int = 0, employees: float = 0.0,
+               attributed_income: float = 0.0, other_income: float = 0.0, activity_income: float = 0.0,
+               activity_taxable: float = 0.0, related_payments: float = 0.0, controllers: int = 1,
+               profit_share: float = 1.0, prev_accumulated: float | None = None, other_company: bool | None = None,
+               has_material_holder: bool | None = None, year: int | None = None) -> dict:
+    """סעיף 62א: (א)(3)+(5) חזקת עובד; (א1) ייחוס מפעילות עתירת יגיעה אישית."""
+    res: dict = {"missing_facts": []}
+    # (א)(3): 70% מההכנסה, 22 חודשים מתוך 36; (א)(5): 4 מועסקים ומעלה — פסקה (3) לא חלה
+    if total_income > 0:
+        ratio = service_income / total_income
+        ok70, ok22, small = ratio >= 0.70, months >= 22, employees < 4
+        res["presumption"] = {"ratio": ratio, "ge_70": ok70, "months": months, "ge_22_months": ok22,
+                              "employees": employees, "under_4_employees": small,
+                              "applies": ok70 and ok22 and small}
+        if res["presumption"]["applies"]:
+            res["presumption"]["note"] = "62א(א)(3): יראו כעובד מיום תחילת השירות; ההכנסה תיוחס כיגיעה אישית לפי 2(2) (62א(א)(2))"
+        if attributed_income > 0 and res["presumption"]["applies"]:
+            res["presumption"]["attributed_tax"] = _marginal_121(other_income, attributed_income, year)
+        res["missing_facts"].append("סך ההכנסה בבסיס המבחן צריך להיות ללא 'הכנסות מיוחדות'/'רווחים מיוחדים' (דיבידנד, רווח הון, שבח); המבחן הוא על סך ההכנסה **או** ההכנסה החייבת — כאן נבדקה ההכנסה בלבד")
+        res["missing_facts"].append("השירות לאדם אחד או לקרובו (88) — לא לפי לקוחות נפרדים; ספירת מועסקים: עד 4 שעות ביום = חצי; יחסי לחלק שנה; אדם וקרובו = אחד (62א(א)(5))")
+    # (א1)
+    if activity_income > 0:
+        pe = activity_taxable + related_payments
+        prof = pe / activity_income
+        small_ok = activity_income < 30_000_000 * controllers   # (א1)(1)(א)
+        prof_ok = prof > 0.25                                    # (א1)(1)(ב) "עלה על 25%"
+        base = max(0.0, activity_taxable - 0.25 * (activity_income - related_payments))   # (א1)(1)
+        a1 = {"profitability": prof, "income_below_cap": small_ok, "cap": 30_000_000 * controllers,
+              "profitability_gt_25": prof_ok, "attribution_before_share": base, "attributed": base * profit_share if small_ok and prof_ok else 0.0}
+        exempt = None
+        if has_material_holder:
+            if prev_accumulated is not None and other_company is not None:
+                exempt = (not other_company) and prev_accumulated <= 750_000   # (א1)(2)(ג)(1)-(2)
+            else:
+                res["missing_facts"].append("פטור (א1)(2)(ג): נדרשים --prev-accumulated (רווחים נצברים 77(א) בתום השנה הקודמת) ו---other-company (בעל שליטה בחברה אחרת)")
+        elif has_material_holder is None:
+            res["missing_facts"].append("האם יש 'מחזיק מהותי' (30%+ יחיד תושב) — תנאי לפטור (א1)(2)(ג)")
+        a1["exempt_2c"] = exempt
+        if exempt:
+            a1["attributed"] = 0.0
+        if a1["attributed"] > 0:
+            a1["tax"] = _marginal_121(other_income, a1["attributed"], year)
+        res["a1"] = a1
+        res["missing_facts"].append("חלק החברה בהכנסות שותפות (א1)(2)(ב) ו'בעל מניות פעיל' (30%+ או יגיעה אישית/ניהול) — לבדוק; חלק שיוחס לפי (א) מופחת (א1)(2)(א)")
+    return res
+
+
+def cmd_pc62a(a) -> dict:
+    r = pc62a_calc(a.total_income, a.service_income, a.months, a.employees, a.attributed_income, a.other_income,
+                   a.activity_income, a.activity_taxable, a.related_payments, a.controllers, a.profit_share,
+                   a.prev_accumulated, a.other_company, a.material_holder, a.year)
+    rows = []
+    p = r.get("presumption")
+    if p:
+        rows += [("שיעור הכנסה משירות לאדם אחד (נדרש ≥70%)", f"{pct(p['ratio'])} — {'✓' if p['ge_70'] else '✗'}"),
+                 ("חודשי שירות מתוך 36 (נדרש ≥22)", f"{p['months']} — {'✓' if p['ge_22_months'] else '✗'}"),
+                 ("מועסקים (פסקה (3) לא חלה ב-4+)", f"{p['employees']:g} — {'✓' if p['under_4_employees'] else '✗'}"),
+                 ("**חזקת עובד 62א(א)(3)**", "**חלה**" if p["applies"] else "**אינה חלה**")]
+        if "attributed_tax" in p:
+            rows.append(("מס על ההכנסה המיוחסת (121, בלי נקודות זיכוי)", ils(p["attributed_tax"])))
+    q = r.get("a1")
+    if q:
+        rows += [("שיעור רווחיות (א1) = (חייבת + תשלומים לקשורה) ÷ הכנסה", f"{pct(q['profitability'])} — {'>25% ✓' if q['profitability_gt_25'] else '✗'}"),
+                 (f"הכנסה מהפעילות מתחת לתקרה {ils(q['cap'])}", "✓" if q["income_below_cap"] else "✗"),
+                 ("ייחוס לפני חלק בעל המניות", ils(q["attribution_before_share"])),
+                 ("**הכנסה מיוחסת לבעל המניות הפעיל**", f"**{ils(q['attributed'])}**")]
+        if q["exempt_2c"] is not None:
+            rows.append(("פטור (א1)(2)(ג)", "חל" if q["exempt_2c"] else "אינו חל"))
+        if "tax" in q:
+            rows.append(("מס על ההכנסה המיוחסת", ils(q["tax"])))
+    md = table(rows, "ייחוס הכנסה מחברת מעטים — סעיף 62א")
+    md += "\n\n**עובדות לבירור:**\n" + "\n".join(f"- {m}" for m in r["missing_facts"]) if r["missing_facts"] else ""
+    md += "\n\n_`lookup.py ordinance 62א`. תחולת תיקון תשפ\"ה־3 על (א1) — הוראות המעבר אינן בספרייה (יש לאמת)._"
+    return {"result": r, "markdown": md}
+
+
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
@@ -2730,6 +3024,52 @@ def main(argv: list[str]) -> None:
     p.add_argument("--age60", action="store_true")
     year_arg(p, "מדרגות וסף מס יסף 2023–2027")
     p.set_defaults(fn=cmd_securities_sale)
+
+    p = sub.add_parser("withdrawal-3t1", help="משיכות בעל מניות מהותי — 3(ט1): דה-מינימיס, בסיס הכנסה, סיווג, נכס, ריבית 3(ט)")
+    p.add_argument("--amount", type=NONNEG, default=0.0, help="סכום משיכת כספים (הלוואה/חוב/ערובה)")
+    p.add_argument("--peak-current", type=NONNEG, default=None, help="שיא היתרה המצטברת ביום כלשהו בשנת המשיכה")
+    p.add_argument("--peak-prior", type=NONNEG, default=None, help="שיא היתרה ביום כלשהו בשנה שלפניה")
+    p.add_argument("--credit-balance", type=NONNEG, default=0.0, help="יתרת זכות של בעל המניות בחברה (6)(א)(1) — בערכי מועד החיוב")
+    p.add_argument("--bank-loan", type=NONNEG, default=0.0, help="הלוואה בנקאית לחברה שהועברה לבעל המניות (6)(א)(2)")
+    p.add_argument("--profits", choices=["yes", "no", "unknown"], default="unknown", help="האם היו רווחים לפי 302(ב) לחוק החברות")
+    p.add_argument("--distributable-profits", type=NONNEG, default=None, help="רווחים לפי 302(ב) (תקרת הדיבידנד)")
+    p.add_argument("--profit-share", type=RATE, default=1.0, help="חלקו של בעל המניות ברווחים")
+    p.add_argument("--employment", action="store_true", help="מתקיימים יחסי עובד-מעביד (3(ט1)(2)(ב)) — אחרת עסק (ג)")
+    p.add_argument("--other-income", type=NONNEG, default=0.0, help="הכנסה חייבת אחרת של בעל המניות בשנת החיוב")
+    p.add_argument("--asset-cost", type=NONNEG, default=0.0, help="עלות נכס שהועמד לשימוש (הגבוה: שווי רכישה+פחת / מאזן)")
+    p.add_argument("--asset-credit", type=NONNEG, default=0.0); p.add_argument("--apartment", action="store_true")
+    p.add_argument("--apartment-loan", type=NONNEG, default=0.0, help="הלוואה בנקאית עם שעבוד קבוע על הדירה (6)(ב)(2)")
+    p.add_argument("--market-use-value", type=NONNEG, default=None, help="שווי שוק שנתי של השימוש בנכס (7)")
+    p.add_argument("--use-payments", type=NONNEG, default=0.0); p.add_argument("--use-days", type=int, default=365)
+    p.add_argument("--rate", type=RATE, default=None, help="שיעור 3(ט) (ברירת מחדל: הערת עורך ב-tax_data.json)")
+    p.add_argument("--interim-days", type=int, default=None, help="ימי ההחזקה עד מועד החיוב (3(ט1)(8))")
+    p.add_argument("--interest-paid", type=NONNEG, default=0.0)
+    year_arg(p, "נתוני 2026 בלבד לשיעורי 3(ט)")
+    p.set_defaults(fn=cmd_withdrawal_3t1)
+
+    p = sub.add_parser("loan-3i", help="הפרש ריבית 3(י) + תקנות שיעור ריבית 2–3")
+    p.add_argument("--principal", type=NONNEG, required=True); p.add_argument("--days", type=int, default=365)
+    p.add_argument("--interest-accrued", type=NONNEG, default=0.0)
+    p.add_argument("--rate", type=RATE, default=None, help="שיעור ידני (לשנה ללא נתון)")
+    p.add_argument("--actual-rate", type=RATE, default=None, help="גב-אל-גב — תקנה 2(ב)")
+    p.add_argument("--lender-individual", action="store_true", help="המלווה אינו חברה (ללא מס חברות)")
+    year_arg(p, "2023–2026 לפי tax_data.json")
+    p.set_defaults(fn=cmd_loan_3i)
+
+    p = sub.add_parser("pc-62a", help="62א: חזקת עובד (א)(3),(5) וייחוס עתירת יגיעה (א1)")
+    p.add_argument("--total-income", type=NONNEG, default=0.0, help="סך הכנסת החברה למבחן 70% (ללא הכנסות/רווחים מיוחדים)")
+    p.add_argument("--service-income", type=NONNEG, default=0.0, help="הכנסה משירות לאדם אחד או קרובו (88)")
+    p.add_argument("--months", type=int, default=0, help="חודשי שירות מתוך 36")
+    p.add_argument("--employees", type=NONNEG, default=0.0, help="מועסקים לפי (א)(5)")
+    p.add_argument("--attributed-income", type=NONNEG, default=0.0); p.add_argument("--other-income", type=NONNEG, default=0.0)
+    p.add_argument("--activity-income", type=NONNEG, default=0.0, help="הכנסה מפעילות עתירת יגיעה אישית (א1)")
+    p.add_argument("--activity-taxable", type=SIGNED, default=0.0); p.add_argument("--related-payments", type=NONNEG, default=0.0)
+    p.add_argument("--controllers", type=int, default=1); p.add_argument("--profit-share", type=RATE, default=1.0)
+    p.add_argument("--prev-accumulated", type=NONNEG, default=None)
+    p.add_argument("--other-company", action=argparse.BooleanOptionalAction, default=None)
+    p.add_argument("--material-holder", action=argparse.BooleanOptionalAction, default=None)
+    year_arg(p, "מדרגות 121")
+    p.set_defaults(fn=cmd_pc62a)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:

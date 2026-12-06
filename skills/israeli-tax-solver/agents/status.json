@@ -563,13 +563,15 @@
  "D08-F05": {
   "wave": 4,
   "card": "roles/D08-F05-controlling-shareholders-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:05:26Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:05:26Z",
+  "done_at": "2026-12-06T17:12:51Z"
  },
  "D08-F06": {
   "wave": 4,
   "card": "roles/D08-F06-controlling-shareholders-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:12:51Z"
  },
  "D08-F07": {
   "wave": 5,
