@@ -726,8 +726,9 @@
  "D10-F06": {
   "wave": 4,
   "card": "roles/D10-F06-companies-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:26:11Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:26:11Z",
+  "done_at": "2026-12-06T17:30:18Z"
  },
  "D10-F07": {
   "wave": 5,
