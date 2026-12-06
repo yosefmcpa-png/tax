@@ -1518,8 +1518,9 @@
  "D22-F02": {
   "wave": 3,
   "card": "roles/D22-F02-procedures-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:08:32Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:08:32Z",
+  "done_at": "2026-12-06T09:10:36Z"
  },
  "D22-F03": {
   "wave": 2,
