@@ -804,8 +804,9 @@
  "D12-F02": {
   "wave": 3,
   "card": "roles/D12-F02-trusts-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:02:02Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:02:02Z",
+  "done_at": "2026-12-06T09:04:15Z"
  },
  "D12-F03": {
   "wave": 2,
