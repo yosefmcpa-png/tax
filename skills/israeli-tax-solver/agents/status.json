@@ -1709,8 +1709,9 @@
  "D23-F06": {
   "wave": 4,
   "card": "roles/D23-F06-penalties-refunds-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:23:29Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:23:29Z",
+  "done_at": "2026-12-06T22:28:27Z"
  },
  "D23-F07": {
   "wave": 5,
