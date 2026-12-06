@@ -1392,7 +1392,8 @@
  "D19-F05": {
   "wave": 4,
   "card": "roles/D19-F05-real-estate-tax-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:41:52Z"
  },
  "D19-F06": {
   "wave": 4,
