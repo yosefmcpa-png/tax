@@ -37,6 +37,7 @@
   python calc.py study-fund --mode employer|self-employed|withdrawal ...   (3(ה), 17(5א), 9(16א)/(16ב))
   python calc.py withdrawal-3t1 --amount 400000 --credit-balance 100000 --profits yes --distributable-profits 200000   (3(ט1))
   python calc.py loan-3i --principal 1000000 --days 365 --interest-accrued 10000   (3(י) + תקנות שיעור ריבית 2–3)
+  python calc.py penalties --mode interest --kind unpaid-tax --amount 100000 --tax-year 2024 --paid-date 2026-06-30   (159א(א), 187(א)(1); גם --mode late-filing / deficit-fine)
   python calc.py pc-62a --total-income 1000000 --service-income 800000 --months 24 --employees 2 [--activity-income .. --activity-taxable ..]   (62א)
   python calc.py residency-days --days-year 190 [--days-prev1 .. --days-prev2 ..]   (1 "תושב ישראל")
   python calc.py olim --status oleh --arrival-date 2026-03-15 [--purchase-date .. --sale-date .. --real-gain ..]   (14, 97(ב), 350א)
@@ -1770,6 +1771,367 @@ def cmd_procedures_timeline(a) -> dict:
         md += [f"| {x['label']} | {x['rule']} | **{f(x['date'])}** | {x['note']} |" for x in r["rows"]]
     else:
         md.append("_לא ניתן לחשב מועד — חסרות עובדות (ראו להלן)._")
+    if r["missing_facts"]:
+        md += ["", "**עובדות חסרות — לשאול את הלקוח (לא לנחש):**"] + [f"- {m}" for m in r["missing_facts"]]
+    if r["warnings"]:
+        md += ["", "**אזהרות:**"] + [f"- ⚠️ {w}" for w in r["warnings"]]
+    md += ["", "**הערות:**"] + [f"- {n}" for n in r["notes"]]
+    return {"result": r, "markdown": "\n".join(md)}
+
+
+# ── D23-F05: קנסות, ריבית והפרשי הצמדה, החזרי מס יתר (159א, 160, 185–187, 188, 190, 191, 195ב) ──
+PIR = DATA["penalties_interest_refunds"]     # פרמטרים נקובים — D23-F04, נבדקים ב-param_check
+
+
+def linkage_interest_calc(amount: float, d_from: date, d_to: date, index_ratio: float | None = None,
+                          rate: float | None = None) -> dict:
+    """159א(א): הפרשי הצמדה וריבית = סכום × שיעור עליית המדד בתקופה + ריבית 4% לשנה על הסכום *לאחר* ההצמדה.
+    הנוסח אינו קובע: (1) אילו מדדים (כאן — המדד הידוע בכל תאריך, כמו `cpi`); (2) חישוב חלקי שנה (כאן — ימים/365, פשוטה);
+    (3) מה קורה כשהמדד ירד (כאן — 'עליית מדד' ⇒ לא פחות מ-0). שלושתן הנחות מוצהרות בפלט."""
+    r = PIR["linkage_interest_rate_159a"] if rate is None else rate
+    days = (d_to - d_from).days
+    out = {"amount": amount, "from": d_from.isoformat(), "to": d_to.isoformat(), "days": max(days, 0), "rate": r,
+           "index_from": None, "index_to": None, "index_ratio_raw": 1.0, "index_ratio": 1.0,
+           "linkage": 0.0, "linked_amount": amount, "interest": 0.0, "total_addition": 0.0, "warnings": []}
+    if days <= 0:
+        out["warnings"].append(f"התקופה ריקה ({d_from.isoformat()} עד {d_to.isoformat()}) — אין הפרשים")
+        return out
+    if index_ratio is None:
+        kf, i_f = known_cpi(d_from)
+        kt, i_t = known_cpi(d_to)
+        raw = i_t / i_f
+        out["index_from"], out["index_to"] = kf, kt
+    else:
+        raw = index_ratio
+    ratio = max(1.0, raw)
+    if raw < 1.0:
+        out["warnings"].append(f"המדד ירד בתקופה (מקדם {raw:.4f}) — חושב כ-0 הצמדה ('שיעור עליית המדד', 159א(א)); "
+                               "לאמת מול הנחיות הרשות אם מתקיימת הצמדה שלילית")
+    out["index_ratio_raw"], out["index_ratio"] = raw, ratio
+    out["linkage"] = amount * (ratio - 1.0)                       # 159א(א): סכום × עליית המדד
+    out["linked_amount"] = amount * ratio
+    out["interest"] = out["linked_amount"] * r * days / 365.0     # 159א(א): 4% לשנה על הסכום לאחר הצמדה
+    out["total_addition"] = out["linkage"] + out["interest"]
+    return out
+
+
+def penalties_interest_calc(kind: str, amount: float | None, tax_year: int | None = None, from_date: date | None = None,
+                            to_date: date | None = None, due_date: date | None = None, paid_date: date | None = None,
+                            payment_date: date | None = None, refund_date: date | None = None,
+                            report_date: date | None = None, assessment_date: date | None = None,
+                            fine_paid_date: date | None = None, index_ratio: float | None = None,
+                            rate: float | None = None) -> dict:
+    """הפרשי הצמדה וריבית לפי מקור החיוב. kind: unpaid-tax (187(א)(1)) | refund (159א(ג), 160(א)) |
+    advance-late (190(א)(1)) | withholding (187(ג)(1)) | generic (186, 185, 191(ג3) ועוד — תאריכים מפורשים)."""
+    rows, missing, warns, notes = [], [], [], []
+    res: dict = {"kind": kind}
+    eoy = (lambda y: date(y, 12, 31))
+    if amount is None:
+        missing.append("סכום הבסיס (מס / מקדמה / החזר / ניכוי) — בלי סכום אין חישוב")
+    base_from = base_to = None
+    no_fine = False
+    rule = ""
+    if kind == "unpaid-tax":
+        rule = "187(א)(1)"
+        if tax_year is None:
+            missing.append("שנת המס של החוב (187(א)(1): ההפרשים מתום שנת המס). למי שיש לו תקופת שומה מיוחדת — תום התקופה המיוחדת במקום תום שנת המס; הזן --from-date")
+        base_from = from_date or (eoy(tax_year) if tax_year else None)
+        base_to = paid_date or to_date
+        if base_to is None:
+            missing.append("יום התשלום בפועל (או יום החישוב) — --paid-date")
+        notes.append("187(ב): אין כפל — לא חל על תקופה שחייבים בה הפרשים לפי 185(2) או 186. 192: המנהל רשאי להקטין/לוותר אם הפיגור לא נגרם ממעשה או מחדל התלויים ברצון הנישום.")
+    elif kind == "refund":
+        rule = "159א(ג) / 160(א)"
+        if tax_year is None:
+            missing.append("שנת המס שלגביה הוגש הדוח (159א(ג): ההפרשים מתום שנת המס או מיום התשלום, המאוחר)")
+        if payment_date is None:
+            missing.append("מועד תשלום המס היתר (159א(ג): 'מתום שנת המס או מיום התשלום, לפי המאוחר'); לא הוזן — חושב מתום שנת המס, כלומר בהנחה ששולם עד תום שנת המס (ניכוי/מקדמות)")
+        if tax_year:
+            base_from = max(eoy(tax_year), payment_date) if payment_date else eoy(tax_year)
+        if from_date:
+            base_from = from_date
+        base_to = refund_date or to_date
+        if base_to is None:
+            missing.append("יום ההחזר בפועל (או יום החישוב) — --refund-date")
+        # מועדי ההחזר
+        if tax_year and report_date:
+            d90 = report_date + timedelta(days=PIR["refund_after_report_days_159a_b"])
+            jul = date(tax_year + 1, 7, 31)
+            due = max(d90, jul)
+            rows.append(("מועד החזר לפי דוח — 159א(ב): המאוחר מבין 90 יום מההגשה ל-31 ביולי שלאחר שנת המס", due.isoformat(),
+                         f"{d90.isoformat()} / {jul.isoformat()}"))
+            res["refund_due_159a_b"] = due.isoformat()
+            res["refund_hold_until_159a_b1"] = (report_date + timedelta(days=PIR["refund_hold_max_days_159a_b1"])).isoformat()
+            notes.append("159א(ב) מותנה בדוח המבוסס על פנקסים קבילים (או מסמכים נאותים) ובכך שבשומה האחרונה לא נמצאו הפנקסים בלתי קבילים. "
+                         "159א(ב1): אם חסרים דוחות (131/135) המנהל רשאי לעכב עד 90 יום מהגשתם.")
+            if report_date > eoy(tax_year + PIR["refund_assessment_report_max_years_160a"]):
+                warns.append(f"הדוח הוגש אחרי תום 6 שנים מתום שנת המס — 160(א) מחייב דוח שהוגש 'לא יאוחר מתום שש שנים' אחריה; החזר לפי 160 מוטל בספק")
+        if tax_year and assessment_date:
+            pay_year = payment_date.year if payment_date else tax_year
+            a1 = _add_months(assessment_date, 12 * PIR["refund_after_assessment_years_160a"])
+            a2 = eoy(pay_year + PIR["refund_after_tax_year_end_years_160a"])
+            due160 = max(a1, a2)
+            rows.append(("מועד החזר לפי שומה — 160(א): המאוחר מבין שנה מהשומה לשנתיים מתום שנת המס שבה שולם המס", due160.isoformat(),
+                         f"{a1.isoformat()} / {a2.isoformat()}"))
+            res["refund_due_160a"] = due160.isoformat()
+            notes.append("160(א): 'שנת המס שבה שולם המס' — חושבה לפי שנת תאריך התשלום (או שנת המס אם לא הוזן); לאמת. "
+                         "160(ב): אין החזר לשנה שלא הוגש עליה דוח / הוזנח / נישום מעל הדוח, אלא אם הוכח שאין מקור במרמה או מזיד; אינו חל על החזר אחרי השגה או ערעור.")
+        if not report_date and not assessment_date:
+            missing.append("מועד הגשת הדוח (159א(ב)) או יום עריכת השומה (160(א)) — לקביעת מועד ההחזר החוקי")
+        notes.append("9(24): ריבית והפרשי הצמדה על מס ששולם ביתר פטורים ממס — אלא אם הם הכנסה עסקית של הנישום (2(1)). "
+                     "159א(ד): החזר שהתברר שלא הגיע — חוב מס מתום שנת המס, למעט הפרשי ההצמדה והריבית שהוחזרו.")
+    elif kind == "advance-late":
+        rule = "190(א)(1)(א)"
+        if tax_year is None:
+            missing.append("שנת המס שלגביה נדרשה המקדמה (190(א)(1)(א): הקנס מסתיים במועד התשלום או בתום שנת המס, המוקדם)")
+        if due_date is None:
+            missing.append("המועד שנקבע לתשלום המקדמה (due-date) — 175; אם לא צוין מועד והמקדמה נקבעה כסכום כולל — מחצית התקופה (190(א)(1)(ד)); אם נדחה לפי 175(ו) — 190(א)(1)(ג)")
+        end_cap = eoy(tax_year) if tax_year else None
+        if paid_date is None:
+            notes.append("לא הוזן יום תשלום — הקנס חושב עד תום שנת המס (הסוף המרבי לפי 190(א)(1)(א)). אם המקדמה שולמה קודם — הזן --paid-date.")
+        if due_date and end_cap:
+            late_to = min(paid_date, end_cap) if paid_date else end_cap
+            days_late = ((paid_date or end_cap) - due_date).days
+            res["days_late"] = days_late
+            if days_late <= PIR["advance_late_days_190a1"]:
+                rows.append(("פיגור", f"{days_late} ימים", f"אינו עולה על {PIR['advance_late_days_190a1']} ימים — אין קנס (190(א)(1)(א): 'יותר משבעה ימים')"))
+                res["fine_190"] = 0.0
+                no_fine = True
+            base_from, base_to = due_date, late_to
+            res["penalty_period_end"] = late_to.isoformat()
+        notes.append("190(א)(1)(ב): לקנס מתווספים הפרשי הצמדה וריבית מתום תקופת הקנס עד תשלום הקנס; הקנס הוא חוב מס לעניין 195א. "
+                     "190(ד): הקנס אינו 'מס ששולם' לעניין תביעת הקלה. 192: המנהל רשאי להקטין/לוותר אם הפיגור לא נגרם ממעשה או מחדל התלויים ברצון הנישום.")
+    elif kind == "withholding":
+        rule = "187(ג)(1)"
+        if due_date is None:
+            missing.append("המועד שבו היה חייב להעביר את הסכומים לפקיד השומה (due-date). אם הסכום כולל לתקופה ללא מועד מסוים — ההפרשים ממחצית התקופה (187(ג)(1) סיפא) — הזן --from-date")
+        else:
+            pm_year, pm = (due_date.year, due_date.month - 1) if due_date.month > 1 else (due_date.year - 1, 12)
+            base_from = date(pm_year, pm, PIR["withholding_interest_start_day_187c"])
+            rows.append(("תחילת התקופה — 187(ג)(1): היום ה-14 בחודש שקדם למועד ההעברה", base_from.isoformat(), ""))
+        if from_date:
+            base_from = from_date
+        base_to = paid_date or to_date
+        if base_to is None:
+            missing.append("יום ההעברה בפועל (או יום החישוב) — --paid-date")
+        missing.append("האם המקבל כלל את הסכום בדוחו (187(ג)(2)) — אז המועד נקבע לפי תום שנת המס של אותו דוח; לא מחושב כאן")
+    elif kind == "generic":
+        rule = "159א(א)"
+        base_from, base_to = from_date, to_date or paid_date or refund_date
+        if base_from is None or base_to is None:
+            missing.append("תאריך התחלה וסיום (--from-date, --to-date) לפי הסעיף הרלוונטי (186 — תקופת הדחייה; 185(2) — מהגשת הערעור עד פסק הדין; 191(ג3)/189(ב)/195ח — מיום התשלום עד ההחזרה)")
+    else:
+        raise SystemExit(f"סוג לא מוכר: {kind}")
+    res["rule"] = rule
+    if amount is not None and base_from and base_to and not no_fine:
+        lk = linkage_interest_calc(amount, base_from, base_to, index_ratio, rate)
+        res["linkage"] = lk
+        warns += lk["warnings"]
+        rows += [("סכום הבסיס", ils(amount), ""), ("תקופה", f"{base_from.isoformat()} עד {base_to.isoformat()}", f"{lk['days']} ימים"),
+                 (f"הצמדה למדד — {rule}",
+                  ils(lk["linkage"]), f"מקדם {lk['index_ratio']:.4f}" + (f" (מדד {lk['index_from']} → {lk['index_to']})" if lk["index_from"] else " (מקדם שהוזן)")),
+                 (f"ריבית {pct(lk['rate'])} לשנה על הסכום המוצמד — 159א(א)", ils(lk["interest"]), f"{lk['days']}/365"),
+                 ("**סה\"כ הפרשי הצמדה וריבית**", f"**{ils(lk['total_addition'])}**", "")]
+        res["total_addition"] = lk["total_addition"]
+        res["grand_total"] = amount + lk["total_addition"]
+        if kind == "advance-late" and lk["days"] and res.get("days_late", 0) > PIR["advance_late_days_190a1"]:
+            res["fine_190"] = lk["total_addition"]
+            if fine_paid_date:
+                fp = linkage_interest_calc(lk["total_addition"], base_to, fine_paid_date, index_ratio, rate)
+                res["fine_on_fine"] = fp["total_addition"]
+                rows.append(("הפרשים על הקנס מתום תקופת הקנס עד תשלומו — 190(א)(1)(ב)", ils(fp["total_addition"]), f"{base_to.isoformat()} עד {fine_paid_date.isoformat()}"))
+                warns += fp["warnings"]
+            else:
+                missing.append("יום תשלום הקנס (--fine-paid-date) — 190(א)(1)(ב): לקנס מתווספים הפרשים מתום תקופת הקנס")
+        elif kind == "advance-late":
+            res["fine_190"] = 0.0
+    notes.append("הנחות החישוב: מדד ידוע בכל תאריך (כמו `cpi`); ריבית פשוטה ימים/365; עליית מדד שלילית = 0. הנוסח (159א(א)) אינו קובע שיטת חישוב לחלקי שנה — "
+                 "לאמת מול מחשבון הרשות / הנחיית פקיד שומה לפני הגשה.")
+    return {"rows": rows, "missing_facts": missing, "warnings": warns, "notes": notes, **res}
+
+
+def _full_months(due: date, filed: date) -> int:
+    """מספר חודשים מלאים (188(ה)) מ-due עד filed: n הגדול ביותר כך ש-_add_months(due, n) <= filed. אין הגדרה ב-188(ה) מעבר ל'חודש מלא' — המוסכמה מוצהרת בפלט."""
+    n = 0
+    while _add_months(due, n + 1) <= filed:
+        n += 1
+    return n
+
+
+LATE_FILING_KINDS = {
+    # kind: (סעיף, תיאור, מפתח סכום, חובה/שיקול דעת)
+    "188a": ("188(א)", "אי-הגשת דוח שנתי במועד 132", "late_filing_monthly_base_2016_188a", "יוטל (חובה)"),
+    "188a1": ("188(א1)", "אי-פירוט פעולה חייבת בדיווח (131(ז))", "late_filing_unreported_action_monthly_base_2016_188a1", "רשאי (שיקול דעת)"),
+    "188c": ("188(ג)", "דוח לפי 161 או 171", "withholding_report_monthly_base_2016_188cd", "רשאי (שיקול דעת)"),
+    "188d": ("188(ד)", "דוחות ניכוי 164–166", "withholding_report_monthly_base_2016_188cd", "יוטל (חובה)"),
+    "188g": ("188(ז) רישא", "דוח לפי 135(1)", "late_filing_135_1_monthly_188g", "יוטל (חובה)"),
+    "188g-late": ("188(ז) סיפא", "דוח לפי 135(1) אחרי המועד המאוחר שנקבע לבקשתו — due-date = המועד המאוחר", "late_filing_135_1_after_extension_monthly_base_2016_188g", "יוטל (חובה)"),
+    "195b-online": ("195ב(א)", "עיצום כספי — דוח מקוון לא הוגש עד המועד ב-132/166", "online_filing_sanction_195b_a", "רשאי (שיקול דעת)"),
+    "195b-exchanger": ("195ב(ב)", "עיצום כספי — חלפן כספים שלא הגיש דוח 141א", "currency_exchanger_sanction_195b_b", "רשאי (שיקול דעת)"),
+}
+
+
+def late_filing_calc(kind: str, due_date: date | None = None, filed_date: date | None = None, months: int | None = None,
+                     monthly_amount: float | None = None, year: int | None = None) -> dict:
+    """קנס/עיצום על אי-הגשת דוח: חודשים מלאים × סכום חודשי. סכומי 188 נקובים 2016 ומתואמים לפי 188(ח) — הסכום המתואם אינו בנוסח
+    (נדרש --monthly-amount מהודעה ברשומות); סכומי 195ב לפי הערת העורך (2023–2026)."""
+    if kind not in LATE_FILING_KINDS:
+        raise SystemExit(f"סוג לא מוכר: {kind}")
+    sec, desc, key, mand = LATE_FILING_KINDS[kind]
+    missing, warns, notes, rows = [], [], [], []
+    res: dict = {"kind": kind, "section": sec, "mandatory": mand.startswith("יוטל")}
+    # חודשים
+    if months is None:
+        if due_date is None or filed_date is None:
+            missing.append("מועד ההגשה החוקי (due-date; 132: 30.4 / 31.5 לחשבונאות כפולה או דוח עצמאי מקוון — או מועד שנקבע/הוארך) ויום ההגשה בפועל (filed-date) — או מספר חודשי פיגור מלאים (--months)")
+        elif filed_date <= due_date:
+            months = 0
+            notes.append("הדוח הוגש במועד — אין קנס.")
+        else:
+            months = _full_months(due_date, filed_date)
+            notes.append("188(ה): 'חודש' = חודש מלא. מוסכמה בחישוב: חודש מלא נספר כשחלף מספר שלם של חודשים לועזיים מהמועד (יום זהה בחודש; בחודש קצר — היום האחרון). "
+                         "אם המועד חל בשבת/חג — 10(ג) לחוק הפרשנות (לא נבדק כאן). לאמת מול פקיד השומה.")
+    res["months"] = months
+    # סכום חודשי
+    amount, amount_note = None, ""
+    if kind.startswith("195b"):
+        tbl = PIR[key]
+        if monthly_amount is not None:
+            amount, amount_note = monthly_amount, "סכום שהוזן"
+        elif year is None:
+            missing.append("שנה לצורך הסכום המעודכן ל-195ב (195ה: מתעדכן ב-1 בינואר) — --year; הנוסח נותן 2023–2026 בהערת העורך")
+        elif str(year) in tbl:
+            amount, amount_note = float(tbl[str(year)]), f"195ב לפי הערת העורך לשנת {year}"
+        else:
+            missing.append(f"הסכום לשנת {year} אינו בנוסח שבספרייה (2023–2026) — 195ה(ג): הודעה ברשומות; הזן --monthly-amount")
+        notes.append("195ב(א)/(ג) 'רשאי' (שיקול דעת המנהל; 'יסוד סביר'); 195ג: תשלום תוך 30 ימים; 195ד: כתב טענות תוך 30 ימים (אינו מעכב תשלום). "
+                     "היחס בין 188(א) ל-195ב(א) בדוח מקוון — לא מוכרע בנוסח; לאמת איזה מסלול הופעל. 195ח(ב): כתב אישום — אין עיצום.")
+    else:
+        nominal = PIR.get(key) if key in PIR else DATA["self_employed"]["penalties"].get(key)
+        if monthly_amount is not None:
+            amount, amount_note = monthly_amount, "סכום מתואם שהוזן — לאמת מול הודעה ברשומות (188(ח))"
+        else:
+            amount, amount_note = float(nominal), "הסכום הנקוב (2016) — לא מתואם"
+            res["amount_is_nominal_2016"] = True
+            if kind != "188g":
+                warns.append("סכום 188 הנקוב (נכון לשנת 2016) מתואם ב-1 בינואר מדי שנה לפי עליית המדד (188(ח)); הסכום המתואם לשנת הפיגור אינו בנוסח — "
+                             "החישוב להלן מהסכום הנקוב ואינו הסכום המוטל. לאמת מול הודעה ברשומות / פקיד שומה, והזן --monthly-amount")
+                missing.append("הסכום המתואם בפועל לחודש לפי 188(ח) לשנת הפיגור — הודעת הרשות/רשומות")
+            else:
+                warns.append("188(ז) רישא: הסכום 200 ש\"ח אינו נושא הערת 'נכון לשנת 2016' בנוסח; 188(ח) מתאם 'הסכומים הנקובים' — לאמת אם ובאיזו שנה מתואם")
+        notes.append("189(ב): הוגשה תביעה פלילית על אותה עבירה — אין קנס 188; שולם — יוחזר (עם הפרשים). 192: המנהל רשאי להקטין/לוותר אם הפיגור לא נגרם ממעשה או מחדל התלויים ברצון הנישום "
+                     "(192 מזכיר 188 אך לא את 195ב).")
+    res["monthly_amount"], res["amount_basis"] = amount, amount_note
+    if months is not None and amount is not None:
+        res["total"] = months * amount
+        rows += [("סעיף", sec, desc), ("אופי", mand, ""), ("חודשי פיגור מלאים", str(months), ""),
+                 ("סכום חודשי", ils(amount), amount_note), ("**סה\"כ**", f"**{ils(months * amount)}**", f"{months} × {ils(amount)}")]
+    return {"rows": rows, "missing_facts": missing, "warnings": warns, "notes": notes, **res}
+
+
+def deficit_fine_calc(deficit: float, tax_due: float, proved_no_negligence: bool | None = None, intentional: bool | None = None,
+                      g1_grounds: bool | None = None, g1_imposed: bool = False, indicted: bool | None = None,
+                      tax_year: int | None = None, fine_paid_date: date | None = None, index_ratio: float | None = None) -> dict:
+    """קנס גירעון 191: (ב) 15% אם הגירעון > 50% מהמס ולא הוכח שלא התרשל; (ג) כפל (30%) אם טעמים סבירים למזיד;
+    (ג1) 30% (שיקול דעת) אם גירעון > 500 אלף ₪ וגם > 50% מהמס ומחמש עילות; (ג2) אין כפל בין (ג1) ל-(ב)/(ג); (ג3) כתב אישום — אין קנס;
+    (ה) הפרשי הצמדה וריבית על הקנס."""
+    rows, missing, warns, notes = [], [], [], []
+    ratio = deficit / tax_due if tax_due > 0 else float("inf")
+    over50 = ratio > PIR_DEF["threshold"]                     # 191(ב): 'העולה על 50%' — חיוב חמור
+    over500 = deficit > PIR_DEF["g1_threshold"]               # 191(ג1): 'העולה על 500 אלף'
+    fine_b = deficit * PIR_DEF["pct_b"]
+    fine_c = 2 * fine_b                                       # 191(ג): 'כפל הקנסות הנקובים בסעיף קטן (ב)'
+    fine_g1 = deficit * PIR_DEF["pct_g1"]
+    res: dict = {"deficit": deficit, "tax_due": tax_due, "ratio": ratio, "over_50pct": over50, "over_500k": over500}
+    cands = {}
+    if indicted:
+        res.update({"fine": 0.0, "basis": "191(ג3)"})
+        rows.append(("**קנס גירעון**", "**0 ₪**", "191(ג3): הוגש כתב אישום בשל אחת העילות — לא יחויב בקנס על הגירעון; ששילם — יוחזר בתוספת הפרשים"))
+        return {"rows": rows, "missing_facts": missing, "warnings": warns, "notes": notes, **res}
+    if indicted is None:
+        missing.append("האם הוגש כתב אישום נגד הנישום בשל אותו מעשה (191(ג3) — אין קנס גירעון)")
+    if not over50:
+        rows.append(("סף 50% — 191(ב)/(ג1)", f"{pct(ratio)} ≤ 50%", "הגירעון אינו עולה על 50% מהמס — אין קנס לפי (ב) או (ג1)"))
+    else:
+        if proved_no_negligence is None:
+            missing.append("האם הנישום הוכיח להנחת דעת פקיד השומה שלא התרשל בעריכת הדוח / באי מסירתו (191(ב)) — קובע אם קנס 15% חל")
+        if proved_no_negligence is not True:
+            cands["b"] = fine_b
+        if intentional is None:
+            missing.append("האם למנהל טעמים סבירים להאמין שהגירעון נוצר במזיד ומתוך כוונה להתחמק (191(ג))")
+        elif intentional:
+            cands["c"] = fine_c
+            warns.append("191(ג): 'יווסף ... כפל הקנסות הנקובים בסעיף קטן (ב)' — חושב כקנס כולל של 30% (כפל 15%). הנוסח אינו מבהיר אם הכפל בא במקום 15% או נוסף לו (45%), "
+                         "ואינו קובע סף 50% ל-(ג) במפורש — דורש הכרעת רו\"ח")
+    if over50 and over500:
+        if g1_grounds is None:
+            missing.append("האם הגירעון נובע מאחת מחמש העילות ב-191(ג1) (פעולה חייבת בדיווח שלא דווחה; פעולה בניגוד להחלטת מיסוי מ-3 השנים שקדמו; עסקה מלאכותית/בדויה; חוות דעת/עמדה חייבת בדיווח שלא דווחה)")
+        elif g1_grounds:
+            cands["g1"] = fine_g1
+    elif over50 and not over500:
+        notes.append("191(ג1) אינו חל: הגירעון אינו עולה על 500,000 ₪ לשנה (הסכום נקוב; אין בנוסח הוראת תיאום — לאמת).")
+    # בחירה
+    chosen, basis = 0.0, "אין"
+    if g1_imposed and "g1" in cands:
+        chosen, basis = cands["g1"], "191(ג1)"
+        notes.append("191(ג2): הוטל קנס לפי (ג1) — לא יוטל קנס לפי (ב) או (ג) על אותו גירעון.")
+    elif "c" in cands:
+        chosen, basis = cands["c"], "191(ג)"
+    elif "b" in cands:
+        chosen, basis = cands["b"], "191(ב)"
+    if "g1" in cands and not g1_imposed:
+        notes.append(f"191(ג1) 'רשאי': החלופה 30% ({ils(fine_g1)}) אינה מוטלת אלא אם פקיד השומה הטיל אותה (--g1-imposed). אם הוטלה — היא במקום (ב)/(ג) (191(ג2)).")
+    res.update({"candidates": cands, "fine": chosen, "basis": basis})
+    rows += [("גירעון", ils(deficit), ""), ("המס שהנישום חייב בו (בסיס ה-50%)", ils(tax_due), f"היחס {pct(ratio)}"),
+             ("**קנס גירעון**", f"**{ils(chosen)}**", basis)]
+    if chosen and tax_year:
+        if tax_year >= 2029:
+            warns.append("191(א): לדוח לשנת 2029 ואילך מוגדר 'גירעון' בנפרד למס ולתוספת למס (81ב(א)) — החישוב כאן אינו מפצל")
+        if fine_paid_date:
+            start = max(date(tax_year, 12, 31), date(1985, 2, 28))   # 191(ה): תום שנת המס או 28.2.1985, המאוחר
+            lk = linkage_interest_calc(chosen, start, fine_paid_date, index_ratio)
+            res["interest_on_fine"] = lk["total_addition"]
+            rows.append(("הפרשי הצמדה וריבית על הקנס — 191(ה)", ils(lk["total_addition"]), f"{start.isoformat()} עד {fine_paid_date.isoformat()}"))
+            warns += lk["warnings"]
+        else:
+            missing.append("יום תשלום הקנס (--fine-paid-date) — 191(ה): הפרשי הצמדה וריבית מתום שנת המס עד התשלום")
+    elif chosen and not tax_year:
+        missing.append("שנת המס (--tax-year) — לחישוב ההפרשים על הקנס לפי 191(ה)")
+    notes.append("191(ד): הקנס כדין שומה לעניין 149–152 — ניתן להשיג עליו. 192 אינו כולל את 191(ב)–(ג1) ברשימת הקנסות שהמנהל רשאי להקטין (רק 191א, 191ג — ושם 'ג' הוא 'לירות' שלא הומרו) — הדרך היא השגה.")
+    return {"rows": rows, "missing_facts": missing, "warnings": warns, "notes": notes, **res}
+
+
+PIR_DEF = {"threshold": DATA["self_employed"]["penalties"]["deficit_threshold_pct_of_tax_191b"],
+           "pct_b": DATA["self_employed"]["penalties"]["deficit_fine_pct_191b"],
+           "pct_g1": DATA["self_employed"]["penalties"]["deficit_fine_pct_191g1"],
+           "g1_threshold": DATA["self_employed"]["penalties"]["deficit_threshold_191g1"]}
+
+
+def cmd_penalties(a) -> dict:
+    p = lambda s: parse_date(s) if s else None
+    if a.mode == "interest":
+        if a.kind is None:
+            raise SystemExit("--kind חובה ב-mode interest: unpaid-tax | refund | advance-late | withholding | generic")
+        r = penalties_interest_calc(a.kind, a.amount, a.tax_year, p(a.from_date), p(a.to_date), p(a.due_date), p(a.paid_date),
+                                    p(a.payment_date), p(a.refund_date), p(a.report_date), p(a.assessment_date), p(a.fine_paid_date),
+                                    a.index_ratio, a.rate)
+        title = f"הפרשי הצמדה וריבית — {r['rule'] or a.kind}"
+    elif a.mode == "late-filing":
+        if a.kind is None:
+            raise SystemExit("--kind חובה ב-mode late-filing: " + " | ".join(LATE_FILING_KINDS))
+        r = late_filing_calc(a.kind, p(a.due_date), p(a.filed_date), a.months, a.monthly_amount, a.year)
+        title = f"קנס / עיצום על אי-הגשת דוח — {r['section']}"
+    else:
+        if a.deficit is None or a.tax_due is None:
+            raise SystemExit("--deficit ו---tax-due חובה ב-mode deficit-fine")
+        r = deficit_fine_calc(a.deficit, a.tax_due, a.proved_no_negligence, a.intentional, a.g1_grounds, a.g1_imposed,
+                              a.indicted, a.tax_year, p(a.fine_paid_date), a.index_ratio)
+        title = "קנס גירעון — 191"
+    md = [f"### {title}", ""]
+    if r["rows"]:
+        md += ["| פריט | ערך | הערה |", "|---|---|---|"] + [f"| {x[0]} | {x[1]} | {x[2]} |" for x in r["rows"]]
+    else:
+        md.append("_לא ניתן לחשב — חסרות עובדות (ראו להלן)._")
     if r["missing_facts"]:
         md += ["", "**עובדות חסרות — לשאול את הלקוח (לא לנחש):**"] + [f"- {m}" for m in r["missing_facts"]]
     if r["warnings"]:
@@ -6162,6 +6524,36 @@ def main(argv: list[str]) -> None:
     p.add_argument("--signing-date", default=None, help="rollover: יום חתימת הסכם המכירה המזכה (3(א))")
     p.add_argument("--real-gain", type=NONNEG, default=None, help="rollover: רווח הון ריאלי ממכירה מזכה (3(ג))")
     p.set_defaults(fn=cmd_angels)
+
+    p = sub.add_parser("penalties", help="קנסות, ריבית והפרשי הצמדה, החזרי מס יתר: interest (159א, 160, 186–187, 190), late-filing (188, 195ב), deficit-fine (191)")
+    p.add_argument("--mode", choices=["interest", "late-filing", "deficit-fine"], required=True)
+    TRIP = argparse.BooleanOptionalAction
+    p.add_argument("--kind", default=None, help="interest: unpaid-tax | refund | advance-late | withholding | generic; late-filing: " + " | ".join(LATE_FILING_KINDS))
+    p.add_argument("--amount", type=NONNEG, default=None, help="interest: סכום הבסיס (מס שלא שולם / החזר / מקדמה בפיגור / ניכוי שלא הועבר)")
+    p.add_argument("--tax-year", type=int, default=None, help="שנת המס (תום שנת המס = 31.12; תקופת שומה מיוחדת — השתמש ב---from-date)")
+    p.add_argument("--from-date", default=None, help="interest: תחילת התקופה במפורש (מחליף את הנגזר מהסעיף)")
+    p.add_argument("--to-date", default=None, help="interest: סוף התקופה / יום החישוב")
+    p.add_argument("--due-date", default=None, help="interest: מועד התשלום/ההעברה שנקבע (advance-late, withholding); late-filing: המועד החוקי להגשה")
+    p.add_argument("--paid-date", default=None, help="interest: יום התשלום בפועל")
+    p.add_argument("--payment-date", default=None, help="refund: מועד תשלום המס היתר")
+    p.add_argument("--refund-date", default=None, help="refund: יום ההחזר")
+    p.add_argument("--report-date", default=None, help="refund: מועד הגשת הדוח (159א(ב))")
+    p.add_argument("--assessment-date", default=None, help="refund: יום עריכת השומה (160(א))")
+    p.add_argument("--fine-paid-date", default=None, help="advance-late / deficit-fine: יום תשלום הקנס (הפרשים על הקנס — 190(א)(1)(ב); 191(ה))")
+    p.add_argument("--index-ratio", type=POS, default=None, help="מקדם עליית מדד שנקבע ידנית (מחליף חיפוש בסדרה; 1.03 = 3%%)")
+    p.add_argument("--rate", type=RATE, default=None, help="שיעור ריבית שנתי אחר (159א(א): שר האוצר רשאי לשנות; ברירת מחדל 4%%)")
+    p.add_argument("--filed-date", default=None, help="late-filing: יום ההגשה בפועל (או יום החישוב)")
+    p.add_argument("--months", type=int, default=None, help="late-filing: חודשי פיגור מלאים (מחליף חישוב מתאריכים)")
+    p.add_argument("--monthly-amount", type=NONNEG, default=None, help="late-filing: סכום חודשי מתואם בפועל (188(ח) / 195ה — מהודעה ברשומות)")
+    p.add_argument("--year", type=int, default=None, help="late-filing 195ב: שנה לסכום המעודכן")
+    p.add_argument("--deficit", type=NONNEG, default=None, help="deficit-fine: סכום הגירעון (191(א))")
+    p.add_argument("--tax-due", type=NONNEG, default=None, help="deficit-fine: המס שהנישום חייב בו לפי השומה (בסיס 50%%)")
+    p.add_argument("--proved-no-negligence", action=TRIP, default=None, help="deficit-fine: הוכח להנחת דעת פקיד השומה שלא התרשל (191(ב))")
+    p.add_argument("--intentional", action=TRIP, default=None, help="deficit-fine: טעמים סבירים להאמין שהגירעון נוצר במזיד (191(ג))")
+    p.add_argument("--g1-grounds", action=TRIP, default=None, help="deficit-fine: הגירעון נובע מאחת מעילות 191(ג1)")
+    p.add_argument("--g1-imposed", action="store_true", help="deficit-fine: פקיד השומה הטיל קנס לפי 191(ג1)")
+    p.add_argument("--indicted", action=TRIP, default=None, help="deficit-fine: הוגש כתב אישום בשל אותו מעשה (191(ג3))")
+    p.set_defaults(fn=cmd_penalties)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:
