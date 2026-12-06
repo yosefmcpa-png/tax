@@ -788,7 +788,8 @@
  "D11-F05": {
   "wave": 4,
   "card": "roles/D11-F05-transparent-entities-calculator-builder.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:16:14Z"
  },
  "D11-F06": {
   "wave": 4,
