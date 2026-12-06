@@ -21,6 +21,9 @@
   python calc.py donation --donations 20000 --taxable-income 300000 [--credit-points 2.25 | --tax T] [--carried 0] [--company]
   python calc.py ftc --mode company-indirect --dividend 100000 --holding 0.3 (--underlying-tax 20000 | --sub-profit 120000 --sub-tax 20000)
   python calc.py ftc-individual --ordinary-income 300000 --foreign-ordinary 60000 --foreign-tax 12000 [--carry-forward N --special-income N --special-rate 0.25 --special-foreign-tax N --lag-months M --non-resident --exempt]   (199–205א, 207ב)
+  python calc.py vat-amount --amount 1180 --basis gross --charge-date 2026-03-01   (2, 7)
+  python calc.py vat-report --turnover 400000 --period-end 2026-10-31 [--double-entry --rest-days 2026-11-22,...]   (1, 67, 67א, 69א(ז))
+  python calc.py vat-input --invoice-date 2026-02-10 --net-amount 8000 --claim-date 2026-09-01 [--allocation-number | --no-allocation-number] [--taxable-use | --no-taxable-use]   (38, 41, 47א)
   python calc.py surtax --taxable-income 1000000 --capital-income 800000 [--year Y]   (121ב)
   python calc.py institution-credit --paid 60000 --taxable-income 200000   (44)
   python calc.py spouse-helper --hours-per-week 30 --months 9 --calc joint   (39)
@@ -1654,6 +1657,196 @@ def cmd_ftc_individual(a) -> dict:
                  "סדר הניצול (שוטף לפני עודף) הוא הנחה. מס יסף (121ב) אינו נכלל והאם מס זר מזוכה כנגדו — לאמת. 206: המס הזר אינו מותר בניכוי. "
                  "אמנה יכולה לקבוע שיעור מרבי למקור ולשנות את שיטת הזיכוי (196) — יש לקרוא את נוסחה._")
     return {"result": r, "markdown": md + "\n\n" + "\n\n".join(notes)}
+
+
+# ── מע"מ — סכום מס לפי מועד חיוב, מועד דוח תקופתי, סינון ניכוי תשומות (1, 2, 7, 38, 41, 47א, 67, 67א, 69א) ─────
+VAT_DETAILED_TURNOVER = 500_000      # 69א(ז)(1): "מחזור עסקאותיו עולה על 500,000 שקלים חדשים" (נקוב; תחולה על דוח שהוגש מ-1.10.2025)
+VAT_DETAILED_DUE_DAYS = 23           # 67א(ד)(1): "בתוך 23 ימים לאחר תקופת הדוח"
+VAT_REGULAR_DUE_DAYS = 15            # 67(ב): "תוך חמישה עשר יום לאחר תקופת הדו״ח"
+VAT_DEDUCTION_MONTHS = 6             # 38(א): "בתוך ששה חדשים מיום הוצאת החשבונית"
+
+
+def _add_months(d: date, n: int) -> date:
+    y, m = divmod(d.month - 1 + n, 12)
+    y += d.year
+    m += 1
+    import calendar
+    return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
+
+
+def vat_amount_calc(amount: float, basis: str, charge_date: date) -> dict:
+    """סעיף 2: שיעור אחד, כפי שקבע שר האוצר בצו. השיעור נלקח מ-tax_data לפי מועד החיוב (סעיפים 22, 24, 29 — לא מועד החשבונית).
+    18% מ-1.1.2025 (DATA.vat.rate_effective_from); 17% בשנים 2023–2024 (IT.history.<שנה>.vat — צו השיעור אינו בספרייה, 🟡)."""
+    eff = parse_date(DATA["vat"]["rate_effective_from"])
+    if charge_date >= eff:
+        rate, src = DATA["vat"]["rate"], "tax_data.vat.rate (סעיף 2 + הצו; מ-1.1.2025)"
+    else:
+        h = IT.get("history", {}).get(str(charge_date.year))
+        if not h or "vat" not in h:
+            raise SystemExit(f"אין שיעור מע\"מ לשנת {charge_date.year} ב-tax_data.json — יש לאתר את הצו הרלוונטי")
+        rate, src = h["vat"], f"tax_data.income_tax.history.{charge_date.year}.vat (🟡 צו השיעור אינו בספרייה)"
+    if basis == "net":
+        net = amount
+        vat = round(net * rate, 2)
+        gross = round(net + vat, 2)
+    else:  # gross: המחיר כולל מס — סעיף 7 מגדיר "מחיר" כתמורה; האם הוסכם שהיא כוללת מס — עובדה שיש לאמת
+        gross = amount
+        net = round(gross / (1 + rate), 2)
+        vat = round(gross - net, 2)
+    return {"rate": rate, "rate_source": src, "charge_date": charge_date.isoformat(), "net": net, "vat": vat, "gross": gross}
+
+
+def cmd_vat_amount(a) -> dict:
+    cd = parse_date(a.charge_date) if a.charge_date else date.today()
+    r = vat_amount_calc(a.amount, a.basis, cd)
+    md = table([("מועד החיוב שנבחן", cd.strftime("%d.%m.%Y")), ("שיעור המס", pct(r["rate"])),
+                ("מחיר העסקה ללא מס", f"{r['net']:,.2f} ₪"), ("מע\"מ", f"{r['vat']:,.2f} ₪"),
+                ("סכום כולל מס", f"{r['gross']:,.2f} ₪")], "מע\"מ על עסקה (סעיפים 2, 7)")
+    missing = []
+    if not a.charge_date:
+        missing.append("מועד החיוב (22 טובין — מסירה; 24 שירות — קבלת התמורה; 29(1א) בסיס מצטבר; 28/29(1) מקרקעין ומקדמות) — לא צוין; נלקח היום")
+    missing.append("סוג העסקה: חייבת / שיעור אפס (30) / פטורה — החישוב מניח עסקה חייבת בשיעור הרגיל")
+    if a.basis == "gross":
+        missing.append("האם הסכום המוסכם כולל מע\"מ — החישוב מניח שכן (סעיף 7: המחיר הוא התמורה שהוסכמה)")
+    notes = [f"מקור השיעור: {r['rate_source']}.",
+             "שינוי שיעור — לפי מועד החיוב ולא מועד החשבונית (סעיפים 22–29); מקדמה שחויבה בעת תשלומה (29(1)) — לחשב לפי מועדה."]
+    res = dict(r, missing_facts=missing)
+    md += "\n\n" + "\n".join(f"- {n}" for n in notes) + "\n\n**עובדות חסרות — יש לשאול (אין לנחש):**\n" + "\n".join(f"- {m}" for m in missing)
+    return {"result": res, "markdown": md}
+
+
+def _vat_postpone(due: date, rest: set, friday_is_workday: bool = True) -> tuple[date, bool]:
+    """67(ב1) / 67א(ה): אם בחמשת הימים שקדמו למועד היו לפחות שלושה ימי מנוחה — המועד ביום החול הרביעי שמתום ימי המנוחה הבאים ברצף.
+    ימי מנוחה = שבת + החגים שהוזנו (--rest-days; אין לוח חגים). הרצף: רצף ימי המנוחה הכולל את יום המנוחה האחרון בחלון (כולל יום המועד עצמו אם הוא יום מנוחה)."""
+    from datetime import timedelta
+    def is_rest(d):
+        return d.weekday() == 5 or d in rest or (not friday_is_workday and d.weekday() == 4)
+    window = [due - timedelta(days=i) for i in range(1, 6)]
+    in_win = [d for d in window if is_rest(d)]
+    if len(in_win) < 3:
+        return due, False
+    last = due if is_rest(due) else max(in_win)
+    while is_rest(last + timedelta(days=1)):
+        last += timedelta(days=1)
+    d, n = last, 0
+    while n < 4:
+        d += timedelta(days=1)
+        if not is_rest(d):
+            n += 1
+    return d, True
+
+
+def vat_report_calc(turnover: float, double_entry: bool, period_end: date, rest: set, year_ceiling: float | None,
+                    detailed_permit: bool = False) -> dict:
+    from datetime import timedelta
+    if period_end < date(2025, 9, 1):
+        raise SystemExit("הפקודה נתמכת לתקופות דיווח שנסתיימו מ-1.9.2025 (סף הדיווח המפורט 500,000 ₪ — תיקון 64; ספים קודמים: ר' references/vat.md)")
+    detailed = turnover > VAT_DETAILED_TURNOVER or double_entry or detailed_permit          # 69א(ז)(1),(3)
+    days = VAT_DETAILED_DUE_DAYS if detailed else VAT_REGULAR_DUE_DAYS                       # 67א(ד)(1) / 67(ב)
+    raw = period_end + timedelta(days=days)                                                  # חוק הפרשנות 10(א): יום האירוע אינו נמנה
+    due_pp, postponed = _vat_postpone(raw, rest)
+    due_alt, post_alt = _vat_postpone(raw, rest, friday_is_workday=False)
+    exempt_possible = year_ceiling is not None and turnover <= year_ceiling                  # הגדרת "עוסק פטור", סעיף 1
+    return {"detailed_reporting": detailed, "period_basis": "monthly" if detailed else "bimonthly_default",
+            "due_days": days, "due_raw": raw.isoformat(), "raw_weekday": HEB_DAYS[raw.weekday()],
+            "postponed_67b1": postponed, "due_after_postponement": due_pp.isoformat(),
+            "due_if_friday_not_chol": due_alt.isoformat(), "turnover_within_exempt_ceiling": exempt_possible,
+            "exempt_ceiling": year_ceiling,
+            "conservative_due": min(raw, due_pp).isoformat()}
+
+
+def cmd_vat_report(a) -> dict:
+    ye = parse_date(a.period_end)
+    rest = {parse_date(x) for x in a.rest_days.split(",") if x.strip()} if a.rest_days else set()
+    ceil = {2024: 120000, 2025: 120000, 2026: DATA["vat"]["exempt_dealer_ceiling_annual"]}.get(a.ceiling_year or ye.year)
+    r = vat_report_calc(a.turnover, a.double_entry, ye, rest, ceil, a.detailed_permit)
+    f = lambda s: (lambda d: f"{d.strftime('%d.%m.%Y')} (יום {HEB_DAYS[d.weekday()]})")(parse_date(s))
+    rows = [("מחזור עסקאות (סעיף 1)", ils(a.turnover)),
+            ("חייב בדיווח מפורט (69א(ז))", "כן" if r["detailed_reporting"] else "לא"),
+            ("תקופת דיווח", "חודש (67א(א))" if r["detailed_reporting"] else "חודשיים (67(א2)) — אלא אם נקבעה תקופה ארוכה/קצרה יותר"),
+            ("סוף תקופת הדוח", ye.strftime("%d.%m.%Y")),
+            (f"מועד סטטוטורי ({'67א(ד)(1) — 23 ימים' if r['detailed_reporting'] else '67(ב) — 15 יום'})", f(r["due_raw"]))]
+    if r["postponed_67b1"]:
+        rows.append(("מועד אחרי דחייה (67(ב1)/67א(ה))", f(r["due_after_postponement"])))
+        rows.append(("אם יום שישי אינו 'יום חול' — מועד חלופי 🟡", f(r["due_if_friday_not_chol"])))
+    rows.append(("**המועד השמרני להגשה**", f"**{f(r['conservative_due'])}**"))
+    md = table(rows, "מע\"מ — מועד דוח תקופתי (67, 67א, 69א)")
+    notes = []
+    if not a.rest_days:
+        notes.append("**חגים וימי מנוחה נוספים לא נבדקו** — לא הוזנו ב---rest-days (אין לוח חגים). דחייה לפי 67(ב1) נבדקת רק לפי שבתות; הזן את ימי החג בטווח 5 הימים שלפני המועד.")
+    if not r["postponed_67b1"] and parse_date(r["due_raw"]).weekday() == 5:
+        notes.append("המועד חל בשבת — לפי סעיף 10(ג) לחוק הפרשנות (לא נקרא כאן; כמו בפקודת deadlines) מועד שחל בשבת עובר ליום ראשון 🟡; השמרני — יום שישי הקודם.")
+    notes.append("תשלום והגשה מקוונים: מועד דוח מקוון שאינו מפורט (\"ה-19\") אינו בחוק ובתקנות שבספרייה — 🟡; תקנה 23ג(ג) — תשלום תוך 2 ימי עסקים מקליטה (לא נקרא כאן).")
+    if r["detailed_reporting"] and ye < date(2025, 10, 1):
+        notes.append("הסף 500,000 ₪ חל על דוח שהוגש מ-1.10.2025 (תיקון 64) — לבדוק תחולה.")
+    if not r["detailed_reporting"]:
+        notes.append("הערה לרו\"ח: כל עוסק שמחזורו מעל 500,000 ₪ חייב בדיווח מפורט חודשי (67א), ולכן תקרת 1,775,000 ₪ שב-67(א2) רלוונטית בפועל רק למי שמחזורו עד 500,000 ₪ — היחס בין הסעיפים אינו מוסדר בנוסח (🟡).")
+    if r["turnover_within_exempt_ceiling"]:
+        notes.append(f"המחזור אינו עולה על תקרת עוסק פטור ({ils(r['exempt_ceiling'])}) — ייתכן שהעוסק פטור ואינו מגיש דוח תקופתי; תלוי ברישום (53, 59), בסוג העסק (הרשימה אינה בספרייה) ובכך שהמחזור נבחן בכל עסקיו (סעיף 1).")
+    missing = ["מחזור העסקאות בשנה שחלפה (או הצפוי בשנה השוטפת) — לפי הגדרת סעיף 1, ללא מכירת ציוד" if a.turnover == 0 else
+               "האם המחזור כולל את כל עסקי העוסק ומנוכה ממנו מכירת ציוד (סעיף 1)",
+               "האם חלה חובת הנהלת חשבונות כפולה (69א(ז)(1)) — אם לא צוין --double-entry",
+               "מהם חודשי תקופת הדיווח שנקבעה לעוסק (זוגות החודשים לדוח דו-חודשי נקבעים בהוראות שר האוצר לפי 67(א) — אינם בספרייה) ואם המנהל התיר/קבע תקופה אחרת",
+               "ימי חג/חול המועד בטווח 5 הימים שלפני המועד (אין לוח חגים בכלי)"]
+    md += "\n\n" + "\n\n".join(f"- {n}" for n in notes) + "\n\n**עובדות חסרות — יש לשאול (אין לנחש):**\n" + "\n".join(f"- {m}" for m in missing)
+    return {"result": dict(r, missing_facts=missing), "markdown": md}
+
+
+def vat_input_calc(invoice_date: date, net_amount: float, claim_date: date | None, allocation: bool | None,
+                   taxable_use: bool | None, cash_sanction: bool = False) -> dict:
+    deadline = _add_months(invoice_date, VAT_DEDUCTION_MONTHS)                                 # 38(א)
+    th = DATA["vat"]["invoice_allocation_threshold"]
+    if invoice_date >= date(2026, 6, 1):
+        threshold, th_note = th["from_2026_06"], "38(א1): 5,000 ₪"
+    elif invoice_date >= date(2026, 1, 1):
+        threshold, th_note = th["2026_jan_may"], "38(א1): 10,000 ₪ (ינואר–מאי 2026)"
+    elif invoice_date.year in (2024, 2025):
+        threshold, th_note = th[str(invoice_date.year)], f"🟡 {invoice_date.year}: {th[str(invoice_date.year)]:,} ₪ — מקורות משניים, אינו בנוסח המשולב"
+    else:
+        raise SystemExit("אין סף מספר הקצאה לחשבונית שהוצאה לפני 2024 ב-tax_data.json")
+    reasons, missing = [], []
+    if cash_sanction:
+        reasons.append("38(א2): תשלום שהוטל בגינו עיצום כספי לפי חוק לצמצום השימוש במזומן — אין ניכוי, אלא אם הוכח למנהל ששולם מס כדין")
+    if taxable_use is False:
+        reasons.append("41: תשומה שאינה לשימוש בעסקה החייבת — אין ניכוי (תשומה מעורבת — שיעור יחסי, ר' תקנה 18 לתקנות)")
+    elif taxable_use is None:
+        missing.append("האם התשומה משמשת לעסקאות חייבות בלבד / פטורות / מעורבות (סעיף 41)")
+    if net_amount > threshold:
+        if allocation is False:
+            reasons.append(f"38(א1): חשבונית מעל {threshold:,} ₪ ללא מספר הקצאה — אין ניכוי; בקשת מספר בדיעבד אינה מאריכה את מועד 38(א) (47(א2)(4))")
+        elif allocation is None:
+            missing.append(f"האם החשבונית (מעל {threshold:,} ₪ ללא מס) כוללת מספר הקצאה שהקצה המנהל")
+    late = None
+    if claim_date is None:
+        missing.append("מועד הדוח שבו מתבקש הניכוי (38(א): בתוך 6 חודשים מיום הוצאת החשבונית)")
+    else:
+        late = claim_date > deadline
+        if late:
+            reasons.append(f"38(א): הניכוי נדרש אחרי {deadline.strftime('%d.%m.%Y')} — חלפו 6 חודשים; המנהל רשאי להאריך עד 5 שנים (116(א)) — נדרשת בקשה; אין זכות")
+    status = "אין ניכוי / לא ניתן לאשר" if reasons else ("חסרות עובדות — לא ניתן להכריע" if missing else "ניתן לנכות לפי הבדיקות שבוצעו")
+    return {"deadline_38a": deadline.isoformat(), "allocation_threshold": threshold, "threshold_note": th_note,
+            "over_threshold": net_amount > threshold, "late": late, "blockers": reasons, "missing_facts": missing, "status": status}
+
+
+def cmd_vat_input(a) -> dict:
+    inv = parse_date(a.invoice_date)
+    claim = parse_date(a.claim_date) if a.claim_date else None
+    r = vat_input_calc(inv, a.net_amount, claim, a.allocation_number, a.taxable_use, a.cash_sanction)
+    rows = [("תאריך החשבונית", inv.strftime("%d.%m.%Y")), ("סכום ללא מס", ils(a.net_amount)),
+            ("מועד אחרון לניכוי (38(א) — 6 חודשים)", parse_date(r["deadline_38a"]).strftime("%d.%m.%Y")),
+            ("סף מספר הקצאה", f"{r['allocation_threshold']:,} ₪ ({r['threshold_note']})"),
+            ("מעל הסף", "כן" if r["over_threshold"] else "לא"), ("**מסקנה**", f"**{r['status']}**")]
+    md = table(rows, "ניכוי מס תשומות — סינון ראשוני (38, 41)")
+    if r["blockers"]:
+        md += "\n\n**חסמים:**\n" + "\n".join(f"- {b}" for b in r["blockers"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות חסרות — יש לשאול (אין לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    md += ("\n\n- בדיקות נוספות שלא בוצעו: חשבונית מס כדין על שם העוסק (38(א), 40א), רכב/אירוח/טובות הנאה (תקנות 14–16), "
+           "תשומות לפני רישום (40), חשבונית פיקטיבית (50). הסף נבחן לפי תאריך החשבונית — הנוסח אינו מפרש אם לפי מועד הוצאתה או מועד הניכוי 🟡.")
+    ph = 29112 if inv >= date(2026, 7, 1) else None
+    if ph:
+        md += f"\n- 47א (חובת הקונה): רכישה בין 362 ל-{ph:,} ₪ — חשבונית מס או תשלום בהעברה/אשראי/שיק למוטב בלבד; {ph:,} ₪ ומעלה — חשבונית מס וללא מזומן (הסכומים מיולי 2026; ערך הרכישה — הנוסח אינו מבחין בין ברוטו לנטו 🟡)."
+    return {"result": r, "markdown": md}
 
 
 # ── אופציות 102 — מסלול הוני עם נאמן ───────────────────────────────────
@@ -4350,6 +4543,30 @@ def main(argv: list[str]) -> None:
     p.add_argument("--exempt", action="store_true", help="הכנסת החוץ פטורה בישראל (201(א))")
     year_arg(p, "שנת מס")
     p.set_defaults(fn=cmd_ftc_individual)
+
+    p = sub.add_parser("vat-amount", help="מע\"מ על עסקה לפי מועד החיוב — נטו/ברוטו (2, 7)")
+    p.add_argument("--amount", type=NONNEG, required=True)
+    p.add_argument("--basis", choices=["net", "gross"], default="net", help="net — הסכום ללא מע\"מ; gross — כולל מע\"מ")
+    p.add_argument("--charge-date", default=None, help="מועד החיוב (22/24/29) YYYY-MM-DD; ברירת מחדל — היום (מודפס כעובדה חסרה)")
+    p.set_defaults(fn=cmd_vat_amount)
+
+    p = sub.add_parser("vat-report", help="מועד דוח מע\"מ תקופתי: רגיל/מפורט, דחייה לפי 67(ב1) (1, 67, 67א, 69א)")
+    p.add_argument("--turnover", type=NONNEG, required=True, help="מחזור עסקאות שנתי לפי הגדרת סעיף 1 (ללא מכירת ציוד)")
+    p.add_argument("--period-end", required=True, help="היום האחרון של תקופת הדוח")
+    p.add_argument("--double-entry", action="store_true", help="חובת הנה\"ח כפולה (69א(ז)(1))")
+    p.add_argument("--detailed-permit", action="store_true", help="המנהל התיר דוח מפורט (69א(ז)(3))")
+    p.add_argument("--rest-days", default=None, help="תאריכי חג/חול המועד מופרדים בפסיק (שבתות נחשבות אוטומטית)")
+    p.add_argument("--ceiling-year", type=int, default=None, help="שנה לתקרת עוסק פטור (2024–2026); ברירת מחדל — שנת סוף התקופה")
+    p.set_defaults(fn=cmd_vat_report)
+
+    p = sub.add_parser("vat-input", help="ניכוי מס תשומות — מועד 6 חודשים, מספר הקצאה, שימוש חייב (38, 41)")
+    p.add_argument("--invoice-date", required=True)
+    p.add_argument("--net-amount", type=NONNEG, required=True, help="סכום החשבונית ללא מס")
+    p.add_argument("--claim-date", default=None, help="מועד הדוח שבו מתבקש הניכוי")
+    p.add_argument("--allocation-number", action=argparse.BooleanOptionalAction, default=None, help="לחשבונית מספר הקצאה (47(א2))")
+    p.add_argument("--taxable-use", action=argparse.BooleanOptionalAction, default=None, help="התשומה לשימוש בעסקה חייבת (41)")
+    p.add_argument("--cash-sanction", action="store_true", help="הוטל עיצום לפי חוק לצמצום השימוש במזומן (38(א2))")
+    p.set_defaults(fn=cmd_vat_input)
 
     p = sub.add_parser("credit-points", help="נקודות זיכוי לפי פרופיל (34–45, 66)")
     year_arg(p, "שווי נקודה 2023–2027 (33א)")
