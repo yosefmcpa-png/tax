@@ -1378,8 +1378,9 @@
  "D20-F02": {
   "wave": 3,
   "card": "roles/D20-F02-real-estate-exemptions-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:08:32Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:08:32Z",
+  "done_at": "2026-12-06T09:11:11Z"
  },
  "D20-F03": {
   "wave": 2,
