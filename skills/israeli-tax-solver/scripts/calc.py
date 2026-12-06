@@ -14,6 +14,7 @@
                          [--linear-exempt] [--pre2001-rate 0.47]
   python calc.py salary-vs-dividend --profit 600000 [--credit-points 2.25] [--other-income 0]
   python calc.py severance --grant 400000 --years 12 --last-salary 22000
+  python calc.py retirement-grant --grant 400000 --years 12 --last-salary 22000 [--type death] [--other-income 150000] [--spread-years 6]
   python calc.py capital-gain --gain 200000 [--significant] [--other-income 0]
   python calc.py credit-points --resident --woman --parent mother --child 2020 --child 2024 [--family single-custodial --separated]
                          [--aliyah-date D] [--discharge-date D --service-months 24] [--degree first --degree-end-year 2024 --study-years 3]
@@ -571,6 +572,92 @@ def cmd_severance(a) -> dict:
            "רצף קצבה/רצף פיצויים (טופס 161א) כחלופה. כלל 'שנה קדימה לכל 4 שנות עבודה' הוא מינהלי — אינו בנוסח החוק._")
     return {"result": {"exempt": exempt, "taxable": taxable, "spread_years_back": back_years,
                        "spread_forward": "discretionary", "cap_per_year": cap}, "markdown": md}
+
+
+def death_grant_cap(year: int | None) -> tuple[float, str]:
+    """תקרת הפטור לשנת עבודה במענק מוות — 9(7א)(ב)(2), לפי שנה. שנה שאינה בנתונים — שגיאה (אין ברירת מחדל שקטה)."""
+    y = DATA_YEAR if year is None else int(year)
+    by = IT.get("death_grant_exemption_by_year", {})
+    if str(y) not in by:
+        raise SystemExit(f"אין תקרת פטור למענק מוות (9(7א)(ב)(2)) לשנת {y} ב-tax_data.json — יש לאתר את הסכום בנוסח הסעיף")
+    return float(by[str(y)]), ""
+
+
+def cmd_retirement_grant(a) -> dict:
+    """מענק פרישה/מוות: פטור 9(7א)(א)/(ב) + מס על החלק החייב, בלי פריסה ועם פריסה לפי 8(ג)(3) (לפי בקשה)."""
+    import math
+    death = a.type == "death"
+    if death:
+        cap, _ = death_grant_cap(a.year)
+        months, basis = 2, "9(7א)(ב)(1)-(2)"
+    else:
+        cap, _ = severance_cap(a.year)
+        months, basis = 1, "9(7א)(א)(1)-(2)"
+    yp = year_params(a.year)
+    per_year = min(cap, months * a.last_salary)          # הנמוך: N משכורות או התקרה לשנת עבודה (שנה חלקית — יחסית, בשנים עשרוניות)
+    statutory_exempt = min(a.grant, per_year * a.years)
+    extra = min(a.discretionary_exempt, a.grant - statutory_exempt)   # פטור עודף — שיקול דעת המנהל, 9(7א)(א)(1)/(ב)(1) סיפא (סכום שנקבע בפועל — קלט)
+    exempt = statutory_exempt + extra
+    taxable = a.grant - exempt
+    max_back = min(6, max(1, math.ceil(a.years))) if a.years > 0 else 1   # 8(ג)(3): שנות העבודה, עד 6 שנות מס המסתיימות בשנת הקבלה
+    if a.spread_years is not None and a.spread_years > 6:
+        raise SystemExit("פריסה מעל 6 שנות מס — רק בהיתר המנהל (8(ג)(3) סיפא), שיקול דעת; החישוב כאן מכסה עד 6 שנים אחורה")
+    if a.spread_years is not None and a.spread_years != int(a.spread_years):
+        raise SystemExit("--spread-years חייב להיות מספר שלם")
+    chosen = int(a.spread_years) if a.spread_years else max_back
+    other = a.other_income
+
+    def tax_at(inc: float) -> float:
+        return income_tax_calc(inc, a.credit_points, year=a.year)["total_tax"]
+
+    base = tax_at(other)
+    one_shot = tax_at(other + taxable) - base                          # ללא פריסה: כל החלק החייב בשנת הקבלה
+    rows = []
+    for n in range(1, max_back + 1):
+        part = taxable / n
+        total = n * (tax_at(other + part) - base)                      # 8(ג)(3): חלקים שנתיים שווים, כל חלק על הכנסות אותה שנה
+        rows.append((n, part, total))
+    if chosen > max_back:
+        raise SystemExit(f"--spread-years {chosen} גדול ממספר שנות העבודה/שנות הפריסה האפשרי ({max_back}) — 8(ג)(3): חלקים שנתיים בשנות העבודה, עד 6")
+    tax_chosen = next(t for n, _, t in rows if n == chosen)
+    best = min(rows, key=lambda r: (round(r[2], 2), r[0]))
+    md = [table([
+        (f"מענק {'מוות' if death else 'פרישה'} ברוטו", ils(a.grant)),
+        ("משכורת אחרונה חודשית / שנות עבודה", f"{ils(a.last_salary)} / {a.years:g}"),
+        (f"פטור לשנת עבודה (הנמוך {'ממשכורת חודש' if months == 1 else 'משתי משכורות'} ומ-{ils(cap)} — {basis})", ils(per_year)),
+        ("פטור לפי החוק (× שנות עבודה, עד גובה המענק)", ils(statutory_exempt)),
+        ("פטור עודף שאישר המנהל (קלט — שיקול דעת)", ils(extra)),
+        ("**חלק חייב במס**", f"**{ils(taxable)}**"),
+        ("הכנסה חייבת אחרת בשנה (הנחה: זהה בכל שנות הפריסה)", ils(other)),
+        ("מס שנתי על ההכנסה האחרת בלבד (כולל מס יסף)", ils(base)),
+        ("**מס על החלק החייב — ללא פריסה**", f"**{ils(one_shot)}**"),
+        (f"**מס על החלק החייב — פריסה ל-{chosen} שנים (8(ג)(3))**", f"**{ils(tax_chosen)}**"),
+        ("חיסכון מהפריסה שנבחרה", ils(one_shot - tax_chosen)),
+    ], "מענק פרישה/מוות — פטור ופריסה (9(7א), 8(ג)(3))")]
+    md.append("\n| שנות פריסה | חלק שנתי | מס כולל |\n|---|---|---|")
+    md += [f"| {n} | {ils(p_)} | {ils(t)} |" for n, p_, t in rows]
+    md.append(f"\n_פריסה מיטבית מבין 1–{max_back}: {best[0]} שנים (מס {ils(best[2])})._")
+    md += ["", "**הנחות ומגבלות:**",
+           f"- הפריסה לפי 8(ג)(3) היא לפי **בקשת הנישום**; עד {max_back} שנות מס אחורה (שנות העבודה, לא יותר מ-6, המסתיימות בשנת הקבלה). פריסה קדימה/לתקופה אחרת — רק בהיתר המנהל, שיקול דעת.",
+           f"- כל השנים מחושבות במדרגות ובנקודת הזיכוי של שנת {yp['year']} (אין כאן מדרגות היסטוריות לכל שנת פריסה) ועם אותה הכנסה אחרת בכל שנה — בפועל יש להזין הכנסות אמיתיות לכל שנה (דוחות שנים קודמות; שנה שכבר נסגרה — שומה מתוקנת).",
+           "- מס היסף נכלל לפי 121ב(ד) (הוראות 8(ג) חלות בחישוב ההכנסה החייבת לעניין מס היסף). ביטוח לאומי ומס בריאות על המענק לא חושבו — לאמת בנפרד.",
+           "- ניכוי במקור (תקנה 7 לתקנות ניכוי ממשכורת) וקבלת היתר/אישור פטור (9(7א)(א)(4)(5)) אינם מחושבים כאן.",
+           "- משכורת אחרונה שהוגדלה באופן בלתי סביר סמוך לפרישה, או עבודה חלקית — 9(7א)(ג),(ד): הפטור עלול להיקבע בלי ההגדלה / לפי משכורת מלאה לשנות העבודה המלאה."]
+    missing = []
+    if a.last_salary == 0:
+        missing.append("משכורת אחרונה (חודשית, מלאה) — 0 הוזנה; ללא משכורת הפטור 0")
+    if a.other_income == 0:
+        missing.append("הכנסה חייבת אחרת בשנת הקבלה ובשנות הפריסה — 0 הוזנה (הפריסה תיראה כדאית פחות/יותר בהתאם)")
+    if missing:
+        md += ["", "**עובדות חסרות — שאל את המשתמש (לא לנחש):**"] + [f"- {m}" for m in missing]
+    md += ["", "**שאלות שיש לברר לפני מסקנה:** האם מדובר בפרישה/מוות או בפיטורים/הסכם עזיבה (סיווג המענק); שנות העבודה אצל המעביד (כולל חלקי שנה); "
+           "האם הפקדות מעביד זוכו/נוכו (3(ה3)); האם מוצה פטור במענקים קודמים (קיבוע זכויות 9א — `calc.py fixation`); האם יש רצף פיצויים/קצבה (9(7א)(א)(4))."]
+    return {"result": {"type": a.type, "exempt_statutory": statutory_exempt, "exempt_discretionary": extra, "exempt": exempt,
+                       "taxable": taxable, "cap_per_year": cap, "months_multiplier": months, "per_year_exempt": per_year,
+                       "tax_no_spread": one_shot, "spread_years": chosen, "tax_spread": tax_chosen,
+                       "saving": one_shot - tax_chosen, "best_spread_years": best[0], "best_tax": best[2],
+                       "max_spread_years": max_back, "table": [{"years": n, "part": p_, "tax": t} for n, p_, t in rows]},
+            "markdown": "\n".join(md)}
 
 
 # ── capital gain (securities) ────────────────────────────────────────────
@@ -2226,6 +2313,18 @@ def main(argv: list[str]) -> None:
     p.add_argument("--years", type=NONNEG, required=True); p.add_argument("--last-salary", type=NONNEG, required=True)
     year_arg(p, "תקרת 9(7א)(א)(2): 2023–2027")
     p.set_defaults(fn=cmd_severance)
+
+    p = sub.add_parser("retirement-grant", help="מענק פרישה/מוות: פטור 9(7א) + מס עם/בלי פריסה 8(ג)(3)")
+    p.add_argument("--grant", type=NONNEG, required=True, help="מענק ברוטו")
+    p.add_argument("--years", type=NONNEG, required=True, help="שנות עבודה אצל המעביד (אפשר חלקי שנה)")
+    p.add_argument("--last-salary", type=NONNEG, required=True, help="משכורת אחרונה חודשית (מלאה)")
+    p.add_argument("--type", choices=["retirement", "death"], default="retirement", help="retirement — 9(7א)(א); death — 9(7א)(ב) (שתי משכורות לשנה)")
+    p.add_argument("--other-income", type=NONNEG, default=0.0, help="הכנסה חייבת אחרת שנתית (בכל שנת פריסה — הנחה)")
+    p.add_argument("--credit-points", type=NONNEG, default=2.25)
+    p.add_argument("--discretionary-exempt", type=NONNEG, default=0.0, help="פטור עודף שאישר המנהל בפועל (9(7א)(א)(1)) — אם אין החלטה, 0")
+    p.add_argument("--spread-years", type=NONNEG, default=None, help="מספר שנות פריסה (1–6); ברירת מחדל: המרבי לפי 8(ג)(3)")
+    year_arg(p, "תקרות 9(7א): 2023–2027; מדרגות 2023–2027")
+    p.set_defaults(fn=cmd_retirement_grant)
 
     p = sub.add_parser("capital-gain"); p.add_argument("--gain", type=SIGNED, required=True, help="רווח (או הפסד — שלילי)")
     p.add_argument("--significant", action="store_true")
