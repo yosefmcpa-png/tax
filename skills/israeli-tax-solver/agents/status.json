@@ -789,13 +789,15 @@
  "D11-F05": {
   "wave": 4,
   "card": "roles/D11-F05-transparent-entities-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:16:14Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:16:14Z",
+  "done_at": "2026-12-06T17:21:57Z"
  },
  "D11-F06": {
   "wave": 4,
   "card": "roles/D11-F06-transparent-entities-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:21:57Z"
  },
  "D11-F07": {
   "wave": 5,

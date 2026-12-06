@@ -2788,6 +2788,94 @@ def cmd_pc62a(a) -> dict:
     return {"result": r, "markdown": md}
 
 
+# ── ישויות שקופות: מכירת מניה — התאמת תמורה/מחיר מקורי (64(ג)(5), 64א(א)(7), 64א1(ב)(8)) ──
+
+def transparent_sale_calc(regime: str, proceeds: float, cost: float, undistributed: float | None = None,
+                          share_fraction: float | None = None, net_attributed: float | None = None,
+                          unoffset_losses: float = 0.0, owner_died: bool = False,
+                          index_ratio: float | None = None, buyer_cost: float | None = None) -> dict:
+    """התאמות במכירת מניה בחברת בית (64(ג)(5)), חברה משפחתית (64א(א)(7)) וחברה שקופה (64א1(ב)(8)).
+    מחשב רק את ההתאמות; שיעור המס — `securities-sale` עם התמורה והמחיר המותאמים."""
+    law = {"house": "64(ג)(5)", "family": "64א(א)(7)", "transparent": "64א1(ב)(8)"}[regime]
+    missing: list[str] = []
+    notes: list[str] = []
+    if undistributed is None:
+        missing.append("הרווחים שהצטברו בשנות ההטבה ולא חולקו (--undistributed) — לא נכללו; נדרש חישוב לפי הגדרת 'רווחים' בסעיף")
+    if share_fraction is None:
+        missing.append("חלק המניה הנמכרת בזכויות לרווחי החברה ÷ כלל הזכויות (--share-fraction, 0–1) — לא נכלל")
+    und = max(0.0, undistributed or 0.0)
+    frac = share_fraction or 0.0
+    # 64(ג)(5)(א) / 64א(א)(7)(א) / 64א1(ב)(8)(א): הפחתה מהתמורה (מוכר) ומהמחיר המקורי (רוכש) = רווחים שלא חולקו × יחס הזכויות
+    reduction = und * frac
+    adj_proceeds, adj_cost = proceeds - reduction, cost
+    losses_attr = 0.0
+    if net_attributed is None:
+        missing.append("הכנסה חייבת מנוכי הפסדים שיוחסה למוכר בשנות ההטבה (--net-attributed; שלילי = הפסד נטו) — לא נכללה")
+    elif net_attributed < 0:
+        losses_attr = -net_attributed        # "הפסדים" — רק סכום שלילי
+    if regime in ("house", "family"):
+        if regime == "family":
+            if owner_died:
+                losses_attr = 0.0
+                notes.append("64א(א)(7)(ג)(1): הנישום שההפסדים יוחסו לו נפטר לפני המכירה — ההפסדים אינם מתווספים לתמורה")
+            notes.append("64א(א)(7)(ג)(1): נספרים רק הפסדים שיוחסו מ-2014 ואילך — --net-attributed צריך להיות מחושב לשנים אלה בלבד")
+        adj_proceeds += losses_attr                                   # הפסדים מתווספים לתמורה
+    else:
+        used = min(losses_attr, cost)                                 # 64א1(ב)(8)(ג): עד גובה המחיר המקורי המתואם
+        adj_cost = cost - used
+        if losses_attr > cost:
+            notes.append("64א1(ב)(8)(ג): ההפסדים עולים על המחיר המקורי — ההפחתה הוגבלה למחיר המקורי; יש לאמת אם 'מחיר מקורי מתואם' כולל התאמת מדד")
+        losses_attr = used
+    gain = adj_proceeds - adj_cost
+    infl = real = None
+    if gain > 0:
+        ratio = index_ratio if index_ratio is not None else 1.0
+        infl = min(gain, max(0.0, adj_cost * (max(1.0, ratio) - 1.0)))   # 88 "סכום אינפלציוני"
+        real = gain - infl
+        if index_ratio is None:
+            missing.append("יחס המדד (--index-ratio) — הונח 1.0 (אין סכום אינפלציוני)")
+    offset = None
+    if regime in ("house", "family") and losses_attr > 0 and unoffset_losses > 0 and real is not None:
+        # 64(ג)(5)(ג)(2) / 64א(א)(7)(ג)(2): הפסד שנוסף לתמורה, הניתן לקיזוז לפי 28/92 וטרם קוזז
+        offset = min(unoffset_losses, losses_attr, real)
+    res = {"regime": regime, "law": law, "reduction": reduction, "adjusted_proceeds": adj_proceeds,
+           "adjusted_cost": adj_cost, "losses_used": losses_attr, "gain": gain, "inflationary": infl,
+           "real_gain": real, "offsettable_loss": offset, "buyer_cost_reduction": reduction,
+           "buyer_cost_after": (buyer_cost - reduction) if buyer_cost is not None else None,
+           "section_94b_applies": False, "notes": notes, "missing_facts": missing}
+    if adj_proceeds < 0:
+        res["notes"].append("התמורה המותאמת שלילית — לבדוק את חישוב הרווחים שלא חולקו")
+    return res
+
+
+def cmd_transparent_sale(a) -> dict:
+    r = transparent_sale_calc(a.regime, a.proceeds, a.cost, a.undistributed, a.share_fraction, a.net_attributed,
+                              a.unoffset_losses, a.owner_died, a.index_ratio, a.buyer_cost)
+    names = {"house": "חברת בית", "family": "חברה משפחתית", "transparent": "חברה שקופה"}
+    rows = [("מסלול", f"{names[a.regime]} — {r['law']}"),
+            ("הפחתה (רווחים שלא חולקו × יחס זכויות)", ils(r["reduction"])),
+            ("תמורה מותאמת", ils(r["adjusted_proceeds"])),
+            ("מחיר מקורי מותאם", ils(r["adjusted_cost"])),
+            ("הפסדים שהותאמו" + (" (נוספו לתמורה)" if a.regime != "transparent" else " (הופחתו מהמחיר המקורי)"), ils(r["losses_used"])),
+            ("**ריווח הון (לפני סכום אינפלציוני)**", f"**{ils(r['gain'])}**")]
+    if r["real_gain"] is not None:
+        rows += [("סכום אינפלציוני (88)", ils(r["inflationary"])), ("ריווח הון ריאלי", ils(r["real_gain"]))]
+    if r["offsettable_loss"] is not None:
+        rows.append(("הפסד שניתן לקזז מהרווח הריאלי (28/92)", ils(r["offsettable_loss"])))
+    rows.append(("הפחתה מהמחיר המקורי של הרוכש", ils(r["buyer_cost_reduction"])))
+    if r["buyer_cost_after"] is not None:
+        rows.append(("מחיר מקורי של הרוכש לאחר הפחתה", ils(r["buyer_cost_after"])))
+    rows.append(("סעיף 94ב", "אינו חל בשל שנות ההטבה"))
+    md = table(rows, "מכירת מניה בישות שקופה — התאמת תמורה ומחיר מקורי")
+    if r["notes"]:
+        md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות לבירור:**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    md += ("\n\n_שיעור המס על הרווח הריאלי: `securities-sale` עם התמורה והמחיר המותאמים. `lookup.py ordinance 64` / `64א` / `64א1`. "
+           "64א חלה רק על חברה משפחתית שבקשתה הוגשה לפני כניסת תקנות 64א1 לתוקף — יש לאמת את מעמד החברה._")
+    return {"result": r, "markdown": md}
+
+
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
@@ -3178,6 +3266,17 @@ def main(argv: list[str]) -> None:
     p.add_argument("--material-holder", action=argparse.BooleanOptionalAction, default=None)
     year_arg(p, "מדרגות 121")
     p.set_defaults(fn=cmd_pc62a)
+
+    p = sub.add_parser("transparent-sale", help="מכירת מניה בחברת בית/משפחתית/שקופה: התאמת תמורה ומחיר מקורי (64(ג)(5), 64א(א)(7), 64א1(ב)(8))")
+    p.add_argument("--regime", choices=["house", "family", "transparent"], required=True, help="חברת בית (64) / משפחתית (64א) / שקופה (64א1)")
+    p.add_argument("--proceeds", type=NONNEG, required=True, help="תמורה"); p.add_argument("--cost", type=NONNEG, required=True, help="מחיר מקורי")
+    p.add_argument("--undistributed", type=NONNEG, default=None, help="רווחים שהצטברו בשנות ההטבה ולא חולקו")
+    p.add_argument("--share-fraction", type=RATE, default=None, help="זכויות המניה הנמכרת לרווחים ÷ כלל הזכויות (0–1)")
+    p.add_argument("--net-attributed", type=SIGNED, default=None, help="הכנסה חייבת נטו שיוחסה למוכר בשנות ההטבה (שלילי = הפסד)")
+    p.add_argument("--unoffset-losses", type=NONNEG, default=0.0, help="הפסד שנוסף לתמורה, ניתן לקיזוז לפי 28/92 וטרם קוזז")
+    p.add_argument("--owner-died", action="store_true", help="משפחתית: הנישום נפטר לפני המכירה — 64א(א)(7)(ג)(1)")
+    p.add_argument("--index-ratio", type=POS, default=None); p.add_argument("--buyer-cost", type=NONNEG, default=None)
+    p.set_defaults(fn=cmd_transparent_sale)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:
