@@ -498,8 +498,9 @@
  "D07-F06": {
   "wave": 4,
   "card": "roles/D07-F06-digital-assets-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:13:57Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:13:57Z",
+  "done_at": "2026-12-06T17:18:24Z"
  },
  "D07-F07": {
   "wave": 5,
