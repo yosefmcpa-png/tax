@@ -59,7 +59,7 @@ def test_expenses_landline():
     assert run("expenses", "--landline", "5000", "--home-main-business")["landline"] == 2300        # (א)(1): min(4,000; 5,000−2,700)
     assert run("expenses", "--landline", "3000", "--home-main-business")["landline"] == 300         # min(2,400; 300)
     assert run("expenses", "--landline", "30000", "--home-main-business")["landline"] == 24700      # (א)(2): 30,000−5,300
-    assert run("expenses", "--landline", "5000", "--home-main-business", "--landline-months", "6")["landline"] == 3650  # (א1): k=½; min(4,000; 5,000−1,350)
+    assert run("expenses", "--landline", "5000", "--home-main-business", "--landline-months", "6")["landline"] == 1150  # (א1): k=½ מכפיל גם הוצאות: min(2,000; 2,500−1,350)
 
 
 def test_expenses_car():                    # תקנות רכב 2: max(E−U; rate×E)
