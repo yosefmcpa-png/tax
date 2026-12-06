@@ -1019,8 +1019,9 @@
  "D15-F02": {
   "wave": 3,
   "card": "roles/D15-F02-treaties-ftc-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T09:04:49Z"
+  "state": "done",
+  "running_at": "2026-12-06T09:04:49Z",
+  "done_at": "2026-12-06T09:07:23Z"
  },
  "D15-F03": {
   "wave": 2,
