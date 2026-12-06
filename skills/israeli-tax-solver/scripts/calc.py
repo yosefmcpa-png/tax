@@ -1269,6 +1269,215 @@ def cmd_retained_exempt(a) -> dict:
     return {"result": r, "markdown": md}
 
 
+# ── חברות: שיעור דיבידנד (125ב, 126) ובדיקת חלוקה (302) ─────────────────────
+def _add_months(d: date, n: int) -> date:
+    """הוספת n חודשים לוחיים; יום שאינו קיים בחודש היעד — היום האחרון בו."""
+    m0 = d.month - 1 + n
+    y, m = d.year + m0 // 12, m0 % 12 + 1
+    last = (date(y + (m // 12), m % 12 + 1, 1) - timedelta(days=1)).day
+    return date(y, m, min(d.day, last))
+
+
+def dividend_rate_calc(a) -> dict:
+    """שיעור המס על דיבידנד לפי סוג המקבל. 125ב(1)–(5); 126(א)–(ה) לחברה ישראלית רגילה."""
+    D = a.dividend
+    corp = DATA["corporate"]["corporate_tax_rate"]            # 126(א)
+    reg = IT["passive_income_rates"]["dividend_regular"]       # 125ב(1),(3),(4),(5) — 25%
+    sig = IT["passive_income_rates"]["dividend_significant_shareholder"]  # 125ב(2),(3),(5) — 30%
+    r: dict = {"dividend": D, "recipient": a.recipient, "missing_facts": [], "notes": []}
+    if a.recipient in ("individual", "family-company", "foreign-corp"):
+        # 125ב(2)/(3)/(5): מהותי במועד הקבלה או בכל עת ב-12 החודשים שקדמו (88)
+        if a.material == "unknown":
+            r["missing_facts"].append("האם המקבל היה בעל מניות מהותי (88: 10% לפחות באחד מאמצעי השליטה, לבדו או יחד עם אחר) "
+                                      "בחברה המחלקת במועד הקבלה או בכל עת ב-12 החודשים שקדמו לו?")
+            r["rate_if_regular"], r["rate_if_material"] = reg, sig
+            r["tax_if_regular"], r["tax_if_material"] = D * reg, D * sig
+            r["rate"] = r["tax"] = None
+        else:
+            r["rate"] = sig if a.material == "yes" else reg
+            r["tax"] = D * r["rate"]
+        r["basis"] = {"individual": "125ב(1)/(2)", "family-company": "125ב(3)", "foreign-corp": "125ב(5)"}[a.recipient]
+        if a.recipient == "foreign-corp":
+            r["notes"].append("תושב חוץ: שיעור הפנים בלבד — שיעור מופחת לפי אמנה למניעת כפל מס אינו מחושב כאן (יש לאמת בנוסח האמנה).")
+        if a.recipient == "individual" and r["tax"] is not None:
+            r["burden_on_pretax_profit"] = corp + (1 - corp) * r["rate"]   # 126(א) + 125ב על הנותר
+    elif a.recipient == "public-inst":
+        r["rate"], r["tax"], r["basis"] = reg, D * reg, "125ב(4)"          # דיבידנד שאינו פטור בלבד
+        r["notes"].append("125ב(4) חל על דיבידנד שאינו פטור ממס בידי מוסד ציבורי/קופת גמל (9(2)); דיבידנד פטור — 0.")
+    else:  # israeli-company: 126(ב)–(ה)
+        r["basis"] = "126(ב)–(ה)"
+        if a.source == "unknown" or (a.source == "israel" and a.payer_taxed == "unknown"):
+            if a.source == "unknown":
+                r["missing_facts"].append("האם הדיבידנד מקורו בהכנסות שהופקו/נצמחו בישראל (126(ב)) או מחוץ לישראל / מקורו מחוץ לישראל (126(ג))?")
+            else:
+                r["missing_facts"].append("האם החברה המחלקת (במישרין או בעקיפין) חייבת במס חברות (126(ב))?")
+            r["rate"] = r["tax"] = None
+        elif a.source == "israel" and a.payer_taxed == "yes":
+            r["rate"], r["tax"] = 0.0, 0.0
+            r["notes"].append("126(ב): לא נכללת בהכנסה החייבת. הערה: הכנסה שנקבע לה שיעור מס מיוחד — גם היא מוחרגת מההכנסה החייבת לפי (ב), אך אינה נבחנת כאן.")
+        elif a.source == "israel":
+            r["rate"], r["tax"] = corp, D * corp
+            r["notes"].append("המחלקת אינה חייבת במס חברות — 126(ב) אינו חל; נכלל בהכנסה החייבת ב-126(א).")
+        else:
+            if a.holding_pct is None and not a.treaty:
+                r["missing_facts"].append("שיעור ההחזקה באמצעי השליטה בחברה המחלקת (126(ג): 25% או יותר) או קיומו של הסכם למניעת כפל מס "
+                                          "— עד אז מוצג חישוב ללא גילום")
+            elig = (a.holding_pct or 0.0) >= 0.25 or a.treaty
+            under = a.underlying_tax          # מס ששולם על ההכנסה שממנה חולק הדיבידנד
+            wht = a.withholding_tax           # מס חוץ שנוכה מהדיבידנד עצמו
+            if elig:
+                grossed = D + under            # "הדיבידנד המגולם" — 126(ג)
+                tax_before = grossed * corp    # 126(א) על ההכנסה המגולמת
+                credit_raw = under + wht       # 126(ד) + זיכוי מס חוץ (חלק י' פרק ג')
+                credit = min(credit_raw, tax_before)   # 126(ה): הזיכוי אינו עולה על המס; אין 205א
+                r.update(grossed_up_income=grossed, tax_before_credit=tax_before, credit_claimed=credit_raw,
+                         credit_allowed=credit, lost_excess_credit=credit_raw - credit, tax=tax_before - credit,
+                         rate=(tax_before - credit) / D if D else 0.0)
+                r["notes"].append("הנחה: --dividend הוא הדיבידנד ברוטו לפני ניכוי מס החוץ שנוכה ממנו; החישוב אינו בודק את הוכחת תשלום המס הזר.")
+            else:
+                credit = min(wht, D * corp)
+                r.update(grossed_up_income=D, tax_before_credit=D * corp, credit_allowed=credit, tax=D * corp - credit,
+                         rate=(D * corp - credit) / D if D else 0.0)
+                r["notes"].append("ללא החזקה של 25% ובלי אמנה — אין גילום (126(ג)); מס חוץ שנוכה מהדיבידנד עצמו נבחן בנפרד לפי חלק י' פרק ג' (הזיכוי מוגבל למס הישראלי).")
+    # 302 — מבחן הרווח ומבחן יכולת הפירעון (חוק החברות)
+    chk = {}
+    if a.profits is not None:
+        chk["profit_test"] = D <= a.profits
+        chk["profit_headroom"] = a.profits - D
+    else:
+        r["missing_facts"].append("יתרת הרווחים לפי 302(ב) לחוק החברות (עודפים לפי הדוחות המותאמים האחרונים, בניכוי חלוקות קודמות)")
+    if a.financials_date and a.distribution_date:
+        fd, dd = parse_date(a.financials_date), parse_date(a.distribution_date)
+        chk["financials_cutoff"] = _add_months(dd, -6)          # 302(ב): לא מוקדם ביותר מ-6 חודשים
+        chk["financials_fresh"] = fd >= chk["financials_cutoff"]
+    if a.solvency == "unknown":
+        r["missing_facts"].append("מבחן יכולת הפירעון 302(א): האם אין חשש סביר שהחלוקה תמנע מהחברה לעמוד בחבויותיה הקיימות והצפויות? (שיקול דעת הדירקטוריון — 307)")
+    chk["solvency_declared"] = a.solvency
+    r["distribution_check"] = chk
+    return r
+
+
+def cmd_dividend_rate(a) -> dict:
+    r = dividend_rate_calc(a)
+    names = {"individual": "יחיד", "family-company": "חברה משפחתית", "public-inst": "מוסד ציבורי/קופת גמל",
+             "foreign-corp": "חבר בני אדם תושב חוץ", "israeli-company": "חברה ישראלית (126)"}
+    rows = [("דיבידנד", ils(a.dividend)), ("מקבל", names[a.recipient]), ("בסיס", r["basis"] + " לפקודה")]
+    if r.get("rate") is None and "rate_if_regular" in r:
+        rows += [(f"אם אינו מהותי ({pct(r['rate_if_regular'])})", ils(r["tax_if_regular"])),
+                 (f"אם מהותי ({pct(r['rate_if_material'])})", ils(r["tax_if_material"]))]
+    elif r.get("rate") is None:
+        rows.append(("**מס**", "**לא ניתן לחשב — חסרות עובדות**"))
+    else:
+        if "grossed_up_income" in r:
+            rows += [("הכנסה מדיבידנד (מגולמת)", ils(r["grossed_up_income"])), ("מס חברות לפני זיכוי", ils(r["tax_before_credit"])),
+                     ("זיכוי מותר", f"({ils(r['credit_allowed'])})")]
+            if r.get("lost_excess_credit"):
+                rows.append(("זיכוי עודף שאינו מועבר (126(ה); אין 205א)", ils(r["lost_excess_credit"])))
+        rows += [("שיעור אפקטיבי על הדיבידנד", pct(r["rate"])), ("**מס**", f"**{ils(r['tax'])}**")]
+        if "burden_on_pretax_profit" in r:
+            rows.append(("נטל כולל על רווח לפני מס חברות (23% + 125ב על הנותר)", pct(r["burden_on_pretax_profit"])))
+    md = table(rows, "שיעור המס על דיבידנד — 125ב, 126")
+    c = r["distribution_check"]
+    if "profit_test" in c:
+        md += f"\n\n**302(א) מבחן הרווח:** {'עומד' if c['profit_test'] else 'אינו עומד'} (יתרה/חוסר: {ils(c['profit_headroom'])})."
+    if "financials_fresh" in c:
+        md += (f"\n\n**302(ב) עדכניות הדוחות:** הדוחות צריכים להיות לא מוקדמים מ-{c['financials_cutoff'].isoformat()} — "
+               f"{'עומד' if c['financials_fresh'] else 'אינו עומד'}.")
+    if r["missing_facts"]:
+        md += "\n\n**עובדות חסרות (לשאול את המשתמש — לא לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    if r["notes"]:
+        md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
+    md += ("\n\n_לא כלול: מס יסף 121ב על דיבידנד ליחיד (`surtax`), רווחים כלואים 81א–81ו (`retained`), "
+           "ניכוי במקור/הסכמי מס, וחבות בביטוח לאומי. נוסח: `lookup.py ordinance 125ב` / `126`; `lookup.py companies_law 302`._")
+    return {"result": r, "markdown": md}
+
+
+# ── העברת נכס לחברה (104א, 104ד(4), 104ז(א)) והחלפת מניות (104ח) ───────────
+def restructure_calc(a) -> dict:
+    d = parse_date(a.date)
+    r: dict = {"type": a.type, "date": d.isoformat(), "conditions": [], "missing_facts": [], "notes": []}
+    if a.type == "104a":
+        # 104א(א)(1)(א): לפחות 90% בכל אחת מהזכויות מיד לאחר ההעברה
+        if a.holding_after is None:
+            r["missing_facts"].append("שיעור ההחזקה של המעביר בכל אחת מהזכויות בחברה (הון, הצבעה, רווחים...) מיד לאחר ההעברה")
+        else:
+            r["conditions"].append(("104א(א)(1)(א)", "החזקה של 90% לפחות בכל אחת מהזכויות", a.holding_after >= 0.90))
+        # 104א(א)(3): יחס הזכויות שהוקצו = יחס שווי הנכס לשווי החברה מיד לאחר ההעברה
+        if None in (a.rights_value, a.total_rights_value, a.asset_value, a.company_value_after):
+            r["missing_facts"].append("שווי שוק של: הזכויות שהוקצו, כלל הזכויות בחברה, הנכס המועבר ושווי החברה מיד לאחר ההעברה (104א(א)(3))")
+        else:
+            lhs = a.rights_value / a.total_rights_value
+            rhs = a.asset_value / a.company_value_after
+            r["ratio_rights"], r["ratio_asset"] = lhs, rhs
+            r["conditions"].append(("104א(א)(3)", f"יחס זכויות {pct(lhs)} מול יחס שווי {pct(rhs)} (נדרש שוויון)", abs(lhs - rhs) <= a.ratio_tol))
+        if a.full_rights is None:
+            r["missing_facts"].append("האם הועברו מלוא זכויות המעביר בנכס (104א(א) רישא)? במקרקעין/איגוד — 104א(ב1) מחייב זאת במפורש")
+        else:
+            r["conditions"].append(("104א(א) רישא; (ב1)", "העברת מלוא הזכויות בנכס", a.full_rights))
+        if a.asset_kind == "inventory":
+            r["conditions"].append(("104", "מלאי עסקי אינו 'נכס' — 104א אינו חל", False))
+        elif a.asset_kind == "unknown":
+            r["missing_facts"].append("סוג הנכס (מלאי עסקי, מיטלטלין לשימוש אישי ודירת מגורים שלא להשתכרות אינם 'נכס' לפי 104)")
+        r["required_period_end"] = _add_months(d, 24)               # 103 "תקופה הנדרשת" (3): שנתיים מיום ההעברה
+        r["notice_deadline"] = d + timedelta(days=30)               # 104ז(א): תוך 30 ימים ממועד ההעברה (תנאי)
+        if a.notice_date:
+            nd = parse_date(a.notice_date)
+            r["conditions"].append(("104ז(א)", f"הודעה לפקיד השומה עד {r['notice_deadline'].isoformat()} (נמסרה {nd.isoformat()})",
+                                    nd <= r["notice_deadline"]))
+        else:
+            r["missing_facts"].append("האם ומתי נמסרה הודעה לפקיד השומה (תנאי לפטור; מועד אחרון מחושב)")
+        if a.asset_value is not None:
+            r["purchase_tax_05"] = a.asset_value * 0.005            # 104ד(4): 0.5% משווי המכירה
+        r["notes"].append("104ד(4): במקום מס שבח שלא חויב — מס רכישה 0.5% משווי הנכס (חל על מקרקעין; לנכס שאינו מקרקעין יש לבחון חבות). "
+                          "104ה: רציפות מחיר מקורי ויום רכישה; 104ו: מחיר מקורי של המניות.")
+    else:  # 104h — החלפת מניות
+        r["request_deadline"] = d - timedelta(days=30)               # 104ח(ב)(1)(ה): בקשה 30 ימים לפחות לפני
+        r["half_deadline"] = _add_months(d, 24)                      # 104ח(א): מחצית — 24 חודשים
+        r["rest_deadline"] = _add_months(d, 48)                      # 104ח(א): יתרה — 48 חודשים
+        if a.request_date:
+            rd = parse_date(a.request_date)
+            r["conditions"].append(("104ח(ב)(1)(ה)", f"בקשה למנהל עד {r['request_deadline'].isoformat()} (הוגשה {rd.isoformat()})",
+                                    rd <= r["request_deadline"]))
+        else:
+            r["missing_facts"].append("מתי הוגשה בקשה למנהל (30 ימים לפחות לפני ההחלפה) והאם התקבל אישורו")
+        if a.blocked_end:
+            be = parse_date(a.blocked_end)
+            r["half_deadline_blocked"] = max(r["half_deadline"], _add_months(be, 6))   # מניות חסומות: המאוחר
+            r["rest_deadline_blocked"] = max(r["rest_deadline"], _add_months(be, 6))
+        r["notes"].append("104ח היא דחיית אירוע המס (לא פטור): המס נגבה ביום המכירה — המוקדם מבין מכירת המניה המוקצית ותום תקופת הדחיה; "
+                          "נדרשים נאמן, כל המניות של המעביר וצד קשור, ומניות שוות זכויות. ניכוי במקור והעברה תוך 7 ימים (104ח(ז)(2)). "
+                          "חישוב המס בתום הדחייה (חלוקה לינארית, 91) אינו כלול.")
+    r["all_met"] = bool(r["conditions"]) and all(c[2] for c in r["conditions"]) and not r["missing_facts"]
+    return r
+
+
+def cmd_restructure(a) -> dict:
+    r = restructure_calc(a)
+    title = "העברת נכס לחברה — 104א" if a.type == "104a" else "החלפת מניות — 104ח"
+    rows = [("מועד", r["date"])]
+    if a.type == "104a":
+        rows += [("סוף 'התקופה הנדרשת' (103: שנתיים)", r["required_period_end"].isoformat()),
+                 ("מועד אחרון להודעה (104ז(א): 30 ימים)", r["notice_deadline"].isoformat())]
+        if "purchase_tax_05" in r:
+            rows.append(("מס רכישה 0.5% (104ד(4)) — אם חל", ils(r["purchase_tax_05"])))
+    else:
+        rows += [("מועד אחרון להגשת בקשה (30 יום לפני)", r["request_deadline"].isoformat()),
+                 ("תום דחייה — מחצית (24 חודשים)", r["half_deadline"].isoformat()),
+                 ("תום דחייה — יתרה (48 חודשים)", r["rest_deadline"].isoformat())]
+        if "half_deadline_blocked" in r:
+            rows += [("מניות חסומות — מחצית (המאוחר)", r["half_deadline_blocked"].isoformat()),
+                     ("מניות חסומות — יתרה (המאוחר)", r["rest_deadline_blocked"].isoformat())]
+    md = table(rows, title)
+    if r["conditions"]:
+        md += "\n\n| סעיף | תנאי | מתקיים |\n|---|---|---|\n" + "\n".join(
+            f"| {s} | {t} | {'כן' if ok else '**לא**'} |" for s, t, ok in r["conditions"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות חסרות (לשאול את המשתמש — לא לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
+    md += "\n\n_נוסח: `lookup.py ordinance 104א` / `104ד` / `104ז` / `104ח` / `103`. התנאים שבתקנות ובאישורי המנהל אינם נבחנים כאן._"
+    return {"result": r, "markdown": md}
+
+
 # ── מס יציאה (100א) ─────────────────────────────────────────────────────
 def cmd_exit(a) -> dict:
     acq, dep, sale = (parse_date(x) for x in (a.purchase_date, a.departure_date, a.sale_date))
@@ -3371,6 +3580,38 @@ def main(argv: list[str]) -> None:
     p.add_argument("--owner-died", action="store_true", help="משפחתית: הנישום נפטר לפני המכירה — 64א(א)(7)(ג)(1)")
     p.add_argument("--index-ratio", type=POS, default=None); p.add_argument("--buyer-cost", type=NONNEG, default=None)
     p.set_defaults(fn=cmd_transparent_sale)
+
+    p = sub.add_parser("dividend-rate", help="שיעור מס על דיבידנד לפי מקבל (125ב; 126(ב)–(ה) לחברה) + מבחן חלוקה 302")
+    p.add_argument("--dividend", type=NONNEG, required=True)
+    p.add_argument("--recipient", choices=["individual", "family-company", "public-inst", "foreign-corp", "israeli-company"], required=True)
+    p.add_argument("--material", choices=["yes", "no", "unknown"], default="unknown", help="בעל מניות מהותי (88) במועד הקבלה או ב-12 החודשים שקדמו")
+    p.add_argument("--source", choices=["israel", "abroad", "unknown"], default="unknown", help="מקור הדיבידנד (126(ב) מול (ג)) — לחברה ישראלית")
+    p.add_argument("--payer-taxed", choices=["yes", "no", "unknown"], default="unknown", help="החברה המחלקת חייבת במס חברות (126(ב))")
+    p.add_argument("--holding-pct", type=RATE, default=None, help="שיעור החזקה באמצעי השליטה בחברה המחלקת (126(ג): 25%%)")
+    p.add_argument("--treaty", action="store_true", help="הסכם למניעת כפל מס מחייב להביא מסי חוץ בחשבון (126(ג))")
+    p.add_argument("--underlying-tax", type=NONNEG, default=0.0, help="מס שבו חויבה המחלקת על ההכנסה שממנה חולק הדיבידנד (126(ג),(ד))")
+    p.add_argument("--withholding-tax", type=NONNEG, default=0.0, help="מס חוץ שנוכה מהדיבידנד עצמו")
+    p.add_argument("--profits", type=NONNEG, default=None, help="רווחים לפי 302(ב) לחוק החברות — לבדיקת מבחן הרווח")
+    p.add_argument("--financials-date", default=None, help="תאריך הדוחות הכספיים (302(ב))")
+    p.add_argument("--distribution-date", default=None, help="מועד החלוקה")
+    p.add_argument("--solvency", choices=["yes", "no", "unknown"], default="unknown", help="מבחן יכולת הפירעון 302(א) מתקיים")
+    p.set_defaults(fn=cmd_dividend_rate)
+
+    p = sub.add_parser("restructure", help="העברת נכס לחברה 104א (תנאים, 90%%, יחס שווי, 0.5%%, הודעה 30 יום) / החלפת מניות 104ח (מועדי דחייה)")
+    p.add_argument("--type", choices=["104a", "104h"], required=True)
+    p.add_argument("--date", required=True, help="מועד העברת הנכס / החלפת המניות")
+    p.add_argument("--holding-after", type=RATE, default=None, help="104א: החזקת המעביר בכל אחת מהזכויות מיד לאחר ההעברה")
+    p.add_argument("--rights-value", type=NONNEG, default=None, help="104א: שווי שוק הזכויות שהוקצו למעביר")
+    p.add_argument("--total-rights-value", type=POS, default=None, help="104א: שווי שוק כלל הזכויות בחברה מיד לאחר ההקצאה")
+    p.add_argument("--asset-value", type=NONNEG, default=None, help="104א: שווי שוק הנכס המועבר")
+    p.add_argument("--company-value-after", type=POS, default=None, help="104א: שווי שוק החברה מיד לאחר ההעברה")
+    p.add_argument("--ratio-tol", type=RATE, default=0.0005, help="סטיית עיגול מותרת בבדיקת היחס (ברירת מחדל 0.05 נקודות אחוז)")
+    p.add_argument("--full-rights", action=argparse.BooleanOptionalAction, default=None, help="הועברו מלוא זכויות המעביר בנכס")
+    p.add_argument("--asset-kind", choices=["other", "inventory", "unknown"], default="unknown")
+    p.add_argument("--notice-date", default=None, help="104א: מועד ההודעה לפקיד השומה (104ז(א))")
+    p.add_argument("--request-date", default=None, help="104ח: מועד הגשת הבקשה למנהל")
+    p.add_argument("--blocked-end", default=None, help="104ח: תום תקופת החסימה של מניות חסומות")
+    p.set_defaults(fn=cmd_restructure)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:

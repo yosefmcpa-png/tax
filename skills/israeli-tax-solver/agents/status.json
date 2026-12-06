@@ -650,7 +650,8 @@
  "D09-F06": {
   "wave": 4,
   "card": "roles/D09-F06-retained-profits-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:26:11Z"
  },
  "D09-F07": {
   "wave": 5,
@@ -717,13 +718,15 @@
  "D10-F05": {
   "wave": 4,
   "card": "roles/D10-F05-companies-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:15:25Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:15:25Z",
+  "done_at": "2026-12-06T17:26:11Z"
  },
  "D10-F06": {
   "wave": 4,
   "card": "roles/D10-F06-companies-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:26:11Z"
  },
  "D10-F07": {
   "wave": 5,
@@ -798,7 +801,7 @@
   "wave": 4,
   "card": "roles/D11-F06-transparent-entities-calculator-auditor.md",
   "state": "running",
-  "running_at": "2026-12-06T17:21:57Z"
+  "running_at": "2026-12-06T17:26:11Z"
  },
  "D11-F07": {
   "wave": 5,
