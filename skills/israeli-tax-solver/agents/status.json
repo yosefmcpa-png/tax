@@ -126,8 +126,9 @@
  "D02-F07": {
   "wave": 5,
   "card": "roles/D02-F07-employment-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:39:48Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:39:48Z",
+  "done_at": "2026-12-06T22:51:15Z"
  },
  "D02-F08": {
   "wave": 6,
