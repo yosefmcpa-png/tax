@@ -83,8 +83,9 @@
  "D02-F02": {
   "wave": 3,
   "card": "roles/D02-F02-employment-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:52:04Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:52:04Z",
+  "done_at": "2026-12-06T08:53:33Z"
  },
  "D02-F03": {
   "wave": 2,
