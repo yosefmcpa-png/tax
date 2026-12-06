@@ -800,8 +800,9 @@
  "D11-F06": {
   "wave": 4,
   "card": "roles/D11-F06-transparent-entities-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:26:11Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:26:11Z",
+  "done_at": "2026-12-06T17:29:25Z"
  },
  "D11-F07": {
   "wave": 5,
