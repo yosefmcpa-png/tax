@@ -517,7 +517,8 @@
  "D08-F02": {
   "wave": 3,
   "card": "roles/D08-F02-controlling-shareholders-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T08:58:36Z"
  },
  "D08-F03": {
   "wave": 2,
@@ -587,7 +588,8 @@
  "D09-F02": {
   "wave": 3,
   "card": "roles/D09-F02-retained-profits-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T08:58:36Z"
  },
  "D09-F03": {
   "wave": 2,
@@ -657,7 +659,8 @@
  "D10-F02": {
   "wave": 3,
   "card": "roles/D10-F02-companies-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T08:58:36Z"
  },
  "D10-F03": {
   "wave": 2,
@@ -727,7 +730,8 @@
  "D11-F02": {
   "wave": 3,
   "card": "roles/D11-F02-transparent-entities-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T08:58:36Z"
  },
  "D11-F03": {
   "wave": 2,
