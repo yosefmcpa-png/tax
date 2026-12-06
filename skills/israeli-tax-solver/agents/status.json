@@ -946,13 +946,15 @@
  "D13-F05": {
   "wave": 4,
   "card": "roles/D13-F05-residency-olim-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:29:36Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:29:36Z",
+  "done_at": "2026-12-06T17:37:02Z"
  },
  "D13-F06": {
   "wave": 4,
   "card": "roles/D13-F06-residency-olim-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:37:02Z"
  },
  "D13-F07": {
   "wave": 5,

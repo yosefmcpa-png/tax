@@ -31,6 +31,8 @@
   python calc.py withdrawal-3t1 --amount 400000 --credit-balance 100000 --profits yes --distributable-profits 200000   (3(ט1))
   python calc.py loan-3i --principal 1000000 --days 365 --interest-accrued 10000   (3(י) + תקנות שיעור ריבית 2–3)
   python calc.py pc-62a --total-income 1000000 --service-income 800000 --months 24 --employees 2 [--activity-income .. --activity-taxable ..]   (62א)
+  python calc.py residency-days --days-year 190 [--days-prev1 .. --days-prev2 ..]   (1 "תושב ישראל")
+  python calc.py olim --status oleh --arrival-date 2026-03-15 [--purchase-date .. --sale-date .. --real-gain ..]   (14, 97(ב), 350א)
   (shevach: --by-months — חלוקה לינארית לפי חודשים במקום ימים)
 
 תאריכים: YYYY-MM-DD או DD.MM.YYYY (כל פורמט אחר — שגיאה).
@@ -3469,6 +3471,215 @@ def cmd_trust_income(a) -> dict:
 
 
 
+# ── תושבות (סעיף 1) ועולים / תושבים חוזרים (14, 97(ב), 350א לב"ל) — D13-F05 ───────────
+def residency_days_calc(days_year: int, days_prev1: int | None = None, days_prev2: int | None = None,
+                        abroad_year: int | None = None, abroad_next: int | None = None,
+                        center_abroad_two_after: bool | None = None) -> dict:
+    """חזקות הימים בהגדרת "תושב ישראל" (סעיף 1, (א)(2)) + תנאי "תושב חוץ" (סעיף 1). ימים — "לרבות חלק מיום"."""
+    missing, notes = [], []
+    pres_a = days_year >= 183                                    # 1 "תושב ישראל" (א)(2)(א)
+    pres_b: bool | None
+    total3 = None
+    if days_year < 30:                                           # (א)(2)(ב): 30 ימים או יותר בשנת המס
+        pres_b = False
+    elif days_prev1 is None or days_prev2 is None:
+        pres_b = None
+        missing.append("ימי שהייה בישראל בשנה שקדמה ובשנתיים שקדמו (לבדיקת 425 ימים — סעיף 1 \"תושב ישראל\" (א)(2)(ב))")
+    else:
+        total3 = days_year + days_prev1 + days_prev2            # (א)(2)(ב): שנת המס + שנתיים שקדמו
+        pres_b = total3 >= 425
+    if pres_a or pres_b:
+        presumed = True
+    elif pres_b is None:
+        presumed = None
+    else:
+        presumed = False
+    if presumed is False:
+        notes.append("אין חזקה לתושבות — אך הדבר אינו קובע שהיחיד תושב חוץ: מרכז החיים נבחן במכלול קשרים (1 (א)(1)); החזקה ניתנת לסתירה גם בידי פקיד השומה (1 (א)(3))")
+        missing.append("מרכז חיים: בית קבע, מגורי בן/בת זוג וילדים, מקום עיסוק, אינטרסים כלכליים פעילים ומהותיים, פעילות בארגונים (1 (א)(1)(א)-(ה))")
+    elif presumed:
+        notes.append("קיימת חזקה שמרכז החיים בישראל — ניתנת לסתירה בידי היחיד (ובידי פקיד השומה) לפי 1 (א)(3); סתירה דורשת עובדות על מרכז החיים")
+        missing.append("אם היחיד מבקש לסתור: עובדות מרכז החיים (בית קבע, משפחה, עיסוק, אינטרסים כלכליים, ארגונים) — 1 (א)(1)")
+    fixed_abroad = None                                          # 1 "תושב חוץ" (א)-(ב)
+    if abroad_year is not None or abroad_next is not None:
+        if abroad_year is None or abroad_next is None:
+            missing.append("ימים מחוץ לישראל בשנת המס ובשנה שאחריה — שניהם נדרשים לתנאי 1 \"תושב חוץ\" (א)")
+        else:
+            cond_a = abroad_year >= 183 and abroad_next >= 183  # "בכל שנה, בשנת המס ובשנת המס שלאחריה"
+            if not cond_a:
+                fixed_abroad = False
+            elif center_abroad_two_after is None:
+                missing.append("מרכז החיים בשתי שנות המס שלאחר מכן — לא בישראל? (1 \"תושב חוץ\" (ב))")
+            else:
+                fixed_abroad = bool(center_abroad_two_after)
+    return {"days_year": days_year, "days_3y_total": total3, "presumption_183": pres_a, "presumption_30_425": pres_b,
+            "presumed_resident": presumed, "toshav_hutz_conditions_met": fixed_abroad, "notes": notes, "missing_facts": missing}
+
+
+def cmd_residency_days(a) -> dict:
+    for nm in ("days_year", "days_prev1", "days_prev2", "abroad_year", "abroad_next"):
+        v = getattr(a, nm)
+        if v is not None and v > 366:
+            raise SystemExit(f"--{nm.replace('_', '-')}: לא יותר מ-366 ימים בשנה")
+    r = residency_days_calc(int(a.days_year), None if a.days_prev1 is None else int(a.days_prev1),
+                            None if a.days_prev2 is None else int(a.days_prev2),
+                            None if a.abroad_year is None else int(a.abroad_year),
+                            None if a.abroad_next is None else int(a.abroad_next), a.center_abroad_two_after)
+    yn = {True: "כן", False: "לא", None: "לא ניתן לקבוע — חסרות עובדות"}
+    rows = [("חזקה (א)(2)(א): 183 ימים בשנת המס", "כן" if r["presumption_183"] else "לא"),
+            ("חזקה (א)(2)(ב): 30 ימים ו-425 ב-3 שנים" + (f" (סה\"כ {r['days_3y_total']})" if r["days_3y_total"] is not None else ""),
+             yn[r["presumption_30_425"]]),
+            ("**קיימת חזקת תושבות**", f"**{yn[r['presumed_resident']]}**")]
+    if r["toshav_hutz_conditions_met"] is not None or a.abroad_year is not None:
+        rows.append(("תנאי \"תושב חוץ\" (שהייה בחו\"ל 183+ בשתי שנים + מרכז חיים)", yn[r["toshav_hutz_conditions_met"]]))
+    md = table(rows, "תושבות יחיד — חזקות ימים (סעיף 1 לפקודה)")
+    if r["notes"]:
+        md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות לבירור:**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    md += "\n\n_`lookup.py ordinance 1`. תושבות לצורכי ביטוח לאומי — אינה מוגדרת בנוסח שבספרייה (יש לאמת). אמנת מס — tie-breaker נפרד._"
+    return {"result": r, "markdown": md}
+
+
+def olim_calc(status: str, arrival: date, years_abroad: float | None = None, resident_2007_2009: bool | None = None,
+              adaptation_notice: date | None = None, certificate: date | None = None, country_in_schedule: bool | None = None,
+              purchase: date | None = None, sale: date | None = None, real_gain: float | None = None,
+              significant: bool = False, gift_exempt: bool | None = None, israel_linked: bool | None = None) -> dict:
+    """עולה / תושב חוזר: תקופות פטור (14(א), 14(ג)), שנת הסתגלות (14(ב)), רווח הון 97(ב)(1)-(3), פטור ב"ל 350א.
+    תחילת התקופה = יום ההגעה (14(ב)(2)(א): שנת ההסתגלות נספרת בתקופה); "תום" התקופה = יום לפני יום השנה ה-N (הנחה, מסומנת)."""
+    missing, notes = [], []
+    category = status
+    income_years = 10
+    if status == "returning":
+        if years_abroad is None:
+            missing.append("שנים רצופות כתושב חוץ לפני החזרה (14(א) \"תושב חוזר ותיק\": 10; 14(ג) \"תושב חוזר\": 6)")
+            category = "unknown"
+        else:
+            need_vet = 5 if resident_2007_2009 else 10         # 14(א) "תושב חוזר ותיק" — 5 לגבי מי שהיה לתושב בשנות המס 2007–2009
+            if resident_2007_2009 is None:
+                missing.append("האם היה לתושב ישראל בשנות המס 2007–2009 (14(א): 5 שנים רצופות במקום 10)")
+            if years_abroad >= need_vet:
+                category = "veteran-returning"
+            elif years_abroad >= 6:
+                category, income_years = "returning", 5
+            else:
+                category = "none"
+    if category == "none":
+        notes.append("פחות מ-6 שנים רצופות כתושב חוץ — אינו תושב חוזר לפי 14(ג) ואינו תושב חוזר ותיק לפי 14(א); אין פטור לפי סעיף 14")
+    result: dict = {"category": category, "arrival": arrival.isoformat()}
+    if category in ("oleh", "veteran-returning", "returning"):
+        period_end = _add_years(arrival, income_years) - timedelta(days=1)
+        result.update({"income_exempt_years": income_years, "income_exempt_through": period_end.isoformat()})
+        notes.append(f"פטור {income_years} שנים על הכנסות מחוץ לישראל מהמועד שהיה לתושב ({'14(א)' if income_years == 10 else '14(ג) — רק הכנסות שאינן מעסק, מנכסים שנרכשו בחו\"ל כתושב חוץ'}); "
+                     "הפטור בבחירה — ניתן לבקש אחרת")
+    # שנת הסתגלות 14(ב)
+    if category in ("oleh", "veteran-returning"):
+        deadline = arrival + timedelta(days=90)
+        ad_end = _add_years(arrival, 1) - timedelta(days=1)
+        result.update({"adaptation_notice_deadline": deadline.isoformat(), "adaptation_year_through": ad_end.isoformat()})
+        if adaptation_notice is None:
+            missing.append(f"האם נמסרה הודעה על בחירה בשנת הסתגלות (14(ב)(1)) — מועד אחרון {deadline.isoformat()} (90 ימים מיום ההגעה)")
+        else:
+            ok = adaptation_notice <= deadline
+            result["adaptation_notice_in_time"] = ok
+            notes.append(("הודעה על שנת הסתגלות הוגשה במועד" if ok else "**הודעה על שנת הסתגלות הוגשה באיחור — התנאי ב-14(ב)(1) לא התקיים**")
+                         + f" (הוגשה {adaptation_notice.isoformat()}; מועד אחרון {deadline.isoformat()})")
+        notes.append("שנת הסתגלות (אם נבחרה) אינה נחשבת ל\"תושב\" אך נספרת בתקופת הפטור ובתקופות 14(ב)(2)(א)-(ד),(ו)")
+    elif category == "returning":
+        notes.append("שנת הסתגלות 14(ב) חלה על עולה ותושב חוזר ותיק בלבד — לא על תושב חוזר לפי 14(ג)")
+    if arrival.year >= 2026 and category in ("oleh", "veteran-returning"):
+        notes.append("⚠ מי שהיה לתושב 'החל משנת 2026': בהערות העורך — פטורי הדיווח 134ב, 135(1)(ב), 75טז1(א1) נמחקו; הפטור ממס לפי 14(א) נשאר. הוראת התחולה אינה בספרייה — יש לאמת ברשומות")
+    # רווח הון 97(ב)
+    if sale is not None:
+        gain_notes: list[str] = []
+        if category not in ("oleh", "veteran-returning", "returning"):
+            gain_notes.append("אין מעמד של עולה/תושב חוזר — 97(ב) אינו חל")
+        elif purchase is None or real_gain is None:
+            missing.append("תאריך רכישה ורווח הון ריאלי לחישוב 97(ב)")
+        elif not purchase < arrival:
+            gain_notes.append("הנכס נרכש במועד ההגעה או אחריו — אינו 'נכס שהיה לו מחוץ לישראל' (97(ב)(1)) / נכס שנרכש בהיותו תושב חוץ (97(ב)(2)); אין חישוב — לבדוק")
+        else:
+            boundary = _add_years(arrival, 10)
+            gain_notes.append("מכירה לפי 97(ב)(1)/(2) — נכס מחוץ לישראל / נרכש בחו\"ל כתושב חוץ" )
+            if gift_exempt:
+                result["gain_exempt"] = 0.0
+                gain_notes.append("נכס שהתקבל במתנה פטורה לפי 97(א)(5) מ-1.1.2007 אינו 'נכס' לעניין 97(ב) — אין פטור")
+            else:
+                if gift_exempt is None:
+                    missing.append("האם הנכס התקבל במתנה פטורה לפי 97(א)(5) (מ-1.1.2007) — מוחרג מ'נכס' ב-97(ב)(1)")
+                if category == "returning" and israel_linked is None:
+                    missing.append("האם הנכס (או הזכות בחבר בני אדם תושב חוץ) הוא במישרין או בעקיפין זכות בנכס שהיה בישראל — 97(ב)(2)")
+                if category == "returning" and israel_linked:
+                    gain_notes.append("הנכס הוא זכות בנכס בישראל — 97(ב)(2) אינו חל")
+                else:
+                    if real_gain <= 0:
+                        gain_notes.append("אין רווח הון ריאלי — אין מס")
+                        exempt, taxable = max(0.0, real_gain), 0.0
+                    elif sale < boundary:
+                        exempt, taxable = real_gain, 0.0
+                        gain_notes.append("נמכר בתוך 10 שנים — פטור מלא (97(ב)(1)/(2))")
+                    else:
+                        ratio = _days(purchase, boundary) / max(1, _days(purchase, sale))
+                        exempt, taxable = real_gain * ratio, real_gain * (1 - ratio)
+                        result["linear_ratio"] = ratio
+                        gain_notes.append("נמכר אחרי 10 שנים — פטור לינארי (97(ב)(3)): הרווח הריאלי × (רכישה→תום 10 שנים) ÷ (רכישה→מכירה); היתרה לפי 91(ב)")
+                    rate = IT["passive_income_rates"]["capital_gain_real_significant_shareholder" if significant else "capital_gain_real_regular"]
+                    result.update({"gain_exempt": exempt, "gain_taxable": taxable, "gain_rate": rate, "gain_tax": taxable * rate,
+                                   "gain_ten_year_boundary": boundary.isoformat()})
+                    gain_notes.append("סכום אינפלציוני, מס יסף (121ב), ניכוי מס זר ואמנה — אינם מחושבים כאן; השיעור 91(ב) הוא 'שיעור שלא יעלה על' ומחושב כחלק עליון")
+        notes += gain_notes
+    # ביטוח לאומי 350א
+    if certificate is not None or country_in_schedule is not None:
+        if certificate is None:
+            missing.append("תאריך מתן אשרת/תעודת עולה (350א(א)) לחישוב חמש השנים")
+        else:
+            nw_end = _add_years(certificate, 5) - timedelta(days=1)
+            if nw_end < date(2026, 1, 1):
+                result["ni_350a_window_through"] = None
+                notes.append("350א — חמש השנים מאשרת/תעודת העולה הסתיימו לפני 1.1.2026 (תחילת הוראת השעה) — אין פטור")
+            else:
+                result["ni_350a_window_through"] = min(nw_end, date(2035, 12, 31)).isoformat()
+                notes.append("350א — הוראת שעה 1.1.2026–31.12.2035; פטור על הכנסה לפי 2(1)/(2) שבעדה משולמים דמי ביטוח סוציאלי במדינת המוצא; "
+                             "לחישוב — חלון חמש שנים מתאריך האשרה/תעודה")
+        if country_in_schedule is None:
+            missing.append("האם מדינת המוצא מנויה בלוח ט\"ז1 לחוק הביטוח הלאומי (הלוח אינו בספרייה — יש לאמת)")
+        elif not country_in_schedule:
+            notes.append("מדינת המוצא אינה בלוח ט\"ז1 — אין פטור לפי 350א")
+        result["ni_350a_country_in_schedule"] = country_in_schedule
+    result["notes"], result["missing_facts"] = notes, missing
+    return result
+
+
+def cmd_olim(a) -> dict:
+    arrival = parse_date(a.arrival_date)
+    r = olim_calc(a.status, arrival, a.years_abroad, a.resident_2007_2009,
+                  None if a.adaptation_notice_date is None else parse_date(a.adaptation_notice_date),
+                  None if a.certificate_date is None else parse_date(a.certificate_date), a.country_in_schedule,
+                  None if a.purchase_date is None else parse_date(a.purchase_date),
+                  None if a.sale_date is None else parse_date(a.sale_date), a.real_gain, a.significant, a.gift_exempt, a.israel_linked)
+    names = {"oleh": "עולה (14(א))", "veteran-returning": "תושב חוזר ותיק (14(א))", "returning": "תושב חוזר (14(ג))",
+             "none": "אינו תושב חוזר", "unknown": "לא ידוע"}
+    rows = [("מעמד", names[r["category"]]), ("יום ההגעה / היות תושב", arrival.isoformat())]
+    if "income_exempt_through" in r:
+        rows.append((f"פטור הכנסות מחו\"ל — {r['income_exempt_years']} שנים עד וכולל", r["income_exempt_through"]))
+    if "adaptation_year_through" in r:
+        rows.append(("שנת הסתגלות 14(ב) (אם נבחרה) עד וכולל", r["adaptation_year_through"]))
+        rows.append(("מועד אחרון להודעה (90 ימים)", r["adaptation_notice_deadline"]))
+    if "gain_tax" in r:
+        rows += [("רווח הון ריאלי פטור — 97(ב)", ils(r["gain_exempt"])), ("רווח חייב — 91(ב)", ils(r["gain_taxable"])),
+                 (f"**מס ({pct(r['gain_rate'])})**", f"**{ils(r['gain_tax'])}**")]
+    if r.get("ni_350a_window_through"):
+        rows.append(("חלון 350א לב\"ל עד וכולל (בכפוף ללוח ט\"ז1)", r["ni_350a_window_through"]))
+    md = table(rows, "עולים ותושבים חוזרים — 14, 97(ב), 350א")
+    if r["notes"]:
+        md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות לבירור:**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    md += ("\n\n_הנחה: 'עשר שנים מהמועד' — עד היום שלפני יום השנה העשירי (לאמת). `lookup.py ordinance 14|97` · `lookup.py ni 350א`. "
+           "נקודות זיכוי לעולה — `credit-points --aliyah-date`; מס רכישה לעולה — תקנות מס רכישה 12–12א (לא מחושב כאן)._")
+    return {"result": r, "markdown": md}
+
+
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
@@ -3961,6 +4172,31 @@ def main(argv: list[str]) -> None:
     p.add_argument("--cessation", choices=sorted(TRUST_CESSATION), default=None, help="נאמנות שחדלה להיות תושבי ישראל — 75ח")
     year_arg(p, "מדרגות 121")
     p.set_defaults(fn=cmd_trust_income)
+
+    p = sub.add_parser("residency-days", help="חזקות ימים בהגדרת תושב ישראל (סעיף 1) + תנאי תושב חוץ")
+    p.add_argument("--days-year", type=NONNEG, required=True, help="ימי שהייה בישראל בשנת המס (חלק מיום = יום)")
+    p.add_argument("--days-prev1", type=NONNEG, default=None, help="ימים בשנה שקדמה")
+    p.add_argument("--days-prev2", type=NONNEG, default=None, help="ימים בשנתיים שקדמו (השנה הקודמת לה)")
+    p.add_argument("--abroad-year", type=NONNEG, default=None, help="ימים מחוץ לישראל בשנת המס (תושב חוץ)")
+    p.add_argument("--abroad-next", type=NONNEG, default=None, help="ימים מחוץ לישראל בשנה שאחריה")
+    p.add_argument("--center-abroad-two-after", action=argparse.BooleanOptionalAction, default=None,
+                   help="מרכז החיים לא בישראל בשתי שנות המס שלאחר מכן")
+    p.set_defaults(fn=cmd_residency_days)
+
+    p = sub.add_parser("olim", help="עולה / תושב חוזר: פטור 14, שנת הסתגלות, רווח הון 97(ב), חלון 350א לב\"ל")
+    p.add_argument("--status", choices=["oleh", "returning"], required=True)
+    p.add_argument("--arrival-date", required=True, help="יום ההגעה / היות לתושב ישראל")
+    p.add_argument("--years-abroad", type=NONNEG, default=None, help="שנים רצופות כתושב חוץ לפני החזרה (returning)")
+    p.add_argument("--resident-2007-2009", action=argparse.BooleanOptionalAction, default=None, help="היה לתושב בשנות המס 2007–2009 (14(א))")
+    p.add_argument("--adaptation-notice-date", default=None, help="תאריך הגשת הודעת שנת הסתגלות 14(ב)(1)")
+    p.add_argument("--certificate-date", default=None, help="תאריך אשרת/תעודת עולה (350א)")
+    p.add_argument("--country-in-schedule", action=argparse.BooleanOptionalAction, default=None, help="מדינת המוצא בלוח ט\"ז1")
+    p.add_argument("--purchase-date", default=None); p.add_argument("--sale-date", default=None)
+    p.add_argument("--real-gain", type=SIGNED, default=None, help="רווח הון ריאלי")
+    p.add_argument("--significant", action="store_true", help="בעל מניות מהותי (91(ב)(2))")
+    p.add_argument("--gift-exempt", action=argparse.BooleanOptionalAction, default=None, help="נכס שהתקבל במתנה פטורה 97(א)(5)")
+    p.add_argument("--israel-linked", action=argparse.BooleanOptionalAction, default=None, help="הנכס הוא זכות בנכס בישראל (97(ב)(2))")
+    p.set_defaults(fn=cmd_olim)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:
