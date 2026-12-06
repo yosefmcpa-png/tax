@@ -2257,6 +2257,142 @@ def cmd_expenses(a) -> dict:
     return {"result": res, "markdown": md}
 
 
+# ── securities-sale (D06-F05) ────────────────────────────────────────────
+SEC_FIXING_DATE = date(2003, 1, 1)     # 88 "מועד קובע"
+SEC_CHANGE_DATE = date(2012, 1, 1)     # 88 "מועד השינוי"
+SEC_MID_CAP = 0.20                     # 91(ב1)(1)(א)(2): "בשיעור שלא יעלה על 20%"
+SEC_WHT_REAL = 0.25                    # תקנה 2(א) לתקנות ניכוי מתמורה: 25% מרווח ההון הריאלי
+SEC_WHT_UNLINKED = 0.15                # תקנה 2(ב): נייר ערך שאינו צמוד — 15% מרווח ההון
+
+
+def cmd_securities_sale(a) -> dict:
+    """מכירת נייר ערך בידי יחיד: רווח הון → סכום אינפלציוני → רווח ריאלי → קיזוז הפסדים (92) → מס (91(ב),(ב1),(ג))
+    → מס יסף (121ב) → ניכוי במקור (תקנה 2). עובדות חסרות נשאלות ולא מנוחשות."""
+    yp = year_params(getattr(a, "year", None))
+    P = IT["passive_income_rates"]
+    missing, warns, rows = [], [], []
+    ub = a.unlinked_bond
+    # 88 "ריווח הון" = תמורה − יתרת מחיר מקורי; "הפסד הון" = יתרת מחיר מקורי − תמורה
+    gain_nom = a.proceeds - a.cost
+    loss_now = max(0.0, -gain_nom)
+    gain_nom = max(0.0, gain_nom)
+    # 88 "סכום אינפלציוני" = החלק מהריווח השווה לעודף יתרת המחיר המקורי המתואם על יתרת המחיר המקורי
+    # 91(ב)(3)(א): באג"ח לא צמודה כל הרווח נחשב ריאלי
+    if ub:
+        infl, adj_cost = 0.0, a.cost
+    else:
+        if a.index_ratio is None:
+            missing.append("יחס המדד (מדד ביום המכירה ÷ מדד ביום הרכישה; בנייר ערך נקוב/צמוד למטבע חוץ — יחס שער המטבע, 88 'מדד') — "
+                           "הונח 1.0 (אין סכום אינפלציוני) — מחמיר; חשב מדד עם `calc.py cpi` והזן --index-ratio")
+        ratio = a.index_ratio if a.index_ratio is not None else 1.0
+        adj_cost = a.cost * max(1.0, ratio)   # 88 "יתרת המחיר המקורי המתואם" — מדד שלילי אינו מקטין (העודף בלבד)
+        infl = min(gain_nom, max(0.0, adj_cost - a.cost))
+    real = gain_nom - infl                    # 88 "ריווח הון ריאלי" = ריווח ההון פחות הסכום האינפלציוני
+    # 92(א)(1): הפסד שוטף מקוזז תחילה כנגד רווח הון ריאלי; 92(ב): הפסד מועבר — רק כנגד רווח הון, בשנים הבאות
+    cur_loss = a.current_loss
+    off_cur = min(real, cur_loss)
+    off_carry = min(real - off_cur, a.carry_loss)
+    taxable_real = real - off_cur - off_carry
+    carry_out = (cur_loss - off_cur) + (a.carry_loss - off_carry) + loss_now
+    rate = P["capital_gain_unlinked_bond_significant_shareholder" if a.significant else "capital_gain_unlinked_bond_regular"] if ub \
+        else P["capital_gain_real_significant_shareholder" if a.significant else "capital_gain_real_regular"]
+    nl = nonlabor_brackets(yp["brackets"])
+    base_inc = a.other_income
+
+    def top_tax(amount, cap):                  # "כשלב הגבוה ביותר", שיעור שלא יעלה על cap
+        if amount <= 0:
+            return 0.0
+        return capped_stacked_tax(base_inc, amount, yp["brackets"] if a.age60 else nl, cap)
+
+    # 91(ב1): נכס שנרכש לפני מועד השינוי — חלוקה לינארית לפי ימי החזקה
+    pd_, sd_ = (parse_date(a.purchase_date) if a.purchase_date else None), (parse_date(a.sale_date) if a.sale_date else None)
+    linear = False
+    if pd_ and sd_:
+        if sd_ < pd_:
+            raise SystemExit("תאריך המכירה מוקדם מתאריך הרכישה")
+        if pd_ < SEC_CHANGE_DATE:
+            if a.listed_pre2012 is None and not a.exempt_fund:
+                missing.append("האם נייר הערך רשום למסחר בבורסה והתרשם לפני 1.1.2012 (או יחידה בקרן נאמנות פטורה)? אם כן — אין חלוקה לינארית "
+                               "(91(ב1)(1ב)); הונח שלא — חלוקה לינארית")
+            linear = not (a.listed_pre2012 or a.exempt_fund)
+        if pd_ < SEC_FIXING_DATE:
+            missing.append("רכישה לפני 1.1.2003: האם יש רווחים ראויים לחלוקה (94ב) שיש להפחית מהרווח לפי 91(ב1)(1א)? לא הופחתו — נדרש חישוב רווחים ראויים")
+    else:
+        missing.append("תאריכי רכישה ומכירה (--purchase-date --sale-date) — נדרשים לבדיקת חלוקה לינארית לנכס שנרכש לפני 1.1.2012 (91(ב1)); "
+                           "ללא תאריכים הונח שיעור 91(ב) על כל הרווח")
+    if linear:
+        tot = (sd_ - pd_).days
+        if tot <= 0:
+            raise SystemExit("תקופת ההחזקה חייבת להיות חיובית כדי לחלק לינארית")
+        d_pre = max(0, (SEC_FIXING_DATE - pd_).days)                              # 88: עד היום שקדם למועד הקובע
+        d_mid = max(0, (min(SEC_CHANGE_DATE, sd_) - max(pd_, SEC_FIXING_DATE)).days)  # מהמועד הקובע/רכישה עד היום שקדם למועד השינוי
+        d_mid = min(d_mid, tot - d_pre)
+        d_post = tot - d_pre - d_mid
+        parts = [("עד 31.12.2002 — מדרגות 121", taxable_real * d_pre / tot, None),
+                 ("1.1.2003–31.12.2011 — עד 20% (25% מהותי; 15%/20% אג\"ח לא צמודה)", taxable_real * d_mid / tot,
+                  rate if ub else (0.25 if a.significant else SEC_MID_CAP)),
+                 (f"מ-1.1.2012 — עד {pct(rate)} [91(ב)]", taxable_real * d_post / tot, rate)]
+        base_tax, stack = 0.0, 0.0
+        for label, amt, cap in parts:
+            if amt <= 0:
+                continue
+            if cap is None:     # 91(ב1)(1)(א)(1): "כאמור בסעיף 121"
+                t = stacked_tax(base_inc + stack, amt, yp["brackets"] if a.age60 else nl)
+            else:
+                t = capped_stacked_tax(base_inc + stack, amt, yp["brackets"] if a.age60 else nl, cap)
+            rows.append((f"{label}: {ils(amt)}", ils(t)))
+            base_tax += t
+            stack += amt
+        lin_info = {"days_total": tot, "days_pre2003": d_pre, "days_2003_2011": d_mid, "days_from_2012": d_post}
+        warns.append("חלוקה לפי ימי החזקה (88); כללי עיגול תקופות שקבע שר האוצר לא נבדקו — לאמת. הפסדים קוזזו יחסית בין התקופות (הנחה).")
+    else:
+        base_tax = top_tax(taxable_real, rate)
+        rows.append((f"מס על רווח ריאלי {ils(taxable_real)} — עד {pct(rate)} [91(ב)]", ils(base_tax)))
+        lin_info = None
+    # 91(ג): מס 10% על "סכום אינפלציוני חייב" — רק לנכס שנרכש לפני 1.1.1994 — לא מחושב
+    if pd_ and pd_ < date(1994, 1, 1) and infl > 0:
+        warns.append("נכס שנרכש לפני 1.1.1994: חלק מהסכום האינפלציוני עשוי להיות 'סכום אינפלציוני חייב' ב-10% (88, 91(ג)) — דורש חישוב לפי מדד 31.12.1993; לא חושב כאן.")
+    elif not pd_ and infl > 0:
+        missing.append("האם הנכס נרכש לפני 1.1.1994? אם כן — 'סכום אינפלציוני חייב' ב-10% (91(ג)) — לא חושב")
+    st = surtax(a.other_income + taxable_real, taxable_real, yp["surtax"], additional_capital=yp["year"] >= 2025)
+    total = base_tax + st["total"]
+    # תקנה 2: ניכוי במקור ממוכר יחיד — 25% מרווח הון ריאלי; 15% מרווח ההון בנייר ערך שאינו צמוד
+    wht = (SEC_WHT_UNLINKED * gain_nom) if ub else (SEC_WHT_REAL * real)
+    if a.significant:
+        warns.append("תקנה 2(א): הניכוי במקור הוא 25% גם למוכר בעל מניות מהותי — ההפרש עד 30% ייגבה בדוח השנתי/במקדמה (91(ד)).")
+    res = {"gain_nominal": gain_nom, "loss_nominal": loss_now, "adjusted_cost": adj_cost, "inflationary_amount": infl,
+           "real_gain": real, "offset_current_loss": off_cur, "offset_carry_loss": off_carry, "taxable_real_gain": taxable_real,
+           "loss_carried_forward": carry_out, "rate_cap": rate, "tax": base_tax, "surtax": st, "total_tax": total,
+           "statutory_withholding": wht, "linear": linear, "linear_days": lin_info}
+    md_rows = [("תמורה", ils(a.proceeds)), ("יתרת מחיר מקורי", ils(a.cost))]
+    if loss_now:
+        md_rows.append(("**הפסד הון (88)**", f"**{ils(loss_now)}**"))
+    else:
+        md_rows += [("ריווח הון נומינלי", ils(gain_nom)), ("סכום אינפלציוני (פטור — 88)", ils(infl)),
+                    ("**ריווח הון ריאלי**", f"**{ils(real)}**")]
+    if cur_loss or a.carry_loss:
+        md_rows += [("קיזוז הפסד שוטף — 92(א)(1)", ils(off_cur)), ("קיזוז הפסד מועבר — 92(ב)", ils(off_carry)),
+                    ("רווח ריאלי חייב", ils(taxable_real))]
+    md_rows += rows
+    md_rows += [("מס יסף 3% (121ב(א))", ils(st["general"])), ("מס יסף נוסף 2% (121ב(א1))", ils(st["capital_extra"])),
+                ("**סה\"כ מס**", f"**{ils(total)}**")]
+    if carry_out:
+        md_rows.append(("הפסד לקיזוז בשנים הבאות (92(ב) — בכפוף להגשת דוח)", ils(carry_out)))
+    md_rows.append(("ניכוי במקור צפוי (תקנה 2)", ils(wht)))
+    if a.withheld is not None:
+        res["balance_vs_withheld"] = total - a.withheld
+        md_rows.append(("**יתרה לתשלום (+) / החזר (−) מול מה שנוכה**", f"**{ils(total - a.withheld)}**"))
+    md = table(md_rows, f"מכירת נייר ערך — יחיד, שנת מס {yp['year']}")
+    if missing:
+        md += "\n\n**עובדות חסרות/הנחות:**\n" + "\n".join(f"- {m}" for m in missing)
+    notes = warns + ["הבחנה הון/עסק (89(ג)) והאם 'בעל מניות מהותי' במועד המכירה או ב-12 החודשים שקדמו (91(ב)(2)) — לברר.",
+                     "קיזוז הפסד מני\"ע גם כנגד ריבית/דיבידנד (92(א)(4)) — לא חושב כאן.",
+                     "מכירה בחסר/עסקה עתידית/ני\"ע זר: ניכוי וחישוב לפי תקנות 3–4 — לא מחושב כאן."]
+    md += "\n\n" + "\n".join(f"_{n}_" for n in notes)
+    res["missing_facts"], res["warnings"] = missing, warns
+    return {"result": res, "markdown": md}
+
+
 # ── CLI ──────────────────────────────────────────────────────────────────
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(description="Israeli tax calculations (tax_data.json)")
@@ -2576,6 +2712,24 @@ def main(argv: list[str]) -> None:
     p.add_argument("--no-prior-study-12m", dest="prior_study_12m", action="store_false")
     year_arg(p, "self-employed: 2023–2027")
     p.set_defaults(fn=cmd_study_fund)
+
+    p = sub.add_parser("securities-sale", help="מכירת נייר ערך ליחיד: סכום אינפלציוני, קיזוז הפסדים 92, חלוקה לינארית 91(ב1), ניכוי במקור")
+    p.add_argument("--proceeds", type=NONNEG, required=True, help="תמורה")
+    p.add_argument("--cost", type=NONNEG, required=True, help="יתרת מחיר מקורי (כולל הוצאות לפי 88)")
+    p.add_argument("--index-ratio", type=POS, default=None, help="מדד/שער ביום המכירה ÷ ביום הרכישה (88 'מדד')")
+    p.add_argument("--significant", action="store_true", help="בעל מניות מהותי במועד המכירה או ב-12 החודשים שקדמו (91(ב)(2))")
+    p.add_argument("--unlinked-bond", action="store_true", help="אג\"ח/נע\"מ/מילווה/הלוואה לא צמודים — 91(ב)(3)")
+    p.add_argument("--purchase-date"); p.add_argument("--sale-date")
+    p.add_argument("--listed-pre2012", dest="listed_pre2012", action="store_true", default=None, help="רשום בבורסה ונרשם לפני 1.1.2012 — 91(ב1)(1ב)")
+    p.add_argument("--not-listed-pre2012", dest="listed_pre2012", action="store_false")
+    p.add_argument("--exempt-fund", action="store_true", help="יחידה בקרן נאמנות פטורה — 91(ב1)(1ב)")
+    p.add_argument("--other-income", type=NONNEG, default=0.0)
+    p.add_argument("--current-loss", type=NONNEG, default=0.0, help="הפסד הון אחר באותה שנה — 92(א)(1)")
+    p.add_argument("--carry-loss", type=NONNEG, default=0.0, help="הפסד הון מועבר משנים קודמות — 92(ב)")
+    p.add_argument("--withheld", type=NONNEG, default=None, help="מס שנוכה בפועל (אישור 0867)")
+    p.add_argument("--age60", action="store_true")
+    year_arg(p, "מדרגות וסף מס יסף 2023–2027")
+    p.set_defaults(fn=cmd_securities_sale)
 
     a = ap.parse_args(argv)
     if getattr(a, "taxed_dividends", 0) is None:
