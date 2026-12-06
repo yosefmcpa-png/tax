@@ -3339,9 +3339,11 @@ def _trust_attr_tax(other: float, ordinary: float, special: list[tuple[float, fl
     """מס על הכנסה מיוחסת ליחיד: רגילה (שאינה יגיעה אישית) 121(א) בערימה מעל הכנסה אחרת + מס יסף; מיוחדת — בשיעורה."""
     yp = year_params(year)
     tax = 0.0
+    sp_total = sum(a for a, _ in special)
     if ordinary > 0:
         tax += nonlabor_tax_fn(other, ordinary, yp["brackets"])
-        tax += (income_tax_calc(other + ordinary, 0.0, 0.0, year)["surtax"]["total"]
+    if ordinary > 0 or sp_total > 0:   # 121ב(א): ההכנסה החייבת כוללת גם הכנסה בשיעור מיוחד (הגדרה בסעיף 1)
+        tax += (income_tax_calc(other + ordinary + sp_total, 0.0, 0.0, year)["surtax"]["total"]
                 - income_tax_calc(other, 0.0, 0.0, year)["surtax"]["total"])
     return tax + sum(a * r for a, r in special)
 
