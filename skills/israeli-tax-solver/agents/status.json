@@ -1091,13 +1091,15 @@
  "D15-F05": {
   "wave": 4,
   "card": "roles/D15-F05-treaties-ftc-calculator-builder.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:30:25Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:30:25Z",
+  "done_at": "2026-12-06T17:36:26Z"
  },
  "D15-F06": {
   "wave": 4,
   "card": "roles/D15-F06-treaties-ftc-calculator-auditor.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T17:36:26Z"
  },
  "D15-F07": {
   "wave": 5,

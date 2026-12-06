@@ -20,6 +20,7 @@
                          [--aliyah-date D] [--discharge-date D --service-months 24] [--degree first --degree-end-year 2024 --study-years 3]
   python calc.py donation --donations 20000 --taxable-income 300000 [--credit-points 2.25 | --tax T] [--carried 0] [--company]
   python calc.py ftc --mode company-indirect --dividend 100000 --holding 0.3 (--underlying-tax 20000 | --sub-profit 120000 --sub-tax 20000)
+  python calc.py ftc-individual --ordinary-income 300000 --foreign-ordinary 60000 --foreign-tax 12000 [--carry-forward N --special-income N --special-rate 0.25 --special-foreign-tax N --lag-months M --non-resident --exempt]   (199–205א, 207ב)
   python calc.py surtax --taxable-income 1000000 --capital-income 800000 [--year Y]   (121ב)
   python calc.py institution-credit --paid 60000 --taxable-income 200000   (44)
   python calc.py spouse-helper --hours-per-week 30 --months 9 --calc joint   (39)
@@ -1576,6 +1577,81 @@ def cmd_ftc(a) -> dict:
     md += ("\n\n_הזיכוי מחושב לפי 'סלים' (מקור/סוג הכנסה); מס זר שנוכה בניגוד לאמנה — לא יזוכה (יש לדרוש החזר במדינה הזרה). "
            "דיבידנד מחברה זרה המוחזקת ≥25% בידי חברה ישראלית — זיכוי עקיף בבחירה: `ftc --mode company-indirect` (126(ג)–(ה))._")
     return {"result": {"credit": credit, "net_il_tax": il_tax - credit}, "markdown": md}
+
+
+# ── זיכוי ממס זר ליחיד — תקרה לפי "סל" (199, 200(ב), 201(א), 204, 205א, 207ב) ─────
+def ftc_individual_calc(total_ordinary: float, credit_points: float, foreign_ordinary: float, foreign_tax: float,
+                        carry_forward: float = 0.0, special_income: float = 0.0, special_rate: float = 0.0,
+                        special_foreign_tax: float = 0.0, special_carry: float = 0.0, year: int | None = None,
+                        resident: bool = True, exempt: bool = False, lag_months: float = 0.0) -> dict:
+    """יחיד תושב ישראל, סל אחד של הכנסה רגילה + סל אחד של הכנסה בשיעור מיוחד.
+    204(ג): תקרת הזיכוי = יחס ההכנסה (הכנסות חוץ רגילות מהמקור ÷ כלל ההכנסה הרגילה) × מס ההכנסה על כלל ההכנסה הרגילה, לפני זיכוי לפי הסימן.
+    204(ב): בשיעור מיוחד — עד המס החל בישראל על אותן הכנסות.  205א(א): עודף — קדימה 5 שנים, מאותו מקור.
+    הנחה מסומנת: "מס ההכנסה על כלל ההכנסה הרגילה" = המס לאחר נקודות זיכוי אישיות (ולא כולל מס יסף 121ב)."""
+    if foreign_ordinary > total_ordinary + 1e-9:
+        raise SystemExit("204(ג): הכנסות החוץ הרגילות מהסל אינן יכולות לעלות על כלל ההכנסה הרגילה (הן חלק ממנה)")
+    base = income_tax_calc(total_ordinary, credit_points, year=year)
+    il_tax_total = base["tax_after_credits"]
+    ratio = foreign_ordinary / total_ordinary if total_ordinary > 0 else 0.0     # 204(ג) "יחס ההכנסה"
+    cap = ratio * il_tax_total                                                    # 204(ג) "תקרת הזיכוי"
+    special_cap = special_income * special_rate                                   # 204(ב)
+    blocked = None
+    if not resident:
+        blocked = "200(ב): לא יזוכו מסי ישראל לשנת מס אלא אם האדם היה תושב ישראל באותה שנה — אין זיכוי"
+    elif exempt:
+        blocked = "201(א): לא יופחתו מסי חוץ ששולמו בשל הכנסת חוץ הפטורה ממס בישראל — אין זיכוי"
+    late = lag_months > 24
+    eligible_o = 0.0 if (blocked or late) else foreign_tax
+    eligible_s = 0.0 if (blocked or late) else special_foreign_tax
+    cur_o = min(eligible_o, cap)
+    carry_o = min(carry_forward if not blocked else 0.0, max(0.0, cap - cur_o))
+    cur_s = min(eligible_s, special_cap)
+    carry_s = min(special_carry if not blocked else 0.0, max(0.0, special_cap - cur_s))
+    il_special_tax = special_cap
+    credit = cur_o + carry_o + cur_s + carry_s
+    return {"year": base["year"], "il_tax_on_ordinary": il_tax_total, "income_ratio": ratio, "ordinary_cap": cap,
+            "ordinary_credit_current": cur_o, "ordinary_credit_carry": carry_o,
+            "ordinary_excess_new": max(0.0, eligible_o - cur_o), "ordinary_carry_left": carry_forward - carry_o if not blocked else carry_forward,
+            "special_cap": special_cap, "special_credit_current": cur_s, "special_credit_carry": carry_s,
+            "special_excess_new": max(0.0, eligible_s - cur_s), "special_carry_left": special_carry - carry_s if not blocked else special_carry,
+            "total_credit": credit, "il_tax_special": il_special_tax,
+            "net_il_tax_ordinary": il_tax_total - cur_o - carry_o, "net_il_tax_special": il_special_tax - cur_s - carry_s,
+            "blocked": blocked, "paid_late": late}
+
+
+def cmd_ftc_individual(a) -> dict:
+    if a.foreign_ordinary > a.ordinary_income:
+        raise SystemExit("--foreign-ordinary חלק מ---ordinary-income ולכן אינו יכול לעלות עליו (204(ג))")
+    if a.special_income and a.special_rate is None:
+        raise SystemExit("--special-income דורש --special-rate (שיעור המס המיוחד בישראל, 204(ב))")
+    r = ftc_individual_calc(a.ordinary_income, a.credit_points, a.foreign_ordinary, a.foreign_tax, a.carry_forward,
+                            a.special_income, a.special_rate or 0.0, a.special_foreign_tax, a.special_carry, a.year,
+                            not a.non_resident, a.exempt, a.lag_months)
+    rows = [("כלל ההכנסה הרגילה (חייבת)", ils(a.ordinary_income)),
+            ("מזה: הכנסות חוץ רגילות מהסל (נטו)", ils(a.foreign_ordinary)),
+            ("יחס ההכנסה (204(ג))", f"{r['income_ratio']:.4f}"),
+            ("מס הכנסה על כלל ההכנסה הרגילה (אחרי נקודות זיכוי)", ils(r["il_tax_on_ordinary"])),
+            ("**תקרת הזיכוי — הכנסה רגילה (204(א),(ג))**", f"**{ils(r['ordinary_cap'])}**"),
+            ("מס זר ששולם על הסל", ils(a.foreign_tax)),
+            ("זיכוי בשנה מהמס הזר השוטף", ils(r["ordinary_credit_current"])),
+            ("זיכוי מעודף משנים קודמות (205א(א))", ils(r["ordinary_credit_carry"])),
+            ("עודף חדש להעברה (עד 5 שנים, אותו מקור)", ils(r["ordinary_excess_new"])),
+            ("יתרת עודף ישן שלא נוצל", ils(r["ordinary_carry_left"]))]
+    if a.special_income:
+        rows += [(f"הכנסה בשיעור מיוחד {pct(a.special_rate)} — תקרה (204(ב))", ils(r["special_cap"])),
+                 ("זיכוי — שוטף + עודף", ils(r["special_credit_current"] + r["special_credit_carry"])),
+                 ("עודף חדש להעברה (שיעור מיוחד)", ils(r["special_excess_new"]))]
+    rows.append(("**סה\"כ זיכוי**", f"**{ils(r['total_credit'])}**"))
+    md = table(rows, "זיכוי ממס זר ליחיד — תקרה לפי סל (199–205א)")
+    notes = []
+    if r["blocked"]:
+        notes.append(f"**{r['blocked']}**")
+    if r["paid_late"]:
+        notes.append("207ב: מס חוץ ששולם אחרי 24 חודשים מתום שנת המס — אינו בר זיכוי בשנה זו; יזוכה בשנת התשלום כנגד הכנסות חוץ מאותו מקור (שימו לב: חריג לרווחים שלא שולמו לפי 75ב).")
+    notes.append("_הנחות: סל אחד לכל סוג; המס הזר מתורגם לשקלים לפי כללי המנהל (200(ג) — לא נקראו, יש לאמת שער/מועד). עודף משנים קודמות — הוזן כשהוא כבר מוצמד למדד (205א(א)) ובתוך חמש השנים; "
+                 "סדר הניצול (שוטף לפני עודף) הוא הנחה. מס יסף (121ב) אינו נכלל והאם מס זר מזוכה כנגדו — לאמת. 206: המס הזר אינו מותר בניכוי. "
+                 "אמנה יכולה לקבוע שיעור מרבי למקור ולשנות את שיטת הזיכוי (196) — יש לקרוא את נוסחה._")
+    return {"result": r, "markdown": md + "\n\n" + "\n\n".join(notes)}
 
 
 # ── אופציות 102 — מסלול הוני עם נאמן ───────────────────────────────────
@@ -3589,6 +3665,21 @@ def main(argv: list[str]) -> None:
     p.add_argument("--sub-tax", type=NONNEG, default=None, help="מס החברות הזר על אותו רווח")
     p.add_argument("--holding", type=RATE, default=None, help="שיעור ההחזקה באמצעי השליטה (נדרש ≥0.25 — 126(ג))")
     p.set_defaults(fn=cmd_ftc)
+
+    p = sub.add_parser("ftc-individual", help="זיכוי ממס זר ליחיד — תקרה לפי סל, עודף 5 שנים (199–205א, 207ב)")
+    p.add_argument("--ordinary-income", type=NONNEG, required=True, help="כלל ההכנסה הרגילה החייבת (כולל הכנסות החוץ הרגילות)")
+    p.add_argument("--foreign-ordinary", type=NONNEG, required=True, help="הכנסות חוץ רגילות מהסל, נטו אחרי הוצאות/הפסדים (199)")
+    p.add_argument("--foreign-tax", type=NONNEG, required=True, help="מסי חוץ ששולמו על הסל, בש\"ח")
+    p.add_argument("--credit-points", type=NONNEG, default=2.25)
+    p.add_argument("--carry-forward", type=NONNEG, default=0.0, help="עודף זיכוי מוצמד משנים קודמות לאותו סל (205א)")
+    p.add_argument("--special-income", type=NONNEG, default=0.0, help="הכנסת חוץ בשיעור מס מיוחד (דיבידנד/ריבית/רווח הון) — 204(ב)")
+    p.add_argument("--special-rate", type=RATE, default=None); p.add_argument("--special-foreign-tax", type=NONNEG, default=0.0)
+    p.add_argument("--special-carry", type=NONNEG, default=0.0)
+    p.add_argument("--lag-months", type=NONNEG, default=0.0, help="חודשים מתום שנת המס עד תשלום המס הזר (207ב: מעל 24)")
+    p.add_argument("--non-resident", action="store_true", help="לא תושב ישראל באותה שנה (200(ב))")
+    p.add_argument("--exempt", action="store_true", help="הכנסת החוץ פטורה בישראל (201(א))")
+    year_arg(p, "שנת מס")
+    p.set_defaults(fn=cmd_ftc_individual)
 
     p = sub.add_parser("credit-points", help="נקודות זיכוי לפי פרופיל (34–45, 66)")
     year_arg(p, "שווי נקודה 2023–2027 (33א)")
