@@ -1981,9 +1981,12 @@ def cmd_expenses(a) -> dict:
             v = 0.0
             missing.append("טלפון קווי בבית: האם בית המגורים משמש את **עיקר** העסק (והוכח לפקיד השומה)? ללא כך — אין ניכוי (2ב(א))")
         else:
-            k = a.landline_months / 12.0                            # 2ב(א1): שיעור השימוש
+            if a.landline_months > 12:
+                raise SystemExit("--landline-months חייב להיות בין 0 ל-12 (2ב(א1): יחס ל-12)")
+            k = a.landline_months / 12.0                            # 2ב(א1): שיעור השימוש — מכפיל גם את ההוצאות וגם את הסכומים
+            exp_k = a.landline * k
             cap, f1, f2 = E["landline_cap"] * k, E["landline_floor1"] * k, E["landline_floor2"] * k
-            v = min(0.8 * a.landline, max(0.0, a.landline - f1)) if a.landline <= cap else max(0.0, a.landline - f2)
+            v = min(0.8 * exp_k, max(0.0, exp_k - f1)) if exp_k <= cap else max(0.0, exp_k - f2)
         rows.append(("טלפון קווי בבית — מותר בניכוי [תקנה 2ב(א)]", ils(v))); res["landline"] = v
     if a.car_expenses is not None:
         sec, rate = CAR_RATES[a.car_type]

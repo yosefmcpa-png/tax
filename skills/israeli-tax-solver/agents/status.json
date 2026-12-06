@@ -194,8 +194,9 @@
  "D03-F06": {
   "wave": 4,
   "card": "roles/D03-F06-self-employed-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T16:58:18Z"
+  "state": "done",
+  "running_at": "2026-12-06T16:58:18Z",
+  "done_at": "2026-12-06T17:02:35Z"
  },
  "D03-F07": {
   "wave": 5,
