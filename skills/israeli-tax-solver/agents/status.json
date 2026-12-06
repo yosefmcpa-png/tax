@@ -156,8 +156,9 @@
  "D03-F02": {
   "wave": 3,
   "card": "roles/D03-F02-self-employed-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-05T23:52:04Z"
+  "state": "done",
+  "running_at": "2026-12-05T23:52:04Z",
+  "done_at": "2026-12-06T08:54:08Z"
  },
  "D03-F03": {
   "wave": 2,
