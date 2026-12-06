@@ -1307,7 +1307,8 @@
  "D19-F02": {
   "wave": 3,
   "card": "roles/D19-F02-real-estate-tax-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:08:32Z"
  },
  "D19-F03": {
   "wave": 2,
@@ -1377,7 +1378,8 @@
  "D20-F02": {
   "wave": 3,
   "card": "roles/D20-F02-real-estate-exemptions-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:08:32Z"
  },
  "D20-F03": {
   "wave": 2,
@@ -1446,7 +1448,8 @@
  "D21-F02": {
   "wave": 3,
   "card": "roles/D21-F02-national-insurance-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:08:32Z"
  },
  "D21-F03": {
   "wave": 2,
@@ -1515,7 +1518,8 @@
  "D22-F02": {
   "wave": 3,
   "card": "roles/D22-F02-procedures-knowledge-author.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-06T09:08:32Z"
  },
  "D22-F03": {
   "wave": 2,
