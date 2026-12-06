@@ -9,6 +9,8 @@
   python calc.py income-tax --income 300000 --credit-points 2.25 [--capital-income 0] [--monthly]
   python calc.py ni --income 25000 --type employee|self-employed [--annual]
   python calc.py purchase-tax --price 2500000 --type single|additional [--date DD.MM.YYYY]  (ללא --date — היום, ומודפס הכלל)
+  python calc.py purchase-tax-special --kind non-residential|oleh-business|oleh-apartment|gift --price P [--date D] [--apt-type ..] [--entry-date D]   (תקנות 2, 12, 12א, 20, 21)
+  python calc.py re-objection --served D [--filed D --docs-complete D --sec82 --declaration D --decision-served D]   (87, 88)
   python calc.py shevach --sale-price 3000000 --purchase-price 1200000 --purchase-date 2005-03-01 \
                          --sale-date 2026-06-01 [--deductions 0] [--inflation-amount 0] \
                          [--linear-exempt] [--pre2001-rate 0.47]
@@ -385,6 +387,224 @@ def cmd_purchase_tax(a) -> dict:
         md.append(f"\nלהשוואה — אילו סווגה כדירה נוספת ({alt_rule['rule']}): {ils(alt)} (פער {ils(alt - tax)}).")
     return {"result": {"tax": tax, "brackets": rows, "rule": r["rule"], "date": d.isoformat(),
                        "date_assumed": not explicit}, "markdown": "\n".join(md)}
+
+
+# ── D19-F05: מס רכישה — מקרים מיוחדים (תקנות 2, 12, 12א, 20, 21 לתקנות מס רכישה) ─────────
+def _rest_roll(d: date) -> date:
+    """חוק הפרשנות 10(ג): מועד אחרון שחל בשבת עובר ליום ראשון (חגים — לא נבדקו)."""
+    return d + timedelta(days=1) if d.weekday() == 5 else d
+
+
+def purchase_tax_special_calc(kind: str, price: float, d: date, apt_type: str | None = None, land_with_plan: bool = False,
+                              spouse_cohabiting: bool = False, entry_date: date | None = None,
+                              date_assumed: bool = False) -> dict:
+    """kind: non-residential | oleh-business | oleh-apartment | gift. d = יום המכירה (חתימת החוזה)."""
+    py = purchase_period_year(d)
+    notes, missing, steps, warns = [], [], [], []
+    tax, refund = 0.0, 0.0
+    eligible = True
+    if date_assumed:
+        warns.append("לא הוזן --date — הונח היום; יש להזין את יום המכירה בפועל")
+
+    def window(label: str) -> None:
+        nonlocal eligible
+        # תקנה 12(ב) (חלה גם ב-12א(א) "בתוך התקופה הקבועה בתקנה 12(ב)"): מתחילה שנה לפני הכניסה לישראל לראשונה
+        # ומסתיימת שבע שנים לאחר מכן; שנות שירות חובה/אזרחי אינן נמנות.
+        if entry_date is None:
+            missing.append(f"תאריך כניסה לישראל לראשונה כעולה (--entry-date) — {label} מותנית ברכישה בין שנה לפני הכניסה לשבע שנים אחריה "
+                           "(12(ב)); שנות שירות חובה/אזרחי אינן נמנות — האם היה שירות כזה?")
+            return
+        lo, hi = _add_months(entry_date, -12), _add_months(entry_date, 84)
+        if not (lo <= d <= hi):
+            warns.append(f"יום המכירה {d.strftime('%d.%m.%Y')} מחוץ לחלון 12(ב) ({lo.strftime('%d.%m.%Y')}–{hi.strftime('%d.%m.%Y')}) "
+                         "— ההטבה לא חלה, אלא אם יש שנות שירות חובה/אזרחי שאינן נמנות (יש לבדוק)")
+            eligible = False
+
+    if kind == "non-residential":
+        rate = RE["purchase_tax_non_residential"]                      # תקנה 2(1)
+        tax = price * rate
+        steps.append(("שיעור — מכירת זכות במקרקעין שאינה דירת מגורים (תקנה 2(1))", pct(rate)))
+        if land_with_plan:
+            refund = tax / 6                                            # תקנה 2(1א): שישית
+            steps.append(("החזר מותנה — שישית ממס הרכישה (תקנה 2(1א))", ils(refund)))
+            missing.append("2(1א): האם התקבל היתר לבניית דירת מגורים אחת לפחות תוך 24 חודשים מיום המכירה, והאם המס לא הותר בניכוי לפי הפקודה? "
+                           "(ההחזר מותנה בשניהם; חלות הוראות 103א)")
+        notes.append("תקנה 2(1): 6% חל גם על פעולה באיגוד מקרקעין, למעט בניין/חלק ממנו שהוא דירת מגורים; דירת מגורים — לפי 9(ג1ג).")
+        missing.append("האם הנכס אינו 'דירת מגורים' כהגדרתה בסעיף 9 (בניין/חלק ממנו שנועד לשמש למגורים; קבוצת רכישה — 9(ג) 'דירת מגורים'(2))?")
+    elif kind == "oleh-business":
+        ob = RE["purchase_tax_oleh_business"]
+        thr = ob["threshold_by_year"].get(str(py))
+        if thr is None:
+            raise SystemExit(f"אין סכום 12(ב) לתקופת הסכומים {py} ב-tax_data.json (קיים 2022–2027) — יש לאמת מול הודעת המנהל לפי 9(ג2)/12(ו)")
+        window("תקנה 12(ב)")
+        low = min(price, thr) * ob["rate_up_to_threshold"]
+        high = max(0.0, price - thr) * ob["rate_above_threshold"]
+        tax = low + high
+        steps += [(f"עד {ils(thr)} (תקופת הסכומים {py}) — {pct(ob['rate_up_to_threshold'])} (12(ב))", ils(low)),
+                  (f"העולה על {ils(thr)} — {pct(ob['rate_above_threshold'])} (12(ב))", ils(high))]
+        notes += ["12(ב): חל רק על בית עסק, לרבות משק חקלאי, שישמש לעסק של העולה או קרובו; פעם אחת בלבד (12(ד)); בני זוג — כאילו רכש העולה בלבד (12(ג)).",
+                  "הסכום הנקוב מתעדכן לפי 9(ג2) (12(ו)); 2024–2027: 1,988,090 ₪ לפי הנוסח."]
+        missing += ["האם הנכס בית עסק/משק חקלאי שישמש לעסק העולה או קרובו (ולא דירת מגורים — לה חלה 12א)?",
+                    "האם כבר נוצלה ההטבה פעם אחת (12(ד))? האם העולה עומד בהגדרת 12(א)(1) (אשרת/תעודת עולה או א1)?"]
+        if not eligible:
+            tax_reg, _ = bracketed(price, [{"up_to": None, "rate": RE["purchase_tax_non_residential"]}])
+            steps.append(("לעומת זאת — מס רגיל 6% (2(1)) אם ההטבה לא חלה", ils(tax_reg)))
+    elif kind == "oleh-apartment":
+        r = purchase_tax_rule("single", d)
+        br = r["brackets"]
+        a_amt, d_amt, e_amt = br[0]["up_to"], br[2]["up_to"], br[3]["up_to"]   # 9(ג1ג)(3)(א),(ד)-תחתון,(ה)
+        warns += r["warnings"]
+        window("תקנה 12א")
+        reg_tax, _ = bracketed(price, br)
+        if price > e_amt:
+            eligible = False
+            warns.append(f"שווי הזכות {ils(price)} עולה על {ils(e_amt)} (9(ג1ג)(3)(ה)) — תקנה 12א(ג): ההטבה אינה חלה; חל המס הרגיל לפי 9(ג1ג)")
+            tax = reg_tax if r["key"] == "single" else bracketed(price, RE["purchase_tax_additional_apartment"])[0]
+            steps.append(("מס רגיל (9(ג1ג)) — ההטבה אינה חלה", ils(tax)))
+        else:
+            t2 = max(0.0, min(price, d_amt) - a_amt) * 0.005
+            t3 = (bracketed(price, br)[0] - bracketed(d_amt, br)[0]) if price > d_amt else 0.0
+            tax = t2 + t3
+            steps += [(f"עד {ils(a_amt)} (9(ג1ג)(3)(א)) — 0% (12א(א)(1))", ils(0)),
+                      (f"{ils(a_amt)}–{ils(d_amt)} — 0.5% (12א(א)(2))", ils(t2)),
+                      (f"מעל {ils(d_amt)} — המדרגות הקבועות ב-9(ג1ג)(3) (12א(א)(3))", ils(t3))]
+            steps.append(("לעומת זאת — מס רגיל לדירה יחידה ללא הטבה", ils(reg_tax)))
+        notes += ["12א: ההטבה מותנית בהתקיים 9(ג1ג)(2)(א) או (ב) (דירה יחידה / משפר דיור) וברכישה בחלון 12(ב); פעם אחת בלבד (12א(ב)); בני זוג — 12(ג) בשינויים המחויבים (12א(ד)).",
+                  f"פירוש: 'הסכום המזערי הנקוב ב-(ד)' נקרא כגבול התחתון של פסקה (ד) ({ils(d_amt)}) — לאמת מול רו\"ח/נבו; "
+                  f"'הסכום הנקוב ב-(ה)' ל-12א(ג) נקרא {ils(e_amt)}.",
+                  "דירה בבנייה: תקופת הבנייה אינה נמנית בחלון 'שנה לפני הכניסה' בתנאים (עד 3 שנים מהרכישה לכניסה; אישור עולה בתוך שנה מהרכישה) — 12א(א) רישה."]
+        missing += ["האם מתקיים 9(ג1ג)(2): הדירה היא דירתו היחידה של העולה (וקבוצת הרוכש — בן זוג וילדים עד 18 נספרים כרוכש אחד, 9(ג1ג)(4)(ג)) או שימכור את הדירה היחידה הקודמת בתוך 24 חודשים?",
+                    "האם כבר נוצלה ההטבה (12א(ב))? האם הדירה נרכשה בשלבי בנייה (12א(א))?"]
+    elif kind == "gift":
+        if spouse_cohabiting and apt_type in ("single", "additional"):
+            tax = 0.0
+            steps.append(("מכירת דירת מגורים ללא תמורה לבן זוג המתגורר עמו בדירה — פטור (תקנה 21)", ils(0)))
+            missing.append("האם בן הזוג מתגורר יחד עם המוכר בדירה (בפועל)? האם המכירה ללא תמורה כלל (כולל חלוקת חוב/משכנתה)?")
+        else:
+            if apt_type in ("single", "additional"):
+                rr = purchase_tax_rule(apt_type, d)
+                reg, _ = bracketed(price, rr["brackets"])
+                warns += rr["warnings"]
+                steps.append((f"מס רכישה רגיל — {rr['rule']}", ils(reg)))
+            elif apt_type == "non-residential":
+                reg = price * RE["purchase_tax_non_residential"]
+                steps.append(("מס רכישה רגיל — 6% (2(1))", ils(reg)))
+            else:
+                raise SystemExit("gift: יש לציין --apt-type single|additional|non-residential (סיווג הנכס אצל המקבל) — המס הרגיל תלוי בו; לא ננחש")
+            tax = reg / 3                                              # תקנה 20: שליש
+            steps.append(("שליש ממס הרכישה הרגיל (תקנה 20)", ils(tax)))
+            if spouse_cohabiting:
+                notes.append("--spouse-cohabiting לא הוחל: תקנה 21 חלה על דירת מגורים בלבד; בנכס אחר — תקנה 20 (שליש).")
+        missing += ["האם המכירה ללא תמורה כלל, מיחיד, ל'קרוב' לפי תקנה 1 (בן זוג — כולל מי שהיה בן זוג בששת החודשים שקדמו, הורה, צאצא, בן זוגו של צאצא, אח/אחות)?",
+                    "סיווג הנכס אצל המקבל (דירה יחידה/נוספת/לא למגורים) — נקבע לפי נתוני המקבל (9(ג1ג)(2),(4))",
+                    "האם קיימת משכנתה/חוב שמועבר עם הנכס (תמורה?) — אם כן, אין 'ללא תמורה' בחלקו"]
+        notes.append("ההקלה כאן היא במס רכישה בלבד (תקנות 20–21); חבות במס שבח על העברה ללא תמורה — לבדוק בנפרד (ראו references/real-estate.md פרק 6).")
+    else:
+        raise SystemExit(f"kind לא מוכר: {kind}")
+    net = tax - refund
+    return {"kind": kind, "price": price, "date": d.isoformat(), "period_year": py, "tax": tax, "refund_if_conditions": refund,
+            "net_after_refund": net, "eligible": eligible, "steps": steps, "notes": notes, "warnings": warns,
+            "missing_facts": missing}
+
+
+def cmd_purchase_tax_special(a) -> dict:
+    explicit = bool(getattr(a, "date", None))
+    d = parse_date(a.date) if explicit else date.today()
+    entry = parse_date(a.entry_date) if getattr(a, "entry_date", None) else None
+    r = purchase_tax_special_calc(a.kind, a.price, d, a.apt_type, a.land_with_plan, a.spouse_cohabiting, entry, not explicit)
+    label = {"non-residential": "נכס שאינו דירת מגורים", "oleh-business": "עולה — בית עסק/משק חקלאי (12)",
+             "oleh-apartment": "עולה — דירת מגורים (12א)", "gift": "מכירה ללא תמורה לקרוב (20–21)"}[a.kind]
+    rows = [("שווי הזכות", ils(a.price)), ("יום המכירה", d.strftime("%d.%m.%Y")), *r["steps"],
+            ("**סה\"כ מס רכישה**", f"**{ils(r['tax'])}**")]
+    if r["refund_if_conditions"]:
+        rows.append(("מס נטו אם יתקיימו תנאי ההחזר", ils(r["net_after_refund"])))
+    md = table(rows, f"מס רכישה — {label}")
+    if r["warnings"]:
+        md += "\n\n" + "\n".join(f"**⚠️ {w}**" for w in r["warnings"])
+    if r["notes"]:
+        md += "\n\n**הערות:**\n" + "\n".join(f"- {n}" for n in r["notes"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות חסרות — יש לשאול את הלקוח (אין לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    return {"result": r, "markdown": md}
+
+
+# ── D19-F05: ציר זמן השגה וערר — מיסוי מקרקעין (87, 88) ──────────────────────────────────
+def re_objection_calc(served: date, filed: date | None = None, docs_complete: date | None = None, sec82: bool = False,
+                      declaration: date | None = None, decision_served: date | None = None) -> dict:
+    """87(א) השגה — 30 יום מהמצאת השומה; 87(ד) החלטה — 8 חודשים מהמצאת ההשגה או 30 יום מאישור השלמת מסמכים, לפי המאוחר
+    (הארכה מנומקת עד שנה); 87(ה) שומה לפי 82 — 12 חודשים מקבלת ההצהרה המפורטת; 87(ו) אי-מתן החלטה במועד = השגה התקבלה;
+    88 — ערר תוך 30 יום מהמצאת ההחלטה."""
+    out: dict = {"missing_facts": [], "notes": [], "warnings": []}
+    obj_dl = _rest_roll(served + timedelta(days=DATA["procedures"].get("real_estate_objection_days", 30)))
+    out["objection_deadline"] = obj_dl.isoformat()                         # 87(א); 10(א) לחוק הפרשנות: יום ההמצאה לא נמנה
+    if filed:
+        out["objection_late"] = filed > obj_dl
+        if filed > obj_dl:
+            out["warnings"].append("ההשגה הוגשה אחרי 30 היום — נדרשת הארכת מועד לפי 87(א) (נעדר מן הארץ/חולה/סיבה סבירה אחרת) והוכחה למנהל")
+    if sec82:
+        if declaration is None:
+            out["missing_facts"].append("מועד קבלת ההצהרה המפורטת לפי 73 (87(ב),(ה)) — נדרש לספירת 12 החודשים")
+        else:
+            due = _rest_roll(_add_months(declaration, 12))
+            out["decision_due"] = due.isoformat()
+            out["decision_rule"] = "87(ה): 12 חודשים מיום קבלת ההצהרה המפורטת (שומה לפי 82)"
+            out["decision_due_extended_max"] = None
+            out["notes"].append("87(ה) אינו מזכיר הארכה (ההארכה שב-87(ד) — 'על אף האמור' ב-(ה)); יש לאמת אם ניתן להאריך.")
+        out["notes"].append("87(ב): השגה על שומה לפי 82 — רק הצהרה מפורטת לפי 73 נחשבת כהשגה.")
+    elif filed:
+        d8 = _add_months(filed, 8)
+        base = d8
+        out["decision_rule"] = "87(ד): המאוחר מבין 8 חודשים מהמצאת ההשגה ל-30 יום מאישור המנהל כי הומצאו כל המסמכים"
+        if docs_complete:
+            d30 = docs_complete + timedelta(days=30)
+            base = max(d8, d30)
+            out["docs_30d"] = d30.isoformat()
+        else:
+            out["missing_facts"].append("האם ומתי אישר המנהל שהומצאו כל המסמכים והפרטים הנדרשים (87(ד))? אם אישר מאוחר — המועד נדחה (30 יום מהאישור)")
+        due = _rest_roll(base)
+        out["decision_due"] = due.isoformat()
+        out["decision_due_8m"] = d8.isoformat()
+        ext = _rest_roll(_add_months(filed, 12))
+        out["decision_due_extended_max"] = ext.isoformat()
+        out["notes"].append("87(ד): המנהל רשאי מטעמים מיוחדים להאריך עד תום שנה מהמצאת ההשגה — יש לבדוק אם ניתנה הודעת הארכה בכתב ומנומקת.")
+    else:
+        out["missing_facts"].append("מועד הגשת/המצאת ההשגה (87(ד)) — נדרש לחישוב מועד ההחלטה")
+    if out.get("decision_due"):
+        out["deemed_accepted_from"] = (date.fromisoformat(out["decision_due"]) + timedelta(days=1)).isoformat()
+        out["notes"].append("87(ו): לא ניתנה החלטה במהלך התקופה (לרבות תקופה שהוארכה כדין) — ההשגה נחשבת כמתקבלת. אין להסתמך על כך בלי לאמת "
+                            "שלא ניתנה הארכה ושההשגה הוגשה כדין והמצאתה הוכחה.")
+    if decision_served:
+        a_dl = _rest_roll(decision_served + timedelta(days=DATA["procedures"].get("real_estate_appeal_committee_days", 30)))
+        out["appeal_deadline"] = a_dl.isoformat()                          # 88
+        if out.get("decision_due"):
+            out["decision_after_due"] = decision_served > date.fromisoformat(out["decision_due"])
+    else:
+        out["notes"].append("88: ערר לוועדת ערר — 30 יום מיום שנמסרה ההחלטה; יש להזין --decision-served לחישוב המועד.")
+    out["notes"].append("ימי חג/שבתון על פי חיקוק שחלים בסוף התקופה לא נבדקו (אין לוח חגים); שבת הועברה ליום ראשון (10(ג) לחוק הפרשנות). "
+                        "הספירה בחודשים — חודשים לוחיים; לאמת מול נבו.")
+    return out
+
+
+def cmd_re_objection(a) -> dict:
+    p = lambda s: parse_date(s) if s else None
+    r = re_objection_calc(p(a.served), p(a.filed), p(a.docs_complete), a.sec82, p(a.declaration), p(a.decision_served))
+    f = lambda iso: (lambda d: f"{d.strftime('%d.%m.%Y')} (יום {HEB_DAYS[d.weekday()]})")(date.fromisoformat(iso))
+    rows = [("השגה — מועד אחרון (87(א))", f(r["objection_deadline"]))]
+    if r.get("decision_due"):
+        rows.append((f"החלטת המנהל — מועד אחרון ({r['decision_rule'].split(':')[0]})", f(r["decision_due"])))
+    if r.get("decision_due_extended_max"):
+        rows.append(("החלטה — מקסימום עם הארכה מנומקת (87(ד))", f(r["decision_due_extended_max"])))
+    if r.get("deemed_accepted_from"):
+        rows.append(("חזקת קבלת ההשגה (87(ו)) — מהיום", f(r["deemed_accepted_from"])))
+    if r.get("appeal_deadline"):
+        rows.append(("ערר לוועדת ערר (88)", f(r["appeal_deadline"])))
+    md = table(rows, "ציר זמן השגה וערר — מיסוי מקרקעין").replace("| פריט | סכום |", "| אירוע | מועד |")
+    if r["warnings"]:
+        md += "\n\n" + "\n".join(f"**⚠️ {w}**" for w in r["warnings"])
+    md += "\n\n**הערות:**\n" + "\n".join(f"- {n}" for n in r["notes"])
+    if r["missing_facts"]:
+        md += "\n\n**עובדות חסרות — יש לשאול (אין לנחש):**\n" + "\n".join(f"- {m}" for m in r["missing_facts"])
+    return {"result": r, "markdown": md}
 
 
 # ── shevach (capital gains on real estate), linear ──────────────────────
@@ -4362,6 +4582,25 @@ def main(argv: list[str]) -> None:
     p.add_argument("--date", default=None, help="יום המכירה (חתימת החוזה) YYYY-MM-DD או DD.MM.YYYY; ברירת מחדל — היום (מודפס הכלל שהוחל)")
     p.add_argument("--assume-extended", action="store_true", help="להניח שהוראת השעה (8%%/10%%) הוארכה")
     p.set_defaults(fn=cmd_purchase_tax)
+
+    p = sub.add_parser("purchase-tax-special", help="מס רכישה — לא דירה / עולה (12, 12א) / ללא תמורה לקרוב (20, 21)")
+    p.add_argument("--kind", choices=["non-residential", "oleh-business", "oleh-apartment", "gift"], required=True)
+    p.add_argument("--price", type=NONNEG, required=True)
+    p.add_argument("--date", default=None, help="יום המכירה (חתימת החוזה); ברירת מחדל — היום (מודפס)")
+    p.add_argument("--apt-type", choices=["single", "additional", "non-residential"], default=None, help="gift: סיווג הנכס אצל המקבל")
+    p.add_argument("--land-with-plan", action="store_true", help="non-residential: קרקע עם תכנית המתירה דירה — החזר שישית מותנה (2(1א))")
+    p.add_argument("--spouse-cohabiting", action="store_true", help="gift: דירת מגורים לבן זוג המתגורר עמו בדירה (תקנה 21)")
+    p.add_argument("--entry-date", default=None, help="oleh-*: תאריך כניסה לישראל לראשונה (חלון 12(ב))")
+    p.set_defaults(fn=cmd_purchase_tax_special)
+
+    p = sub.add_parser("re-objection", help="ציר זמן השגה/ערר במיסוי מקרקעין (87, 88)")
+    p.add_argument("--served", required=True, help="יום שנמסרה הודעת השומה")
+    p.add_argument("--filed", default=None, help="יום שנמסרה/הוגשה ההשגה")
+    p.add_argument("--docs-complete", default=None, help="יום שאישר המנהל כי הומצאו כל המסמכים (87(ד))")
+    p.add_argument("--sec82", action="store_true", help="שומה לפי סעיף 82 (מבלי שהוגשה הצהרה) — 87(ב),(ה)")
+    p.add_argument("--declaration", default=None, help="sec82: יום קבלת ההצהרה המפורטת")
+    p.add_argument("--decision-served", default=None, help="יום שנמסרה החלטת המנהל (88)")
+    p.set_defaults(fn=cmd_re_objection)
 
     p = sub.add_parser("shevach")
     for f in ("sale-price", "purchase-price"):
