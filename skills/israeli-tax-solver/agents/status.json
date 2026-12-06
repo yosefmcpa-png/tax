@@ -1253,8 +1253,9 @@
  "D17-F06": {
   "wave": 4,
   "card": "roles/D17-F06-vat-core-calculator-auditor.md",
-  "state": "running",
-  "running_at": "2026-12-06T17:48:12Z"
+  "state": "done",
+  "running_at": "2026-12-06T17:48:12Z",
+  "done_at": "2026-12-06T21:53:17Z"
  },
  "D17-F07": {
   "wave": 5,
