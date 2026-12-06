@@ -660,8 +660,9 @@
  "D10-F02": {
   "wave": 3,
   "card": "roles/D10-F02-companies-knowledge-author.md",
-  "state": "running",
-  "running_at": "2026-12-06T08:58:36Z"
+  "state": "done",
+  "running_at": "2026-12-06T08:58:36Z",
+  "done_at": "2026-12-06T09:01:52Z"
  },
  "D10-F03": {
   "wave": 2,
