@@ -1293,7 +1293,8 @@
  "D17-F07": {
   "wave": 5,
   "card": "roles/D17-F07-vat-core-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T03:32:04Z"
  },
  "D17-F08": {
   "wave": 6,
