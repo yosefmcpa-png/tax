@@ -1329,8 +1329,9 @@
  "D17-F08": {
   "wave": 6,
   "card": "roles/D17-F08-vat-core-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:06:55Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:06:55Z",
+  "done_at": "2026-12-07T08:08:55Z"
  },
  "D17-F09": {
   "wave": 7,
@@ -1644,7 +1645,8 @@
  "D21-F08": {
   "wave": 6,
   "card": "roles/D21-F08-national-insurance-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:08:55Z"
  },
  "D21-F09": {
   "wave": 7,
