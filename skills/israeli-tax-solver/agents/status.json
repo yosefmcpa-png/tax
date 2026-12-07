@@ -906,8 +906,9 @@
  "D12-F07": {
   "wave": 5,
   "card": "roles/D12-F07-trusts-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-07T03:20:05Z"
+  "state": "done",
+  "running_at": "2026-12-07T03:20:05Z",
+  "done_at": "2026-12-07T03:32:00Z"
  },
  "D12-F08": {
   "wave": 6,
