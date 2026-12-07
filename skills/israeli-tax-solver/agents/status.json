@@ -1725,8 +1725,9 @@
  "D22-F08": {
   "wave": 6,
   "card": "roles/D22-F08-procedures-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:09:09Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:09:09Z",
+  "done_at": "2026-12-07T08:10:37Z"
  },
  "D22-F09": {
   "wave": 7,
@@ -1882,7 +1883,8 @@
  "D24-F08": {
   "wave": 6,
   "card": "roles/D24-F08-incentives-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:10:37Z"
  },
  "D24-F09": {
   "wave": 7,
