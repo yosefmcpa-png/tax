@@ -1915,7 +1915,8 @@
  "D25-F07": {
   "wave": 5,
   "card": "roles/D25-F07-family-wealth-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T03:48:17Z"
  },
  "D25-F08": {
   "wave": 6,
