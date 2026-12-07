@@ -1449,7 +1449,8 @@
  "D19-F07": {
   "wave": 5,
   "card": "roles/D19-F07-real-estate-tax-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T03:38:37Z"
  },
  "D19-F08": {
   "wave": 6,
