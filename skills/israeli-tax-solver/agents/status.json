@@ -931,8 +931,9 @@
  "D12-F08": {
   "wave": 6,
   "card": "roles/D12-F08-trusts-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:03:24Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:03:24Z",
+  "done_at": "2026-12-07T08:05:55Z"
  },
  "D12-F09": {
   "wave": 7,
@@ -1244,7 +1245,8 @@
  "D16-F08": {
   "wave": 6,
   "card": "roles/D16-F08-withholding-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:05:55Z"
  },
  "D16-F09": {
   "wave": 7,
