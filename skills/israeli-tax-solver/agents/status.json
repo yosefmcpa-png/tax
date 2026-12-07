@@ -1451,8 +1451,9 @@
  "D19-F07": {
   "wave": 5,
   "card": "roles/D19-F07-real-estate-tax-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-07T03:38:37Z"
+  "state": "done",
+  "running_at": "2026-12-07T03:38:37Z",
+  "done_at": "2026-12-07T03:46:33Z"
  },
  "D19-F08": {
   "wave": 6,
@@ -1836,7 +1837,8 @@
  "D24-F07": {
   "wave": 5,
   "card": "roles/D24-F07-incentives-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T03:46:26Z"
  },
  "D24-F08": {
   "wave": 6,
