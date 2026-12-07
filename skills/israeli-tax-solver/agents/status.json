@@ -1489,8 +1489,9 @@
  "D19-F08": {
   "wave": 6,
   "card": "roles/D19-F08-real-estate-tax-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:07:27Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:07:27Z",
+  "done_at": "2026-12-07T08:11:55Z"
  },
  "D19-F09": {
   "wave": 7,
@@ -1647,8 +1648,9 @@
  "D21-F08": {
   "wave": 6,
   "card": "roles/D21-F08-national-insurance-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:08:55Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:08:55Z",
+  "done_at": "2026-12-07T08:12:03Z"
  },
  "D21-F09": {
   "wave": 7,
@@ -1804,8 +1806,9 @@
  "D23-F08": {
   "wave": 6,
   "card": "roles/D23-F08-penalties-refunds-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:10:02Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:10:02Z",
+  "done_at": "2026-12-07T08:11:55Z"
  },
  "D23-F09": {
   "wave": 7,
@@ -1962,7 +1965,8 @@
  "D25-F08": {
   "wave": 6,
   "card": "roles/D25-F08-family-wealth-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:11:55Z"
  },
  "D25-F09": {
   "wave": 7,

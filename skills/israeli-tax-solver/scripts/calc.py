@@ -1077,7 +1077,7 @@ def cmd_shevach(a) -> dict:
     elif not a.no_auto_cpi and not a.inflation_amount and CPI:
         kp, ip = known_cpi(p); ks, is_ = known_cpi(s)
         a.inflation_amount = a.purchase_price * (is_ / ip - 1)
-        cpi_note = f"מדד ידוע ביום הרכישה ({kp}) {ip:.2f} → ביום המכירה ({ks}) {is_:.2f}; שיעור עליית מדד {pct(is_ / ip - 1)} (סדרת הלמ\"ס המשורשרת)"
+        cpi_note = f"**(חושב סכום אינפלציוני אוטומטית כי לא הוזן ערך חיובי; להשבתה: --no-auto-cpi)** מדד ידוע ביום הרכישה ({kp}) {ip:.2f} → ביום המכירה ({ks}) {is_:.2f}; שיעור עליית מדד {pct(is_ / ip - 1)} (סדרת הלמ\"ס המשורשרת)"
     # M1: הסכום האינפלציוני אינו יכול להפוך שבח להפסד ריאלי גדול מהנומינלי. כשהשבח קטן מהסכום האינפלציוני —
     # כל השבח אינפלציוני (הגדרות "סכום אינפלציוני"/"שבח ריאלי" בסעיף 47); הפסד נשאר הפסד נומינלי.
     infl_full = a.inflation_amount
@@ -1822,6 +1822,8 @@ def linkage_interest_calc(amount: float, d_from: date, d_to: date, index_ratio: 
     else:
         raw = index_ratio
     ratio = max(1.0, raw)
+    if index_ratio is not None and raw < 0.5:
+        out["warnings"].append(f"--index-ratio={raw} נראה כשיעור עלייה ולא כמקדם — הפרמטר הוא מקדם (למשל 1.03 לעלייה של 3%)")
     if raw < 1.0:
         out["warnings"].append(f"המדד ירד בתקופה (מקדם {raw:.4f}) — חושב כ-0 הצמדה ('שיעור עליית המדד', 159א(א)); "
                                "לאמת מול הנחיות הרשות אם מתקיימת הצמדה שלילית")
