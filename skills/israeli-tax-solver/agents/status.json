@@ -1409,8 +1409,9 @@
  "D18-F08": {
   "wave": 6,
   "card": "roles/D18-F08-vat-special-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:07:17Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:07:17Z",
+  "done_at": "2026-12-07T08:09:09Z"
  },
  "D18-F09": {
   "wave": 7,
@@ -1723,7 +1724,8 @@
  "D22-F08": {
   "wave": 6,
   "card": "roles/D22-F08-procedures-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:09:09Z"
  },
  "D22-F09": {
   "wave": 7,
