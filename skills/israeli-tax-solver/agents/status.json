@@ -1139,8 +1139,9 @@
  "D15-F07": {
   "wave": 5,
   "card": "roles/D15-F07-treaties-ftc-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-07T03:25:07Z"
+  "state": "done",
+  "running_at": "2026-12-07T03:25:07Z",
+  "done_at": "2026-12-07T03:34:55Z"
  },
  "D15-F08": {
   "wave": 6,
