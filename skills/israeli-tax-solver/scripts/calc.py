@@ -1273,6 +1273,7 @@ def cmd_retirement_grant(a) -> dict:
     extra = min(a.discretionary_exempt, a.grant - statutory_exempt)   # פטור עודף — שיקול דעת המנהל, 9(7א)(א)(1)/(ב)(1) סיפא (סכום שנקבע בפועל — קלט)
     exempt = statutory_exempt + extra
     taxable = a.grant - exempt
+    _extra_warn = (f"⚠️ פטור עודף של {ils(extra)} מעבר לתקרה הסטטוטורית ({ils(statutory_exempt)}) — מותנה בהחלטת המנהל בפועל (9(7א)); לא בכל מקרה ניתן — לאמת אישור כתוב." if extra > 0 else "")
     max_back = min(6, max(1, math.ceil(a.years))) if a.years > 0 else 1   # 8(ג)(3): שנות העבודה, עד 6 שנות מס המסתיימות בשנת הקבלה
     if a.spread_years is not None and a.spread_years > 6:
         raise SystemExit("פריסה מעל 6 שנות מס — רק בהיתר המנהל (8(ג)(3) סיפא), שיקול דעת; החישוב כאן מכסה עד 6 שנים אחורה")
@@ -1322,6 +1323,8 @@ def cmd_retirement_grant(a) -> dict:
         missing.append("משכורת אחרונה (חודשית, מלאה) — 0 הוזנה; ללא משכורת הפטור 0")
     if a.other_income == 0:
         missing.append("הכנסה חייבת אחרת בשנת הקבלה ובשנות הפריסה — 0 הוזנה (הפריסה תיראה כדאית פחות/יותר בהתאם)")
+    if _extra_warn:
+        md += ["", "**" + _extra_warn + "**"]
     if missing:
         md += ["", "**עובדות חסרות — שאל את המשתמש (לא לנחש):**"] + [f"- {m}" for m in missing]
     md += ["", "**שאלות שיש לברר לפני מסקנה:** האם מדובר בפרישה/מוות או בפיטורים/הסכם עזיבה (סיווג המענק); שנות העבודה אצל המעביד (כולל חלקי שנה); "

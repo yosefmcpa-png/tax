@@ -390,8 +390,9 @@
  "D05-F09": {
   "wave": 7,
   "card": "roles/D05-F09-retirement-red-team.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:19:14Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:19:14Z",
+  "done_at": "2026-12-07T13:03:54Z"
  },
  "D05-F10": {
   "wave": 2,
@@ -630,7 +631,8 @@
  "D08-F09": {
   "wave": 7,
   "card": "roles/D08-F09-controlling-shareholders-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T13:03:54Z"
  },
  "D08-F10": {
   "wave": 2,
