@@ -797,8 +797,9 @@
  "D10-F09": {
   "wave": 7,
   "card": "roles/D10-F09-companies-red-team.md",
-  "state": "running",
-  "running_at": "2026-12-07T13:08:15Z"
+  "state": "done",
+  "running_at": "2026-12-07T13:08:15Z",
+  "done_at": "2026-12-07T13:13:55Z"
  },
  "D10-F10": {
   "wave": 2,
@@ -1118,7 +1119,8 @@
  "D14-F09": {
   "wave": 7,
   "card": "roles/D14-F09-foreign-entities-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T13:13:55Z"
  },
  "D14-F10": {
   "wave": 2,
