@@ -1371,7 +1371,8 @@
  "D18-F07": {
   "wave": 5,
   "card": "roles/D18-F07-vat-special-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T03:34:59Z"
  },
  "D18-F08": {
   "wave": 6,
