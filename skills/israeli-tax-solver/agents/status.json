@@ -1216,8 +1216,9 @@
  "D16-F07": {
   "wave": 5,
   "card": "roles/D16-F07-withholding-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-07T03:29:47Z"
+  "state": "done",
+  "running_at": "2026-12-07T03:29:47Z",
+  "done_at": "2026-12-07T03:39:02Z"
  },
  "D16-F08": {
   "wave": 6,
