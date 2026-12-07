@@ -308,8 +308,9 @@
  "D04-F09": {
   "wave": 7,
   "card": "roles/D04-F09-pension-red-team.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:14:51Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:14:51Z",
+  "done_at": "2026-12-07T13:03:05Z"
  },
  "D04-F10": {
   "wave": 2,
@@ -549,7 +550,8 @@
  "D07-F09": {
   "wave": 7,
   "card": "roles/D07-F09-digital-assets-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T13:03:05Z"
  },
  "D07-F10": {
   "wave": 2,

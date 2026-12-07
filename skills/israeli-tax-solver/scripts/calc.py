@@ -3687,8 +3687,11 @@ def study_fund_calc(mode: str, year: int | None = None, salary: float | None = N
             raise SystemExit(f"אין תקרת הכנסה קובעת (17(5א)) לשנת {y} ב-tax_data.json (נתמכות {', '.join(cap_by)})")
         cap_inc = float(cap_by[y])
         basis = min(business_income, cap_inc)
-        if employer_salary:  # תקנה 2(5): ההכנסה הקובעת מופחתת במשכורת הקובעת שבגינה מפקיד המעביד
-            basis = max(0.0, basis - min(employer_salary, cap_inc))
+        if employer_salary:  # תקנה 2(5): ההכנסה הקובעת מופחתת במשכורת הקובעת שבגינה מפקיד המעביד (סכום שנתי)
+            sal_cap = 12 * float(DATA["savings"]["study_fund_employee_salary_cap_monthly"])   # 12 × משכורת קובעת 3(ה)
+            if employer_salary < 20000:
+                warns.append("--employer-salary הוא סכום **שנתי**; הערך שהוזן נראה חודשי — לוודא (הוכפל ב-12 לא אוטומטית)")
+            basis = max(0.0, basis - min(employer_salary, sal_cap, cap_inc))
         ded_cap = S["study_fund_self_employed_deductible_rate"] * basis                  # 17(5א): 4.5% מההכנסה הקובעת
         ded = min(deposit, ded_cap)
         ex_cap = S["study_fund_self_employed_cg_exempt_deposit_cap_by_year"].get(y)
