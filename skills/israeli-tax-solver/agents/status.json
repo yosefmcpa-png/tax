@@ -1568,8 +1568,9 @@
  "D20-F08": {
   "wave": 6,
   "card": "roles/D20-F08-real-estate-exemptions-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:07:32Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:07:32Z",
+  "done_at": "2026-12-07T08:10:02Z"
  },
  "D20-F09": {
   "wave": 7,
@@ -1802,7 +1803,8 @@
  "D23-F08": {
   "wave": 6,
   "card": "roles/D23-F08-penalties-refunds-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:10:02Z"
  },
  "D23-F09": {
   "wave": 7,
