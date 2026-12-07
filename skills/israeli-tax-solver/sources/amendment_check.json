@@ -1,0 +1,776 @@
+{
+ "checked_at": "2026-12-01T06:33:18Z",
+ "source": "רשומות — קבצי PDF רשמיים באתר הכנסת (fs.knesset.gov.il)",
+ "laws": {
+  "ordinance": {
+   "title": "פקודת מס הכנסה",
+   "amendments": [
+    {
+     "name": "חוק הטבות מס ליישוב אזור קו עימות מזרחי (הוראת שעה), התשפ\"ו–2026",
+     "published": "2026-06-08",
+     "issue": 3531,
+     "page": 606,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_13456035.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק הטבות מס ליישובים (תיקוני חקיקה), התשפ\"ו-2026",
+     "published": "2026-03-31",
+     "issue": 3514,
+     "page": 466,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846791.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנת התקציב 2026), התשפ\"ו-2026",
+     "published": "2026-03-31",
+     "issue": 3511,
+     "page": 414,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846863.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק לתיקון פקודת מס הכנסה (מס' 285), התשפ\"ו-2026",
+     "published": "2026-03-31",
+     "issue": 3509,
+     "page": 346,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846792.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [
+      "64א2",
+      "64א3",
+      "64א7א"
+     ],
+     "reflected": [
+      "64א2",
+      "64א3",
+      "64א7א"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק עידוד יישוב עירוני מעורב (הוראת שעה), התשפ\"ו–2026",
+     "published": "2026-03-31",
+     "issue": 3515,
+     "page": 468,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846845.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק מס חברות מזערי בקבוצה רב-לאומית, התשפ\"ו-2025",
+     "published": "2025-12-31",
+     "issue": 3476,
+     "page": 72,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_10503660.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק לתיקון פקודת מס הכנסה (מס' 283), התשפ\"ו-2025",
+     "published": "2025-11-23",
+     "issue": 3461,
+     "page": 26,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_9914119.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [
+      "39ב"
+     ],
+     "reflected": [
+      "39ב"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק להשגת יעדי התקציב וליישום המדיניות הכלכלית לשנת התקציב 2025 (תיקוני חקיקה), התשפ\"ה–2025",
+     "published": "2025-03-27",
+     "issue": 3384,
+     "page": 386,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_6133485.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנת 2025) (מיסוי רווחים לא מחולקים), התשפ\"ה-2024 ",
+     "published": "2024-12-31",
+     "issue": 3343,
+     "page": 154,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12992539.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנת התקציב 2025) (הקפאת עדכוני מס ומס יסף), התשפ\"ה-2024",
+     "published": "2024-12-26",
+     "issue": 3342,
+     "page": 150,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_5396578.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק לתיקון פקודת מס הכנסה (מס' 275), התשפ\"ה–2024",
+     "published": "2024-12-22",
+     "issue": 3336,
+     "page": 136,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_5336499.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "9א"
+     ],
+     "reflected": [
+      "9א"
+     ],
+     "not_reflected": []
+    }
+   ],
+   "sections_checked": 5,
+   "sections_reflected": 5,
+   "status": "✓ 5/5 הסעיפים שתוקנו בשנתיים האחרונות מסומנים כמתוקנים בנוסח"
+  },
+  "realestate": {
+   "title": "חוק מיסוי מקרקעין (שבח ורכישה)",
+   "amendments": [
+    {
+     "name": "חוק שיקום נזקי מלחמה בדרך של התחדשות עירונית, התשפ\"ו-2026",
+     "published": "2026-04-05",
+     "issue": 3521,
+     "page": 498,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846871.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2026), התשפ\"ו-2026",
+     "published": "2026-03-31",
+     "issue": 3510,
+     "page": 350,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846788.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק להשגת יעדי התקציב וליישום המדיניות הכלכלית לשנת התקציב 2025 (תיקוני חקיקה), התשפ\"ה–2025",
+     "published": "2025-03-27",
+     "issue": 3384,
+     "page": 386,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_6133485.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק ההתייעלות הכלכלית (תיקוני חקיקה להשגת יעדי התקציב לשנת התקציב 2025) (הקפאת עדכוני מס ומס יסף), התשפ\"ה-2024",
+     "published": "2024-12-26",
+     "issue": 3342,
+     "page": 150,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_5396578.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    }
+   ],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "vat": {
+   "title": "חוק מס ערך מוסף",
+   "amendments": [
+    {
+     "name": "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2026), התשפ\"ו-2026",
+     "published": "2026-03-31",
+     "issue": 3510,
+     "page": 350,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846788.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק להשגת יעדי התקציב וליישום המדיניות הכלכלית לשנת התקציב 2025 (תיקוני חקיקה), התשפ\"ה–2025",
+     "published": "2025-03-27",
+     "issue": 3384,
+     "page": 386,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_6133485.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    }
+   ],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "ni": {
+   "title": "חוק הביטוח הלאומי",
+   "amendments": [
+    {
+     "name": "חוק הגבלת שכר טרחה (נכי צבא הגנה לישראל וכוחות הביטחון ונפגעי פעולות איבה), התשפ\"ו-2026",
+     "published": "2026-06-15",
+     "issue": 3538,
+     "page": 634,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_13565167.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק סיוע לבני משפחה של נעדרים, התשפ\"ו–2026",
+     "published": "2026-05-24",
+     "issue": 3530,
+     "page": 602,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_13421093.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק התוכנית לסיוע כלכלי (הוראת שעה) (סיוע לעסקים ולמוסדות ציבור), התשפ\"ו-2026",
+     "published": "2026-05-04",
+     "issue": 3525,
+     "page": 544,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12958311.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק הביטוח הלאומי (תיקון מס' 265), התשפ\"ו-2026",
+     "published": "2026-04-29",
+     "issue": 3523,
+     "page": 538,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846924.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [
+      "283"
+     ],
+     "reflected": [
+      "283"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2026), התשפ\"ו-2026",
+     "published": "2026-03-31",
+     "issue": 3510,
+     "page": 350,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846788.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק התוכנית לסיוע כלכלי (הוראת שעה) (תעסוקה), התשפ\"ו-2026",
+     "published": "2026-03-31",
+     "issue": 3513,
+     "page": 458,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846807.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק הביטוח הלאומי (תיקון מס' 262 – הוראת שעה), התשפ\"ו–2026",
+     "published": "2026-03-01",
+     "issue": 3501,
+     "page": 312,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846767.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק עבודת נשים (תיקון מס' 67), התשפ\"ו–2026",
+     "published": "2026-01-07",
+     "issue": 3482,
+     "page": 214,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_10625792.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק לתיקון פקודת מס הכנסה (מס' 283), התשפ\"ו-2025",
+     "published": "2025-11-23",
+     "issue": 3461,
+     "page": 26,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_9914119.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק התוכנית לסיוע כלכלי (הוראת שעה - חרבות ברזל), התשפ\"ה-2025",
+     "published": "2025-07-23",
+     "issue": 3448,
+     "page": 760,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_8007291.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק הביטוח הלאומי (תיקון מס' 258), התשפ\"ה-2025 ",
+     "published": "2025-06-17",
+     "issue": 3429,
+     "page": 678,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_7350030.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "74"
+     ],
+     "reflected": [
+      "74"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק הביטוח הלאומי (תיקון מס' 257), התשפ\"ה–2025",
+     "published": "2025-04-02",
+     "issue": 3404,
+     "page": 504,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_6191628.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "326"
+     ],
+     "reflected": [
+      "326"
+     ],
+     "not_reflected": []
+    }
+   ],
+   "sections_checked": 3,
+   "sections_reflected": 3,
+   "status": "✓ 3/3 הסעיפים שתוקנו בשנתיים האחרונות מסומנים כמתוקנים בנוסח"
+  },
+  "encouragement": {
+   "title": "חוק לעידוד השקעות הון",
+   "amendments": [],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "inflation_adjustments": {
+   "title": "חוק מס הכנסה (תיאומים בשל אינפלציה)",
+   "amendments": [],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "rent_exemption": {
+   "title": "חוק מס הכנסה (פטור ממס על הכנסה מהשכרת דירת מגורים)",
+   "amendments": [],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "angels_law": {
+   "title": "חוק לעידוד תעשייה עתירת ידע (הוראת שעה)",
+   "amendments": [
+    {
+     "name": "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2026), התשפ\"ו-2026",
+     "published": "2026-03-31",
+     "issue": 3510,
+     "page": 350,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846788.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    }
+   ],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "health_insurance": {
+   "title": "חוק ביטוח בריאות ממלכתי",
+   "amendments": [
+    {
+     "name": "חוק סיוע לבני משפחה של נעדרים, התשפ\"ו–2026",
+     "published": "2026-05-24",
+     "issue": 3530,
+     "page": 602,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_13421093.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק ביטוח בריאות ממלכתי (תיקון מס' 75), התשפ\"ו–2026",
+     "published": "2026-05-17",
+     "issue": 3528,
+     "page": 582,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_13060455.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק ביטוח בריאות ממלכתי (תיקון מס' 74), התשפ\"ו–2026",
+     "published": "2026-04-05",
+     "issue": 3518,
+     "page": 484,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846849.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק הביטוח הלאומי (תיקון מס' 262 – הוראת שעה), התשפ\"ו–2026",
+     "published": "2026-03-01",
+     "issue": 3501,
+     "page": 312,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846767.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק ביטוח בריאות ממלכתי (תיקון מס' 72 והוראת שעה), התשפ\"ה-2025",
+     "published": "2025-01-14",
+     "issue": 3348,
+     "page": 180,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_5482809.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "14"
+     ],
+     "reflected": [
+      "14"
+     ],
+     "not_reflected": []
+    }
+   ],
+   "sections_checked": 1,
+   "sections_reflected": 1,
+   "status": "✓ 1/1 הסעיפים שתוקנו בשנתיים האחרונות מסומנים כמתוקנים בנוסח"
+  },
+  "provident_funds_law": {
+   "title": "חוק הפיקוח על שירותים פיננסיים (קופות גמל)",
+   "amendments": [
+    {
+     "name": "חוק הגנת הצרכן (תיקון מס' 74), התשפ\"ו-2026",
+     "published": "2026-07-22",
+     "issue": 3569,
+     "page": 904,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_14187324.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    }
+   ],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "eilat_law": {
+   "title": "חוק אזור סחר חפשי באילת (פטורים והנחות ממסים)",
+   "amendments": [],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "companies_law": {
+   "title": "חוק החברות",
+   "amendments": [],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "planning_law": {
+   "title": "חוק התכנון והבניה",
+   "amendments": [
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 170), התשפ\"ו-2026",
+     "published": "2026-07-29",
+     "issue": 3576,
+     "page": 1050,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_14308432.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [
+      "6"
+     ],
+     "reflected": [
+      "6"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק לתיקון פקודת העיריות (מס' 163), התשפ\"ו–2026",
+     "published": "2026-07-29",
+     "issue": 3577,
+     "page": 1052,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_14308443.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק התקשורת (שידורים), התשפ\"ו-2026",
+     "published": "2026-07-28",
+     "issue": 3572,
+     "page": 992,
+     "url": "",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק משק הדלק (קווי תשתית), התשפ\"ו-2026",
+     "published": "2026-07-21",
+     "issue": 3565,
+     "page": 844,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_14185277.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק שיקום נזקי מלחמה בדרך של התחדשות עירונית, התשפ\"ו-2026",
+     "published": "2026-04-05",
+     "issue": 3521,
+     "page": 498,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846871.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק התוכנית הכלכלית (תיקוני חקיקה ליישום המדיניות הכלכלית לשנת התקציב 2026), התשפ\"ו-2026",
+     "published": "2026-03-31",
+     "issue": 3510,
+     "page": 350,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_12846788.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    },
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 163), התשפ\"ה–2025",
+     "published": "2025-07-22",
+     "issue": 3444,
+     "page": 750,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_7816298.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "145ב1",
+      "151",
+      "200",
+      "63ב"
+     ],
+     "reflected": [
+      "145ב1",
+      "151",
+      "200",
+      "63ב"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 162 - הוראת שעה), התשפ\"ה-2025",
+     "published": "2025-07-07",
+     "issue": 3440,
+     "page": 720,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_7597621.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "62א"
+     ],
+     "reflected": [
+      "62א"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 161), התשפ\"ה–2025",
+     "published": "2025-05-25",
+     "issue": 3419,
+     "page": 652,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_6956680.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "157א"
+     ],
+     "reflected": [
+      "157א"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 160 והוראות שעה), התשפ\"ה-2025",
+     "published": "2025-04-03",
+     "issue": 3408,
+     "page": 532,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_6235571.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "12",
+      "145א",
+      "145א1",
+      "147",
+      "151",
+      "152",
+      "158ס",
+      "158סא",
+      "62א",
+      "6ב"
+     ],
+     "reflected": [
+      "12",
+      "145א1",
+      "147",
+      "151",
+      "152",
+      "158ס",
+      "158סא",
+      "62א",
+      "6ב"
+     ],
+     "not_reflected": [
+      "145א"
+     ]
+    },
+    {
+     "name": "חוק התכנון והבנייה (תיקון מס' 159), התשפ\"ה-2024 ",
+     "published": "2024-12-09",
+     "issue": 3328,
+     "page": 110,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_5253077.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [
+      "266ו"
+     ],
+     "reflected": [
+      "266ו"
+     ],
+     "not_reflected": []
+    }
+   ],
+   "sections_checked": 18,
+   "sections_reflected": 17,
+   "status": "⚠️ 1 מתוך 18 סעיפים שתוקנו אינם מסומנים בנוסח בשנת התיקון — לבדוק מול המסמך הרשמי"
+  },
+  "interpretation_law": {
+   "title": "חוק הפרשנות",
+   "amendments": [],
+   "sections_checked": 0,
+   "sections_reflected": 0,
+   "status": "אין תיקון ישיר בשנתיים האחרונות — נבדק ברמת רשימת התיקונים בלבד"
+  },
+  "limitation_law": {
+   "title": "חוק ההתיישנות",
+   "amendments": [
+    {
+     "name": "חוק ההתיישנות (תיקון מס' 10), התשפ\"ו–2026",
+     "published": "2026-07-20",
+     "issue": 3555,
+     "page": 822,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_14184819.pdf",
+     "year_tag": "תשפ״ו",
+     "sections": [
+      "18א"
+     ],
+     "reflected": [
+      "18א"
+     ],
+     "not_reflected": []
+    },
+    {
+     "name": "חוק העונשין (תיקון מס' 152), התשפ\"ה–2025",
+     "published": "2025-04-03",
+     "issue": 3407,
+     "page": 528,
+     "url": "https://fs.knesset.gov.il/25/law/25_lsr_6235343.pdf",
+     "year_tag": "תשפ״ה",
+     "sections": [],
+     "reflected": [],
+     "not_reflected": [],
+     "note": "חוק מתקן עקיף — נבדק ברמת רשימת התיקונים בלבד (חילוץ סעיפים מ-PDF של חוק עקיף אינו אמין)"
+    }
+   ],
+   "sections_checked": 1,
+   "sections_reflected": 1,
+   "status": "✓ 1/1 הסעיפים שתוקנו בשנתיים האחרונות מסומנים כמתוקנים בנוסח"
+  }
+ }
+}

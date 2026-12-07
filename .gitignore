@@ -36,3 +36,9 @@ next-env.d.ts
 # Local SQLite runtime files (WAL mode)
 .local/*.db-shm
 .local/*.db-wal
+skills/*-workspace/
+__pycache__/
+*.pyc
+skills/demo/sales-video/build/
+skills/demo/sales-video/_render*.html
+skills/dist/customers/

@@ -1,0 +1,221 @@
+<title>רווחים כלואים — מצגת קולית</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — a briefing for CPAs, financial-desk precision
+   IDEA a narrated tax briefing: each slide is a plate from a technical datasheet, one idea + one exact figure
+   PICTURE per slide one large worked graphic (floors, bars, timeline) drawn from the example company's numbers
+   COLOUR cobalt #1240e0 title strip, white ground, black ink, pale #eef2ff zones, signal orange #ff5a1f for savings
+   TYPE Heebo 800 display + Assistant text (Hebrew)
+   LAYOUT top strip with title+progress; stage = graphic left/right of text on laptop, stacked on phone; player bar pinned bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0e17,#eef1fb);--mute:light-dark(#4a5268,#a5adc4);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf2,#273152);--co:#1240e0;--co2:light-dark(#1240e0,#5b7cff);--hot:#ff5a1f;--ok:light-dark(#0b7a46,#3fd18b);--bad:light-dark(#b3261e,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Heebo,system-ui,sans-serif;overflow-x:clip;direction:rtl}
+.strip{background:var(--co);color:#fff;padding:14px max(5vw,16px);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.strip h1{margin:0;font:800 clamp(20px,2.4vw,28px)/1.1 Heebo,sans-serif;letter-spacing:-.01em}
+.strip .meta{font-size:14px;opacity:.9}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots button{width:22px;height:6px;border:0;border-radius:3px;background:rgba(255,255,255,.35);cursor:pointer;padding:0}
+.dots button.on{background:#fff}
+main{padding:clamp(20px,3vw,44px) max(5vw,16px,env(safe-area-inset-left,0px)) 150px;max-width:1240px;margin:0 auto}
+.slide{display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,48px);align-items:center;min-height:min(70svh,640px)}
+.slide.on{display:grid;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.slide.on{animation:none}}
+.num{font:700 15px Heebo,sans-serif;color:var(--co2)}
+.slide h2{font:800 clamp(30px,3.6vw,50px)/1.08 Heebo,sans-serif;letter-spacing:-.02em;margin:6px 0 14px}
+.slide p{margin:0 0 12px;color:var(--ink)}
+.slide .sub{color:var(--mute)}
+.sec{font-size:14px;color:var(--mute);margin-top:10px}
+.big{font:800 clamp(56px,8vw,120px)/1 Heebo,sans-serif;color:var(--co2);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hot{color:var(--hot)}
+.fig{background:var(--zone);border:1px solid var(--line);border-radius:6px;padding:clamp(16px,2.4vw,28px)}
+.row{display:grid;grid-template-columns:minmax(7.5em,auto) minmax(0,1fr) max-content;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.bar{height:26px;border-radius:3px;background:var(--co2);transform-origin:right;animation:grow .7s ease both}
+.bar.m{background:color-mix(in srgb,var(--co2) 35%,transparent)}.bar.h{background:var(--hot)}.bar.g{background:var(--ok)}
+@keyframes grow{from{transform:scaleX(0)}}
+.v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eq{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:700 clamp(16px,1.8vw,20px) Heebo,sans-serif}
+.eq span{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+.eq b{color:var(--hot)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mute);font-size:13px}
+.x{color:var(--bad);font-weight:800}.ok{color:var(--ok);font-weight:800}
+.tl{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.tl div{border-top:6px solid var(--co2);padding-top:10px;font-size:15px}
+.tl div:nth-child(2){border-color:var(--hot)}.tl div:nth-child(3){border-color:var(--ok)}
+.tl b{display:block;font:700 16px Heebo,sans-serif}
+.co{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:10px}
+.co div{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:12px;text-align:center}
+.co b{display:block;font:800 22px Heebo,sans-serif;color:var(--co2)}
+.co .w{opacity:.45;text-decoration:line-through}
+ol.check{margin:0;padding-right:1.2em}ol.check li{margin:6px 0}
+.player{position:fixed;inset:auto 0 0 0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.cap{min-height:2.9em;font-size:clamp(15px,1.6vw,18px);line-height:1.45;margin-bottom:8px;color:var(--ink)}
+.cap .now{background:color-mix(in srgb,var(--hot) 22%,transparent);border-radius:3px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl button{font:700 15px Heebo,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.ctl button.main{background:var(--co);color:#fff;border-color:var(--co);min-width:9em}
+.ctl button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.ctl select,.ctl input{font:15px Assistant,sans-serif;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px;max-width:14em}
+.ctl label{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.warn{font-size:14px;color:var(--bad);margin-top:6px}
+details{margin-top:8px;font-size:15px}details summary{cursor:pointer;color:var(--co2);font-weight:700}
+@media(max-width:820px){.slide{grid-template-columns:minmax(0,1fr);min-height:0}.strip .meta{display:none}.ctl label.rate{display:none}}
+@media(max-width:600px){.ctl{gap:6px}.ctl button{min-height:40px;padding:0 12px;font-size:14px}.ctl button.main{min-width:0}.ctl label{font-size:0}.ctl select{max-width:9em}.cap{min-height:2.6em;font-size:15px;margin-bottom:6px}.warn{font-size:12px}.dots button{width:14px}}
+</style>
+
+<div class="strip">
+  <h1>רווחים כלואים: 7 מנופי תכנון</h1>
+  <div class="dots" id="dots" aria-label="שקופיות"></div>
+  <div class="meta">סעיפים 81א–81ו לפקודה · תיקון תשפ"ה</div>
+</div>
+<main id="deck"></main>
+
+<div class="player" role="region" aria-label="נגן קריינות">
+  <div class="cap" id="cap" aria-live="polite">לחצו "הפעל מצגת" — הקריין יסביר כל שקופית, והמצגת תתקדם לבד.</div>
+  <div class="ctl">
+    <button class="main" id="play">▶ הפעל מצגת</button>
+    <button id="prev" aria-label="שקופית קודמת">→</button>
+    <button id="next" aria-label="שקופית הבאה">←</button>
+    <label>קול <select id="voice"></select></label>
+    <label class="rate">מהירות <input id="rate" type="range" min="0.8" max="1.3" step="0.05" value="1"></label>
+    <span id="pos" class="v"></span>
+  </div>
+  <div class="warn" id="warn" hidden></div>
+</div>
+
+<script>
+{
+const S = [
+{t:"פתיחה", h:"תוספת 2% על רווחים שלא חולקו", body:`<p>חוק ההתייעלות הכלכלית הוסיף לפקודה את סעיפים 81א–81ו: חברת מעטים משלמת <b>2% בשנה</b> על "רווחים עודפים".</p><p class="sub">במצגת: איך המנגנון עובד, שבעה מנופי תכנון לגיטימיים עם מספרים, והפרצות שהחוק כבר סגר.</p>`,
+ fig:`<div class="fig"><div class="big">2%</div><p style="margin-top:10px">בכל שנה · על הרווחים העודפים · <b>לא מותר בניכוי</b> (81ד) · <b>לא מתקזז</b> עם מס הדיבידנד העתידי</p></div>`,
+ say:["שלום, וברוכים הבאים לתדריך המקצועי על החוק החדש של הרווחים הכלואים.","תיקון מספר מאתיים שבעים ושבע לפקודת מס הכנסה הוסיף את סעיפים שמונים ואחת א' עד שמונים ואחת ו'.","לפי הסעיפים האלה, חברת מעטים משלמת תוספת מס של שני אחוזים בכל שנה, על מה שהחוק מכנה רווחים עודפים.","הנקודה הראשונה שחשוב להבין: התוספת אינה מותרת בניכוי, והיא אינה מתקזזת עם מס הדיבידנד שישולם בעתיד. זו עלות קבועה, לא דחיית מס.","במצגת נעבור על המנגנון, על שבעה מנופי תכנון לגיטימיים עם דוגמאות מספריות, ועל הפרצות שהחוק כבר סגר."]},
+
+{t:"המנגנון", h:"נצברים פחות הרצפה הגבוהה, כפול 2%", body:`<p>הבסיס: <b>רווחים נצברים חייבים</b> בתום השנה הקודמת. ממנו מפחיתים את <b>הגבוה</b> מבין שלוש רצפות (81ג(א)).</p><p class="sub">מהתוצאה מפחיתים דיבידנד שחולק בשנה, ועל היתרה — 2%.</p>`,
+ fig:`<div class="fig"><div class="eq"><span>רווחים נצברים חייבים</span>−<span>מקסימום(750K · הוצאות · נכסים תפעוליים)</span>=<span>רווחים עודפים</span></div><div class="eq" style="margin-top:12px"><span>(עודפים − דיבידנד)</span>×<b>2%</b></div><p class="sec">"רווחים נצברים" לפי 77(א), בניכוי סכומים שיוחסו לבעל המניות לפי 3(ט1), 62א, 64, 64א (81א)</p></div>`,
+ say:["נתחיל במנגנון עצמו, כפי שהוא כתוב בסעיף שמונים ואחת ג'.","הבסיס הוא הרווחים הנצברים החייבים של החברה, בתום שנת המס הקודמת.","מהם מפחיתים את הגבוה מבין שלוש רצפות: שבע מאות וחמישים אלף שקל, ההוצאות של החברה, ועלות הנכסים התפעוליים שלה.","ההפרש הוא הרווחים העודפים. מהם מנכים דיבידנד שחולק באותה שנה, ועל היתרה משלמים שני אחוזים.","שימו לב: רווחים שכבר יוחסו לבעל המניות, למשל לפי סעיף שלוש ט' אחת או לפי שישים ושתיים א', יוצאים מהבסיס."]},
+
+{t:"החברה לדוגמה", h:"חברה עם 5 מיליון רווחים צבורים משלמת 82 אלף בשנה", body:`<p>רווחים נצברים 5,000,000 ₪, הוצאות 600,000 ₪, נכסים תפעוליים נטו 900,000 ₪.</p><p>הרצפה הגבוהה היא הנכסים — 900 אלף. עודפים: <b>4,100,000 ₪</b>. תוספת: <b class="hot">82,000 ₪ בשנה</b>.</p>`,
+ fig:`<div class="fig">${rows([["750 אלף",750,"m"],["הוצאות",600,"m"],["נכסים תפעוליים",900,""],["רווחים עודפים",4100,"h"]],5000,"אלף ₪")}<p class="sec">calc.py retained --accumulated 5000000 --expenses 600000 --net-assets 900000</p></div>`,
+ say:["כדי שהדברים יהיו מוחשיים, נעבוד לאורך כל המצגת עם חברה אחת לדוגמה.","לחברה רווחים צבורים של חמישה מיליון שקל, הוצאות שנתיות של שש מאות אלף, ונכסים תפעוליים נטו של תשע מאות אלף.","הרצפה הגבוהה מבין השלוש היא רצפת הנכסים, תשע מאות אלף שקל.","לכן הרווחים העודפים הם ארבעה מיליון ומאה אלף, והתוספת עומדת על שמונים ושניים אלף שקל בכל שנה.","עכשיו נראה איך מקטינים את המספר הזה, ולפעמים מאפסים אותו לגמרי."]},
+
+{t:"מנוף 1", h:"הדיבידנד המינימלי מאפס את כל השנה", body:`<p>81ב(ב) פוטר את השנה כולה אם חולק דיבידנד ששולם עליו מס בסכום של <b>6% מהרווחים הנצברים</b>, או <b>מעל 50% מהרווחים העודפים</b>. בוחרים את הנמוך.</p><p class="sub">רוב המשרדים מכירים רק את ה-6%.</p>`,
+ fig:`<div class="fig"><p><b>חברה א'</b> — רצפה נמוכה (נצברים 5 מ', עודפים 4.1 מ')</p>${rows([["6% מהנצברים",300,"g"],["50% מהעודפים",2050,"m"]],2200,"אלף ₪")}<p style="margin-top:14px"><b>חברה ב'</b> — רצפה גבוהה (נצברים 10 מ', נכסים 9 מ')</p>${rows([["6% מהנצברים",600,"m"],["50% מהעודפים",500,"g"]],2200,"אלף ₪")}</div>`,
+ say:["המנוף הראשון, והחשוב ביותר: הדיבידנד המינימלי.","סעיף שמונים ואחת ב', קטן ב', פוטר את השנה כולה מהתוספת, אם החברה חילקה דיבידנד ששולם עליו מס, באחד משני היקפים.","האחד, שישה אחוזים מהרווחים הנצברים. השני, יותר מחמישים אחוז מהרווחים העודפים. מה שקובע הוא הנמוך מביניהם.","בחברה שלנו, שישה אחוזים מחמישה מיליון הם שלוש מאות אלף שקל. דיבידנד כזה מאפס תוספת של שמונים ושניים אלף.","אבל בחברה עם רצפה גבוהה, למשל רווחים צבורים של עשרה מיליון ונכסים תפעוליים של תשעה מיליון, הרווחים העודפים הם רק מיליון.","שם מספיק לחלק חמש מאות אלף ושקל אחד, כלומר מעט יותר ממחצית העודפים, במקום שש מאות אלף. רוב המשרדים מכירים רק את מסלול השישה אחוזים."]},
+
+{t:"הכלכלה", h:"מס הדיבידנד הוא הקדמה; ה-2% הוא הפסד", body:`<p>מס הדיבידנד (30% לבעל מניות מהותי, ועוד מס יסף) ישולם ממילא — בחלוקה או במכירה. ה-2% לא חוזרים לעולם.</p><p><b>ברוב המקרים: לחלק את המינימום.</b></p><p class="sec">מלכודת: דיבידנד לחברת אחזקות (126(ב)) אינו "דיבידנד ששולם עליו מס" — אלא בבחירה בשיעור המרבי לפי התקנות.</p>`,
+ fig:`<div class="fig"><div class="tl"><div><b>היום</b>דיבידנד 300 אלף · מס 90 אלף — <span class="sub">הקדמה</span></div><div><b>כל שנה</b>תוספת 82 אלף — <span class="hot"><b style="display:inline">אבודה</b></span></div><div><b>ביציאה</b>מס דיבידנד/רווח הון — ממילא</div></div></div>`,
+ say:["לפני שממשיכים, שאלה שכל לקוח ישאל: למה לשלם עכשיו מס דיבידנד של שלושים אחוז, רק כדי לחסוך שניים אחוזים?","התשובה היא שמס הדיבידנד ישולם ממילא, בחלוקה עתידית או במכירת המניות. כשמחלקים עכשיו, מקדימים תשלום. זה לא מס נוסף.","לעומת זאת, שני האחוזים אינם מתקזזים עם שום דבר. הם עלות טהורה, שחוזרת בכל שנה.","לכן ברוב המקרים נכון לחלק את הדיבידנד המינימלי.","ומלכודת חשובה: דיבידנד לחברת אחזקות, שפטור לפי סעיף מאה עשרים ושש ב', לא נחשב דיבידנד ששולם עליו מס, ולכן הוא לא פוטר. החריג היחיד הוא בחירה בשיעור המס המרבי לפי התקנות."]},
+
+{t:"מנוף 2", h:"השקעה בנכסים תפעוליים מעלה את הרצפה", body:`<p>רצפת הנכסים (81ג(א)(3)) סופרת עלות נכסים שאינם "מיוחדים", <b>בניכוי הון עצמי והלוואות מצד קשור — אבל לא בניכוי חוב לבנק</b>.</p><p>משרד לשימוש עצמי ב-2.5 מיליון, במימון בנקאי: התוספת יורדת מ-82 ל-<b>32 אלף</b>.</p>`,
+ fig:`<div class="fig">${rows([["לפני",82,"h"],["אחרי משרד 2.5 מ'",32,"g"]],90,"אלף ₪ תוספת")}<table style="margin-top:12px"><tr><th>מקור המימון</th><th>נכנס לרצפה?</th></tr><tr><td>רווחי החברה / הלוואה בנקאית</td><td class="ok">כן</td></tr><tr><td>הזרמת הון מבעל המניות</td><td class="x">לא — מופחת</td></tr><tr><td>הלוואת בעלים</td><td class="x">לא — מופחת</td></tr></table></div>`,
+ say:["המנוף השני: הסטת הרווחים לנכסים תפעוליים.","רצפת הנכסים סופרת את עלות הנכסים של החברה, למעט נכסים מיוחדים, כלומר ניירות ערך, פיקדונות, מזומן, הלוואות ומקרקעין להשקעה.","מהעלות מפחיתים את ההון העצמי ואת ההלוואות מצד קשור. אבל, וזו הנקודה, חוב לבנק אינו מופחת.","לכן משרד לשימוש עצמי בשני מיליון וחצי שקל, שנרכש במימון בנקאי, נכנס במלואו לרצפה.","בחברה שלנו התוספת יורדת משמונים ושניים אלף לשלושים ושניים אלף, חיסכון של חמישים אלף שקל בשנה.","זו תכלית החוק: רווחים שמושקעים בעסק אינם כלואים. לכן הוודאות כאן גבוהה, כל עוד הרכישה אמיתית ובעלת טעם עסקי."]},
+
+{t:"מנוף 3", h:"השקעה של 10% ומעלה בחברה פעילה", body:`<p>עלות החזקה של <b>10% לפחות</b> בחבר בני אדם שרוב שוויו אינו נכסים מיוחדים — <b>מתווספת</b> לרצפה.</p><p>השקעה של 1.5 מיליון בחברה פעילה: התוספת יורדת ל-<b>52 אלף</b>.</p><p class="sec">גם מקרקעין לשימוש עצמי בבעלות חברה אחרת בקבוצה, ובניין להשכרה לפי 53א לחוק לעידוד השקעות הון — אינם נכס מיוחד.</p>`,
+ fig:`<div class="fig">${rows([["לפני",82,"h"],["אחרי השקעה 1.5 מ'",52,"g"]],90,"אלף ₪ תוספת")}</div>`,
+ say:["המנוף השלישי: השקעה בחברות פעילות.","החוק מוסיף לרצפה את עלות ההחזקה בחבר בני אדם מוחזק, כלומר כזה שהחברה מחזיקה בו לפחות עשרה אחוזים, ושרוב שוויו אינו נכסים מיוחדים.","השקעה של מיליון וחצי בחברה פעילה מורידה בחברה שלנו את התוספת לחמישים ושניים אלף, חיסכון של שלושים אלף בשנה.","ועוד שני חריגים מועילים: מקרקעין לשימוש עצמי, גם אם הם בבעלות חברה אחרת בקבוצה, ובניין להשכרה לפי סעיף חמישים ושלוש א' לחוק לעידוד השקעות הון. שניהם אינם נכס מיוחד."]},
+
+{t:"מנוף 4", h:"רווחים נצברים פטורים — ובחירת השיטה", body:`<p>רווחים שמקורם בהכנסה מועדפת, מוטבת או טכנולוגית, במפעל תעשייתי, בבניין לפי 8א(ג) או במוסד כספי — <b>פטורים</b> (81א).</p><p>שתי שיטות: (1) כל הסכום בניכוי נכסים מיוחדים, או (2) רווחים כאלה מ-7 השנים האחרונות. <b>שיטה (1) מבטלת את רצפת הנכסים</b> (81ג(ג)) — חשבו את שתיהן.</p>`,
+ fig:`<div class="fig">${rows([["בלי בחירה",82,"h"],["2 מ' רווחים טכנולוגיים, שיטה 1",45,"g"]],90,"אלף ₪ תוספת")}<p class="sec">חברה זכאית שטרם ביקשה מעמד מפעל מועדף/טכנולוגי — הסטטוס פוטר גם מ-62א(א1)</p></div>`,
+ say:["המנוף הרביעי: רווחים נצברים פטורים.","סעיף שמונים ואחת א' מוציא מהבסיס רווחים שמקורם בהכנסה מועדפת, מוטבת או טכנולוגית לפי חוק לעידוד השקעות הון, וכן ממפעל תעשייתי, מבניין שחל עליו סעיף שמונה א' ג', וממוסד כספי.","הנישום בוחר בין שתי שיטות: הסכום כולו בניכוי עלות נכסים מיוחדים, או רווחים כאלה שהופקו בשבע השנים האחרונות.","ויש כאן דקות: מי שבוחר בשיטה הראשונה מאבד את רצפת הנכסים, לפי סעיף שמונים ואחת ג', קטן ג'. לכן תמיד מחשבים את שתי החלופות.","בחברה שלנו, אם שני מיליון מהרווחים טכנולוגיים, התוספת יורדת לארבעים וחמישה אלף."]},
+
+{t:"מנוף 5", h:"שנת הפסד מעל 10% — פטור מלא", body:`<p>81ב(ב)(1): אם הפסדי השנה לפי סעיפים 28, 29 או <b>92 (הפסד הון)</b> עולים על 10% מהרווחים הנצברים — אין תוספת באותה שנה.</p><p>תיק ניירות ערך עם הפסד לא ממומש של 600 אלף, מול נצברים של 5 מיליון: מימוש בשנה → <b>0 ₪</b>.</p><p class="sec">זהירות: מימוש ורכישה חוזרת מיידית עלולים להיחשב מלאכותיים (סעיף 86).</p>`,
+ fig:`<div class="fig">${rows([["סף: 10% מהנצברים",500,"m"],["הפסד שמומש",600,"g"]],700,"אלף ₪")}<div class="big" style="margin-top:12px">0 ₪</div></div>`,
+ say:["המנוף החמישי: תזמון מימוש הפסדים.","לפי סעיף שמונים ואחת ב', קטן ב', פסקה אחת, שנה שבה הפסדי החברה עולים על עשרה אחוזים מהרווחים הנצברים, פטורה מהתוספת לגמרי.","וההפסדים כוללים גם הפסד הון לפי סעיף תשעים ושתיים.","בחברה שלנו הסף הוא חמש מאות אלף. אם בתיק ההשקעות יש הפסד לא ממומש של שש מאות אלף, מימוש שלו באותה שנה מאפס את התוספת.","אבל זהירות: מימוש ורכישה חוזרת מיידית של אותם ניירות עלולים להיחשב עסקה מלאכותית לפי סעיף שמונים ושש. מומלץ שינוי אמיתי בהרכב התיק."]},
+
+{t:"מנוף 6", h:"750 האלף מתחלקים — אפשר לוותר עליהם", body:`<p>הסף מתחלק בין כל חברות המעטים שבשליטת אותו יחיד — <b>כולל חברות רדומות</b>. חברה שמודיעה לפקיד השומה על ויתור — יוצאת מהחלוקה (81ג(א)(1)).</p><p>בעל שליטה בשלוש חברות: 250 אלף לכל אחת. שתיים מוותרות → 750 אלף לחברה הפעילה.</p>`,
+ fig:`<div class="fig"><div class="co"><div><span class="sub">חברה פעילה</span><b>750K</b></div><div><span class="sub">חברה רדומה</span><b class="w">250K</b>ויתרה</div><div><span class="sub">חברת נדל"ן קטנה</span><b class="w">250K</b>ויתרה</div></div><p style="margin-top:12px">בחברה עם נצברים 1.5 מ': התוספת יורדת מ-<b>24 אלף</b> ל-<b class="ok">15 אלף</b></p></div>`,
+ say:["המנוף השישי: הסף של שבע מאות וחמישים אלף.","הסף הזה מתחלק במספר חברות המעטים שבשליטת אותו בעל שליטה, וזה כולל גם חברות רדומות שאף אחד לא זוכר.","אבל החוק מאפשר לחברה להודיע לפקיד השומה שהיא מוותרת על חלקה, ואז הסכום מתחלק רק בין החברות שלא ויתרו.","בעל שליטה בשלוש חברות מקבל מאתיים חמישים אלף לכל אחת. אם שתיים מוותרות, החברה הפעילה מקבלת את כל שבע מאות וחמישים האלף.","בחברה קטנה עם רווחים צבורים של מיליון וחצי, התוספת יורדת מעשרים וארבעה אלף לחמישה עשר אלף. פעולה מעשית: למפות את כל החברות של כל לקוח."]},
+
+{t:"מנוף 7", h:"נקודות המדידה אינן באותו זמן", body:`<p>הבסיס נמדד <b>בתום השנה הקודמת</b>; הרצפות — <b>בתום השנה הנוכחית</b>; הדיבידנד — <b>במהלך השנה</b>. כל החלטה עד 31.12 משפיעה כבר על התוספת של השנה.</p><p class="sec">אין מקדמות על התוספת (81ו(ב)); הפרשי הצמדה וריבית רק ממועד הדוח או תום השנה שאחרי — המוקדם (81ו(ג)).</p>`,
+ fig:`<div class="fig"><div class="tl"><div><b>31.12 שנה קודמת</b>נקבע הבסיס: רווחים נצברים חייבים</div><div><b>במהלך השנה</b>דיבידנד מקטין / פוטר</div><div><b>31.12 השנה</b>נמדדות הרצפות: נכסים והוצאות</div></div></div>`,
+ say:["המנוף השביעי הוא תזמון, והוא נובע ישירות מהנוסח.","הרווחים הנצברים נמדדים בתום השנה הקודמת. הדיבידנד נספר אם חולק במהלך השנה. ושתי הרצפות, הנכסים וההוצאות, נמדדות בתום השנה הנוכחית.","המשמעות: כל החלטה שמתקבלת עד שלושים ואחד בדצמבר, דיבידנד, רכישת נכס או השקעה, משפיעה כבר על התוספת של השנה הזו.","ועוד יתרון תזרימי: אין מקדמות על התוספת, והפרשי הצמדה וריבית נצברים רק ממועד הגשת הדוח או מתום השנה שאחריה, המוקדם מביניהם."]},
+
+{t:"מה לא עובד", h:"הפרצות שהחוק כבר סגר", body:`<p>שותף בכיר יודע גם מה <b>לא</b> להמליץ. כל אחד מהרעיונות האלה נסגר בנוסח החוק עצמו.</p>`,
+ fig:`<div class="fig"><table><tr><th>רעיון</th><th>למה לא עובד</th></tr><tr><td>פיצול לכמה חברות</td><td><span class="x">✕</span> 750K מתחלק בין כל החברות</td></tr><tr><td>דיבידנד לחברת אחזקות והלוואה חזרה</td><td><span class="x">✕</span> הלוואה = נכס מיוחד; 126(ב) אינו פוטר</td></tr><tr><td>הזרמת הון / הלוואת בעלים לקניית נכסים</td><td><span class="x">✕</span> מופחתים מהרצפה</td></tr><tr><td>ניירות ערך ופיקדונות "בעסק"</td><td><span class="x">✕</span> נכסים מיוחדים</td></tr><tr><td>קניית נכס ב-30.12 ומכירה ב-2.1</td><td><span class="x">✕</span> מלאכותי — 86, קנס 30% לפי 191(ג1)</td></tr></table></div>`,
+ say:["שותף בכיר יודע גם מה לא להמליץ. אלה רעיונות שעולים בכל משרד, והחוק כבר סגר אותם.","פיצול לכמה חברות כדי להכפיל את הסף לא עובד, כי הסף מתחלק בין כל החברות שבשליטה.","העלאת דיבידנד לחברת אחזקות והלוואה חזרה לחברה הפעילה לא עובדת. ההלוואה היא נכס מיוחד, והדיבידנד לפי מאה עשרים ושש ב' לא פוטר.","הזרמת הון או הלוואת בעלים כדי לקנות נכסים לא עוזרות, כי שתיהן מופחתות מהרצפה.","ורכישת נכס בשלושים בדצמבר ומכירתו בשני בינואר היא עסקה מלאכותית. היא חשופה לסעיף שמונים ושש, ולקנס גירעון של שלושים אחוז לפי סעיף מאה תשעים ואחת ג' אחת. לא ממליצים."]},
+
+{t:"סיכום", h:"החיסכון השנתי בחברה לדוגמה", body:`<p>מתוך תוספת בסיסית של <b class="hot">82,000 ₪</b> בשנה:</p><p class="sub">חלק מהמנופים מצטברים; הדיבידנד המינימלי לבדו מאפס את כל השנה.</p>`,
+ fig:`<div class="fig">${rows([["דיבידנד מינימלי",82,"g"],["הפסד הון מעל 10%",82,"g"],["משרד לשימוש עצמי",50,""],["רווחים פטורים",37,""],["השקעה בחברה פעילה",30,""],["ויתור חברות אחיות*",9,"m"]],90,"אלף ₪ חיסכון")}<p class="sec">* בחברה קטנה עם נצברים 1.5 מ'</p></div>`,
+ say:["נסכם את המספרים בחברה שלנו, שמתחילה מתוספת של שמונים ושניים אלף שקל בשנה.","הדיבידנד המינימלי לבדו מאפס את השנה כולה, וכך גם שנת הפסד מעל עשרה אחוזים.","משרד לשימוש עצמי חוסך חמישים אלף. בחירה נכונה ברווחים פטורים חוסכת שלושים ושבעה אלף. השקעה בחברה פעילה, שלושים אלף.","וויתור של חברות אחיות חוסך תשעה אלף בחברה קטנה.","ברוב המקרים השילוב הנכון הוא דיבידנד מינימלי, יחד עם השקעות אמיתיות בעסק שמעלות את הרצפה לשנים הבאות."]},
+
+{t:"תוכנית עבודה", h:"מה עושים עם כל לקוח לפני 31.12", body:`<ol class="check"><li>לחשב את התוספת לשנה</li><li>למפות את כל חברות המעטים של כל בעל שליטה, ולהגיש ויתורים</li><li>לבדוק רווחים נצברים פטורים — שתי השיטות</li><li>להשוות דיבידנד מינימלי מול השקעה מתוכננת</li><li>לבדוק הפסדים לא ממומשים</li><li>שכר ופנסיה מיטביים לבעל השליטה</li><li>לתעד טעם עסקי ולדווח לפי 81ה</li></ol>`,
+ fig:`<div class="fig"><div class="big" style="font-size:clamp(44px,6vw,84px)">31.12</div><p>כל המנופים נמדדים עד סוף השנה. אחריה — התוספת לשנה סגורה.</p><p class="sec">חישוב אוטומטי: <b>calc.py retained</b> · מפת הזדמנויות: <b>opportunities.py</b></p></div>`,
+ say:["ולסיום, תוכנית העבודה המעשית לכל לקוח, לפני שלושים ואחד בדצמבר.","אחת, לחשב את התוספת לשנה. שתיים, למפות את כל חברות המעטים של כל בעל שליטה, ולהגיש ויתורים על הסף.","שלוש, לבדוק אם יש רווחים נצברים פטורים, ולחשב את שתי השיטות. ארבע, להשוות בין דיבידנד מינימלי להשקעה מתוכננת.","חמש, לבדוק הפסדים לא ממומשים בתיק. שש, להתאים שכר ופנסיה לבעל השליטה. ושבע, לתעד את הטעם העסקי של כל צעד, ולדווח בדוח השנתי לפי סעיף שמונים ואחת ה'."]},
+
+{t:"הסתייגויות", h:"מה לבדוק לפני יישום", body:`<p>המצגת מבוססת על נוסח הפקודה המשולב (תיקון תשפ"ה־3), ונבדקה מול הסעיפים עצמם.</p><ul><li>הוראות <b>תחולה ומעבר</b> של התיקון — לאמת</li><li><b>תקנות</b> לפי 81ג(ב) לחישוב ההוצאות — לבדוק אם פורסמו</li><li>חוזר / הוראת ביצוע של רשות המסים לפרק זה</li><li>כל מנוף מחייב <b>מהות עסקית</b>; סעיף 86 חל</li></ul>`,
+ fig:`<div class="fig"><p>אין במצגת כדי להוות תחליף לבחינה פרטנית של נתוני החברה בידי בעל רישיון.</p><p class="sec">מספרי הדוגמה חושבו במחשבון של פותר המס.</p></div>`,
+ say:["כמה הסתייגויות חשובות לפני יישום.","המצגת מבוססת על נוסח הפקודה המשולב, ונבדקה מול הסעיפים עצמם.","עם זאת, צריך לאמת את הוראות התחולה והמעבר של התיקון, ולבדוק אם פורסמו תקנות לחישוב ההוצאות לפי סעיף שמונים ואחת ג', קטן ב'.","כדאי גם לאתר חוזר או הוראת ביצוע של רשות המסים לפרק הזה.","ומעל הכל, כל מנוף מחייב מהות עסקית אמיתית. תודה שהקשבתם."]}
+];
+
+function rows(list,max,unit){
+  return list.map(([l,v,c],i)=>`<div class="row"><span>${l}</span><div class="bar ${c}" style="width:${Math.max(2,v/max*100)}%;animation-delay:${i*.12}s"></div><span class="v">${v.toLocaleString('he-IL')}</span></div>`).join('')+`<p class="sec">${unit}</p>`;
+}
+
+const deck=document.getElementById('deck'),dots=document.getElementById('dots'),cap=document.getElementById('cap'),
+  playB=document.getElementById('play'),vSel=document.getElementById('voice'),rate=document.getElementById('rate'),
+  pos=document.getElementById('pos'),warn=document.getElementById('warn');
+deck.innerHTML=S.map((s,i)=>`<section class="slide" id="s${i+1}" aria-label="${s.t}"><div><div class="num">${i+1} / ${S.length} · ${s.t}</div><h2>${s.h}</h2>${s.body}<details><summary>תמליל הקריינות</summary><p>${s.say.join(' ')}</p></details></div>${s.fig}</section>`).join('');
+dots.innerHTML=S.map((s,i)=>`<button aria-label="שקופית ${i+1}: ${s.t}"></button>`).join('');
+
+let cur=0,playing=false,line=0,voices=[],gen=0;
+const synth=window.speechSynthesis;
+
+function show(i){
+  cur=Math.max(0,Math.min(S.length-1,i));
+  deck.querySelectorAll('.slide').forEach((el,k)=>el.classList.toggle('on',k===cur));
+  dots.querySelectorAll('button').forEach((el,k)=>el.classList.toggle('on',k===cur));
+  pos.textContent=`${cur+1}/${S.length}`;
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}
+  renderCap(-1);
+}
+function renderCap(k){
+  const L=S[cur].say;
+  cap.innerHTML=L.map((t,j)=>`<span class="${j===k?'now':''}">${t}</span>`).filter((_,j)=>k<0?j===0:Math.abs(j-k)<=0).join(' ');
+}
+function pickVoices(){
+  if(!synth) return;
+  voices=synth.getVoices().filter(v=>/^(he|iw)/i.test(v.lang));
+  const score=v=>(/natural|online|neural/i.test(v.name)?10:0)+(/avri|hila/i.test(v.name)?5:0)+(v.localService?0:1);
+  voices.sort((a,b)=>score(b)-score(a));
+  vSel.innerHTML=voices.map((v,i)=>`<option value="${i}">${v.name.replace(/Microsoft |Google /,'').slice(0,28)}</option>`).join('')||'<option>אין קול עברי</option>';
+  if(!voices.length){warn.hidden=false;warn.textContent='לא נמצא בדפדפן קול עברי. לקריינות טבעית פתחו ב-Microsoft Edge (קולות Avri / Hila). הכתוביות והתמליל זמינים בכל מקרה.';}
+  else if(!/natural|online|neural/i.test(voices[0].name)){warn.hidden=false;warn.textContent='לקול טבעי יותר: Microsoft Edge (Avri / Hila Natural).';}
+  else warn.hidden=true;
+}
+function speak(){
+  if(!synth||!playing) return;
+  const my=++gen, L=S[cur].say;
+  if(line>=L.length){ if(cur<S.length-1){ setTimeout(()=>{ if(my===gen&&playing){show(cur+1);line=0;speak();} },700);} else {stop(true);} return; }
+  renderCap(line);
+  const u=new SpeechSynthesisUtterance(L[line]);
+  u.lang='he-IL'; const v=voices[+vSel.value]; if(v) u.voice=v; u.rate=+rate.value; u.pitch=1;
+  u.onend=()=>{ if(my!==gen) return; line++; speak(); };
+  u.onerror=e=>{ if(my!==gen||e.error==='interrupted'||e.error==='canceled') return; line++; speak(); };
+  synth.speak(u);
+}
+function start(){ if(!synth){warn.hidden=false;warn.textContent='הדפדפן אינו תומך בהקראה — השתמשו בכתוביות ובתמליל.';return;}
+  playing=true; playB.textContent='⏸ השהה'; synth.cancel(); speak(); }
+function stop(done){ playing=false; gen++; if(synth) synth.cancel(); playB.textContent=done?'↺ מהתחלה':'▶ המשך'; if(done){line=0;} }
+playB.onclick=()=>{ if(playing){stop(false);} else { if(playB.textContent.includes('מהתחלה')){show(0);line=0;} start(); } };
+function go(i){ const was=playing; stop(false); show(i); line=0; if(was) start(); else playB.textContent='▶ הפעל מכאן'; }
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+dots.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>go(k));
+vSel.onchange=()=>{ if(playing){stop(false);start();} };
+document.addEventListener('keydown',e=>{ if(e.target.closest('select,input')) return;
+  if(e.key==='ArrowLeft'||e.key==='PageDown') go(cur+1);
+  else if(e.key==='ArrowRight'||e.key==='PageUp') go(cur-1);
+  else if(e.key===' '){e.preventDefault();playB.click();} });
+if(synth){ pickVoices(); synth.onvoiceschanged=pickVoices; setInterval(()=>{ if(playing&&synth.paused) synth.resume(); },5000); }
+const player=document.querySelector('.player');
+const pad=()=>{deck.style.paddingBottom=(player.offsetHeight+24)+'px'};
+new ResizeObserver(pad).observe(player); pad();
+const h=+(location.hash.match(/^#s(\d+)$/)||[])[1]; show(h?h-1:0);
+}
+</script>

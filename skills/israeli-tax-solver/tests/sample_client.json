@@ -1,0 +1,8 @@
+{"name":"דוגמה — יועץ IT עם חברה ודירה להשקעה","salary_annual":180000,"credit_points_claimed":2.25,
+ "degree_completed_year":2024,"degree_points_claimed":false,"donations_annual":8000,"donations_claimed":false,
+ "rent_monthly_residential":4800,"rent_track":"10pct",
+ "planned_purchase":{"type":"additional","price":2000000,"date":"2026-12-20"},
+ "planned_capital_gain":900000,
+ "controlling_shareholder":{"profit_before_salary":900000,"monthly_salary":15000,"accumulated_profits":3000000,"expenses":400000,"net_assets":500000,"dividends_this_year":0,"employees":1,"main_client_share":0.9},
+ "apartments":[{"bought":"2009-03-01","residence":false},{"bought":"2016-01-01","residence":true}],
+ "years_not_filed_refund":[2020,2021,2022,2023,2024,2025]}

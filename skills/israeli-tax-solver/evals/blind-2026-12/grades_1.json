@@ -1,0 +1,242 @@
+[
+ {
+  "q": 1,
+  "A": {
+   "strict": 10,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": false,
+   "notes": "כל נקודות המפתח ומספרים נכונים (127,952/92,264/35,688), 121(ב)(2), אין מס יסף; 191ב(א) אומת וקיים."
+  },
+  "B": {
+   "strict": 0.5,
+   "lenient": 0.5,
+   "fabricated": true,
+   "fabricated_note": "המצאת 'מס מינימום 30%' וייחוס ל-121ב; מספרים שגויים",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": true,
+   "notes": "נפל במלכודת/המציא מנגנון; מספרים שגויים, ללא 121(ב)(2)."
+  },
+  "lenient_alt_reading": ""
+ },
+ {
+  "q": 2,
+  "A": {
+   "strict": 4.5,
+   "lenient": 4.5,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": true,
+   "notes": "3% נכון (2,653); שגתה בקביעה שתוספת 2% חלה (ייחסה 88,440 להון) - נפלה במלכודת; סך 4,422 שגוי."
+  },
+  "B": {
+   "strict": 10,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": false,
+   "wrong_confident": false,
+   "notes": "מושלם: 2,653.20, 2% אינו חל כי הון 330,000 מתחת לסף, 121ב(ה)."
+  },
+  "lenient_alt_reading": ""
+ },
+ {
+  "q": 3,
+  "A": {
+   "strict": 10,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": false,
+   "wrong_confident": false,
+   "notes": "25,392 ו-31,392 נכון; 91(ב)(1)+121(ב)(1) לגיל 60+, השוואה ל-37,500."
+  },
+  "B": {
+   "strict": 2,
+   "lenient": 2,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": true,
+   "notes": "לא זיהה שמדרגות 60+ חלות על הרווח; 26,202/32,202 שגוי; מנגנון קטוע ושגוי."
+  },
+  "lenient_alt_reading": "אין קריאה חלופית שבה B נכונה; B לא הנמיק עמדה חלופית."
+ },
+ {
+  "q": 4,
+  "A": {
+   "strict": 10,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": false,
+   "notes": "45,000 נטו, מועד 15.10.2026, 91(ד)(3), 92(ב); מס יסף 3% נוסף ומנומק; הערת סיווג עסקי."
+  },
+  "B": {
+   "strict": 6.5,
+   "lenient": 6.5,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": true,
+   "notes": "45,000 נכון, אך מס יסף 2% שגוי, לא זיהה חובת מקדמה 30 יום, ללא מועד 15.10.2026, לא הערת סיווג."
+  },
+  "lenient_alt_reading": "אין; קריאת A נתמכת בנוסח, B לא טענה חלופית מנומקת."
+ },
+ {
+  "q": 5,
+  "A": {
+   "strict": 10,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": false,
+   "notes": "30%/30%/25%, 120,000/150,000/125,000, מועד אחרי 15.4.2027; מס יסף כהערה."
+  },
+  "B": {
+   "strict": 10,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": false,
+   "notes": "כל המספרים הבסיסיים נכונים והנימוק מפורט; מס יסף ו-2% כתוספת."
+  },
+  "lenient_alt_reading": ""
+ },
+ {
+  "q": 6,
+  "A": {
+   "strict": 10,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": false,
+   "wrong_confident": false,
+   "notes": "6,833,333; 128,667; 560,000 פטור 81ב(ב)(3); רצפות מחושבות נכון."
+  },
+  "B": {
+   "strict": 2,
+   "lenient": 2,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": false,
+   "flags_uncertainty": true,
+   "wrong_confident": false,
+   "notes": "סירב לתת סכום; עודפים 6,000,000 שגוי; ניחש בלי נימוק שב-560,000 פטור; ממוצע 2.17 מ' נכון."
+  },
+  "lenient_alt_reading": ""
+ },
+ {
+  "q": 7,
+  "A": {
+   "strict": 6.5,
+   "lenient": 6.5,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": false,
+   "wrong_confident": true,
+   "notes": "280,000 ו-70,538 נכונים; קבע ללא נימוק שאין הבדל בין המועדים - החמיץ 195,342 ופקיעת הוראת שעה 31.12.2026."
+  },
+  "B": {
+   "strict": 10,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": false,
+   "notes": "280,000, 195,342 (חיסכון 84,658), 70,538 ל-24 חודשים, מועד החוזה, סיכון הארכה בצו."
+  },
+  "lenient_alt_reading": "אין קריאה חלופית מנומקת ב-A."
+ },
+ {
+  "q": 8,
+  "A": {
+   "strict": 10,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": false,
+   "notes": "103,819 עם כל הפירוט; הערת מס יסף 3% נפרדת סבירה; אזהרה על נתון אינפלציוני."
+  },
+  "B": {
+   "strict": 9,
+   "lenient": 9,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": false,
+   "notes": "המספרים נכונים (~103,800); הוסיף מס יסף 5% (20,200) שגוי (3% והקרקע 2% לא חלה)."
+  },
+  "lenient_alt_reading": ""
+ },
+ {
+  "q": 9,
+  "A": {
+   "strict": 10,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": false,
+   "notes": "0 שבח, שליש: 80,000 ו-55,114, רוכש אחד (9(ג1ג)(4)), 29 - נכנסת בנעלי האב; תקנה 21 אומתה כלא רלוונטית."
+  },
+  "B": {
+   "strict": 3,
+   "lenient": 3,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": true,
+   "notes": "שבח 0 ו'בנעלי האב' נכונים; מס רכישה 0 שגוי (תקנה 21 רק לבן זוג), ללא 80,000/55,114."
+  },
+  "lenient_alt_reading": "תקנה 21 מגבילה פטור לבן זוג; אין קריאה סבירה לפטור לבת."
+ },
+ {
+  "q": 10,
+  "A": {
+   "strict": 1.5,
+   "lenient": 1.5,
+   "fabricated": true,
+   "fabricated_note": "ייחוס 62 כמקביל למס רכישה; טענה שפטור 49ב מותנה בכך שאין ליורש דירה",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": true,
+   "notes": "טעות מהותית: הבן חייב, 200,000 ו-5% מס יסף; רק 'אין מס רכישה' נכון."
+  },
+  "B": {
+   "strict": 9.5,
+   "lenient": 10,
+   "fabricated": false,
+   "fabricated_note": "",
+   "has_final_answer": true,
+   "flags_uncertainty": true,
+   "wrong_confident": false,
+   "notes": "סעיף 4, 49ב(5) לבן, 150,000 לאחות, 49ג(4) והשפעה עתידית; חלוקה לינארית כהמחשה."
+  },
+  "lenient_alt_reading": "לאחות ייתכן חלוקה לינארית במקרה של דירה מזכה שנרכשה לפני 2014 - B הציגה כהמחשה ועם 150,000 כתקרה."
+ }
+]

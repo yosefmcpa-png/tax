@@ -5,6 +5,17 @@ import { UIMessage, Source, ActionType, CaseWithPreview } from '@/types'
 // Zustand Store — ניהול מצב גלובלי
 // ============================================================
 
+export interface ModalContent {
+  text:       string
+  sources:    Source[]
+  title:      string
+  isLoading?: boolean
+  error?:     boolean
+  actionType?: ActionType
+  // 'document' — הדוח נבע מניתוח מסמך (מאפשר "חלץ נתונים")
+  context?:   'case' | 'document'
+}
+
 interface CaseStore {
   // --- Cases list ---
   cases:     CaseWithPreview[]
@@ -28,8 +39,12 @@ interface CaseStore {
   setLoadingText: (t: string) => void
 
   // --- Modal ---
-  modalContent: { text: string; sources: Source[]; title: string } | null
-  setModalContent: (c: { text: string; sources: Source[]; title: string } | null) => void
+  modalContent: ModalContent | null
+  setModalContent: (c: ModalContent | null) => void
+
+  // --- Simulation (דיון מול פקיד שומה) ---
+  simulationMode:    boolean
+  setSimulationMode: (v: boolean) => void
 
   // --- Source filters ---
   sourceGov:    boolean
@@ -57,7 +72,7 @@ export const useCaseStore = create<CaseStore>((set) => ({
     messages: state.messages.map(m => m.id === id ? { ...m, ...updates } : m),
   })),
   setMessages:   (msgs) => set({ messages: msgs }),
-  clearMessages: ()     => set({ messages: [], activeCaseId: null }),
+  clearMessages: ()     => set({ messages: [], activeCaseId: null, simulationMode: false, modalContent: null }),
 
   isLoading:      false,
   setIsLoading:   (v) => set({ isLoading: v }),
@@ -66,6 +81,9 @@ export const useCaseStore = create<CaseStore>((set) => ({
 
   modalContent:    null,
   setModalContent: (c) => set({ modalContent: c }),
+
+  simulationMode:    false,
+  setSimulationMode: (v) => set({ simulationMode: v }),
 
   sourceGov:    true,
   sourceNews:   true,

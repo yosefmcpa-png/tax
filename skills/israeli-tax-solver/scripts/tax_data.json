@@ -1,0 +1,1307 @@
+{
+  "_meta": {
+    "tax_year": 2026,
+    "verified_as_of": "2026-11-29",
+    "currency": "ILS",
+    "note": "נתונים שנאספו ממקורות משניים (אתרי רו\"ח, כל-זכות, ביזפורטל) ומוצלבים ביניהם. לפני שימוש בחוות דעת יש לאמת מול לוחות העזר של רשות המסים / ביטוח לאומי. ערכים שסומנו verify=true שנויים במחלוקת בין מקורות.",
+    "official_sources": [
+      "https://www.gov.il/he/departments/israel_tax_authority",
+      "https://www.btl.gov.il",
+      "https://www.kolzchut.org.il"
+    ]
+  },
+  "income_tax": {
+    "brackets_annual": [
+      {
+        "up_to": 84120,
+        "rate": 0.1
+      },
+      {
+        "up_to": 120720,
+        "rate": 0.14
+      },
+      {
+        "up_to": 228000,
+        "rate": 0.2
+      },
+      {
+        "up_to": 301200,
+        "rate": 0.31
+      },
+      {
+        "up_to": 560280,
+        "rate": 0.35
+      },
+      {
+        "up_to": null,
+        "rate": 0.47
+      }
+    ],
+    "brackets_note": "מדרגות 20% ו-31% רווחו ב-2026 (חוק ההתייעלות, רטרואקטיבי מ-1.1.2026): 20% עד 19,000 ₪/חודש (במקום 16,150), 31% עד 25,100 ₪/חודש (במקום 22,440).",
+    "credit_point_annual": 2904,
+    "credit_point_monthly": 242,
+    "resident_credit_points": {
+      "man": 2.25,
+      "woman": 2.75
+    },
+    "surtax": {
+      "threshold_annual": 721560,
+      "rate_general": 0.03,
+      "rate_additional_capital": 0.02,
+      "note": "סעיף 121ב: (א) 3% על ההכנסה החייבת הכוללת מעל הסף; (א1) 2% נוספים על חלק ההכנסה החייבת ממקורות הוניים העולה על הסף — רק כשההכנסה ההונית לבדה עולה על 721,560 ₪. אין חריג לקצבה. סכומים אינפלציוניים מוחרגים; שבח דירת מגורים — רק אם שווי המכירה עולה על 5,385,285 ₪ והמכירה אינה פטורה (121ב(ד),(ה))."
+    },
+    "passive_income_rates": {
+      "dividend_regular": 0.25,
+      "dividend_significant_shareholder": 0.3,
+      "dividend_family_company_125b3": 0.25,
+      "dividend_family_company_significant_125b3": 0.3,
+      "capital_gain_real_regular": 0.25,
+      "capital_gain_real_significant_shareholder": 0.3,
+      "interest_unlinked_deposits": 0.15,
+      "interest_regular": 0.25,
+      "rent_residential_10pct_track": 0.1,
+      "capital_gain_unlinked_bond_regular": 0.15,
+      "capital_gain_unlinked_bond_significant_shareholder": 0.2,
+      "capital_gain_leveraged_101a": 0.3,
+      "capital_gain_options_102_capital_track": 0.25,
+      "mutual_fund_exempt_distribution_125b1": 0.25,
+      "inflationary_amount_91c": 0.1,
+      "significant_shareholder_threshold": 0.1,
+      "significant_shareholder_lookback_months": 12,
+      "significant_shareholder_definition": "מחזיק במישרין או בעקיפין, לבד או ביחד עם אחר, ב-10% לפחות מאחד מאמצעי השליטה"
+    },
+    "severance_exemption_per_year": 13750,
+    "severance_note": "סעיף 9(7א)(א): פטור עד משכורת חודש אחת לכל שנת עבודה (לפי המשכורת האחרונה), ובכל מקרה עד 13,750 ₪ לשנה (2024–2027); המנהל רשאי לפטור עודף לפי שיקול דעת. מאומת מנוסח הפקודה.",
+    "pension_exempt_share": {
+      "2025": 0.57,
+      "2026": 0.575,
+      "2027": 0.625,
+      "2028_plus": 0.67,
+      "verify": false,
+      "note": "שיעור קצבה מזכה פטורה — סעיף 9א(ב) ו-9א(ז)(4)-(6): 57% (2025), 57.5% (2026), 62.5% (2027), 67% מ-2028; תקרת קצבה מזכה 9,430 ₪ לשנים 2024–2027 (הגדרה ב-9א(א)). מאומת מנוסח הפקודה (lookup.py ordinance 9א)."
+    },
+    "history": {
+      "_note": "מדרגות שנתיות לשנים קודמות — לשומות/השגות/החזרים לשנים פתוחות. 2025 זהה ל-2024 (הקפאה). 2023 — מאומת מטבלת המדרגות שבסעיף 121, נקודת זיכוי 2,820 (33א), סף מס יסף 698,280 (121ב(א)). 2027 — זהה ל-2026 לפי ההערות בסעיפים 121, 33א, 121ב(א) (סכומים קפואים 2024/2026–2027).",
+      "2025": {
+        "brackets_annual": [
+          {
+            "up_to": 84120,
+            "rate": 0.1
+          },
+          {
+            "up_to": 120720,
+            "rate": 0.14
+          },
+          {
+            "up_to": 193800,
+            "rate": 0.2
+          },
+          {
+            "up_to": 269280,
+            "rate": 0.31
+          },
+          {
+            "up_to": 560280,
+            "rate": 0.35
+          },
+          {
+            "up_to": null,
+            "rate": 0.47
+          }
+        ],
+        "credit_point_annual": 2904,
+        "surtax_threshold": 721560,
+        "vat": 0.18
+      },
+      "2024": {
+        "brackets_annual": [
+          {
+            "up_to": 84120,
+            "rate": 0.1
+          },
+          {
+            "up_to": 120720,
+            "rate": 0.14
+          },
+          {
+            "up_to": 193800,
+            "rate": 0.2
+          },
+          {
+            "up_to": 269280,
+            "rate": 0.31
+          },
+          {
+            "up_to": 560280,
+            "rate": 0.35
+          },
+          {
+            "up_to": null,
+            "rate": 0.47
+          }
+        ],
+        "credit_point_annual": 2904,
+        "surtax_threshold": 721560,
+        "vat": 0.17
+      },
+      "2023": {
+        "brackets_annual": [
+          {
+            "up_to": 81480,
+            "rate": 0.1
+          },
+          {
+            "up_to": 116760,
+            "rate": 0.14
+          },
+          {
+            "up_to": 187440,
+            "rate": 0.2
+          },
+          {
+            "up_to": 260520,
+            "rate": 0.31
+          },
+          {
+            "up_to": 542160,
+            "rate": 0.35
+          },
+          {
+            "up_to": null,
+            "rate": 0.47
+          }
+        ],
+        "credit_point_annual": 2820,
+        "surtax_threshold": 698280,
+        "vat": 0.17,
+        "verify": false,
+        "source": "סעיף 121 (טבלת מדרגות 2023: 81,480/116,760/187,440/260,520/542,160), 33א (נקודת זיכוי 2,820), 121ב(א) (698,280); מע\"מ 17% עד 31.12.2024 — לפי צו (לא בספרייה)"
+      },
+      "2027": {
+        "brackets_annual": [
+          {
+            "up_to": 84120,
+            "rate": 0.1
+          },
+          {
+            "up_to": 120720,
+            "rate": 0.14
+          },
+          {
+            "up_to": 228000,
+            "rate": 0.2
+          },
+          {
+            "up_to": 301200,
+            "rate": 0.31
+          },
+          {
+            "up_to": 560280,
+            "rate": 0.35
+          },
+          {
+            "up_to": null,
+            "rate": 0.47
+          }
+        ],
+        "credit_point_annual": 2904,
+        "surtax_threshold": 721560,
+        "verify": false,
+        "source": "סעיף 121(א),(ב)(1) — \"הסכומים מתואמים לשנים 2026–2027\" (טבלה 2027–2026: 84,120/120,720/228,000/301,200/560,280); 33א — נקודת זיכוי 2,904 \"בשנים 2024–2027\"; 121ב(א) — 721,560 \"בשנים 2024–2027\""
+      }
+    },
+    "severance_exemption_by_year": {
+      "2023": 13310,
+      "2024": 13750,
+      "2025": 13750,
+      "2026": 13750,
+      "2027": 13750,
+      "source": "סעיף 9(7א)(א)(2): \"3,900 ש״ח ((נקוב לשנת 1990; בשנת 2023, 13,310 ש״ח; בשנים 2024–2027, 13,750 ש״ח))\""
+    },
+    "death_grant_exemption_by_year": {
+      "2023": 26620,
+      "2024": 27520,
+      "2025": 27520,
+      "2026": 27520,
+      "2027": 27520,
+      "source": "סעיף 9(7א)(ב)(2): \"7,800 ש״ח ((נקוב לשנת 1990; בשנת 2023, 26,620 ש״ח; בשנים 2024–2027, 27,520 ש״ח)) לכל שנת עבודה וחלק יחסי מסכום זה בשל עבודה בחלק משנה\"; (ב)(1): \"עד סכום השווה למשכורת של שני חדשי עבודה לכל שנת עבודה, לפי המשכורת האחרונה\""
+    },
+    "credit_points": {
+      "resident": 2.0,
+      "resident_source": "סעיף 34: \"בחישוב המס של יחיד שהיה תושב ישראל בשנת המס יובאו בחשבון שתי נקודות זיכוי\"",
+      "travel": 0.25,
+      "travel_source": "סעיף 36: \"יחיד תושב ישראל תובא בחשבון 1⁄4 נקודת זיכוי כזיכוי נסיעה\"",
+      "woman": 0.5,
+      "woman_source": "סעיף 36א: \"בחישוב המס של אשה תובא בחשבון 1⁄2 נקודת זיכוי\"",
+      "spouse_support_37": 1.0,
+      "spouse_support_37_separate": 0.5,
+      "spouse_support_source": "סעיף 37: נקודת זיכוי אחת ליחיד מוטב (הוא/בן זוגו בגיל פרישה, עיוור או נכה 9(5)) שכלכלת בן זוגו עליו; בחישוב נפרד — \"1⁄2 נקודת זיכוי בלבד\" (66(ג)(2))",
+      "child_age_keys_note": "המפתח = גיל הילד בשנת המס (שנת המס פחות שנת הלידה); 0 = 'שנת לידה', 18 = 'שנת בגרות' (40(ב)(3))",
+      "child_mother_66c4": {
+        "0": 2.5,
+        "1": 4.5,
+        "2": 4.5,
+        "3": 3.5,
+        "4": 2.5,
+        "5": 2.5,
+        "6-17": 2.0,
+        "18": 0.5
+      },
+      "child_mother_source": "סעיף 66(ג)(4)(א): \"21⁄2 נקודות זיכוי ... בשנת לידתו, ו־1⁄2 נקודת זיכוי ... בשנת בגרותו, 41⁄2 ... החל בשנת המס שלאחר שנת לידתו ועד לשנת המס שבה מלאו לו שנתיים, 31⁄2 ... בשנת המס שבה מלאו לו שלוש שנים, 21⁄2 ... בשנות המס שבהן מלאו לו ארבע שנים וחמש שנים, ושתי נקודות זיכוי ... החל בשנת המס שבה מלאו לו שש שנים ועד לשנת המס שקדמה לשנת בגרותו\" — כנגד המס על הכנסתה מיגיעה אישית",
+      "child_father_66c5": {
+        "0": 2.5,
+        "1": 4.5,
+        "2": 4.5,
+        "3": 3.5,
+        "4": 2.5,
+        "5": 2.5,
+        "6-17": 1.0,
+        "18": 0.0
+      },
+      "child_father_source": "סעיף 66(ג)(5)(א)–(ג): 21⁄2 בשנת הלידה; 41⁄2 מהשנה שלאחר הלידה עד השנה שבה מלאו שנתיים; 31⁄2 בשנה שבה מלאו 3; 21⁄2 בשנים שבהן מלאו 4 ו-5; \"נקודת זיכוי אחת ... החל בשנת המס שבה מלאו לו שש שנים ועד לשנת המס שקדמה לשנת בגרותו\" — כנגד המס על הכנסתו מיגיעה אישית. אותו לוח להורה שאינו משמורן במשפחה חד-הורית — 40(ב)(1א)",
+      "child_single_parent_40b1": {
+        "0": 2.5,
+        "1": 4.5,
+        "2": 4.5,
+        "3": 3.5,
+        "4": 2.5,
+        "5": 2.5,
+        "6-17": 2.0,
+        "18": 0.5
+      },
+      "child_single_parent_source": "סעיף 40(ב)(1): הורה במשפחה חד-הורית, ילדים שטרם מלאו להם 19 ושכלכלתם עליו, הנמצאים אצלו, ואינו זכאי לנקודה לפי 37 — אותו לוח כ-66(ג)(4)(א)",
+      "single_parent_one_parent_child_40b1b": 1.0,
+      "single_parent_one_parent_child_source": "סעיף 40(ב)(1ב): \"במשפחה חד־הורית שבה ילד להורה אחד ... תובא בחשבון ... נקודת זיכוי אחת נוספת\" ('ילד להורה אחד' — הורה נפטר או לא רשום, 40(ב)(3))",
+      "separated_parents_40b2": 1.0,
+      "separated_parents_source": "סעיף 40(ב)(2): \"הורים החיים בנפרד יקבל ההורה הזכאי לנקודת זיכוי לפי פסקה (1), נקודת זיכוי אחת נוספת ואם כלכלת ילדיהם מחולקת ביניהם, יקבל ההורה שאינו זכאי ... נקודת זיכוי אחת או חלק ממנה לפי חלקו בהוצאות הכלכלה\"",
+      "remarried_alimony_40a": 1.0,
+      "remarried_alimony_source": "סעיף 40א: גרוש שהוא או בן זוגו משלם מזונות לבן זוגו לשעבר, ונשוי לבן זוג אחר — נקודת זיכוי אחת",
+      "teen_40b": 1.0,
+      "teen_source": "סעיף 40ב: \"יחיד שמלאו לו או לבן־זוגו 16 שנים אך לא 18 שנים תובא בחשבון נקודת זיכוי\"",
+      "degree_first_40c": 1.0,
+      "degree_first_max_years": 3,
+      "degree_second_40c": 0.5,
+      "degree_second_max_years": 2,
+      "degree_source": "סעיף 40ג(א)–(ג): נקודה אחת לתואר ראשון, מחצית לתואר שני, \"במספר שנות מס שהן כמספר שנות לימודיו ... בלא יותר משלוש שנות מס ... תואר ראשון ובלא יותר משתי שנות מס ... תואר שני\", החל בשנת המס שלאחר סיום הלימודים; מי שסיים 2014–2022 — שנת מס אחת (השנה שלאחר הסיום או זו שאחריה, לבחירתו)",
+      "vocational_40d": 1.0,
+      "vocational_max_years": 3,
+      "vocational_source": "סעיף 40ד(א)–(ג): נקודת זיכוי לסיום לימודי מקצוע (1,700 שעות לפחות), במספר שנות מס כמספר שנות הלימוד ולא יותר משלוש, החל בשנה שלאחר הסיום (סיום 2018–2022 — שנה אחת); 40ה — בחירה בין 40ג ל-40ד",
+      "disabled_child_45": 2.0,
+      "disabled_child_source": "סעיף 45(א): \"שתי נקודות זיכוי בשל כל ילד\" משותק, עיוור או עם מוגבלות שכלית–התפתחותית; 45(ג) — רק אם לא נתקבל זיכוי לפי 44 בעד אותו ילד; תנאים בתקנות (45(ד))",
+      "soldier_39a_full_per_month": 0.16666666666666666,
+      "soldier_39a_partial_per_month": 0.08333333333333333,
+      "soldier_39a_months": 36,
+      "soldier_39a_full_service_months_man": 23,
+      "soldier_39a_full_service_months_woman": 22,
+      "soldier_source": "סעיף 39א: \"לכל חודש משלושים וששה החודשים הראשונים שלאחר החודש שבו סיים את שירותו הסדיר\": 1⁄6 נקודה אם שירת 23 חודשים מלאים לפחות (גבר) / 22 (אישה), אחרת 1⁄12 — כנגד המס על הכנסתו מיגיעה אישית",
+      "oleh_schedule_from_2022": [
+        [
+          12,
+          0.08333333333333333
+        ],
+        [
+          18,
+          0.25
+        ],
+        [
+          12,
+          0.16666666666666666
+        ],
+        [
+          12,
+          0.08333333333333333
+        ]
+      ],
+      "oleh_schedule_before_2022": [
+        [
+          18,
+          0.25
+        ],
+        [
+          12,
+          0.16666666666666666
+        ],
+        [
+          12,
+          0.08333333333333333
+        ]
+      ],
+      "oleh_source": "סעיף 35(א),(ג): עולה מ-2022 — 1⁄12 לחודש ב-12 החודשים הראשונים, 1⁄4 ב-18 שאחריהם, 1⁄6 ב-12 שאחריהם, 1⁄12 ב-12 שאחריהם (54 חודשים); עלה לפני 2022 — 1⁄4 × 18, 1⁄6 × 12, 1⁄12 × 12 (42 חודשים); לפי החודשים שישב בישראל באותה שנה",
+      "returning_resident_window": [
+        "2010-05-16",
+        "2012-09-30"
+      ],
+      "returning_resident_source": "סעיף 35(ד) הגדרת \"תושב חוזר\": \"יחיד ששב והיה לתושב ישראל בתקופה שמיום ... (16 במאי 2010) עד יום ... (30 בספטמבר 2012), לאחר שהיה תושב חוץ במשך שש שנים רצופות\"",
+      "reservist_39b_permanent": {
+        "min_days": 20,
+        "base": 0.75,
+        "step_days": 5,
+        "step": 0.25,
+        "max": 4.0
+      },
+      "reservist_39b_temp_2026_2027": {
+        "30-39": 0.5,
+        "40-49": 0.75,
+        "50+": 1.0,
+        "step_days": 5,
+        "step": 0.25,
+        "max": 4.0
+      },
+      "reservist_source": "סעיף 39ב(א) (תיקון 283, ס\"ח 3461): קבוע — 3⁄4 נקודה ל-20 ימי מילואים כלוחם ומעלה בשנה הקודמת + 1⁄4 לכל 5 ימים נוספים, עד 4; הוראת שעה בשנים 2026–2027 — 1⁄2 ל-30–39 ימים, 3⁄4 ל-40–49, 1 ל-50+, ועוד 1⁄4 לכל 5 ימים מעבר ל-50, עד 4",
+      "verify": false
+    },
+    "donations": {
+      "credit_rate_individual": 0.35,
+      "min_annual_by_year": {
+        "2023": 200,
+        "2024": 207,
+        "2025": 207,
+        "2026": 207,
+        "2027": 207
+      },
+      "cap_pct_of_taxable": 0.3,
+      "cap_amount_by_year": {
+        "2023": 10019808,
+        "2024": 10354816,
+        "2025": 10354816,
+        "2026": 10354816,
+        "2027": 10354816
+      },
+      "carryforward_years": 3,
+      "combined_rnd_cap_pct_46a": 0.5,
+      "source": "סעיף 46(א): \"סכום העולה על 180 שקלים חדשים ((... בשנת 2023, 200 ש״ח; בשנים 2024–2027, 207 ש״ח))\" ... \"35% מסכום התרומה – אם הוא יחיד, ובשיעור הקבוע בסעיף 126(א) ... – אם הוא חבר־בני־אדם\" ... \"העולה על 30% מההכנסה החייבת ... או על 9,000,000 ((... בשנים 2024–2027, 10,354,816 ש״ח)), לפי הנמוך\"; עודף מעל התקרה — \"בשלוש שנות המס הבאות\". סעיף 46א: תרומות + ניכוי מו\"פ 20א — עד 50% מההכנסה החייבת"
+    }
+  },
+  "corporate": {
+    "corporate_tax_rate": 0.23,
+    "preferred_enterprise_rate": 0.16,
+    "preferred_enterprise_dev_zone_a": 0.075,
+    "preferred_tech_enterprise_rate": 0.12,
+    "special_preferred_tech_rate": 0.06,
+    "preferred_tech_enterprise_dev_zone_a": 0.075,
+    "special_preferred_enterprise_dev_zone_a": 0.05,
+    "special_preferred_enterprise_rate": 0.08,
+    "special_preferred_min_preferred_income": 1000000000,
+    "special_preferred_min_company_revenue": 10000000000,
+    "preferred_dividend_rate_51yh": 0.2,
+    "tech_dividend_rate_51kv": 0.2,
+    "tech_dividend_foreign_corp_rate_51kv": 0.04,
+    "tech_dividend_foreign_corp_min_holding_51kv": 0.9,
+    "pillar_two_qdmtt": 0.15,
+    "combined_23_30": 0.461,
+    "combined_23_30_with_surtax_5": 0.4995,
+    "retained_profits_tax": {
+      "rate": 0.02,
+      "base_threshold": 750000,
+      "exempt_accumulated_lookback_years": 7,
+      "held_entity_min_pct": 0.1,
+      "verify": false,
+      "source": "סעיפים 81א–81ו לפקודה (תשפ\"ה־3) — נוסח משולב בוויקיטקסט",
+      "note": "2% לשנה על רווחים עודפים (רווחים נצברים חייבים בתום השנה הקודמת פחות הגבוה מ: 750K / הוצאות / עלות נכסים נטו), אחרי ניכוי דיבידנד; פטורים: הפסד >10%, דיבידנד ששולם עליו מס >50% מהרווחים העודפים או ≥6% מהרווחים הנצברים (שניהם בתום שנת המס הקודמת — 81ב(ב)(2)–(3))."
+    },
+    "controlling_shareholders": {
+      "_note": "D08-F04: ספי בעלי שליטה/חברת מעטים — כל ערך מקושר לסעיף ב-param_check.py. הגדרות 'בעל שליטה' שונות בכל סעיף (3(ט) 5%; 3(ט1)/88 10%; 62א — 75ב(א)(3) 10%, מחזיק מהותי 30%; 81ג(א)(1) — 85א).",
+      "loan_3t_controlling_pct": 0.05,
+      "withdrawal_3t1_cumulative_threshold": 100000,
+      "interest_3i_by_year": {
+        "2023": 0.029,
+        "2024": 0.0518,
+        "2025": 0.0502,
+        "2026": 0.049,
+        "source": "תקנה 2(א) לתקנות מס הכנסה (קביעת שיעור ריבית לענין סעיף 3(י)) (הערת עורך). 2027 — לא בנוסח; מתעדכן לפי תקנה 5א. 3(י) אינו חל על הלוואה שסעיף 3(ט) חל עליה."
+      },
+      "deemed_dividend_77": {
+        "min_distribution_pct": 0.5,
+        "years": 5,
+        "accumulated_floor": 10000000,
+        "post_instruction_floor": 6000000,
+        "max_deemed_pct": 0.5
+      },
+      "retained_profits_exemptions_81b": {
+        "loss_pct_of_accumulated": 0.1,
+        "dividend_pct_of_excess": 0.5,
+        "dividend_pct_of_accumulated": 0.06
+      },
+      "personal_exertion_62a": {
+        "officer_exception_holding_pct": 0.25,
+        "employee_test_income_pct": 0.7,
+        "employee_test_min_employees": 4,
+        "material_holder_pct": 0.3,
+        "high_labor_turnover_cap_per_controller": 30000000,
+        "profitability_threshold": 0.25,
+        "high_labor_deduction_share": 0.25,
+        "deemed_share_a2_a3": 0.55,
+        "accumulated_profits_ceiling": 750000
+      }
+    }
+  },
+  "national_insurance": {
+    "non_worker": {
+      "_source": "לוח י' לחוק הביטוח הלאומי (נוסח הוראת שעה 2025–2026), טור ב' — 'למבוטח שאינו עובד ואינו עובד עצמאי'; סך הכל 7.00 על החלק העליון ו-6.92 על החלק שאינו עולה על מדרגת הגבייה המופחתת (שורות הענפים מסתכמות לסך הכל); לוח י\"א פרט 4 (הכנסה מזערית 15% מהשכר הממוצע); 348(א1) (25% מהשכר הממוצע); 14(ג)(2), 14(ה)(2) ו-(א) לחוק ביטוח בריאות (סכומים 2026 — הערות עורך בנוסח המשולב, לאמת)",
+      "reduced_ni": 0.0692,
+      "full_ni": 0.07,
+      "health_rate": 0.0517,
+      "min_income_pct_of_average_wage": 0.15,
+      "cliff_pct_of_average_wage": 0.25,
+      "health_minimum_monthly": 123,
+      "old_age_health_single_monthly": 237,
+      "old_age_health_with_spouse_monthly": 340,
+      "branches": {
+        "335(ט) אימהות — מבוטח שאינו עובד (שורה 2)": {"reduced": 0.0016, "full": 0.0016},
+        "335(ב) ילדים (שורה 3)": {"reduced": 0.0165, "full": 0.0167},
+        "335(ד) נפגעי תאונות (שורה 5)": {"reduced": 0.0006, "full": 0.0007},
+        "335(ז) נכות (שורה 8)": {"reduced": 0.0131, "full": 0.0131},
+        "335(ח) סיעוד (שורה 9)": {"reduced": 0.0014, "full": 0.0014},
+        "335(ט) אזרחים ותיקים ושאירים (שורה 10)": {"reduced": 0.0360, "full": 0.0365}
+      },
+      "branches_exempt_351_b": ["335(ט) אימהות — מבוטח שאינו עובד (שורה 2)", "335(ב) ילדים (שורה 3)", "335(ז) נכות (שורה 8)", "335(ח) סיעוד (שורה 9)", "335(ט) אזרחים ותיקים ושאירים (שורה 10)"],
+      "branches_note": "שיוך שורות הלוח לסעיפי משנה של 335 הוא פרשנות (הלוח אינו מציין סעיף) — לאמת; שורה 4 (נפגעי עבודה), 6 (אבטלה) ו-7 (חדלות פירעון) ריקות לשאינו עובד."
+    },
+    "reduced_threshold_monthly": 7703,
+    "max_insurable_monthly": 51910,
+    "employee": {
+      "reduced": {
+        "ni": 0.0104,
+        "health": 0.0323
+      },
+      "full": {
+        "ni": 0.07,
+        "health": 0.0517
+      }
+    },
+    "employer": {
+      "reduced": 0.0451,
+      "full": 0.076
+    },
+    "self_employed": {
+      "reduced": {
+        "ni": 0.0447,
+        "health": 0.0323
+      },
+      "full": {
+        "ni": 0.1283,
+        "health": 0.0517
+      }
+    },
+    "self_employed_deduction_note": "52% מדמי הביטוח הלאומי (לא דמי בריאות) של עצמאי מותרים בניכוי (סעיף 47א).",
+    "combined_cap_note": "התקרה חלה על סך ההכנסות (שכר + עסק). מקור אחד (israeltax.org) מציג 7,522/49,030 — נתוני שנה קודמת.",
+    "controlling_shareholder": {
+      "employee": {
+        "reduced": {
+          "ni": 0.0102,
+          "health": 0.0323
+        },
+        "full": {
+          "ni": 0.0679,
+          "health": 0.0517
+        }
+      },
+      "employer": {
+        "reduced": 0.0446,
+        "full": 0.0738
+      },
+      "source": "המוסד לביטוח לאומי — עובדים שכירים: שיעורי דמי ביטוח, טור 2 (בעל שליטה בחברת מעטים, 10%+): עובד 4.25%/11.96% (כולל בריאות 3.23%/5.17%), מעסיק 4.46%/7.38%. נשלף מהאתר הרשמי 2026-11-30 (sources/official_tables/btl_employees.json)."
+    },
+    "official_source": "btl.gov.il — לוח 'עובדים שכירים: שיעורי דמי ביטוח' (נבדק אוטומטית ב-param_check.py מול sources/official_tables/btl_employees.json)",
+    "rates_basis": "לוח י' לחוק הביטוח הלאומי — נוסח 'הוראת שעה לשנים 2025–2026' (שיעורי 2026 שלמעלה).",
+    "history": {
+      "2027": {
+        "basis": "לוח י' — 'הנוסח הקבוע' (חל אחרי הוראת השעה 2025–2026), כולל הוראת השעה לנפגעי עבודה 2024–2027. ⚠️ לפי הנוסח הנוכחי; הוראות שעה מוארכות לעיתים — לבדוק לפני 1.1.2027.",
+        "employee": {
+          "reduced": {
+            "ni": 0.004
+          },
+          "full": {
+            "ni": 0.07
+          }
+        },
+        "employer": {
+          "reduced": 0.0355,
+          "full": 0.076
+        },
+        "self_employed": {
+          "reduced": {
+            "ni": 0.0287
+          },
+          "full": {
+            "ni": 0.1283
+          }
+        },
+        "non_worker": {
+          "reduced": 0.0461,
+          "full": 0.07
+        },
+        "note": "סה\"כ עובד (מופחת) 3.85% + 0.10% נפגעי עבודה בהוראת שעה עד 2027 = 3.95%, מתוכם ניכוי עובד 0.40% → מעסיק 3.55%; מלא 14.60% − 7.00% = 7.60%. בריאות — חוק ביטוח בריאות 14, ללא שינוי בלוח זה."
+      }
+    }
+  },
+  "eilat_law": {
+    "credit_rate": 0.1,
+    "credit_ceiling_by_year": {
+      "2023": 259800,
+      "2024": 268560,
+      "2025": 268560,
+      "2026": 268560,
+      "2027": 268560
+    },
+    "source": "חוק אזור סחר חפשי באילת, סעיף 11(א): \"227,640 שקלים חדשים ((נכון לשנת 2011; בשנת 2022, 246,840 ש״ח; בשנת 2023, 259,800 ש״ח; בשנים 2024-2027, 268,560 ש״ח))\" — זיכוי 10% מהכנסה מיגיעה אישית באזור אילת/חבל אילות; סכומים מתואמים לפי הערת עורך"
+  },
+  "vat": {
+    "rate": 0.18,
+    "rate_effective_from": "2025-01-01",
+    "exempt_dealer_ceiling_annual": 122833,
+    "invoice_allocation_threshold": {
+      "2024": 25000,
+      "2025": 20000,
+      "2026_jan_may": 10000,
+      "from_2026_06": 5000,
+      "verify": false,
+      "note": "סעיף 38(א1) לחוק מע\"מ: 5,000 ₪ (בלא המס), ומינואר 2026 עד מאי 2026 — 10,000 ₪ (מאומת מהנוסח). 25,000 (2024) ו-20,000 (2025) — הוראות מעבר שאינן בנוסח המשולב; מקורות משניים עקביים (🟡). המפתחות 2026_h1/2026_h2 הוחלפו — התקופה היא ינואר–מאי, לא מחצית."
+    },
+    "bimonthly_reporting_turnover_ceiling": 1775000,
+    "bimonthly_reporting_source": "סעיף 67(א2)(1): \"1,500,000 שקלים חדשים ((מתואם ליולי 2015; החל מספטמבר 2025, 1,775,000 ש״ח))\" — סכום מתואם לפי הערת עורך בנוסח",
+    "nonprofit_wage_exemption_ceiling_2026": 212218,
+    "nonprofit_wage_exemption_source": "סעיף 35(א): \"160,000 שקלים חדשים ((מתואם לשנת 2009; בשנת 2024, 200,457 ש״ח; בשנת 2025, 207,323 ש״ח; בשנת 2026, 212,218 ש״ח))\" — פטור מלכ\"ר ממס שכר; סכומים מתואמים לפי הערת עורך",
+    "purchase_documentation_47a_from_2026_07": {
+      "lower": 362,
+      "upper": 29112,
+      "source": "סעיף 47א(א),(ב): \"249 שקלים חדשים ((מתואם ליולי 2013; החל מיולי 2026, 362 ש״ח))\"; \"20,000 שקלים חדשים ((מתואם ליולי 2013; החל מיולי 2026, 29,112 ש״ח))\" — סכומים מתואמים לפי הערת עורך"
+    },
+    "refund_report_surplus_threshold_reg23c_from_2026_07": 21718
+  },
+  "real_estate": {
+    "purchase_tax_single_apartment": [
+      {
+        "up_to": 1978745,
+        "rate": 0.0
+      },
+      {
+        "up_to": 2347040,
+        "rate": 0.035
+      },
+      {
+        "up_to": 6055070,
+        "rate": 0.05
+      },
+      {
+        "up_to": 20183565,
+        "rate": 0.08
+      },
+      {
+        "up_to": null,
+        "rate": 0.1
+      }
+    ],
+    "purchase_tax_additional_apartment": [
+      {
+        "up_to": 6055070,
+        "rate": 0.08
+      },
+      {
+        "up_to": null,
+        "rate": 0.1
+      }
+    ],
+    "purchase_tax_note": "דירה יחידה (זכאות לפי 9(ג1ג)(2)) — מדרגות 9(ג1ג)(3)(א)–(ה), קפואות 2025–2027 (9(ג2)). דירה נוספת — הוראת שעה 9(ג1ו): 8% עד 6,055,070 ו-10% מעל, לרכישות עד 31.12.2026 (ק\"ת תשפ\"ה 626; השר רשאי להאריך בשנתיים — לבדוק צו הארכה). ללא הארכה — מ-1.1.2027 הסקאלה הקבועה 9(ג1ג)(1): 5%/6%/7%/8%/10%. משפר דיור 9(ג1ג)(2)(ב): מכירת הדירה הקודמת תוך 24 חודשים (מקבלן — 12 חודשים ממסירה). דירה בחו\"ל אינה נספרת ('בישראל ובאזור' — 9(ג1ג)(4)(א)).",
+    "purchase_tax_non_residential": 0.06,
+    "purchase_tax_oleh_business": {
+      "rate_up_to_threshold": 0.005,
+      "rate_above_threshold": 0.05,
+      "threshold_by_year": {"2022": 1902945, "2023": 1928220, "2024": 1988090, "2025": 1988090, "2026": 1988090, "2027": 1988090},
+      "source": "תקנה 12(ב) לתקנות מס רכישה (בית עסק/משק חקלאי לעולה, רכישה בתוך שנה לפני העלייה עד 7 שנים אחריה, פעם אחת — 12(ד)): \"900,000 ((מתואם ליום 16.10.1996; בשנת 2022, 1,902,945 ש״ח; בשנת 2023, 1,928,220 ש״ח; בשנים 2024 עד 2027, 1,988,090 ש״ח))\" — 0.5% עד הסכום ו-5% מעליו. דירת מגורים לעולה — תקנה 12א (לא בבלוק זה)"
+    },
+    "shevach_single_apartment_exemption_ceiling": 5008000,
+    "shevach_ceiling_note": "תקרת הפטור לדירה יחידה (49א(א1)) — 5,008,000 ₪ (מתואם ל-2025); לפי נוסח 49א(א1) אינה מתואמת בשנות המס 2025 עד 2027, והתיאום מתחדש בתחילת 2028 לעומת המדד שפורסם לאחרונה לפני 1.1.2027. מעל התקרה — פטור יחסי.",
+    "shevach_rates_individual": {
+      "until_2001_11_07": "השיעור הגבוה ביותר הקבוע בסעיף 121 לפקודה (47% לפי 121(א)(3)) — לא שיעור שולי; 48א(ב1)(1)(א)",
+      "2001_11_07_to_2011_12_31": 0.2,
+      "from_2012_01_01": 0.25,
+      "significant_shareholder_in_association_from_2012": 0.3,
+      "company": "שיעור מס החברות לפי סעיף 126(א) לפקודה — 48א(א)",
+      "source": "48א(ב)(1): 'בשיעור של עד 25%'; 48א(ב)(1א): 'עד 30%' בפעולה באיגוד מקרקעין לבעל מניות מהותי; 48א(ב1)(1)(ב): 'בשיעור כאמור בסעיף 121 לפקודה עד 20%' — השיעורים הם תקרה ('עד'), בכפוף להתרת המנהל לפי 48א(ב)(2)"
+    },
+    "linear_exempt_cutoff": "2014-01-01",
+    "linear_exempt_note": "סעיף 48א(ב2): בדירת מגורים מזכה שאינה פטורה — השבח המיוחס לתקופה עד 1.1.2014 פטור (בכפוף לתנאי הפטור שבפרק חמישי 1: 49א(א) הגשת בקשה בהצהרה לפי 73; 49ב(2) דירה יחידה בישראל ובאזור, בעלות 18 חודשים לפחות, ולא מכר דירה אחרת בפטור לפי 49ב(2) ב-18 החודשים שקדמו), יתרת השבח עד 25% (48א(ב)(1)). אינו חל כשהמקרקעין שעליהם נבנתה הדירה היו ללא דירת מגורים במועד הרכישה וב-1.6.2023 והבנייה הושלמה אחרי 31.12.2030 (48א(ב4)). לאמת תנאים.",
+    "betterment_levy_rate": 0.5,
+    "gift_purchase_tax": "מכירה ללא תמורה (מתנה) מיחיד לקרובו: שליש ממס הרכישה הרגיל (תקנה 20) — \"קרוב\" לפי תקנה 1: בן זוג (לרבות מי שהיה בן זוג בששת החודשים שקדמו למכירה), הורה, צאצא, בן זוגו של צאצא, אח ואחות (הורי הורה אינם ברשימה); דירת מגורים ללא תמורה לבן זוג המתגורר עמו בדירה: פטור (תקנה 21) (סעיף 10 לחוק בוטל — המקור: תקנה 20 לתקנות מס רכישה: מכירה ללא תמורה מיחיד לקרובו — שליש ממס הרכישה הרגיל; תקנה 21: פטור למכירת דירת מגורים ללא תמורה לבן זוג המתגורר עמו בדירה; ביתר ההעברות בין בני זוג — שליש; 'קרוב' לפי תקנה 1).",
+    "rent_residential_exemption_ceiling_monthly": {
+      "value": 5654,
+      "verify": false,
+      "source": "סעיף 2(א) לחוק פטור שכירות — 5,654 ₪ לשנים 2024–2027",
+      "note": "כולל הכנסת בן זוג וילדים עד 18. מעל התקרה: פטור עד 'התקרה המתואמת' = תקרה − העודף (סעיף 2(ב),(ג)); מעל כפל התקרה — אין פטור."
+    },
+    "exemptions_49": {
+      "_note": "פרמטרים נקובים של פטורי פרק חמישי 1 (49א–49ו). הסכומים הנקובים הם כהערת התיאום בנוסח ('מתואם לשנת 2025'); 49ה(א2), 49ז(א)(5), 49א(א1) — אין תיאום בשנות המס 2025–2027; ערכי 2023–2024 אינם מופיעים בנוסח המשולב (הערת התיאום מחליפה את הקודמת) — לא להזין שנים קודמות בלי לוח רשמי.",
+      "one_time_49e_joint_value_ceiling": 2252000,
+      "one_time_49e_partial_joint_value_ceiling": 3746000,
+      "one_time_49e_months_to_sell_additional": 12,
+      "one_time_49e_replacement_share_min": 0.75,
+      "building_rights_49z_value_ceiling": 2428100,
+      "building_rights_49z_min_total_exemption_pre_1997": 607000,
+      "single_apartment_49b2_ownership_months": 18,
+      "single_apartment_49b2_cooling_months": 18,
+      "gift_49v_years_not_resident": 4,
+      "gift_49v_years_resident": 3,
+      "gift_49v_min_share_of_price": 0.5
+    },
+    "purchase_tax_additional_apartment_temp_until": "2026-12-31",
+    "purchase_tax_additional_apartment_permanent": [
+      {
+        "up_to": 1465800,
+        "rate": 0.05
+      },
+      {
+        "up_to": 4397380,
+        "rate": 0.06
+      },
+      {
+        "up_to": 6055070,
+        "rate": 0.07
+      },
+      {
+        "up_to": 20183565,
+        "rate": 0.08
+      },
+      {
+        "up_to": null,
+        "rate": 0.1
+      }
+    ],
+    "purchase_tax_single_apartment_history": {
+      "_note": "טבלת הסכומים שבסעיף 9(ג1ג)(3) לחוק מיסוי מקרקעין — \"לכל שנת מס החל מ־16 בינואר בה וכלה ב־15 בינואר בשנה העוקבת\": מתואם ל-2022 / 2023 / 2024; נקוב ל-2025–2027 (קפוא לפי 9(ג2)). השיעורים 0%/3.5%/5%/8%/10% לפי 9(ג1ג)(3)(א)–(ה).",
+      "2022": [
+        {
+          "up_to": 1805545,
+          "rate": 0.0
+        },
+        {
+          "up_to": 2141605,
+          "rate": 0.035
+        },
+        {
+          "up_to": 5525070,
+          "rate": 0.05
+        },
+        {
+          "up_to": 18416900,
+          "rate": 0.08
+        },
+        {
+          "up_to": null,
+          "rate": 0.1
+        }
+      ],
+      "2023": [
+        {
+          "up_to": 1919155,
+          "rate": 0.0
+        },
+        {
+          "up_to": 2276360,
+          "rate": 0.035
+        },
+        {
+          "up_to": 5872725,
+          "rate": 0.05
+        },
+        {
+          "up_to": 19575755,
+          "rate": 0.08
+        },
+        {
+          "up_to": null,
+          "rate": 0.1
+        }
+      ],
+      "2024": [
+        {
+          "up_to": 1978745,
+          "rate": 0.0
+        },
+        {
+          "up_to": 2347040,
+          "rate": 0.035
+        },
+        {
+          "up_to": 6055070,
+          "rate": 0.05
+        },
+        {
+          "up_to": 20183565,
+          "rate": 0.08
+        },
+        {
+          "up_to": null,
+          "rate": 0.1
+        }
+      ]
+    },
+    "purchase_tax_frozen_years": {
+      "from": 2025,
+      "to": 2027,
+      "source": "9(ג2): הסכומים יתואמו בכל שנת מס \"למעט בשנות המס 2025 עד 2027\" — תקופת הסכומים הנוכחיים: 16.1.2025–15.1.2028"
+    },
+    "purchase_tax_additional_temp_from": "2021-11-28",
+    "rent_residential_exemption_ceiling_by_year": {
+      "2022": 5196,
+      "2023": 5470,
+      "2024": 5654,
+      "2025": 5654,
+      "2026": 5654,
+      "2027": 5654,
+      "source": "סעיף 2(א) לחוק מס הכנסה (פטור ממס על הכנסה מהשכרת דירת מגורים): \"4,200 ((מתואם לשנת 2007; בשנת 2022, 5,196 ש״ח; בשנת 2023, 5,470 ש״ח; בשנים 2024–2027, 5,654 ש״ח))\""
+    }
+  },
+  "savings": {
+    "study_fund_self_employed_deductible_rate": 0.045,
+    "study_fund_self_employed_deductible_cap": 13203,
+    "study_fund_self_employed_income_cap": 293397,
+    "study_fund_self_employed_cg_exempt_deposit_cap": 20566,
+    "study_fund_employee_salary_cap_monthly": 15712,
+    "study_fund_self_employed_income_cap_by_year": {"2023": 283905, "2024": 293397, "2025": 293397, "2026": 293397, "2027": 293397},
+    "study_fund_self_employed_cg_exempt_deposit_cap_by_year": {"2023": 19920, "2024": 20520, "2025": 20566, "2026": 20566},
+    "study_fund_by_year_source": "17(5א) ו-3(ה2): \"בשנת 2023, 283,905 ש״ח; בשנים 2024–2027, 293,397 ש״ח\"; 9(16ב)(א) ההפקדה המוטבת: \"בשנת 2023, 19,920 ש״ח; בשנת 2024, 20,520 ש״ח בשנים 2025 ו־2026, 20,566 ש״ח\" — 2027 אינה בנוסח (לא להניח 20,566) (D05-F04)"
+  },
+  "capital_markets": {
+    "_note": "D06-F04: ערכי שוק ההון שמוטמעים ב-calc.py או נדרשים לבדיקת מקור. שיעורי ניכוי במקור — תקנות ניכוי מתמורה/ממכירת ני\"ע (2,3א) ותקנות ניכוי מריבית ומדיבידנד (2,4); סכומי 125ד/125ה — הערות התיאום בנוסח (בשנת 2023 / בשנים 2024–2027).",
+    "securities_withholding": {
+      "sale_real_gain_individual": 0.25,
+      "sale_unlinked_individual": 0.15,
+      "mutual_fund_exempt_unit_individual": 0.25,
+      "dividend_individual_regular": 0.25,
+      "dividend_individual_significant_shareholder": 0.3,
+      "bank_interest_individual": 0.25,
+      "bank_interest_unlinked_individual": 0.15
+    },
+    "interest_relief_by_year": {
+      "ceiling_125d": {"2023": 67560, "2024": 69840, "2025": 69840, "2026": 69840, "2027": 69840},
+      "deduction_125d_b": {"2023": 10560, "2024": 10920, "2025": 10920, "2026": 10920, "2027": 10920},
+      "deduction_125d_c1": {"2023": 14520, "2024": 15000, "2025": 15000, "2026": 15000, "2027": 15000},
+      "deduction_125d_c2": {"2023": 17760, "2024": 18360, "2025": 18360, "2026": 18360, "2027": 18360},
+      "max_exempt_125e": {"2023": 38304, "2024": 39605, "2025": 39605, "2026": 39605, "2027": 39605}
+    },
+    "rd_loss_recognition_92a": {
+      "max_investment": 5000000,
+      "qualifying_period_end": "2026-12-31",
+      "provision_sunset": "2028-12-31"
+    },
+    "loss_offset_inflationary_ratio_92": 3.5,
+    "linear_split_91b1": {
+      "_note": "D07-F04: 91(ב1)(1)(א)(2) — שיעור על רווח ריאלי שבין המועד הקובע (1.1.2003) למועד השינוי (1.1.2012), לנכס שנרכש לפני 1.1.2012; הגדרות 'מועד קובע' ו'מועד השינוי' בסעיף 88. אינו מוטמע ב-calc.py (calc.py capital-gain מחיל 25%/30% קבוע) — נדרש לבדיקת מקור של references/capital-markets.md.",
+      "rate_fixed_to_change_date_regular": 0.2,
+      "rate_fixed_to_change_date_significant_shareholder": 0.25,
+      "fixed_date": "2003-01-01",
+      "change_date": "2012-01-01"
+    },
+    "report_and_advance_91d": {
+      "_note": "D07-F04: 91(ד)(1) דוח ומקדמה בתוך 30 יום מהמכירה; 91(ד)(2ג)(ב) דוח ומקדמה חצי-שנתיים (31 ביולי ו-31 בינואר) על מכירת ני\"ע שלא נוכה בה מס לפי 164 — מקור לטענות במסמך הקריפטו (לא להחיל על מטבע מבוזר ללא אימות).",
+      "days_after_sale": 30,
+      "semiannual_report_months_days": ["07-31", "01-31"]
+    }
+  },
+  "self_employed": {
+    "expenses": {
+      "light_refreshment_pct": 0.8,
+      "clothing_pct": 0.8,
+      "gifts_il_per_person_by_year": {
+        "2023": 230,
+        "2024": 240,
+        "2025": 240,
+        "2026": 240,
+        "2027": 240
+      },
+      "gifts_abroad_usd_per_person": 15,
+      "mobile_phone_nondeductible_cap_by_year": {
+        "2023": 1380,
+        "2024": 1380,
+        "2025": 1380,
+        "2026": 1380,
+        "2027": 1380
+      },
+      "landline_home_office_by_year": {
+        "2023": {
+          "threshold": 25700,
+          "floor_up_to_threshold": 2600,
+          "floor_above_threshold": 5100
+        },
+        "2024": {
+          "threshold": 26600,
+          "floor_up_to_threshold": 2700,
+          "floor_above_threshold": 5300
+        },
+        "2025": {
+          "threshold": 26600,
+          "floor_up_to_threshold": 2700,
+          "floor_above_threshold": 5300
+        },
+        "2026": {
+          "threshold": 26600,
+          "floor_up_to_threshold": 2700,
+          "floor_above_threshold": 5300
+        },
+        "2027": {
+          "threshold": 26600,
+          "floor_up_to_threshold": 2700,
+          "floor_above_threshold": 5300
+        }
+      },
+      "landline_home_office_pct": 0.8,
+      "dev_area_rent_monthly_cap_by_year": {
+        "2023": 1930,
+        "2024": 1990,
+        "2025": 1990,
+        "2026": 1990,
+        "2027": 1990
+      },
+      "abroad_travel_2_2": {
+        "lodging_threshold_usd": {
+          "2024": 152,
+          "2025": 156,
+          "2026": 160
+        },
+        "recognized_lodging_cap_usd": {
+          "2024": 346,
+          "2025": 355,
+          "2026": 365
+        },
+        "daily_other_with_lodging_usd": {
+          "2024": 97,
+          "2025": 100,
+          "2026": 102
+        },
+        "daily_other_no_lodging_usd": {
+          "2024": 162,
+          "2025": 167,
+          "2026": 171
+        },
+        "car_rental_daily_usd": {
+          "2024": 76,
+          "2025": 78,
+          "2026": 80
+        },
+        "education_monthly_per_child_usd": {
+          "2024": 866,
+          "2025": 890,
+          "2026": 914
+        },
+        "over_threshold_lodging_pct": 0.75,
+        "listed_places_max_pct": 1.25
+      }
+    },
+    "car_expenses": {
+      "general_pct": 0.45,
+      "motorcycle_l3_pct": 0.25,
+      "taxi_bus_m1_pct": 0.9,
+      "patrol_desert_m1_pct": 0.8,
+      "driving_instruction_pct": 0.775,
+      "driving_instruction_two_cars_pct": 0.68
+    },
+    "study_fund": {
+      "income_cap_by_year": {
+        "2023": 283905,
+        "2024": 293397,
+        "2025": 293397,
+        "2026": 293397,
+        "2027": 293397
+      },
+      "exempt_deposit_9_16b_by_year": {
+        "2023": 19920,
+        "2024": 20520,
+        "2025": 20566,
+        "2026": 20566,
+        "2027": null
+      }
+    },
+    "ni_deduction_47a_pct": 0.52,
+    "bookkeeping": {
+      "thresholds_no_year": {
+        "service_provider": {
+          "double_entry_turnover_above": 2150000,
+          "mid_tier_turnover_above": 820000,
+          "mid_tier_employees_min": 5,
+          "inventory_material_value": 10100
+        },
+        "retailer": {
+          "double_entry_turnover_above": 3800000,
+          "mid_tier_turnover_above": 2150000,
+          "low_tier_turnover_above": 350000
+        },
+        "wholesaler": {
+          "double_entry_turnover_above": 10100000,
+          "mid_tier_turnover_above": 3800000
+        },
+        "manufacturer": {
+          "double_entry_turnover_above": 10100000,
+          "tier_b_turnover_above": 3800000,
+          "tier_c_turnover_above": 2150000
+        },
+        "contractor": {
+          "double_entry_turnover_above": 3800000,
+          "mid_tier_turnover_above": 1010000,
+          "work_account_unit_price_above": 620000
+        },
+        "real_estate_dealer": {
+          "double_entry_turnover_above": 11400000
+        },
+        "real_estate_broker": {
+          "double_entry_annual_commission_above": 620000
+        },
+        "car_dealer": {
+          "double_entry_turnover_above": 11400000
+        },
+        "car_broker": {
+          "double_entry_annual_commission_above": 460000
+        },
+        "farmer": {
+          "double_entry_turnover_above": 5100000,
+          "mid_tier_turnover_above": 1400000
+        },
+        "garage": {
+          "tier_a_turnover_above": 2950000,
+          "tier_b_turnover_above": 1400000
+        }
+      },
+      "reg2_exempt_if_withheld_pct": 0.4,
+      "reg2_exempt_if_withheld_pct_with_assessor_approval": 0.3,
+      "retention_years_from_tax_year_end": 7,
+      "retention_years_from_filing": 6,
+      "retention_years_ancillary_docs": 3,
+      "books_committee_appeal_days_130d": 30,
+      "books_committee_request_months_130a2": 3,
+      "inadmissible_books_review_request_days_130i2": 30,
+      "inadmissible_books_appeal_days_130i2": 60
+    },
+    "filing": {
+      "tiny_business_turnover_ceiling_by_year": {
+        "2024": 120000,
+        "2025": 120000,
+        "2026": 122833,
+        "2027": null
+      },
+      "tiny_business_deduction_pct_87d": 0.3,
+      "online_report_exemption_income_by_year": {
+        "2023": {
+          "single": 90510,
+          "couple": 181020
+        },
+        "2024": {
+          "single": 93680,
+          "couple": 187370
+        },
+        "2025": {
+          "single": 95820,
+          "couple": 191640
+        },
+        "2026": null,
+        "2027": null
+      },
+      "exemption_regs_tables_2023_2026": {
+        "table_1_salary_like": 723000,
+        "table_2_rent_like": 375000,
+        "table_3a_unlabelled": 717000,
+        "table_3b_unlabelled": 2810000
+      },
+      "exemption_regs_3a6b_foreign_assets_2023_2026": 2086000,
+      "exemption_regs_3a8_surtax_2024_2027": 721560,
+      "deadline_regular_132a": "04-30",
+      "deadline_double_entry_or_online_132b": "05-31"
+    },
+    "advances": {
+      "monthly_pct_of_prior_year_tax": 0.1,
+      "installments_feb_to_nov": 10,
+      "payment_day_of_month": 15,
+      "family_company_dividend_addition_pct_175e": 0.25
+    },
+    "penalties": {
+      "late_filing_monthly_base_2016_188a": 500,
+      "late_filing_monthly_coordinated_2026_188a": null,
+      "withholding_report_monthly_base_2016_188cd": 200,
+      "missing_withholding_form_per_person_base_2016_188f": 100,
+      "deficit_fine_pct_191b": 0.15,
+      "deficit_threshold_pct_of_tax_191b": 0.5,
+      "deficit_fine_pct_191g1": 0.3,
+      "deficit_threshold_191g1": 500000
+    },
+    "_note": "D03-F04: ערכי עצמאים — ניהול פנקסים, הוצאות מוכרות, הגשת דוח, מקדמות וקנסות. כל ערך מאומת ב-param_check מול נוסח הסעיף; ערכים לפי שנה נבדקים מול הערת העורך של אותה שנה (yr()). null = אין בנוסח ערך לשנה זו (לא להשלים מהזיכרון). bookkeeping.thresholds_no_year — סכומי תוספות הוראות ניהול פנקסים: אין בנוסח הערת תיאום או שנה."
+  },
+  "procedures": {
+    "income_tax_objection_days": 30,
+    "income_tax_assessor_decision_on_objection_years": 1,
+    "income_tax_appeal_days": 30,
+    "income_tax_assessment_limitation_years": 4,
+    "real_estate_objection_days": 30,
+    "real_estate_appeal_committee_days": 30,
+    "real_estate_report_days": 30,
+    "vat_objection_days": 30,
+    "vat_assessment_limitation_years": 5,
+    "note": "מועדים עיקריים — כל מועד בחוות דעת חייב אימות מול לשון הסעיף ותאריך המצאת המסמך בפועל. | 145(א)(2): 4 שנים מתום שנת המס שבה נמסר הדוח (מאומת מנוסח הפקודה).",
+    "vat_appeal_days": 60,
+    "vat_appeal_source": "תקנה 2(א) לתקנות מס ערך מוסף ומס קניה (סדרי הדין בערעור): \"כתב ערעור יוגש בתוך שישים ימים מהיום שבו הומצאה למערער החלטת המנהל\" (למעט ערעורים לפי 64(א), 95(ב),(ב1), 106(ו), 113)"
+  },
+  "retirement": {
+    "qualifying_pension_ceiling_monthly": 9430,
+    "exempt_rate": {
+      "2025": 0.57,
+      "2026": 0.575,
+      "2027": 0.625,
+      "2028": 0.67
+    },
+    "basket_multiplier": 180,
+    "grant_reduction_factor": 1.35,
+    "grant_lookback_years": 32,
+    "min_pension_for_commutation_monthly": 5306,
+    "note": "סל פטור = תקרה × שיעור × 180 (2026: 976,005 ₪). מענקים פטורים ב-32 השנים שלפני יום הזכאות, מוצמדים ומוכפלים במקדם (35% × תקרה × 180 ÷ (13,750 × 32) ≈ 1.35 — 9א(ג)(1)(ב)), מקטינים את הסל. \"פטור נוסף\" (טופס 161ח, למקבל קצבה ממשלם יחיד): החלק שמעל 35% (2026: 22.5% מהתקרה) אינו נשחק במענקים, כי ההפחתה מוגבלת במקדם ל-35% — נגזר מ-9א(ג)(1); הטופס — דף שירות gov.il (🟡).",
+    "verify_161h": false,
+    "qualifying_pension_ceiling_by_year": {
+      "2012": 8190,
+      "2023": 9120,
+      "2024": 9430,
+      "2025": 9430,
+      "2026": 9430,
+      "2027": 9430,
+      "source": "סעיף 9א(א) הגדרת \"תקרת הקצבה המזכה\": \"8,190 שקלים חדשים ((נקוב לשנת 2012; בשנת 2023, 9,120 ש״ח; בשנים 2024–2027, 9,430 ש״ח))\". שנים 2013–2022 ו-2028 ואילך — לא בנוסח שבספרייה (יש להזין --ceiling מלוח העזר)."
+    },
+    "exempt_rate_by_year_ranges": [
+      {
+        "from": 2012,
+        "to": 2015,
+        "rate": 0.435
+      },
+      {
+        "from": 2016,
+        "to": 2019,
+        "rate": 0.49
+      },
+      {
+        "from": 2020,
+        "to": 2024,
+        "rate": 0.52
+      },
+      {
+        "from": 2025,
+        "to": 2025,
+        "rate": 0.57
+      },
+      {
+        "from": 2026,
+        "to": 2026,
+        "rate": 0.575
+      },
+      {
+        "from": 2027,
+        "to": 2027,
+        "rate": 0.625
+      },
+      {
+        "from": 2028,
+        "to": null,
+        "rate": 0.67
+      }
+    ],
+    "exempt_rate_source": "סעיף 9א(ב),(ג)(1)(א) (67% החל משנת 2028) ו-9א(ז)(1)–(6): 2012–2015 43.5%; 2016–2019 49%; 2020–2024 52%; 2025 57%; 2026 57.5%; 2027 62.5%",
+    "grant_reduction_factor_formula": "מקדם = 35% × תקרת הקצבה המזכה × 180 ÷ (הסכום הפטור המרבי לשנת עבודה לפי 9(7א)(א)(2) × 32) — 9א(ג)(1)(ב); 2026: 0.35×9,430×180÷(13,750×32) = 1.3502"
+  },
+  "car_benefit": {
+    "rate": 0.0248,
+    "price_cap_2026": 596860,
+    "monthly_reduction_2026": {
+      "electric": 1380,
+      "plugin": 1150,
+      "hybrid": 580
+    },
+    "price_cap_by_year": {
+      "2024": 563790,
+      "2025": 583100,
+      "2026": 596860,
+      "source": "תקנה 1, הגדרת \"המחיר המתואם לצרכן\": \"450,000 שקלים חדשים ((מתואם לשנת 2010; בשנת 2024, 563,790 ש״ח; בשנת 2025, 583,100 ש״ח; בשנת 2026, 596,860 ש״ח))\". 2023 ו-2027 — לא בנוסח (יש לאמת מול הודעת הרשות)."
+    },
+    "motorcycle_monthly_by_year": {
+      "2024": 1010,
+      "2025": 1040,
+      "2026": 1070,
+      "source": "תקנה 2(ב): שווי חודשי לאופנוע L3 — \"750 שקלים חדשים ((מתואם לשנת 2008; בשנת 2024, 1,010 ש״ח; בשנת 2025, 1,040 ש״ח; בשנת 2026, 1,070 ש״ח))\". לא תלוי בשיעור שווי השימוש ולא בתקרת המחיר; ההפחתות לרכב ירוק חלות על M1/N1 בלבד."
+    },
+    "hybrid_registered_before_2010_reduction_by_year": {
+      "2024": 540,
+      "source": "תקנה 1(ב1) לתקנות (הוראת שעה), 1.1.2022–31.12.2028: רכב היברידי M1/N1 שנרשם לראשונה לפני 1.1.2010 — הפחתה של 500 ₪ ((מתואם לשנת 2022; בשנת 2024, 540 ש״ח)) מ\"הסכומים הנקובים בתוספת לתקנות העיקריות\". הנוסח אינו מציין סכום ל-2026 (בניגוד ל-1(ג1): 580) — לאמת מול הודעת הרשות לפני הסתמכות; אין לשים כאן ערך 2026 שלא מהנוסח. הסכום הנוכחי hybrid=580 בקובץ חל רק על רכב שנרשם ב-1.1.2010 ואילך."
+    },
+    "verify": false,
+    "note": "2.48% — מדרגה (7) בתקנה 2(א) לתקנות שווי השימוש ברכב (בחירת המדרגה תלויה בנתון סטטיסטי — \"המחיר המשוקלל בשנת 2010\"; 2.48% הוא השיעור המפורסם והנהוג); תקרת מחיר 2026: 596,860 ₪ (תקנה 1, הגדרת \"המחיר המתואם לצרכן\"); הפחתות 2026: חשמלי 1,380 ₪ (1(ד2)), פלאג-אין 1,150 ₪ (1(ד1)), היברידי 580 ₪ (1(ג1)) לתקנות שווי השימוש ברכב (הוראת שעה), בתוקף עד 31.12.2028. מאומת מהנוסח (lookup.py car_benefit_regs 1; car_benefit_temp_regs 1)."
+  },
+  "employment_benefits": {
+    "mobile_phone_benefit_cap_monthly": 115,
+    "mobile_phone_benefit_source": "סעיף 2(2) (הערת עורך): שווי השימוש ברדיו טלפון נייד — מחצית ההוצאה החודשית או 80 ₪ ((נקוב לשנת 2002; בשנת 2022, 105 ש״ח; בשנים 2023–2027, 115 ש״ח)), לפי הנמוך. התקנות עצמן (התשס״ב–2002) אינן בספרייה.",
+    "loan_benefit_ceiling_by_year": {
+      "2023": 8400,
+      "2024": 8640,
+      "2025": 8640,
+      "2026": 8640,
+      "2027": 8640,
+      "source": "סעיף 3(ט) (הערת עורך): \"תקרת ההלוואה: בשנת 2023, 8,400 ש״ח; בשנים 2024–2027, 8,640 ש״ח\""
+    },
+    "loan_benefit_max_interest_by_year": {
+      "2023": 0.0387,
+      "2024": 0.0691,
+      "2025": 0.0669,
+      "2026": 0.0653,
+      "source": "סעיף 3(ט) (הערת עורך): שיעור הריבית המקסימלי לפי תקנה 2(א)(2) לתקנות מס הכנסה (קביעת שיעור ריבית), התשמ״ה–1985: 3.87% (2023); 6.91% (2024); 6.69% (2025); 6.53% (2026). 2027 — לא בנוסח."
+    },
+    "employer_pension_component_cap_3e3_by_year": {
+      "2023": 29675,
+      "2024": 31340,
+      "2025": 33290,
+      "2026": 34423,
+      "source": "סעיף 3(ה3)(1) (הערת עורך \"תקרת הסכום\"): הפקדות מעביד על חשבון תגמולי המעביד מעל השיעור להפקדה × (משכורת או תקרת הסכום, הנמוך) — הכנסת עבודה במועד ההפקדה. 2027 — לא בנוסח."
+    },
+    "employer_severance_component_cap_3e3_by_year": {
+      "2023": 39300,
+      "2024": 41500,
+      "2025": 44100,
+      "2026": 45600,
+      "source": "סעיף 3(ה3)(1א) ו-(2) הגדרת \"תקרת הפיצויים\" (הערת עורך \"תקרת ההפקדה\"): 32,000 ₪ (נקוב לשנת 2017) מתואם לשכר הממוצע במשק, מעוגל ל-100 ₪ (3(ה3)(1א)(ג)). 2027 — לא בנוסח."
+    }
+  },
+  "pension": {
+    "employee_insured_salary_cap_monthly": 9700,
+    "self_employed_qualifying_income_cap_annual": 232800,
+    "self_deduction_rate": 0.11,
+    "self_credit_rate": 0.055,
+    "credit_pct": 0.35,
+    "verify": false,
+    "note": "סעיפים 47 ו-45א (2024–2027): \"הכנסה מזכה\" 116,400 ₪ לשנה (47(א)(1)(1)) = 9,700 ₪ לחודש; עצמאי (עמית מוטב): ניכוי 11% מ\"הכנסה לעמית עצמאי\" עד 116,400 (47(ב1)(1)) + 7% (ועוד 4% כשההפקדה עולה על 12%) מ\"הכנסה נוספת\" — בסה\"כ עד 11% מ-232,800 ₪ (פעמיים 116,400); זיכוי 35% (45א(ב)) על עד 5% מההכנסה עד 232,800 (45א(ה)(2)(ב)(1)) ועוד 0.5% לפי 45א(ו) אם לא נוכה ביטוח אובדן כושר לפי 32(14)(ב) — ובסה\"כ 5.5%. מאומת מנוסח הפקודה.",
+    "qualifying_income_labor_annual": 116400,
+    "qualifying_income_no_labor_annual": 164400,
+    "qualifying_income_source": "סעיף 47(א)(1): \"(1) ... רק הכנסת עבודה – עד ... ((... בשנים 2024–2027, 116,400 ש״ח)); (2) ... שלא היתה לו הכנסת עבודה – עד ... ((... בשנים 2024–2027, 164,400 ש״ח))\"; \"הכנסת עבודה\" = הכנסה לפי 2(2) (סעיף 1) — הכנסה מעסק (2(1)) אינה הכנסת עבודה",
+    "additional_income_multiplier": 2.5,
+    "average_wage_monthly_2026": 13769,
+    "mutav_threshold_annual_by_year": {
+      "2023": 22790,
+      "2024": 24069,
+      "2025": 24069,
+      "2026": 26436
+    },
+    "mutav_threshold_pct": 0.16,
+    "mutav_source": "סעיף 47(א)(7) \"עמית מוטב\": סכומים לקופת גמל לקצבה \"שלא פחת מ־16% מסך כל השכר הממוצע במשק באותה שנת מס ((השכר הממוצע במשק (חודשי): ... בשנת 2026, 13,769 ש״ח; 16% מהשכר הממוצע (שנתי): בשנת 2023, 22,790 ש״ח; בשנים 2024–2025, 24,069 ש״ח; בשנת 2026, 26,436 ש״ח))\" — הערה בנוסח המשולב (ויקיטקסט), לא בגוף החוק; לאמת מול הודעת הרשות",
+    "mutav_l1_rate": 0.11,
+    "l2_base_rate": 0.07,
+    "l2_extra_rate": 0.04,
+    "l2_extra_trigger": 0.12,
+    "non_mutav_rate": 0.07,
+    "non_mutav_extra_rate": 0.04,
+    "non_mutav_extra_trigger": 0.12,
+    "credit_base_rate_self": 0.05,
+    "credit_extra_45f_rate": 0.005,
+    "credit_floor_amount": 2268,
+    "qualifying_income_labor_by_year": {"2023": 112800, "2024": 116400, "2025": 116400, "2026": 116400, "2027": 116400},
+    "qualifying_income_no_labor_by_year": {"2023": 159600, "2024": 164400, "2025": 164400, "2026": 164400, "2027": 164400},
+    "credit_floor_by_year": {"2023": 2196, "2024": 2268, "2025": 2268, "2026": 2268, "2027": 2268},
+    "by_year_source": "47(א)(1)(1),(2): \"בשנת 2023, 112,800 ש״ח; בשנים 2024–2027, 116,400 ש״ח\" / \"בשנת 2023, 159,600 ש״ח; בשנים 2024–2027, 164,400 ש״ח\"; 45א(ד)(1): \"בשנת 2023, 2,196 ש״ח; בשנים 2024–2027, 2,268 ש״ח\" (D05-F04). qualifying_income_*_annual ו-credit_floor_amount נשארים כערכי שנת הנתונים; calc.py pension בוחר לפי --year.",
+    "layers_source": "47(ב1)(1): 11% מההכנסה לעמית עצמאי; 47(ב1)(2): 7% מההכנסה הנוספת ועוד עד 4% בשל החלק העולה על 12% — \"ובלבד שלא יינתן ניכוי לפי פסקה זו בשל סכומים ... שסכומם אינו עולה על 16% מהשכר הממוצע במשק\"; 47(ב)(1): לא-מוטב — 7% מהכנסה מזכה שאינה הכנסת עבודה + 4% מעל 12%; 45א(ה)(2)(ב)(1): 5% מההכנסה החייבת עד פעמיים 116,400; 45א(ד)(1)/(ה)(1): \"1,632 ... בשנים 2024–2027, 2,268 ש״ח\"; 45א(ו): 0.5% מהכנסה מעסק עד פעמיים 116,400 בניכוי הכנסה מבוטחת — אם לא נוכה ביטוח אובדן כושר לפי 32(14)(ב); 47(ג): סכום שנוכה לא יובא בחשבון ל-45א"
+  },
+  "trusts": {
+    "_note": "D12-F04: נאמנויות (פקודה 75ג–75יח; 131(א)(5ב)). ספי ימים/גיל/סכום/שיעור כלשונם בנוסח — כל ערך מקושר לסעיף ב-param_check.py. לא נמצאו סכומים מתואמים (אינפלציוניים) בפרק; שיעור ברירת המחדל על הכנסת הנאמן (75ו(ד)) = השיעור המרבי שב-121 ונבדק תחת income_tax.brackets_annual[5].rate.",
+    "close_relatives_distribution_rate": 0.30,
+    "close_relatives_election_rate": 0.25,
+    "close_relatives_notice_days": 60,
+    "close_relatives_election_notice_days": 60,
+    "creator_notice_days": 90,
+    "trustee_testamentary_notice_days": 90,
+    "trustee_controllers_notice_days": 90,
+    "holding_company_notice_days": 90,
+    "notice_deadline_day": "30 באפריל",
+    "minor_child_age": 18,
+    "held_corporation_control_pct": 0.10,
+    "creator_notice_exemption_years": 10,
+    "designated_distribution_months": 6,
+    "beneficiary_report_age": 25,
+    "beneficiary_report_assets_threshold": 500000
+  },
+  "foreign_entities": {
+    "_note": "D14-F04: ספי חברה נשלטת זרה (CFC, 75ב) וחברת משלח יד זרה (FPC, 75ב1) — כל ערך מקושר לסעיף ב-param_check.py. 75ב/75ב1 אינם כוללים הערות תיאום לפי שנה: הספים אחידים לשנות 2023–2027 (נוסח משולב נוכחי; תחולת התיקונים — לאמת ברשומות). 75ב אינו קובע שיעור מס לדיבידנד הרעיוני של CFC; ב-FPC השיעור הוא 126(א) (נבדק תחת corporate.corporate_tax_rate).",
+    "cfc_public_float_below": 0.30,
+    "cfc_foreign_tax_max_rate": 0.15,
+    "cfc_israeli_control_over": 0.50,
+    "cfc_israeli_control_with_relatives_over": 0.40,
+    "cfc_controlling_holder_min": 0.10,
+    "cfc_dividend_foreign_tax_over": 0.15,
+    "cfc_dividend_holding_listed_abroad_min": 0.05,
+    "cfc_dividend_holding_other_min": 0.10,
+    "cfc_new_resident_years": 10,
+    "fpc_israeli_individuals_min": 0.75,
+    "fpc_controllers_hold_min": 0.50,
+    "fpc_controllers_entity_hold_min": 0.50,
+    "fpc_deemed_dividend_rate_126a": 0.23
+  },
+  "penalties_interest_refunds": {
+    "_note": "D23-F04: קנסות, ריבית והפרשי הצמדה, החזרי מס יתר — פרמטרים נקובים בנוסח הפקודה (159א, 160, 185, 187, 188, 190, 190א, 191ב, 191ג, 192א, 195ב-195ד, 195י). כל ערך נבדק ב-param_check מול הסעיף. סכומי 188 המתואמים לשנה אינם בנוסח (188(ח): תיאום מדד ב-1 בינואר; הודעה ברשומות) — ראו self_employed.penalties. סכומי העיצום 195ב/195י לפי הערת העורך בנוסח (2023-2026); 2027 אינו בנוסח — מתעדכן לפי 195ה(ג) (הודעה ברשומות). 188(ז): הסכום 200 ש\"ח אינו נושא הערת 'נכון לשנת 2016' בנוסח (400 כן).",
+    "linkage_interest_rate_159a": 0.04,
+    "refund_after_report_days_159a_b": 90,
+    "refund_after_report_date_159a_b": "07-31",
+    "refund_hold_max_days_159a_b1": 90,
+    "refund_assessment_report_max_years_160a": 6,
+    "refund_after_assessment_years_160a": 1,
+    "refund_after_tax_year_end_years_160a": 2,
+    "judgment_underpayment_days_185_2": 15,
+    "withholding_interest_start_day_187c": 14,
+    "advance_late_days_190a1": 7,
+    "offset_withholding_multiplier_190a": 3,
+    "no_books_addition_first_year_191b": 0.10,
+    "no_books_addition_following_years_191b": 0.20,
+    "no_books_advances_increase_if_10_191b_b": 0.20,
+    "no_books_advances_increase_if_20_191b_b": 0.40,
+    "deficit_fine_intentional_pct_191c": 0.30,
+    "payment_days_192a": 30,
+    "late_filing_unreported_action_monthly_base_2016_188a1": 500,
+    "late_filing_135_1_monthly_188g": 200,
+    "late_filing_135_1_after_extension_monthly_base_2016_188g": 400,
+    "online_filing_sanction_195b_a": {"2016": 500, "2023": 540, "2024": 560, "2025": 580, "2026": 600},
+    "currency_exchanger_sanction_195b_b": {"2016": 5000, "2023": 5490, "2024": 5670, "2025": 5870, "2026": 6000},
+    "sanction_payment_days_195c": 30,
+    "statement_of_claims_days_195d": 30,
+    "financial_institution_sanction_195i_b": {"2017": 5000, "2023": 5440, "2024": 5620, "2025": 5820, "2026": 5950},
+    "financial_institution_sanction_195i_c": {"2017": 50000, "2023": 54390, "2024": 56210, "2025": 58180, "2026": 59500},
+    "financial_institution_sanction_195i_d": {"2017": 25000, "2023": 27190, "2024": 28100, "2025": 29090, "2026": 29750}
+  },
+  "withholding_at_source": {
+    "_note": "D16-F04: שיעורי ניכוי במקור שאינם בתחום שוק ההון (שירותים/נכסים, תושב חוץ, דיבידנד לתושב חוץ), קנס אי-ניכוי והתקרה לפטור מהימורים. מקור: נוסח התקנות/הסעיף בספרייה; חקיקת משנה ללא מעקב רשמי — לאמת מול רשומות לפני ציטוט בכתב טענות. השיעורים אינם תלויי שנה (תקנות 1977/2012 ללא הערות תיאום 2023–2027); סכומי 188 מתואמים מדי שנה ואינם בנוסח (ראו self_employed.penalties).",
+    "services_or_assets_regs_2a": 0.20,
+    "services_or_assets_regs_2b_no_books_or_approval": 0.30,
+    "foreign_resident_individual_170a": 0.25,
+    "foreign_resident_dividend_significant_regs_2b1": 0.30,
+    "foreign_resident_dividend_regular_regs_2b2": 0.25,
+    "non_withholding_fine_191a": 0.15,
+    "gambling_exempt_ceiling_by_year": {"2023": 32760, "2024": 33840, "2025": 33840, "2026": 33840, "2027": 33840},
+    "gambling_exempt_ceiling_base_2019": 30500
+  },
+  "angels_law": {
+    "_note": "D24-F04: חוק לעידוד תעשייה עתירת ידע (הוראת שעה), התשפ\"ג–2023 (\"חוק המלאכים\"). כל ערך מקושר לסעיף ב-param_check.py. אין בחוק הערות תיאום — הסכומים נקובים. הוראת השעה: 31.7.2023–31.12.2026; הנוסח שבספרייה אינו כולל הארכה — לפני ייעוץ על אירוע אחרי 31.12.2026 לאמת ברשומות.",
+    "temporary_period_start": "2023-07-31",
+    "temporary_period_end": "2026-12-31",
+    "s2_max_investment_per_rd_company": 4000000,
+    "s2_holding_years_from_investment": 3,
+    "s3_max_investment_per_rd_company": 5500000,
+    "s3_window_months_after_signing": 12,
+    "s3_window_months_before_signing": 4,
+    "s3_min_holding_months": 6,
+    "rd_company_max_cumulative_tech_income": 4500000,
+    "rd_company_max_cumulative_total_income": 12000000,
+    "rd_company_max_investments_and_loans": 12000000,
+    "rd_company_min_rd_expense_share": 0.07,
+    "rd_company_min_ip_expense_share": 0.7,
+    "s5_foreign_target_min_purchase_usd": 20000000,
+    "s5_israeli_acquirer_min_paid_pct_certain": 0.25,
+    "s5_israeli_acquirer_min_paid_pct_net": 0.1,
+    "s6_min_loan_usd": 10000000,
+    "s6_min_tech_income_prior_year": 30000000
+  },
+  "foreign_tax_credit": {
+    "_note": "D15-F04: פרמטרי זיכוי ממס זר (סימן ב' לפרק י', סעיפים 199-210) וזיכוי עקיף (126(ג)-(ה)). ספרים/מונחים נקובים בנוסח, ללא הערות תיאום לפי שנה — אחידים לשנות 2023-2027 (נוסח משולב נוכחי; תחולת תיקונים - לאמת ברשומות). calc.py (ftc_indirect_calc) מקודד כיום 0.25 ידנית; ערך זה הוא מקור האמת לבדיקה.",
+    "carryforward_years": 5,
+    "indirect_min_holding": 0.25,
+    "indirect_second_tier_min_holding": 0.5,
+    "payment_window_months": 24,
+    "amendment_window_years": 2,
+    "cfl_credit_block_years_before": 2,
+    "cfl_credit_block_years_after": 5
+  }
+}

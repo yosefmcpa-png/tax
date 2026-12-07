@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { calculateTax, formatILS, PRESETS, TaxInput } from '@/lib/tax/calculator'
+import { calculateTax, formatILS, PRESETS, TaxInput, TAX_YEAR, VAT_RATE, DATA_VERIFIED_AS_OF } from '@/lib/tax/calculator'
 
 const CREDIT_OPTIONS = [
   { key: 'resident',    label: 'תושב ישראל',       points: 2.25 },
@@ -59,7 +59,8 @@ export default function CalculatorPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-bold text-white">מחשבון מס ישראלי 2024</h1>
+            <h1 className="text-xl font-bold text-white">מחשבון מס ישראלי {TAX_YEAR}</h1>
+            <p className="text-xs text-slate-500">נתונים מאומתים מול נוסח החוק · עודכן {DATA_VERIFIED_AS_OF}</p>
             <p className="text-slate-500 text-sm mt-0.5">מס הכנסה · ביטוח לאומי · מע&quot;מ</p>
           </div>
           <Link href="/demo" className="text-sm px-3 py-1.5 rounded-lg border border-slate-700 text-slate-400 hover:text-slate-200 transition">
@@ -123,14 +124,17 @@ export default function CalculatorPage() {
                 <h3 className="text-sm font-semibold text-slate-300">הפקדה לפנסיה</h3>
                 <span className="text-teal-400 font-bold">{pension}%</span>
               </div>
-              <input type="range" min={0} max={7} step={0.5}
+              <input type="range" min={0} max={type === 'self_employed' ? 20 : 7} step={0.5}
                 value={pension} onChange={e => setPension(+e.target.value)}
                 className="w-full accent-teal-500" />
               <div className="flex justify-between text-xs text-slate-600 mt-1">
-                <span>0%</span><span>3.5%</span><span>7% (מקסימום)</span>
+                {type === 'self_employed'
+                  ? <><span>0%</span><span>11% ניכוי</span><span>16.5% (מלוא ההטבה)</span></>
+                  : <><span>0%</span><span>3.5%</span><span>7% (זיכוי 45א)</span></>}
               </div>
               <p className="text-xs text-slate-600 mt-2">
-                חיסכון מס: {formatILS(result.pensionDeduction * 0.20)}–{formatILS(result.pensionDeduction * 0.35)}
+                חיסכון מס מההפקדה: <span className="text-teal-400 font-semibold">{formatILS(result.pensionTaxSaving)}</span>
+                {type === 'self_employed' ? ' (ניכוי 47 + זיכוי 45א)' : ' (זיכוי 35% לפי 45א)'}
               </p>
             </div>
 
@@ -169,7 +173,7 @@ export default function CalculatorPage() {
                       placeholder="הכנסה חייבת מע״מ"
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2
                                  text-sm text-slate-200 focus:outline-none focus:border-teal-500" />
-                    <p className="text-xs text-slate-600 mt-1">מע&quot;מ 17% — לגבות מהלקוח</p>
+                    <p className="text-xs text-slate-600 mt-1">מע&quot;מ {Math.round(VAT_RATE * 100)}% — לגבות מהלקוח</p>
                   </>
                 )}
               </div>
@@ -209,12 +213,18 @@ export default function CalculatorPage() {
                 {[
                   { label: 'הכנסה ברוטו',         value: result.grossIncome,       color: 'text-slate-200', sign: '' },
                   result.pensionDeduction > 0
-                    ? { label: 'ניכוי פנסיה',      value: -result.pensionDeduction, color: 'text-teal-400',  sign: '-' }
+                    ? { label: 'ניכויים (פנסיה 47 / ב"ל 47א)', value: -result.pensionDeduction, color: 'text-teal-400',  sign: '-' }
                     : null,
                   { label: 'הכנסה חייבת',          value: result.taxableIncome,     color: 'text-slate-300', sign: '=', bold: true },
                   { label: 'מס הכנסה (לפני זיכוי)', value: result.incomeTaxGross,   color: 'text-rose-400',  sign: '-' },
                   result.creditReduction > 0
                     ? { label: 'זיכוי נקודות',     value: result.creditReduction,   color: 'text-teal-400',  sign: '+' }
+                    : null,
+                  result.pensionCredit > 0
+                    ? { label: 'זיכוי פנסיה (45א)', value: result.pensionCredit,   color: 'text-teal-400',  sign: '+' }
+                    : null,
+                  result.surtax > 0
+                    ? { label: 'מס יסף 3% (121ב)', value: result.surtax,           color: 'text-rose-400',  sign: '-' }
                     : null,
                   { label: 'מס הכנסה נטו',          value: result.incomeTaxNet,     color: 'text-rose-300',  sign: '-', bold: true },
                   { label: 'ביטוח לאומי',            value: result.nationalInsurance,color: 'text-orange-400',sign: '-' },
@@ -222,7 +232,7 @@ export default function CalculatorPage() {
                     ? { label: 'ביטוח בריאות',      value: result.healthInsurance,  color: 'text-orange-400',sign: '-' }
                     : null,
                   result.vatAmount > 0
-                    ? { label: 'מע"מ לגבות (17%)',  value: result.vatAmount,        color: 'text-purple-400',sign: '+' }
+                    ? { label: `מע"מ לגבות (${Math.round(VAT_RATE * 100)}%)`,  value: result.vatAmount,        color: 'text-purple-400',sign: '+' }
                     : null,
                   { label: 'הכנסה נטו לשנה',         value: result.netIncome,        color: 'text-teal-300',  sign: '=', bold: true },
                 ].filter(Boolean).map((row, i) => row && (

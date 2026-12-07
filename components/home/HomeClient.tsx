@@ -5,14 +5,15 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import TopBar from '@/components/layout/TopBar'
 import Sidebar from '@/components/layout/Sidebar'
-import { getLocalSession } from '@/lib/auth/local-session'
 
 const WormholeCanvas = dynamic(() => import('@/components/canvas/WormholeCanvas'), { ssr: false })
 const ChatInterface  = dynamic(() => import('@/components/chat/ChatInterface'),    { ssr: false })
 
 const TOOLS = [
   { href: '/demo',       icon: '⚡', title: 'Pipeline AI',      desc: '4 סוכנים: מחקר → ניתוח → סיכונים → דוח',    color: 'teal'   },
-  { href: '/calculator', icon: '🧮', title: 'מחשבון מס 2024',  desc: 'מס הכנסה, ביטוח לאומי, מע"מ — חישוב מיידי', color: 'purple' },
+  { href: '/',           icon: '💬', title: 'צ\'אט מחקר',      desc: 'שאלה → נוסח החוק → תשובה מאומתת אוטומטית', color: 'teal'   },
+  { href: '/statute',    icon: '📜', title: 'ספריית חקיקה',   desc: '21 חוקים ותקנות — שליפת סעיף ותת-סעיף',      color: 'teal'   },
+  { href: '/calculator', icon: '🧮', title: 'מחשבון מס 2026',  desc: 'מס הכנסה, מס יסף, פנסיה, ב"ל — נתונים מאומתים', color: 'purple' },
   { href: '/deadlines',  icon: '📅', title: 'מועדים קריטיים', desc: 'לוח מועדי הגשה ותשלום לכל השנה',             color: 'amber'  },
   { href: '/report',     icon: '📋', title: 'מחולל דוחות',    desc: 'הפק דוח מס מקצועי — הדפסה / PDF',            color: 'indigo' },
   { href: '/search',     icon: '🔍', title: 'חיפוש מאגר',     desc: 'חוקים, פסיקה, חוזרי מס, חברות',             color: 'rose'   },
@@ -27,14 +28,8 @@ interface DbStats {
 }
 
 export default function HomeClient() {
-  const [isLocal, setIsLocal] = useState(false)
-
-  useEffect(() => { setIsLocal(!!getLocalSession()) }, [])
-
-  // Local session → show dashboard home (no Supabase chat)
-  if (isLocal) return <StandaloneHome />
-
-  // Supabase session → full chat UI
+  // הצ'אט זמין בשני המצבים: מקומי (standalone) ו-Supabase — streamAgent בוחר את נתיב השרת.
+  // לוח הכלים (StandaloneHome) נמצא ב-/tools.
   return (
     <div className="relative h-screen flex flex-col overflow-hidden">
       <WormholeCanvas />
@@ -49,7 +44,7 @@ export default function HomeClient() {
   )
 }
 
-function StandaloneHome() {
+export function StandaloneHome() {
   const [stats, setStats] = useState<DbStats | null>(null)
 
   useEffect(() => {

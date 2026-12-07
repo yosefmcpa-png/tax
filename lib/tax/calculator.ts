@@ -1,63 +1,47 @@
 /**
- * Israeli Tax Calculator — 2024/2025
- * חישוב מס הכנסה, ביטוח לאומי, ומע"מ
+ * מחשבון מס ליחיד — שנת המס לפי tax_data.json של הסקיל (מקור אמת יחיד, אומת מול נוסח החוק).
+ * אותם נתונים ואותה לוגיקה כמו skills/israeli-tax-solver/scripts/calc.py (income-tax / ni / pension).
+ *
+ *  מס הכנסה — סעיף 121; מס יסף — 121ב (3% מעל הסף); נקודת זיכוי — 33א;
+ *  פנסיה שכיר — זיכוי 35% (45א) על עד 7% מהשכר המבוטח עד התקרה;
+ *  פנסיה עצמאי — ניכוי עד 11% (47) + זיכוי 35% על עד 5.5% (45א), עד ההכנסה המזכה;
+ *  ביטוח לאומי ובריאות — לפי שיעורי השנה והתקרה; עצמאי — 52% מדמי הביטוח הלאומי מותרים בניכוי (47א).
  */
+import TAX from '@/skills/israeli-tax-solver/scripts/tax_data.json'
 
-// ── מדרגות מס הכנסה 2024 ─────────────────────────────────
-const INCOME_TAX_BRACKETS_2024 = [
-  { upTo: 81_480,   rate: 0.10 },
-  { upTo: 116_760,  rate: 0.14 },
-  { upTo: 187_440,  rate: 0.20 },
-  { upTo: 260_520,  rate: 0.31 },
-  { upTo: 542_160,  rate: 0.35 },
-  { upTo: 698_280,  rate: 0.47 },
-  { upTo: Infinity, rate: 0.50 },
-]
+type Bracket = { upTo: number; rate: number }
 
-// ── נקודות זיכוי ─────────────────────────────────────────
-const CREDIT_POINT_VALUE_2024 = 2_904 // ₪ לשנה (242 לחודש)
+const IT = TAX.income_tax
+const NI = TAX.national_insurance
+const P  = TAX.pension
 
-const CREDIT_POINTS: Record<string, number> = {
-  resident:        2.25,  // תושב ישראל
-  singleParent:    1,     // הורה יחיד
-  child_0_5:       1.5,   // ילד 0-5
-  child_6_17:      1,     // ילד 6-17
-  newImmigrant:    3,     // עולה חדש (שנה ראשונה)
-  disabled:        2,     // נכות
-  soldier:         0.5,   // שחרור מצבא
-}
+export const TAX_YEAR: number = TAX._meta.tax_year
+export const DATA_VERIFIED_AS_OF: string = TAX._meta.verified_as_of
+export const VAT_RATE: number = TAX.vat.rate
+export const CREDIT_POINT_VALUE: number = IT.credit_point_annual
+const SURTAX_THRESHOLD: number = IT.surtax.threshold_annual
+const SURTAX_RATE: number = IT.surtax.rate_general
 
-// ── ביטוח לאומי + בריאות (שכיר) 2024 ───────────────────
-const NI_EMPLOYEE = [
-  { upTo: 7_522,   rate: 0.004 },   // עד מחצית שכר ממוצע
-  { upTo: 49_030,  rate: 0.07  },   // מעל
-]
-const HEALTH_EMPLOYEE = [
-  { upTo: 7_522,   rate: 0.031 },
-  { upTo: 49_030,  rate: 0.05  },
-]
-
-// ── ביטוח לאומי עצמאי ───────────────────────────────────
-const NI_SELF_EMPLOYED = [
-  { upTo: 7_522,   rate: 0.0587 },
-  { upTo: 49_030,  rate: 0.1240 },
-]
+const BRACKETS: Bracket[] = IT.brackets_annual.map(b => ({ upTo: b.up_to ?? Infinity, rate: b.rate }))
 
 export interface TaxInput {
   annualIncome:   number
   employeeType:   'employee' | 'self_employed'
   creditPoints:   number
-  pensionPercent: number   // % הפקדה לפנסיה (0-7)
+  pensionPercent: number   // % הפקדת העובד (שכיר) / % הפקדה מההכנסה (עצמאי)
   includeVAT:     boolean
-  vatableRevenue: number   // הכנסה חייבת מע"מ (עצמאי)
+  vatableRevenue: number   // מחזור חייב מע"מ (עצמאי)
 }
 
 export interface TaxResult {
   grossIncome:        number
-  pensionDeduction:   number
+  pensionDeduction:   number   // ניכוי לפי 47 (עצמאי) + ניכוי 52% מדמי ב"ל (47א)
+  pensionCredit:      number   // זיכוי לפי 45א
+  pensionTaxSaving:   number
   taxableIncome:      number
   incomeTaxGross:     number
   creditReduction:    number
+  surtax:             number
   incomeTaxNet:       number
   nationalInsurance:  number
   healthInsurance:    number
@@ -74,50 +58,60 @@ export interface TaxResult {
 
 export function calculateTax(input: TaxInput): TaxResult {
   const { annualIncome, employeeType, creditPoints, pensionPercent, includeVAT, vatableRevenue } = input
+  const income = Math.max(0, annualIncome)
+  const pct = Math.max(0, pensionPercent) / 100
+  const selfEmployed = employeeType === 'self_employed'
 
-  // פנסיה — מוכרת עד 7% מהכנסה
-  const pensionPct     = Math.min(pensionPercent / 100, 0.07)
-  const pensionDeduct  = annualIncome * pensionPct
-  const taxableIncome  = Math.max(0, annualIncome - pensionDeduct)
+  // ביטוח לאומי + בריאות (חודשי, עד התקרה)
+  const monthly = Math.min(income / 12, NI.max_insurable_monthly)
+  const reducedPart = Math.min(monthly, NI.reduced_threshold_monthly)
+  const fullPart = Math.max(0, monthly - NI.reduced_threshold_monthly)
+  const rates = selfEmployed ? NI.self_employed : NI.employee
+  const nationalInsurance = 12 * (reducedPart * rates.reduced.ni + fullPart * rates.full.ni)
+  const healthInsurance   = 12 * (reducedPart * rates.reduced.health + fullPart * rates.full.health)
 
-  // מס הכנסה לפי מדרגות
-  const { tax: incomeTaxGross, brackets } = calcBracketed(taxableIncome, INCOME_TAX_BRACKETS_2024)
-
-  // זיכוי נקודות
-  const creditReduction = creditPoints * CREDIT_POINT_VALUE_2024
-  const incomeTaxNet    = Math.max(0, incomeTaxGross - creditReduction)
-
-  // ביטוח לאומי + בריאות (חודשי → שנתי)
-  const monthlyIncome = annualIncome / 12
-  let niMonthly = 0, healthMonthly = 0
-
-  if (employeeType === 'employee') {
-    niMonthly     = calcBracketed(monthlyIncome, NI_EMPLOYEE).tax
-    healthMonthly = calcBracketed(monthlyIncome, HEALTH_EMPLOYEE).tax
+  // פנסיה
+  let pensionDeduct = 0
+  let pensionCredit = 0
+  if (selfEmployed) {
+    const deposit = income * pct
+    const base = Math.min(income, P.self_employed_qualifying_income_cap_annual)
+    pensionDeduct = Math.min(deposit, base * P.self_deduction_rate)
+    const rest = deposit - pensionDeduct
+    pensionCredit = Math.min(rest, base * P.self_credit_rate) * P.credit_pct
   } else {
-    niMonthly = calcBracketed(monthlyIncome, NI_SELF_EMPLOYED).tax
-    // עצמאי — בריאות כלולה בביטוח לאומי
+    const insured = Math.min(income, P.employee_insured_salary_cap_monthly * 12)
+    pensionCredit = insured * Math.min(pct, 0.07) * P.credit_pct
   }
+  const niDeduction = selfEmployed ? nationalInsurance * 0.52 : 0   // 47א
 
-  const nationalInsurance = niMonthly * 12
-  const healthInsurance   = employeeType === 'employee' ? healthMonthly * 12 : 0
+  const taxableIncome = Math.max(0, income - pensionDeduct - niDeduction)
+  const { tax: incomeTaxGross, brackets } = calcBracketed(taxableIncome, BRACKETS)
+  const creditReduction = Math.min(incomeTaxGross, creditPoints * CREDIT_POINT_VALUE)
+  const surtax = Math.max(0, taxableIncome - SURTAX_THRESHOLD) * SURTAX_RATE
+  const incomeTaxNet = Math.max(0, incomeTaxGross - creditReduction - pensionCredit) + surtax
+
+  // חיסכון המס מהפקדת הפנסיה (השוואה ללא הפקדה)
+  const noPension = Math.max(0, calcBracketed(Math.max(0, income - niDeduction), BRACKETS).tax - creditReduction)
+    + Math.max(0, income - niDeduction - SURTAX_THRESHOLD) * SURTAX_RATE
+  const pensionTaxSaving = Math.max(0, noPension - incomeTaxNet)
 
   const totalDeductions = incomeTaxNet + nationalInsurance + healthInsurance
-  const netIncome       = annualIncome - totalDeductions
-  const effectiveRate   = annualIncome > 0 ? (totalDeductions / annualIncome) * 100 : 0
-  const marginalRate    = getMarginalRate(taxableIncome) * 100
+  const netIncome = income - totalDeductions
+  const effectiveRate = income > 0 ? (totalDeductions / income) * 100 : 0
+  const marginalRate = (getMarginalRate(taxableIncome) + (taxableIncome > SURTAX_THRESHOLD ? SURTAX_RATE : 0)) * 100
 
-  // מע"מ
-  const vatAmount = (includeVAT && vatableRevenue > 0)
-    ? vatableRevenue * 0.17
-    : 0
+  const vatAmount = includeVAT && vatableRevenue > 0 ? vatableRevenue * VAT_RATE : 0
 
   return {
-    grossIncome:        annualIncome,
-    pensionDeduction:   pensionDeduct,
+    grossIncome: income,
+    pensionDeduction: pensionDeduct + niDeduction,
+    pensionCredit,
+    pensionTaxSaving,
     taxableIncome,
     incomeTaxGross,
     creditReduction,
+    surtax,
     incomeTaxNet,
     nationalInsurance,
     healthInsurance,
@@ -133,14 +127,10 @@ export function calculateTax(input: TaxInput): TaxResult {
 
 // ── Helpers ──────────────────────────────────────────────
 
-function calcBracketed(
-  income: number,
-  brackets: Array<{ upTo: number; rate: number }>
-): { tax: number; brackets: Array<{ rate: number; amount: number; tax: number }> } {
+function calcBracketed(income: number, brackets: Bracket[]) {
   let tax = 0
   let prev = 0
   const breakdown: Array<{ rate: number; amount: number; tax: number }> = []
-
   for (const b of brackets) {
     if (income <= prev) break
     const amount = Math.min(income, b.upTo) - prev
@@ -148,28 +138,23 @@ function calcBracketed(
     if (amount > 0) breakdown.push({ rate: b.rate * 100, amount, tax: bracketTax })
     tax += bracketTax
     prev = b.upTo
-    if (income <= b.upTo) break
   }
-
   return { tax, brackets: breakdown }
 }
 
 function getMarginalRate(income: number): number {
-  for (const b of INCOME_TAX_BRACKETS_2024) {
-    if (income <= b.upTo) return b.rate
-  }
-  return 0.50
+  for (const b of BRACKETS) if (income <= b.upTo) return b.rate
+  return BRACKETS[BRACKETS.length - 1].rate
 }
 
 export function formatILS(n: number): string {
   return new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 }).format(n)
 }
 
-// ── Presets ───────────────────────────────────────────────
 export const PRESETS = [
-  { label: 'שכיר ממוצע',         income: 144_000, type: 'employee'      as const, credits: 2.25, pension: 6 },
+  { label: 'שכיר ממוצע',         income: 156_000, type: 'employee'      as const, credits: 2.25, pension: 6 },
   { label: 'מהנדס / מנהל',       income: 360_000, type: 'employee'      as const, credits: 2.25, pension: 7 },
-  { label: 'עצמאי קטן',          income: 120_000, type: 'self_employed'  as const, credits: 2.25, pension: 5 },
-  { label: 'יועץ / פרילנסר',     income: 300_000, type: 'self_employed'  as const, credits: 2.25, pension: 7 },
+  { label: 'עצמאי קטן',          income: 120_000, type: 'self_employed' as const, credits: 2.25, pension: 5 },
+  { label: 'יועץ / פרילנסר',     income: 300_000, type: 'self_employed' as const, credits: 2.25, pension: 16.5 },
   { label: 'הורה יחיד + 2 ילדים', income: 180_000, type: 'employee'      as const, credits: 5.75, pension: 6 },
 ]
