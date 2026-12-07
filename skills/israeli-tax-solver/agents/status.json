@@ -1604,7 +1604,8 @@
  "D21-F07": {
   "wave": 5,
   "card": "roles/D21-F07-national-insurance-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T03:40:38Z"
  },
  "D21-F08": {
   "wave": 6,
