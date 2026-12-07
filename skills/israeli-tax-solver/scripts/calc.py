@@ -112,6 +112,8 @@ def _num_type(lo=None, hi=None, strict_lo=False):
             v = float(x)
         except ValueError:
             raise argparse.ArgumentTypeError(f"מספר לא תקין: {x}")
+        if v != v or v in (float("inf"), float("-inf")):
+            raise argparse.ArgumentTypeError(f"מספר לא תקין (nan/inf): {x}")
         if lo is not None and (v < lo or (strict_lo and v == lo)):
             raise argparse.ArgumentTypeError(f"הערך {x} חייב להיות {'גדול מ' if strict_lo else 'לפחות '}{lo}")
         if hi is not None and v > hi:
@@ -1177,6 +1179,8 @@ def salary_net_from_cost(cost: float, credit_points: float, other_income: float,
 
 def cmd_salary_vs_dividend(a) -> dict:
     P = a.profit
+    if P <= 0:
+        raise SystemExit("--profit חייב להיות חיובי")
     year = getattr(a, "year", None)
     yp = year_params(year)
     sal = salary_net_from_cost(P, a.credit_points, a.other_income, year)
@@ -1594,6 +1598,8 @@ def optimize_point(P: float, m: float, credit_points: float, other_income: float
 
 def cmd_optimize(a) -> dict:
     P = a.profit
+    if P <= 0:
+        raise SystemExit("--profit חייב להיות חיובי")
     step = a.step
     if not step or step <= 0:
         raise SystemExit("--step חייב להיות חיובי")
@@ -6646,7 +6652,7 @@ def main(argv: list[str]) -> None:
     p.set_defaults(fn=cmd_loan_3i)
 
     p = sub.add_parser("pc-62a", help="62א: חזקת עובד (א)(3),(5) וייחוס עתירת יגיעה (א1)")
-    p.add_argument("--total-income", type=NONNEG, default=0.0, help="סך הכנסת החברה למבחן 70% (ללא הכנסות/רווחים מיוחדים)")
+    p.add_argument("--total-income", type=NONNEG, default=0.0, help="סך הכנסת החברה למבחן 70%% (ללא הכנסות/רווחים מיוחדים)")
     p.add_argument("--service-income", type=NONNEG, default=0.0, help="הכנסה משירות לאדם אחד או קרובו (88)")
     p.add_argument("--months", type=int, default=0, help="חודשי שירות מתוך 36")
     p.add_argument("--employees", type=NONNEG, default=0.0, help="מועסקים לפי (א)(5)")

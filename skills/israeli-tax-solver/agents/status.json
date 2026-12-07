@@ -552,8 +552,9 @@
  "D07-F09": {
   "wave": 7,
   "card": "roles/D07-F09-digital-assets-red-team.md",
-  "state": "running",
-  "running_at": "2026-12-07T13:03:05Z"
+  "state": "done",
+  "running_at": "2026-12-07T13:03:05Z",
+  "done_at": "2026-12-07T13:08:15Z"
  },
  "D07-F10": {
   "wave": 2,
@@ -632,8 +633,9 @@
  "D08-F09": {
   "wave": 7,
   "card": "roles/D08-F09-controlling-shareholders-red-team.md",
-  "state": "running",
-  "running_at": "2026-12-07T13:03:54Z"
+  "state": "done",
+  "running_at": "2026-12-07T13:03:54Z",
+  "done_at": "2026-12-07T13:10:31Z"
  },
  "D08-F10": {
   "wave": 2,
@@ -794,7 +796,8 @@
  "D10-F09": {
   "wave": 7,
   "card": "roles/D10-F09-companies-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T13:08:15Z"
  },
  "D10-F10": {
   "wave": 2,
@@ -874,7 +877,8 @@
  "D11-F09": {
   "wave": 7,
   "card": "roles/D11-F09-transparent-entities-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T13:10:31Z"
  },
  "D11-F10": {
   "wave": 2,
