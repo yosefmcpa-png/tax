@@ -1760,8 +1760,9 @@
  "D23-F07": {
   "wave": 5,
   "card": "roles/D23-F07-penalties-refunds-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-07T03:46:09Z"
+  "state": "done",
+  "running_at": "2026-12-07T03:46:09Z",
+  "done_at": "2026-12-07T03:48:13Z"
  },
  "D23-F08": {
   "wave": 6,
