@@ -227,9 +227,19 @@ def year_params(year: int | None) -> dict:
 
 
 def income_tax_calc(income: float, credit_points: float, capital_income: float = 0.0,
-                    year: int | None = None) -> dict:
+                    year: int | None = None, nonlabor: float = 0.0, age60: bool = False,
+                    no_valid_books: bool = False) -> dict:
+    """income = הכנסה מיגיעה אישית; nonlabor = הכנסה חייבת שאינה מיגיעה אישית (121(א));
+    age60 — השיעורים המופחתים חלים גם על nonlabor (121(ב)(1)); no_valid_books — 121(ב)(2): כל ההכנסה
+    (היגיעה והאחרת) לפי לוח 121(א) ללא השיעורים המופחתים (אלא אם age60 ... אינו מועיל: 121(ב)(2) גובר)."""
     yp = year_params(year)
     gross, rows = bracketed(income, yp["brackets"])
+    if no_valid_books:
+        gross, rows = bracketed(income + nonlabor, nonlabor_brackets(yp["brackets"]))
+        income = income + nonlabor
+    elif nonlabor > 0:
+        gross += nonlabor_tax_fn(income, nonlabor, yp["brackets"], age60)
+        income = income + nonlabor
     credits = credit_points * yp["cp"]
     after_credits = max(0.0, gross - credits)
     st = surtax(income + capital_income, capital_income, yp["surtax"],
@@ -243,7 +253,10 @@ def income_tax_calc(income: float, credit_points: float, capital_income: float =
 
 def cmd_income_tax(a) -> dict:
     income = a.income * (12 if a.monthly else 1)
-    r = income_tax_calc(income, a.credit_points, a.capital_income, a.year)
+    nl = getattr(a, "non_labor_income", 0.0) * (12 if a.monthly else 1)
+    r = income_tax_calc(income, a.credit_points, a.capital_income, a.year, nl,
+                        getattr(a, "age60", False), getattr(a, "no_valid_books", False))
+    income = r["income"]
     lines = [f"| {ils(b['from'])} – {ils(b['to'])} | {pct(b['rate'])} | {ils(b['amount'])} | {ils(b['tax'])} |"
              for b in r["brackets"]]
     md = [f"### פירוט מדרגות (שנתי) — שנת מס {r['year']}", "", "| טווח | שיעור | סכום במדרגה | מס |", "|---|---|---|---|", *lines, ""]
@@ -259,6 +272,10 @@ def cmd_income_tax(a) -> dict:
         ("שיעור מס שולי", pct(r["marginal_rate"])),
         ("נטו חודשי משוער (לפני ב\"ל ובריאות)", ils((income - r["tax_after_credits"]) / 12)),
     ], "סיכום מס הכנסה"))
+    if nl or getattr(a, "no_valid_books", False):
+        md.append("\n_פירוט המדרגות מציג את חלק היגיעה האישית בלבד; הכנסה שאינה מיגיעה אישית / ללא פנקסים קבילים חושבה לפי 121(א), 121(ב)(2)._")
+    else:
+        md.append("\n**אזהרה:** כל ההכנסה חושבה כהכנסה מיגיעה אישית (שיעורים מופחתים 121(ב)). שכירות/ריבית/הכנסה שאינה מיגיעה אישית — השתמש ב-`--non-labor-income`; ללא פנקסים קבילים — `--no-valid-books` (121(ב)(2)).")
     md.append("\n_הערה: זיכויים נוספים (תרומות 35% לפי סעיף 46, ביטוח חיים/פנסיה סעיף 45א, ילדים, אזור פיתוח, תואר) אינם כלולים — הוסף נקודות/זיכויים לפי הצורך._")
     return {"result": r, "markdown": "\n".join(md)}
 
@@ -6096,6 +6113,9 @@ def main(argv: list[str]) -> None:
     p.add_argument("--credit-points", type=NONNEG, default=2.25)
     p.add_argument("--capital-income", type=NONNEG, default=0.0, help="הכנסה הונית באותה שנה — נוספת מעל --income (שאינו כולל אותה); משמשת רק לחישוב מס יסף 121ב. המס על ההכנסה ההונית עצמה אינו כלול — השתמש ב-capital-gain")
     p.add_argument("--monthly", action="store_true", help="ההכנסה שהוזנה היא חודשית")
+    p.add_argument("--non-labor-income", type=NONNEG, default=0.0, help="הכנסה חייבת שאינה מיגיעה אישית (שכירות וכד'), נערמת מעל --income — 121(א)")
+    p.add_argument("--age60", action="store_true", help="יחיד בן 60+: שיעורים מופחתים גם על הכנסה שאינה מיגיעה אישית (121(ב)(1))")
+    p.add_argument("--no-valid-books", action="store_true", help="לא נוהלו פנקסים קבילים — שיעורים מופחתים לא חלים (121(ב)(2)); כל ההכנסה כולל --non-labor-income")
     year_arg(p, "נתמכות 2023–2027 (ברירת מחדל: 2026)")
     p.set_defaults(fn=cmd_income_tax)
 
