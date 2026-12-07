@@ -1011,7 +1011,8 @@
  "D13-F08": {
   "wave": 6,
   "card": "roles/D13-F08-residency-olim-skill-solver.md",
-  "state": "pending"
+  "state": "done",
+  "done_at": "2026-12-07T08:07:27Z"
  },
  "D13-F09": {
   "wave": 7,
@@ -1485,7 +1486,8 @@
  "D19-F08": {
   "wave": 6,
   "card": "roles/D19-F08-real-estate-tax-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:07:27Z"
  },
  "D19-F09": {
   "wave": 7,
