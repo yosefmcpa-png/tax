@@ -1060,8 +1060,9 @@
  "D14-F07": {
   "wave": 5,
   "card": "roles/D14-F07-foreign-entities-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-07T03:20:05Z"
+  "state": "done",
+  "running_at": "2026-12-07T03:20:05Z",
+  "done_at": "2026-12-07T03:29:43Z"
  },
  "D14-F08": {
   "wave": 6,
