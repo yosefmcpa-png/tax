@@ -715,8 +715,9 @@
  "D09-F09": {
   "wave": 7,
   "card": "roles/D09-F09-retained-profits-red-team.md",
-  "state": "running",
-  "running_at": "2026-12-07T13:05:02Z"
+  "state": "done",
+  "running_at": "2026-12-07T13:05:02Z",
+  "done_at": "2026-12-07T13:13:01Z"
  },
  "D09-F10": {
   "wave": 2,
@@ -957,7 +958,8 @@
  "D12-F09": {
   "wave": 7,
   "card": "roles/D12-F09-trusts-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T13:13:01Z"
  },
  "D12-F10": {
   "wave": 2,
