@@ -440,8 +440,9 @@
  "D06-F07": {
   "wave": 5,
   "card": "roles/D06-F07-capital-markets-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:51:19Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:51:19Z",
+  "done_at": "2026-12-07T03:09:35Z"
  },
  "D06-F08": {
   "wave": 6,
