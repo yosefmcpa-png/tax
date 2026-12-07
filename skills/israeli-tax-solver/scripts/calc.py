@@ -3648,7 +3648,7 @@ def study_fund_calc(mode: str, year: int | None = None, salary: float | None = N
                     first_paid: date | None = None, for_month: tuple[int, int] | None = None,
                     withdrawal: date | None = None, retirement_age: bool | None = None, for_study: bool | None = None,
                     self_employed: bool = False, balance: float | None = None, withdrawn: float | None = None,
-                    prior_study_12m: bool | None = None) -> dict:
+                    prior_study_12m: bool | None = None, employer_salary: float = 0.0) -> dict:
     missing, warns, res = [], [], {"mode": mode}
     if mode == "employer":
         # 3(ה): סכום מעביד שאינו עולה על המגבלה — הכנסת עבודה בעת קבלתו; העודף — בעת ההפקדה לקרן
@@ -3675,6 +3675,8 @@ def study_fund_calc(mode: str, year: int | None = None, salary: float | None = N
             raise SystemExit(f"אין תקרת הכנסה קובעת (17(5א)) לשנת {y} ב-tax_data.json (נתמכות {', '.join(cap_by)})")
         cap_inc = float(cap_by[y])
         basis = min(business_income, cap_inc)
+        if employer_salary:  # תקנה 2(5): ההכנסה הקובעת מופחתת במשכורת הקובעת שבגינה מפקיד המעביד
+            basis = max(0.0, basis - min(employer_salary, cap_inc))
         ded_cap = S["study_fund_self_employed_deductible_rate"] * basis                  # 17(5א): 4.5% מההכנסה הקובעת
         ded = min(deposit, ded_cap)
         ex_cap = S["study_fund_self_employed_cg_exempt_deposit_cap_by_year"].get(y)
@@ -3732,7 +3734,7 @@ def cmd_study_fund(a) -> dict:
                   teacher=a.teacher, agreement_rate=a.agreement_rate)
     elif mode == "self-employed":
         kw.update(business_income=a.business_income, deposit=a.deposit, taxable_income=a.taxable_income,
-                  credit_points=a.credit_points)
+                  credit_points=a.credit_points, employer_salary=getattr(a, "employer_salary", 0.0) or 0.0)
     else:
         fm = None
         if a.first_paid_for:
@@ -6558,6 +6560,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--teacher", action="store_true", help="employer: עובד הוראה (8.4%%)")
     p.add_argument("--agreement-rate", type=RATE, default=None, help="employer: שיעור ההפקדה בהסכם הקיבוצי (שבר)")
     p.add_argument("--business-income", type=NONNEG, default=None, help="self-employed: הכנסה חייבת מעסק/משלח יד לפני הניכוי")
+    p.add_argument("--employer-salary", type=NONNEG, default=0.0, help="self-employed: משכורת קובעת שבגינה המעביד מפקיד לקרן השתלמות (תקנה 2(5)) — מפחיתה את ההכנסה הקובעת")
     p.add_argument("--deposit", type=NONNEG, default=None, help="self-employed: הפקדה שנתית")
     p.add_argument("--taxable-income", type=NONNEG, default=None, help="self-employed: הכנסה חייבת כוללת לחישוב חיסכון")
     p.add_argument("--credit-points", type=NONNEG, default=2.25)

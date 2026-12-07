@@ -216,8 +216,9 @@
  "D03-F08": {
   "wave": 6,
   "card": "roles/D03-F08-self-employed-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T03:50:20Z"
+  "state": "done",
+  "running_at": "2026-12-07T03:50:20Z",
+  "done_at": "2026-12-07T08:02:47Z"
  },
  "D03-F09": {
   "wave": 7,
@@ -294,8 +295,9 @@
  "D04-F08": {
   "wave": 6,
   "card": "roles/D04-F08-pension-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T03:50:20Z"
+  "state": "done",
+  "running_at": "2026-12-07T03:50:20Z",
+  "done_at": "2026-12-07T08:02:47Z"
  },
  "D04-F09": {
   "wave": 7,
@@ -454,7 +456,8 @@
  "D06-F08": {
   "wave": 6,
   "card": "roles/D06-F08-capital-markets-skill-solver.md",
-  "state": "pending"
+  "state": "done",
+  "done_at": "2026-12-07T08:02:47Z"
  },
  "D06-F09": {
   "wave": 7,
@@ -609,7 +612,8 @@
  "D08-F08": {
   "wave": 6,
   "card": "roles/D08-F08-controlling-shareholders-skill-solver.md",
-  "state": "pending"
+  "state": "done",
+  "done_at": "2026-12-07T08:02:47Z"
  },
  "D08-F09": {
   "wave": 7,
