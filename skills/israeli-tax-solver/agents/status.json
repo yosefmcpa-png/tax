@@ -225,8 +225,9 @@
  "D03-F09": {
   "wave": 7,
   "card": "roles/D03-F09-self-employed-red-team.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:14:51Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:14:51Z",
+  "done_at": "2026-12-07T08:19:14Z"
  },
  "D03-F10": {
   "wave": 2,
@@ -386,7 +387,8 @@
  "D05-F09": {
   "wave": 7,
   "card": "roles/D05-F09-retirement-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:19:14Z"
  },
  "D05-F10": {
   "wave": 2,
