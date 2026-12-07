@@ -282,8 +282,9 @@
  "D04-F07": {
   "wave": 5,
   "card": "roles/D04-F07-pension-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-06T22:39:48Z"
+  "state": "done",
+  "running_at": "2026-12-06T22:39:48Z",
+  "done_at": "2026-12-07T03:03:47Z"
  },
  "D04-F08": {
   "wave": 6,
