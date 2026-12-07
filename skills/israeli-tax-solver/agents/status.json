@@ -1038,7 +1038,8 @@
  "D13-F09": {
   "wave": 7,
   "card": "roles/D13-F09-residency-olim-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T13:13:09Z"
  },
  "D13-F10": {
   "wave": 2,
