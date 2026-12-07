@@ -2280,12 +2280,17 @@ def cmd_car(a) -> dict:
     cap = cb.get("price_cap_by_year", {}).get(str(getattr(a, "year", None)), cb["price_cap_2026"])
     price = min(a.price, cap)
     red = cb["monthly_reduction_2026"].get(a.type, 0)
-    monthly = max(0.0, round(price * cb["rate"] / 10) * 10 - red)
+    yr = getattr(a, "year", None)
+    ev_expired = bool(yr and yr > 2028 and red)
+    if ev_expired:
+        red = 0  # הוראת השעה להפחתת רכב ירוק — עד 31.12.2028
+    rate = getattr(a, "rate", None) or cb["rate"]
+    monthly = max(0.0, round(price * rate / 10) * 10 - red)
     tax_m = monthly * a.marginal_rate
     md = table([
         ("מחיר מחירון (מתואם)", ils(a.price)),
         ("מחיר לחישוב (עד תקרה)", ils(price)),
-        (f"שיעור שווי שימוש", pct(cb["rate"])),
+        (f"שיעור שווי שימוש", pct(rate)),
         (f"הפחתה לרכב {a.type}", ils(red)),
         ("**שווי שימוש חודשי**", f"**{ils(monthly)}**"),
         (f"מס חודשי (שולי {pct(a.marginal_rate)})", ils(tax_m)),
@@ -2295,6 +2300,10 @@ def cmd_car(a) -> dict:
     if a.type == "hybrid":
         md += ("\n\n**⚠️ היברידי:** ההפחתה לפי תקנה 1(ג1) (הוראת שעה) חלה על רכב שנרשם **מ-1.1.2010**; רכב היברידי שנרשם קודם — "
                "לפי תקנה 1(ב1) ומסכומי התוספת שאינה בספרייה. תקנה 1(ה) אוסרת כפל הפחתות. לאמת מועד רישום לפני הסתמכות.")
+    if ev_expired:
+        md += "\n\n**⚠️ הוראת השעה להפחתת רכב ירוק חלה עד 31.12.2028 — לא הוחלה הפחתה לשנת %d (לאמת הארכה בחקיקה).**" % yr
+    if not getattr(a, "rate", None):
+        md += "\n\n**⚠️ שיעור 2.48% הוא מדרגה (7); תקנה 2(א) קובעת 2.6% כשהמחיר המשוקלל ל-2010 עד 123,000 ₪ — ניתן לעקוף עם --rate 0.026.**"
     w = only_data_year_warning(getattr(a, "year", None), "תקרת המחיר וההפחתות לרכב ירוק")
     if w:
         md += "\n\n**" + w + "**"
@@ -6307,6 +6316,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--price", type=NONNEG, required=True)
     p.add_argument("--type", choices=["regular", "electric", "plugin", "hybrid"], default="regular")
     p.add_argument("--marginal-rate", type=RATE, default=0.35, help="שיעור שולי כשבר (0.35)")
+    p.add_argument("--rate", type=RATE, default=None, help="שיעור שווי שימוש אם שונה מ-2.48%% (למשל 0.026 — תקנה 2(א))")
     year_arg(p, "נתוני 2026 בלבד — שנה אחרת מדפיסה אזהרה")
     p.set_defaults(fn=cmd_car)
 
