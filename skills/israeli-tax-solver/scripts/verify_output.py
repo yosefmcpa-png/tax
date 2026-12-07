@@ -607,7 +607,7 @@ def check_params(text: str, year: int | None = None) -> tuple[list[dict], int]:
                 add(off, s, m.start(), m.group(0), f"תקרת המחזור של עוסק פטור בשנת {DATA['_meta']['tax_year']}: {exp:,.0f} ₪ (לא {v:,.0f})",
                     "סעיף 1 לחוק מע\"מ (\"עוסק פטור\"); tax_data.json vat.exempt_dealer_ceiling_annual")
         # 4. סף מס יסף
-        for m in re.finditer(r"(?:מס יסף|מס נוסף|121ב)[^\n]{0,40}?(?<![\d,])(\d{3},\d{3})(?![\d,])", s):
+        for m in re.finditer(r"(?:מס\s+(?:ה)?יסף|מס נוסף|121ב)[^\n]{0,40}?(?<![\d,])(\d{3},\d{3})(?![\d,])", s):
             v = _num(m.group(1))
             if _is_transition(s, m.start(1)):
                 continue

@@ -2166,6 +2166,13 @@ def cmd_annual(a) -> dict:
     for k, v in j.items():   # L1: סכומים שליליים אינם קבילים (הפסדים — לקזז לפני ההזנה)
         if isinstance(v, (int, float)) and not isinstance(v, bool) and v < 0:
             raise SystemExit(f"שדה '{k}' שלילי ({v}) — הזן סכומים חיוביים בלבד")
+    _known = {"year", "age60", "salary", "business_income", "deductions", "rent_regular", "other_non_labor", "credit_points",
+              "donations", "other_credits", "dividend", "dividend_significant", "capital_gain", "capital_gain_significant",
+              "interest", "interest_rate", "rent_10pct", "withheld", "advances"}
+    for k, v in j.items():
+        if isinstance(v, str):
+            raise SystemExit(f"שדה '{k}' הוא מחרוזת ({v!r}) — הזן מספר")
+    _unknown = sorted(k for k in j if k not in _known and not k.startswith("_"))
     year = getattr(a, "year", None) or j.get("year")
     year_note = "" if year else f"⚠️ **לא צוינה שנת מס (\"year\") — חושב לפי נתוני {DATA_YEAR}.**"
     age60 = bool(j.get("age60", False))
@@ -2194,7 +2201,7 @@ def cmd_annual(a) -> dict:
         "שכירות — מסלול 10%": (j.get("rent_10pct", 0), PR["rent_residential_10pct_track"]),
     }
     passive_tax = sum(v * r for v, r in passive.values())
-    capital_total = sum(v for k, (v, r) in passive.items()) + rent_regular
+    capital_total = sum(v for k, (v, r) in passive.items()) + other_nonlabor   # 121ב(ה): הכנסה שאינה מיגיעה אישית — ממקור הוני
     total_income = labor + other_nonlabor + sum(v for v, r in passive.values())
     st = surtax(total_income, capital_total, yp["surtax"], additional_capital=yp["year"] >= 2025)
     total_tax = ordinary + passive_tax + st["total"]
@@ -2210,6 +2217,9 @@ def cmd_annual(a) -> dict:
     md = table(rows, f"חישוב מס שנתי — שנת {yp['year']}")
     if year_note:
         md = year_note + "\n\n" + md
+    if _unknown:
+        md = (f"⚠️ **שדות לא מוכרים בקובץ הקלט נתעלמו מהם: {', '.join(_unknown)} — התוצאה אינה כוללת אותם. "
+              f"שדות תקפים: {', '.join(sorted(_known))}.**\n\n") + md
     md += ("\n\n_מודל מפושט של דוח 1301: אינו כולל קיזוז הפסדים, זיכוי מס זר, פריסות, הכנסת בן/בת זוג "
            "וחישוב נפרד/מאוחד, ותקרות לזיכויים (תרומות, ביטוח). התאם לפי הצורך._")
     return {"result": {"total_tax": total_tax, "balance": balance}, "markdown": md}
@@ -2286,8 +2296,8 @@ def cmd_car(a) -> dict:
     ev_expired = bool(yr and yr > 2028 and red)
     if ev_expired:
         red = 0  # הוראת השעה להפחתת רכב ירוק — עד 31.12.2028
-    rate = getattr(a, "rate", None) or cb["rate"]
-    monthly = max(0.0, round(price * rate / 10) * 10 - red)
+    rate = getattr(a, "rate", None) if getattr(a, "rate", None) is not None else cb["rate"]
+    monthly = max(0.0, _round10(price * rate) - red)
     tax_m = monthly * a.marginal_rate
     md = table([
         ("מחיר מחירון (מתואם)", ils(a.price)),

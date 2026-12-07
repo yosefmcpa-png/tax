@@ -61,8 +61,9 @@
  "D01-F09": {
   "wave": 7,
   "card": "roles/D01-F09-individuals-red-team.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:14:51Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:14:51Z",
+  "done_at": "2026-12-07T08:21:16Z"
  },
  "D01-F10": {
   "wave": 2,
@@ -143,8 +144,9 @@
  "D02-F09": {
   "wave": 7,
   "card": "roles/D02-F09-employment-red-team.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:14:51Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:14:51Z",
+  "done_at": "2026-12-07T08:22:46Z"
  },
  "D02-F10": {
   "wave": 2,
@@ -468,7 +470,8 @@
  "D06-F09": {
   "wave": 7,
   "card": "roles/D06-F09-capital-markets-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:22:46Z"
  },
  "D06-F10": {
   "wave": 2,
