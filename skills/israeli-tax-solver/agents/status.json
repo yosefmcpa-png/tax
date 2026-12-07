@@ -983,8 +983,9 @@
  "D13-F07": {
   "wave": 5,
   "card": "roles/D13-F07-residency-olim-exam-writer.md",
-  "state": "running",
-  "running_at": "2026-12-07T03:20:05Z"
+  "state": "done",
+  "running_at": "2026-12-07T03:20:05Z",
+  "done_at": "2026-12-07T03:27:18Z"
  },
  "D13-F08": {
   "wave": 6,
@@ -1136,7 +1137,8 @@
  "D15-F07": {
   "wave": 5,
   "card": "roles/D15-F07-treaties-ftc-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T03:25:07Z"
  },
  "D15-F08": {
   "wave": 6,
