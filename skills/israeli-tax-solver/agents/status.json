@@ -1527,7 +1527,8 @@
  "D20-F07": {
   "wave": 5,
   "card": "roles/D20-F07-real-estate-exemptions-exam-writer.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T03:39:05Z"
  },
  "D20-F08": {
   "wave": 6,
