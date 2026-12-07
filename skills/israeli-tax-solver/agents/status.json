@@ -374,7 +374,8 @@
  "D05-F08": {
   "wave": 6,
   "card": "roles/D05-F08-retirement-skill-solver.md",
-  "state": "pending"
+  "state": "done",
+  "done_at": "2026-12-07T08:02:20Z"
  },
  "D05-F09": {
   "wave": 7,
@@ -686,7 +687,8 @@
  "D09-F08": {
   "wave": 6,
   "card": "roles/D09-F08-retained-profits-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:02:20Z"
  },
  "D09-F09": {
   "wave": 7,
