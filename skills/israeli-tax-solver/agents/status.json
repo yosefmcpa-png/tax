@@ -61,7 +61,8 @@
  "D01-F09": {
   "wave": 7,
   "card": "roles/D01-F09-individuals-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:14:51Z"
  },
  "D01-F10": {
   "wave": 2,
@@ -142,7 +143,8 @@
  "D02-F09": {
   "wave": 7,
   "card": "roles/D02-F09-employment-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:14:51Z"
  },
  "D02-F10": {
   "wave": 2,
@@ -223,7 +225,8 @@
  "D03-F09": {
   "wave": 7,
   "card": "roles/D03-F09-self-employed-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:14:51Z"
  },
  "D03-F10": {
   "wave": 2,
@@ -302,7 +305,8 @@
  "D04-F09": {
   "wave": 7,
   "card": "roles/D04-F09-pension-red-team.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:14:51Z"
  },
  "D04-F10": {
   "wave": 2,
@@ -1966,8 +1970,9 @@
  "D25-F08": {
   "wave": 6,
   "card": "roles/D25-F08-family-wealth-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:11:55Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:11:55Z",
+  "done_at": "2026-12-07T08:14:49Z"
  },
  "D25-F09": {
   "wave": 7,
