@@ -534,7 +534,8 @@
  "D07-F08": {
   "wave": 6,
   "card": "roles/D07-F08-digital-assets-skill-solver.md",
-  "state": "pending"
+  "state": "done",
+  "done_at": "2026-12-07T08:03:24Z"
  },
  "D07-F09": {
   "wave": 7,
@@ -770,7 +771,8 @@
  "D10-F08": {
   "wave": 6,
   "card": "roles/D10-F08-companies-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:03:24Z"
  },
  "D10-F09": {
   "wave": 7,
@@ -848,7 +850,8 @@
  "D11-F08": {
   "wave": 6,
   "card": "roles/D11-F08-transparent-entities-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:03:24Z"
  },
  "D11-F09": {
   "wave": 7,
@@ -925,7 +928,8 @@
  "D12-F08": {
   "wave": 6,
   "card": "roles/D12-F08-trusts-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:03:24Z"
  },
  "D12-F09": {
   "wave": 7,
