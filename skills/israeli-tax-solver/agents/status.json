@@ -772,8 +772,9 @@
  "D10-F08": {
   "wave": 6,
   "card": "roles/D10-F08-companies-skill-solver.md",
-  "state": "running",
-  "running_at": "2026-12-07T08:03:24Z"
+  "state": "done",
+  "running_at": "2026-12-07T08:03:24Z",
+  "done_at": "2026-12-07T08:05:09Z"
  },
  "D10-F09": {
   "wave": 7,
@@ -1085,7 +1086,8 @@
  "D14-F08": {
   "wave": 6,
   "card": "roles/D14-F08-foreign-entities-skill-solver.md",
-  "state": "pending"
+  "state": "running",
+  "running_at": "2026-12-07T08:05:16Z"
  },
  "D14-F09": {
   "wave": 7,
