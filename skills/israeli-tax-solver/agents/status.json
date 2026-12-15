@@ -1122,8 +1122,9 @@
  "D14-F09": {
   "wave": 7,
   "card": "roles/D14-F09-foreign-entities-red-team.md",
-  "state": "running",
-  "running_at": "2026-12-07T13:13:55Z"
+  "state": "done",
+  "running_at": "2026-12-07T13:13:55Z",
+  "done_at": "2026-12-15T08:15:05Z"
  },
  "D14-F10": {
   "wave": 2,
