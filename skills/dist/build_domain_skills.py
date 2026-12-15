@@ -77,6 +77,84 @@ KEYWORDS = {
 }
 
 
+
+# ── פיצול קובצי הידע לפי תחום ────────────────────────────────────────────────
+# כל ערך: (קובץ, [תחיליות כותרת]). כותרת נבחרת אם הטקסט שלה (בלי #) מתחיל באחת התחיליות.
+I = "individuals-and-retirement.md"
+C = "companies-and-business.md"
+R = "real-estate.md"
+N = "international.md"
+K = "capital-markets.md"
+P = "procedures-and-disputes.md"
+SPLIT = {
+    "individuals": [(I, ["1.", "2.", "3.", "5.", "7.", "8."])],
+    "employment": [(I, ["1.", "1א.", "1ב.", "1ג.", "2.", "8."])],
+    "self-employed": [(I, ["2.", "3.", "4.", "5.", "8."])],
+    "pension": [(I, ["3.", "6א.", "8."])],
+    "retirement": [(I, ["6.", "6א.", "8."])],
+    "capital-markets": [(K, ["רווח הון", "ריבית ודיבידנד", "אופציות", "קרנות", "שאלות"])],
+    "digital-assets": [(K, ["רווח הון", "קריפטו", "שאלות"])],
+    "controlling-shareholders": [(C, ["1.", "2.", "3.", "4.", "8.", "9."])],
+    "retained-profits": [(C, ["4.", "תכנון מול תוספת", "מלאי עסקי", "9."])],
+    "companies": [(C, ["1.", "2.", "5.", "6.", "7.", "8.", "9."])],
+    "transparent-entities": [(C, ["6.", "7.", "9."])],
+    "incentives": [(C, ["7.", "9."])],
+    "trusts": [(N, ["נאמנויות", "שאלות"])],
+    "residency-olim": [(N, ["תושבות יחיד", "עולים חדשים", "דיווח ממוסד", "אזרחי", "שאלות"])],
+    "foreign-entities": [(N, ["חברות זרות", "דיווח ממוסד", "שאלות"])],
+    "treaties-ftc": [(N, ["זיכוי ממס זר", "שאלות"])],
+    "withholding": [(P, ["עקרון ראשון", "ניכוי במקור"]), (I, ["1ג."])],
+    "vat-core": [("vat.md", ["עיקרי הדין", "יסודות", "חשבוניות", "רישום", "הליכים", "שאלות"])],
+    "vat-special": [("vat.md", ["עיקרי הדין", "עסקאות מיוחדות", "הליכים", "שאלות"])],
+    "real-estate-tax": [(R, ["1.", "2.", "4.", "5.", "7.", "8.", "9.", "10.", "11."])],
+    "real-estate-exemptions": [(R, ["1.", "3.", "6.", "7.", "11."])],
+    "national-insurance": [("national-insurance.md", ["שיעורים", "נקודות", "שאלות"])],
+    "procedures": [(P, ["עקרון ראשון", "מס הכנסה", "מיסוי מקרקעין", "מע\"מ", "השלמות", "מבנה השגה",
+                        "גילוי", "החלטות מיסוי", "הסכם שומה", "ועדה"])],
+    "penalties-refunds": [(P, ["עקרון ראשון", "קנסות והפרשים", "גילוי", "השלמות"]), (I, ["7."])],
+    "family-wealth": [(R, ["3.", "6.", "7.", "11."]), (N, ["נאמנויות"])],
+}
+
+
+def split_sections(text):
+    """מחזיר [(כותרת, גוף)] לפי כותרות ## ו-###."""
+    out, cur_h, cur = [], None, []
+    for line in text.split("\n"):
+        m = re.match(r"^(#{2,3}) +(.*)", line)
+        if m:
+            if cur_h is not None:
+                out.append((cur_h, "\n".join(cur)))
+            cur_h, cur = m.group(2).strip(), [line]
+        else:
+            cur.append(line)
+    if cur_h is not None:
+        out.append((cur_h, "\n".join(cur)))
+    return out
+
+
+def build_domain_ref(slug, out_dir):
+    parts, srcs = [], []
+    for fname, prefixes in SPLIT[slug]:
+        text = (SKILL / "references" / fname).read_text(encoding="utf-8")
+        secs = split_sections(text)
+        for pre in prefixes:
+            hits = [(h, b) for h, b in secs if h.startswith(pre)]
+            if not hits:
+                raise SystemExit(f"{slug}: לא נמצאה כותרת '{pre}' ב-{fname}")
+            for h, b in hits:
+                if (fname, h) not in srcs:
+                    srcs.append((fname, h))
+                    parts.append(b.rstrip() + "\n")
+    head = ("<!-- נוצר אוטומטית מ-skills/dist/build_domain_skills.py. אין לערוך ידנית. "
+            "המקור: " + ", ".join(sorted({f for f, _ in srcs})) + " -->\n"
+            f"# ידע תחום: {slug}\n\nקטעים נבחרים מקובצי הידע של הסקיל הראשי, רק מה שרלוונטי לתחום.\n\n")
+    d = out_dir / f"tax-{slug}" / "references"
+    d.mkdir(parents=True, exist_ok=True)
+    body = head + "\n".join(parts)
+    (d / "domain.md").write_text(body, encoding="utf-8")
+    return len(body.encode("utf-8")), srcs
+
+
 def calc_commands():
     out = subprocess.run([sys.executable, str(SKILL / "scripts" / "calc.py"), "--help"],
                          capture_output=True, text=True).stdout
@@ -128,9 +206,9 @@ def build(dom, valid, out_dir):
         "",
         "## 1. קרא קודם",
     ]
-    for r in refs:
-        lines.append(f"- `../{MAIN}/references/{r}`")
-    lines += [f"- `../{MAIN}/references/issue-matrix.md` (סריקת סוגיות רוחב)",
+    lines.append("- `references/domain.md` (בתיקיית הסקיל הזה): הידע של התחום בלבד. מתחילים ממנו ולא קוראים את קובצי הידע המלאים.")
+    lines.append("- קובץ ידע מלא נקרא רק כשחסר משהו ב-`domain.md`, וגם אז חלקית (`grep -n` על כותרת ו-`sed -n`): " + ", ".join(f"`../{MAIN}/references/{r}`" for r in refs))
+    lines += [f"- `../{MAIN}/references/issue-matrix.md` (סריקת סוגיות רוחב, רק בשאלה חוצת תחומים)",
               f"- `../{MAIN}/references/authorities.md` (חוזרים ופסיקה: מצטטים לפי הסטטוס שם)", "",
               "## 2. שלוף נוסח לפני שאתה כותב סעיף",
               "סעיפי הליבה של התחום:", laws_block(dom["laws"]), "",
@@ -164,7 +242,13 @@ def build(dom, valid, out_dir):
     ]
     d = out_dir / f"tax-{slug}"
     d.mkdir(parents=True, exist_ok=True)
+    size, srcs = build_domain_ref(slug, out_dir)
     (d / "SKILL.md").write_text("\n".join(lines), encoding="utf-8")
+    # בדיקה: סעיפי הליבה של התחום מופיעים ב-domain.md?
+    dm = (d / "references" / "domain.md").read_text(encoding="utf-8")
+    missing = [f"{law}:{sec}" for law, secs in dom["laws"].items() for sec in secs
+               if not re.search(r"(?<![0-9א-ת])" + re.escape(sec) + r"(?![0-9])", dm)]
+    return size, missing
 
 
 def main():
@@ -176,9 +260,13 @@ def main():
     valid = calc_commands()
     if not valid:
         raise SystemExit("לא הצלחתי לקרוא את רשימת פקודות calc.py")
+    tot = 0
     for dom in doms:
-        build(dom, valid, out_dir)
-    print(f"נבנו {len(doms)} סקילי תחום ב-{out_dir}")
+        size, missing = build(dom, valid, out_dir)
+        tot += size
+        warn = f"  ⚠ סעיפי ליבה שלא מופיעים בקטע: {', '.join(missing)}" if missing else ""
+        print(f"{dom['slug']:26s} {size/1024:6.1f}KB{warn}")
+    print(f"נבנו {len(doms)} סקילי תחום ב-{out_dir}; סה\"כ ידע תחום {tot/1024:.0f}KB")
 
 
 if __name__ == "__main__":

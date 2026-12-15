@@ -8,9 +8,9 @@ description: סקיל תחום: עצמאים — הכנסה מעסק, הוצאו
 סקיל תחום ממוקד. כל הנתיבים כאן יחסיים לתיקיית הסקיל הזה. הידע, הנוסח והמחשבונים נמצאים בסקיל הראשי `israeli-tax-solver` (תיקייה אחות: `../israeli-tax-solver/`). הסקיל הזה אומר מה לקרוא, מה לשלוף, מה להריץ ומה ללמוד מהמלכודות. אם השאלה חוצה כמה תחומים, הפעל גם את סקילי התחום האחרים או את `israeli-tax-solver` לסריקת הסוגיות.
 
 ## 1. קרא קודם
-- `../israeli-tax-solver/references/individuals-and-retirement.md`
-- `../israeli-tax-solver/references/procedures-and-disputes.md`
-- `../israeli-tax-solver/references/issue-matrix.md` (סריקת סוגיות רוחב)
+- `references/domain.md` (בתיקיית הסקיל הזה): הידע של התחום בלבד. מתחילים ממנו ולא קוראים את קובצי הידע המלאים.
+- קובץ ידע מלא נקרא רק כשחסר משהו ב-`domain.md`, וגם אז חלקית (`grep -n` על כותרת ו-`sed -n`): `../israeli-tax-solver/references/individuals-and-retirement.md`, `../israeli-tax-solver/references/procedures-and-disputes.md`
+- `../israeli-tax-solver/references/issue-matrix.md` (סריקת סוגיות רוחב, רק בשאלה חוצת תחומים)
 - `../israeli-tax-solver/references/authorities.md` (חוזרים ופסיקה: מצטטים לפי הסטטוס שם)
 
 ## 2. שלוף נוסח לפני שאתה כותב סעיף
