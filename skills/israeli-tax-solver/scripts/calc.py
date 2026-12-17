@@ -4823,7 +4823,7 @@ def cmd_trust_income(a) -> dict:
         try:
             amt, rate = t.split(":")
             amt, rate = float(amt), float(rate)
-            if amt < 0 or not 0 <= rate <= 1:
+            if not (math.isfinite(amt) and math.isfinite(rate)) or amt < 0 or not 0 <= rate < 1:
                 raise ValueError
         except ValueError:
             raise SystemExit(f"--special: צורה סכום:שיעור (שיעור כשבר 0–1), קיבלתי '{t}'")
@@ -4923,6 +4923,10 @@ def cmd_residency_days(a) -> dict:
             ("**קיימת חזקת תושבות**", f"**{yn[r['presumed_resident']]}**")]
     if r["toshav_hutz_conditions_met"] is not None or a.abroad_year is not None:
         rows.append(("תנאי \"תושב חוץ\" (שהייה בחו\"ל 183+ בשתי שנים + מרכז חיים)", yn[r["toshav_hutz_conditions_met"]]))
+    if a.days_year is not None and a.abroad_year is not None and int(a.days_year) + int(a.abroad_year) > 366:
+        r["notes"].append(f"⚠ סתירה בנתונים: {int(a.days_year)} ימים בישראל + {int(a.abroad_year)} ימים בחו\"ל בשנה אחת עולה על 366 — יש לבדוק את הקלט")
+    if r["presumed_resident"] and r["toshav_hutz_conditions_met"]:
+        r["notes"].append("⚠ הנתונים מקיימים גם חזקת תושבות וגם תנאי תושב חוץ — אינם יכולים להתקיים יחד בשנה אחת; יש לבדוק את הקלט")
     md = table(rows, "תושבות יחיד — חזקות ימים (סעיף 1 לפקודה)")
     if r["notes"]:
         md += "\n\n" + "\n".join(f"- {n}" for n in r["notes"])
@@ -4949,7 +4953,11 @@ def olim_calc(status: str, arrival: date, years_abroad: float | None = None, res
             need_vet = 5 if resident_2007_2009 else 10         # 14(א) "תושב חוזר ותיק" — 5 לגבי מי שהיה לתושב בשנות המס 2007–2009
             if resident_2007_2009 is None:
                 missing.append("האם היה לתושב ישראל בשנות המס 2007–2009 (14(א): 5 שנים רצופות במקום 10)")
-            if years_abroad >= need_vet:
+            if resident_2007_2009 is None and 5 <= years_abroad < 10:
+                category = "unknown"   # התוצאה תלויה בעובדה שאינה ידועה: תושב חוזר ותיק / תושב חוזר / אינו תושב חוזר
+                notes.append("התוצאה תלויה בשאלה אם היה לתושב ישראל בשנות המס 2007–2009: "
+                             "כן — תושב חוזר ותיק (14(א), פטור 10 שנים); לא — " + ("תושב חוזר (14(ג), פטור 5 שנים)" if years_abroad >= 6 else "אינו תושב חוזר, אין פטור"))
+            elif years_abroad >= need_vet:
                 category = "veteran-returning"
             elif years_abroad >= 6:
                 category, income_years = "returning", 5
@@ -5000,9 +5008,14 @@ def olim_calc(status: str, arrival: date, years_abroad: float | None = None, res
                     missing.append("האם הנכס התקבל במתנה פטורה לפי 97(א)(5) (מ-1.1.2007) — מוחרג מ'נכס' ב-97(ב)(1)")
                 if category == "returning" and israel_linked is None:
                     missing.append("האם הנכס (או הזכות בחבר בני אדם תושב חוץ) הוא במישרין או בעקיפין זכות בנכס שהיה בישראל — 97(ב)(2)")
-                if category == "returning" and israel_linked:
+                    gain_notes.append("**לא ניתן לקבוע את הפטור** — חסרה עובדת הקישור לישראל (97(ב)(2)); לא חושב מס. אין להסיק פטור")
+                elif category == "returning" and israel_linked:
                     gain_notes.append("הנכס הוא זכות בנכס בישראל — 97(ב)(2) אינו חל")
                 else:
+                    if gift_exempt is None:
+                        gain_notes.append("⚠ החישוב מניח שהנכס לא התקבל במתנה פטורה (97(א)(5)); אם התקבל — אין פטור לפי 97(ב)")
+                    if category == "returning":
+                        gain_notes.append("97(ב)(2): נדרש שהנכס נרכש בהיות המוכר תושב חוץ — לא נבדק כאן מעבר לכך שהרכישה קדמה ליום החזרה; יש לאמת")
                     if real_gain <= 0:
                         gain_notes.append("אין רווח הון ריאלי — אין מס")
                         exempt, taxable = max(0.0, real_gain), 0.0
@@ -5135,6 +5148,11 @@ def cfc_calc(passive_profit: float = 0.0, foreign_tax: float = 0.0, current_loss
             miss.append("שיעור המס על הדיבידנד הרעיוני — סעיף 75ב עצמו אינו קובע שיעור (--rate); יש לאמת מקור השיעור לפני חישוב המס")
         else:
             tax = notional * rate
+    if status is False or is_controller is False:
+        why = "החברה אינה חברה נשלטת זרה (אחד מתנאי 75ב(א)(1) לא מתקיים)" if status is False else \
+              "הנישום אינו בעל שליטה — נדרשת החזקה של 10% לפחות (75ב(א)(3))"
+        notional = tax = None
+        notes.append(f"**אין דיבידנד רעיוני ואין מס לפי 75ב:** {why}.")
     if held_fraction != 1.0:
         notes.append("held-fraction: 75ב(ב)(2) \"לפי תקופת ההחזקה היחסית\" — שיטת חישוב היחס (ימים/חודשים) אינה מפורטת בנוסח; יש לאמת.")
     if status is not True:
@@ -5167,6 +5185,9 @@ def cfc_calc(passive_profit: float = 0.0, foreign_tax: float = 0.0, current_loss
             miss.append("75ב(ד1)(4) תקרת הזיכוי לפי 126(ג)+(ה) (או חלק י' פרק ג' סימן ב') — --credit-cap-126; בלעדיה התוצאה היא חסם עליון")
         if notional_tax_paid is None:
             miss.append("75ב(ד1)(4) המס ששולם בפועל על הדיבידנד הרעיוני, בלי קיזוז הפסד/הוצאה, מתואם למדד (--notional-tax-paid); בלעדיו התוצאה היא חסם עליון")
+        if not tax_on_foreign_income and not tax_on_il_income:
+            miss.append("75ב(ד1)(1)-(2) המס על הכנסות החוץ והמס על הכנסות הנישום בישראל (--tax-on-foreign-income, --tax-on-il-income); "
+                        "לא הוזנו (0) — כל הזיכוי מוצג כ'משולם לבעל המניות' ואינו אמין")
         cap = min([foreign_tax_on_div] + [c for c in (credit_cap_126, notional_tax_paid) if c is not None])
         c1 = min(cap, tax_on_foreign_income)                         # (ד1)(1)
         c2 = min(cap - c1, tax_on_il_income)                         # (ד1)(2)
@@ -5208,6 +5229,11 @@ def fpc_calc(profit: float | None = None, addbacks: float = 0.0, reciprocal: boo
         notes.append("75ב1(ג): תוספות (דיבידנד/רווח הון פטורים, ניכויים שאינם מוכרים חשבונאית) חלות על תושב מדינה גומלת (196) — לא נוספו כי --reciprocal לא הוצהר.")
     adj = None if profit is None else profit + (addbacks if reciprocal else 0.0)
     notional = tax_before = credit = net = excess = None
+    if status is False:
+        notes.append("**החברה אינה חברת משלח יד זרה (אחד מתנאי 75ב1(א) לא מתקיים) — אין דיבידנד רעיוני ואין מס לפי 75ב1.**")
+        adj = None
+    elif status is None:
+        notes.append("⚠ סטטוס חברת משלח יד זרה לא הוכח (עובדות חסרות) — החישוב להלן הוא תרחיש בהנחה שהחברה כזו, ולא קביעה.")
     if adj is not None and share is not None:
         notional = max(0.0, adj) * share
         if oleh_10y:
@@ -5225,6 +5251,9 @@ def fpc_calc(profit: float | None = None, addbacks: float = 0.0, reciprocal: boo
             if excess > 0:
                 notes.append("75ב1(ה)(2): הזיכוי מוגבל למס בישראל; עודף המס הזר — הנוסח אינו קובע העברה/החזר; יש לאמת (205א).")
     div = None
+    if controlling is True and material is False:
+        notes.append("⚠ סתירה בקלט: בעל שליטה (10%+) הוא בהכרח בעל מניות מהותי (125ב) — חושב לפי מהותי (--material).")
+        material = True
     if actual_dividend is not None:
         if recipient != "individual":
             notes.append("75ב1(ו)(1): בעל מניות חברה — יתרת הדיבידנד לפי 126(ב) + זיכוי 75ב1(ו)(1)(ב) — לא מחושב כאן (--recipient individual לחישוב ליחיד).")

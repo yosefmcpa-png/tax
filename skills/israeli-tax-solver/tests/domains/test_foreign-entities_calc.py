@@ -220,7 +220,8 @@ def test_fpc_actual_dividend_individual_reduction_and_125b():
             "--actual-dividend", "100000", "--recipient", "individual"]
     a = run(*base, "--no-material")["actual_dividend"]
     b = run(*base, "--material")["actual_dividend"]
-    assert a["reduction"] == pytest.approx(15000) and a["remaining"] == pytest.approx(85000) and a["tax_125b"] == pytest.approx(21250)
+    # D14-F09: בעל שליטה (10%+) הוא בהכרח מהותי — --controlling עם --no-material חושב כמהותי (30%), עם אזהרה על הסתירה
+    assert a["reduction"] == pytest.approx(15000) and a["remaining"] == pytest.approx(85000) and a["tax_125b"] == pytest.approx(25500)
     assert b["tax_125b"] == pytest.approx(25500)
 
 

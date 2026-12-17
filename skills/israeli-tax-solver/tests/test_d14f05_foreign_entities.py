@@ -137,7 +137,7 @@ def test_fpc_addbacks_only_for_reciprocal_country():
 def test_fpc_actual_dividend_to_individual():
     a = [*FPC, "--foreign-tax", "300000", "--actual-dividend", "500000", "--recipient", "individual"]
     r = run(*a, "--no-material")["actual_dividend"]
-    assert r["reduction"] == pytest.approx(96000) and r["remaining"] == pytest.approx(404000) and r["tax_125b"] == pytest.approx(101000)
+    assert r["reduction"] == pytest.approx(96000) and r["remaining"] == pytest.approx(404000) and r["tax_125b"] == pytest.approx(121200)  # D14-F09: בעל שליטה = מהותי → 30%
     assert run(*a, "--material")["actual_dividend"]["tax_125b"] == pytest.approx(121200)
 
 

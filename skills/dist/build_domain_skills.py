@@ -87,7 +87,7 @@ N = "international.md"
 K = "capital-markets.md"
 P = "procedures-and-disputes.md"
 SPLIT = {
-    "individuals": [(I, ["1.", "2.", "3.", "5.", "7.", "8."])],
+    "individuals": [(I, ["1.", "2.", "3.", "5.", "7.", "8."]), (R, ["9."])],
     "employment": [(I, ["1.", "1א.", "1ב.", "1ג.", "2.", "8."])],
     "self-employed": [(I, ["2.", "3.", "4.", "5.", "8."])],
     "pension": [(I, ["3.", "6א.", "8."])],
